@@ -36,7 +36,7 @@ export default function RevealSurface(){
  resize();return()=>{io.disconnect();ro.disconnect();cancelAnimationFrame(raf);el.removeEventListener('pointermove',pointer);el.removeEventListener('pointerdown',pointer);document.removeEventListener('visibilitychange',visibility);mq.removeEventListener('change',visibility)}
  },[]);
  return <div ref={root} className="reveal-surface" aria-label="Illustrative catalog data visualization">
-   <div className="surface-grid" aria-hidden="true"/>
+   <div className="surface-grid" aria-hidden="true"/><div className="instrument-orbit" aria-hidden="true"/>
    <div className="data-plane" aria-hidden="true"><div className="plane-index"><span>BASELINE / 01</span><span>FIELD MATRIX</span></div><div className="sample-data"><div className="sample-head"><span>SKU</span><span>GTIN</span><span>BASE</span><span>OFFER</span></div>{records.map((r,i)=><div key={r[0]} className={'sample-row sample-'+i}>{r.map((v,j)=><span key={j}>{v}</span>)}</div>)}</div><div className="plane-caption">SYNTHETIC DATA · NOT AN ACTUAL RUN</div></div>
    <canvas ref={liquid} aria-hidden="true" className="reveal-canvas"/>
    <div className="scene-coordinate" aria-hidden="true">CE / 00.01<br/>DATA TO DECISION</div>

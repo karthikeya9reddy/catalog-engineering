@@ -69,3 +69,35 @@ test('colorful homepage task shortcuts, searchable directory, and all ten synthe
  await page.goto('/tools/catalog-comparison/');await page.getByRole('button',{name:'Load example'}).click();await expect(page.getByText(/Synthetic example loaded/)).toBeVisible();
  await page.getByLabel('First file').setInputFiles({name:'real.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\nReal,Product')});await expect(page.getByText(/Synthetic example loaded/)).toHaveCount(0);await expect(page.getByRole('button',{name:'Run analysis'})).toBeDisabled();expect(external).toEqual([]);
 });
+
+test('craft polish: all sixteen routes, responsive layouts, semantic contrast and motion preferences',async({page})=>{
+ const paths=['/','/tools/','/studio/','/help/','/security/','/legal/',...['csv-inspector','shopify-csv-validator','duplicate-sku-finder','barcode-validator','csv-cleaner','xlsx-to-csv','catalog-comparison','supplier-price-comparator','missing-data-detector','variant-checker'].map(id=>'/tools/'+id+'/')];
+ const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
+ // Narrow public views, desktop, dark mode and a narrow desktop-equivalent 200% reflow viewport.
+ for(const [width,height,theme] of [[360,800,'light'],[1440,900,'light'],[640,900,'dark']] as const){
+  await page.emulateMedia({colorScheme:theme,reducedMotion:'reduce'});await page.setViewportSize({width,height});
+  for(const path of paths){
+   await page.goto(path);await expect(page.locator('main h1')).toBeVisible();
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth),path+' '+width+'px').toBeLessThanOrEqual(width);
+   const ratios=await page.evaluate(()=>{
+    const tokens=getComputedStyle(document.documentElement);
+    const luminance=(hex:string)=>{const raw=hex.trim().replace('#',''),n=raw.length===3?raw.split('').map(c=>c+c).join(''):raw;const rgb=[0,2,4].map(i=>parseInt(n.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};
+    const ratio=(a:string,b:string)=>{const x=luminance(tokens.getPropertyValue(a)),y=luminance(tokens.getPropertyValue(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+    return [['--text','--surface'],['--muted','--bg'],['--muted','--surface'],['--accent','--surface'],['--accent','--soft'],['--primary-ink','--accent']].map(([a,b])=>ratio(a,b));
+   });
+   expect(Math.min(...ratios),path+' '+theme).toBeGreaterThanOrEqual(4.5);
+  }
+ }
+ await page.emulateMedia({colorScheme:'light',reducedMotion:'no-preference'});await page.setViewportSize({width:1440,height:900});
+ await page.goto('/tools/');await expect(page.getByRole('link',{name:'All tools',exact:true})).toHaveAttribute('aria-current','page');
+ const card=page.locator('.tool-card').first();await card.hover();
+ await expect(card).toHaveAttribute('data-pointer-glow','true');
+ await expect.poll(()=>card.evaluate(e=>(e as HTMLElement).style.getPropertyValue('--glow-x'))).not.toBe('');
+ await page.mouse.move(2,2);await expect(card).not.toHaveAttribute('data-pointer-glow','true');
+ await page.getByRole('button',{name:'Compare',exact:true}).click();await expect(page.getByRole('status')).toHaveText('2 of 10 tools');
+ await page.emulateMedia({reducedMotion:'reduce'});await card.hover();await expect(card).not.toHaveAttribute('data-pointer-glow','true');
+ await page.goto('/');await expect(page.locator('.instrument-orbit')).toBeVisible();
+ expect(await page.locator('.instrument-orbit').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
+ expect(await page.locator('.top').evaluate(e=>getComputedStyle(e,'::after').display)).toBe('none');
+ expect(errors).toEqual([]);expect(external).toEqual([]);
+});
