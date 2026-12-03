@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../components/DocumentLink';
 import RevealSurface from '../components/motion/RevealSurface';
 import WorkflowScene from '../components/motion/WorkflowScene';
 import SpecimenFlip from '../components/motion/SpecimenFlip';

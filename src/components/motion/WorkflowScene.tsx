@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import Link from 'next/link';
+import Link from '../DocumentLink';
 import {clamp,ease,lerp,sceneProgress} from './geometry';
 const steps=[
  {n:'01',name:'Import',desc:'Inspect a supplier snapshot.',tag:'CSV / XLSX',detail:'Source file → immutable snapshot'},

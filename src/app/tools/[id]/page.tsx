@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../../../components/DocumentLink';
 import {notFound} from 'next/navigation';
 import Tool from '../../../components/Tool';
 import {content} from '../../../engine/tool-content';

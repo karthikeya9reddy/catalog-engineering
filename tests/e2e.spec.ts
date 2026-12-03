@@ -35,3 +35,14 @@ test('Shopify current dialect stays diagnostic only; dark and reduced motion wor
  await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog changes. Without the guesswork.'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
  await page.screenshot({path:'artifacts/premium-motion/mobile-dark.png',fullPage:true});
 });
+
+test('analytics policy is limited to informational pages and full-document links isolate tools',async({page,request})=>{
+ const beacon='https://static.cloudflareinsights.com/beacon.min.js';
+ for(const path of ['/','/tools/','/help/','/security/','/legal/'])expect((await request.get(path)).headers()['content-security-policy']).toContain(beacon);
+ for(const path of ['/studio/','/tools/shopify-csv-validator/','/tools/csv-inspector/'])expect((await request.get(path)).headers()['content-security-policy']).not.toContain(beacon);
+ await page.goto('/');
+ await page.evaluate(()=>document.documentElement.setAttribute('data-document-marker','before'));
+ await page.getByRole('link',{name:'Open Engineering Studio ↗'}).click();
+ await expect(page.getByRole('heading',{name:'Prepare a catalog update'})).toBeVisible();
+ expect(await page.locator('html').getAttribute('data-document-marker')).toBeNull();
+});

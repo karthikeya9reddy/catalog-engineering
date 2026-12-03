@@ -1,6 +1,6 @@
 'use client';
 import {useState,useRef} from 'react';
-import Link from 'next/link';
+import Link from '../DocumentLink';
 import {cylinderOffset,wrapIndex} from './geometry';
 const tools=[
  ['csv-inspector','CSV inspector','Inspect','≡'],

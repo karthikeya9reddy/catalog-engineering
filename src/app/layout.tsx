@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '../components/DocumentLink';
 import './style.css';
 import './premium.css';
 import MotionDirector from '../components/motion/MotionDirector';
