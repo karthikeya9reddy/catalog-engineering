@@ -7,3 +7,5 @@ S05 planned: diagnostic-only Shopify profile; release adapter globally off witho
 S06 planned: unique tool routes shared engines and accessible UI; test each adapter; rollback stage commit.
 S07 planned: local projects, persistence/backup/reset/cross-tab; strict schema and no raw rows, rollback stage commit.
 S08 planned: static builds, security headers, audit, acceptance evidence; no deployment or founder signoff. 
+
+S03–S04 implementation: BP04–06/08–16/23. Engine and worker, Studio and core acceptance tests. No new dependency. Risk: ambiguity, stale export, raw data. Fail closed; rollback individual stage commits.
