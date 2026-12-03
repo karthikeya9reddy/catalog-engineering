@@ -1,0 +1,5 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import './style.css';
+export const metadata:Metadata={title:{default:'Catalog Engineering | Prepare catalog changes',template:'%s | Catalog Engineering'},description:'Free local catalog engineering and review tools.'};
+export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><body><header className="top"><Link className="brand" href="/"><span className="logo">C</span> Catalog<span className="accent">Engineering</span></Link><nav aria-label="Main navigation"><Link href="/tools/">Tools</Link><Link href="/security/">Security</Link><Link href="/help/">Help</Link><Link className="button small" href="/studio/">Open Studio</Link></nav></header><main>{children}</main><footer><span>Catalog Engineering · V1 development build</span><div><Link href="/security/">Privacy &amp; security</Link> · <Link href="/legal/">Legal</Link> · <Link href="/help/">Help</Link></div></footer></body></html>}

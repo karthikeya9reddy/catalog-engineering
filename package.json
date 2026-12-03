@@ -1,0 +1,39 @@
+{
+  "name": "catalog-engineering",
+  "version": "1.0.0",
+  "description": "Specification release 1.0-rc.2-free | 2026-11-27 | Status: revised free-first baseline, autonomous S01–S08 authorized for reversible local implementation. Replaces all previous V1 framework packages and prompts.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "eslint src tests",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --exclude tests/e2e.spec.ts",
+    "e2e": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "saxes": "6.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "private": true
+}
