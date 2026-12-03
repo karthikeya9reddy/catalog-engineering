@@ -1,0 +1,19 @@
+import type {ToolId} from '../engine/operations';
+
+/** Ten original editorial diagrams; fixed synthetic geometry, no merchant data. */
+export default function ToolCover({id}:{id:ToolId}){
+ let diagram:React.ReactNode;
+ switch(id){
+ case 'csv-inspector':diagram=<><rect x="40" y="25" width="160" height="90" rx="3"/>{[53,79,105].map(y=><path key={y} d={`M40 ${y} H200`}/>)}<path d="M92 25V115M149 25V115"/><rect className="cover-accent" x="94" y="55" width="53" height="23"/></>;break;
+ case 'shopify-csv-validator':diagram=<><path d="M120 20 179 43V73Q177 103 120 125Q63 103 61 73V43Z"/><path className="cover-accent-line" d="m92 73 20 20 36-43"/><path d="M29 40H53M187 40H212M29 96H52M188 96H212"/></>;break;
+ case 'duplicate-sku-finder':diagram=<><rect x="42" y="27" width="116" height="38" rx="3"/><rect x="82" y="77" width="116" height="38" rx="3"/><path className="cover-accent-line" d="M158 45H186Q205 45 205 63V96H198"/><text x="100" y="51" textAnchor="middle">001</text><text x="140" y="101" textAnchor="middle">001</text></>;break;
+ case 'barcode-validator':diagram=<><rect x="43" y="24" width="154" height="92" rx="3"/>{[57,63,74,82,88,100,104,116,127,136,143,153,165,169,184].map((x,i)=><path key={x} d={`M${x} 40V87`} strokeWidth={i%3===0?4:1.5}/>)}<path className="cover-accent-line" d="M33 63H207"/><text x="120" y="104" textAnchor="middle" fontSize="8">4006381333931</text></>;break;
+ case 'csv-cleaner':diagram=<><rect x="29" y="38" width="81" height="64" rx="3"/><rect x="130" y="38" width="81" height="64" rx="3"/><path d="M42 54H100M42 71H100M42 88H100M142 54H199M142 71H199M142 88H199"/><path className="cover-accent-line" d="M110 70H130M122 62L130 70 122 78"/><circle className="cover-accent" cx="49" cy="71" r="3"/><circle className="cover-accent" cx="92" cy="71" r="3"/></>;break;
+ case 'xlsx-to-csv':diagram=<><path d="M38 26H102L116 40V113H38ZM102 26V40H116"/><path d="M48 55H106V97H48ZM77 55V97M48 76H106"/><path className="cover-accent-line" d="M116 70H142M133 62L142 70 133 78"/><path d="M145 36H196L203 43V105H145ZM157 56H191M157 70H191M157 84H191"/></>;break;
+ case 'catalog-comparison':diagram=<><rect x="30" y="29" width="78" height="82" rx="3"/><rect x="132" y="29" width="78" height="82" rx="3"/><path d="M42 49H96M42 70H96M42 91H96M144 49H198M144 70H198M144 91H198"/><path className="cover-accent-line" d="M108 49L132 49M108 70L132 91M108 91L132 70"/></>;break;
+ case 'supplier-price-comparator':diagram=<><path d="M35 108H205M35 28V108"/><rect x="62" y="56" width="39" height="52"/><rect className="cover-accent" x="139" y="39" width="39" height="69"/><path className="cover-accent-line" d="M82 42L158 24M149 19L158 24 152 32"/><text x="81" y="51" textAnchor="middle">20</text><text x="158" y="34" textAnchor="middle">23</text></>;break;
+ case 'missing-data-detector':diagram=<><rect x="40" y="27" width="160" height="87" rx="3"/><path d="M40 56H200M40 85H200M93 27V114M146 27V114"/><rect className="cover-accent-line" x="149" y="58" width="48" height="24" strokeDasharray="4 3"/><path d="M53 42H81M105 42H133M158 42H187M53 71H81M105 71H133M53 99H81M105 99H133M158 99H187"/></>;break;
+ case 'variant-checker':diagram=<><rect x="88" y="20" width="64" height="27" rx="3"/><rect x="31" y="86" width="70" height="30" rx="3"/><rect x="139" y="86" width="70" height="30" rx="3"/><path className="cover-accent-line" d="M120 47V66H66V86M120 66H174V86"/><text x="120" y="37" textAnchor="middle">SKU</text><text x="66" y="105" textAnchor="middle">M</text><text x="174" y="105" textAnchor="middle">L</text></>;break;
+ }
+ return <div className="tool-cover" data-cover={id} aria-hidden="true"><div className="cover-label"><span>FIELD OBJECT</span><span>CE / V1</span></div><svg viewBox="0 0 240 140" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">{diagram}</svg><div className="cover-registration"><i/><span>SYNTHETIC DIAGRAM</span></div></div>
+}

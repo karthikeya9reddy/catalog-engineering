@@ -17,9 +17,9 @@ const previews:Record<ToolId,Preview>={
  'missing-data-detector':{input:'CSV · required columns',output:'Identify blank cells',headers:['Row','SKU','Description'],rows:[['01','001','Sample tee'],['02','002','—']],marked:1,caption:'Blank fields stay distinct from nonblank values.',kind:'missing'},
  'variant-checker':{input:'CSV · product and options',output:'Check variant tuples',headers:['Handle','Option','SKU'],rows:[['shirt','M','A001'],['shirt','L','A002']],marked:1,caption:'Inspect the relationship between products and variants.',kind:'variant'}
 };
-export default function ToolPreview({id,index}:{id:ToolId;index:number}){
+export default function ToolPreview({id,index,inline=false}:{id:ToolId;index:number;inline?:boolean}){
  const p=previews[id],meta=toolPresentation[id];
- return <aside className="index-preview" aria-label="Selected tool example" data-tone={meta.tone}>
+ return <aside className={inline?"inline-preview":"index-preview"} aria-label="Selected tool example" data-tone={meta.tone}>
  <div className="preview-top"><span>FIELD GUIDE / {String(index+1).padStart(2,'0')}</span><span className="preview-live"><i/>SYNTHETIC</span></div>
  <div key={id} className="preview-body" data-kind={p.kind}>
  <div className="preview-title"><span aria-hidden="true">{meta.symbol}</span><h2>{content[id].title}</h2></div>

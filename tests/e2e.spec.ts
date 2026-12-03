@@ -135,3 +135,34 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  expect(await page.locator('.preview-body').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('second reference pass: gallery, touch quick look, fixed comparison, scroll progress and keyboard carousel',async({page})=>{
+ const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
+ await page.setViewportSize({width:1440,height:900});await page.goto('/tools/');
+ await page.getByRole('button',{name:'Gallery',exact:true}).click();
+ await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
+ await expect(page.locator('.tool-cover')).toHaveCount(10);
+ expect(new Set(await page.locator('.tool-cover svg').evaluateAll(xs=>xs.map(x=>x.innerHTML))).size).toBe(10);
+ await page.getByRole('button',{name:'Compare',exact:true}).click();await expect(page.getByRole('status')).toHaveText('2 of 10 tools');await expect(page.locator('.tool-cover')).toHaveCount(2);
+ await page.getByRole('button',{name:'Preview Supplier Price Comparator'}).click();
+ await expect(page.getByRole('button',{name:'Hide preview for Supplier Price Comparator'})).toHaveAttribute('aria-expanded','true');
+ await expect(page.locator('.inline-preview').getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Hide preview for Supplier Price Comparator'}).click();await expect(page.locator('.inline-preview')).toHaveCount(0);
+ await page.getByRole('searchbox').fill('supplier');await expect(page.getByRole('status')).toHaveText('2 of 10 tools');
+ await page.getByRole('button',{name:'Index',exact:true}).click();await expect(page.locator('.tool-cover')).toHaveCount(0);await expect(page.locator('.index-preview')).toBeVisible();
+ await page.setViewportSize({width:360,height:800});await page.getByRole('button',{name:'Preview Supplier Price Comparator'}).click();
+ await expect(page.locator('.inline-preview').getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await page.getByRole('button',{name:'Hide preview for Supplier Price Comparator'}).click();
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const comparison=page.locator('.cost-comparison'),slider=comparison.getByRole('slider');
+ await comparison.scrollIntoViewIfNeeded();await expect(slider).toHaveValue('50');await slider.focus();await page.keyboard.press('ArrowRight');await expect(slider).toHaveValue('55');await expect(slider).toHaveAttribute('aria-valuetext','55 percent offer visible');
+ await comparison.getByRole('button',{name:'Offer',exact:true}).click();await expect(slider).toHaveValue('100');await expect(comparison.getByRole('button',{name:'Offer',exact:true})).toHaveAttribute('aria-pressed','true');
+ await comparison.getByRole('button',{name:'Baseline',exact:true}).click();await expect(slider).toHaveValue('0');
+ const windowBox=await comparison.locator('.comparison-window').boundingBox();expect(windowBox).not.toBeNull();
+ await page.mouse.click(windowBox!.x+windowBox!.width*.75,windowBox!.y+windowBox!.height*.5);await expect(slider).toHaveValue('75');
+ await expect(comparison.locator('.cost-delta strong')).toContainText('+3.00');await expect(comparison.locator('.cost-delta b')).toHaveText('+15.00%');
+ await page.getByRole('button',{name:'Next instrument'}).focus();await page.keyboard.press('End');await expect(page.locator('.cylinder-controls h3')).toHaveText('Variant checker');await page.keyboard.press('Home');await expect(page.locator('.cylinder-controls h3')).toHaveText('CSV inspector');
+ await expect(page.locator('.chapter-progress')).toBeVisible();expect(await page.locator('.chapter-nav').evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--chapter-progress')))).toBeGreaterThan(0);
+ await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.locator('.comparison-instrument')).toHaveCSS('animation-name','none');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ expect(errors).toEqual([]);expect(external).toEqual([]);
+});
