@@ -8,7 +8,6 @@ export default function MotionDirector(){
  const path=usePathname();
  useEffect(()=>{
   const mq=matchMedia('(prefers-reduced-motion: reduce)');
-  const pointer=matchMedia('(hover: hover) and (pointer: fine)');
   const animations=new Map<Element,Animation>();
   const visiblePanels=new Set<HTMLElement>();
   const main=document.querySelector('main');
@@ -65,26 +64,6 @@ export default function MotionDirector(){
    }
   });
   if(main)mutations.observe(main,{childList:true,subtree:true});
-  // One delegated local spotlight. Update only the hovered card, at most once per frame.
-  const surfaces='.quick-card,.pillar-card,.tool-card';let glowing:HTMLElement|null=null,glowFrame=0,gx=0,gy=0;
-  const clearGlow=()=>{
-   cancelAnimationFrame(glowFrame);glowFrame=0;
-   if(glowing){glowing.removeAttribute('data-pointer-glow');glowing.style.removeProperty('--glow-x');glowing.style.removeProperty('--glow-y');glowing=null}
-  };
-  const glowMove=(e:PointerEvent)=>{
-   if(e.pointerType!=='mouse'||!pointer.matches||!permitted()){clearGlow();return}
-   const card=e.target instanceof Element?e.target.closest<HTMLElement>(surfaces):null;
-   if(!card){clearGlow();return}
-   if(glowing!==card){clearGlow();glowing=card;card.setAttribute('data-pointer-glow','true')}
-   gx=e.clientX;gy=e.clientY;
-   if(!glowFrame)glowFrame=requestAnimationFrame(()=>{
-    glowFrame=0;if(!glowing||!permitted())return;
-    const r=glowing.getBoundingClientRect();
-    glowing.style.setProperty('--glow-x',Math.max(0,Math.min(r.width,gx-r.left))+'px');
-    glowing.style.setProperty('--glow-y',Math.max(0,Math.min(r.height,gy-r.top))+'px');
-   });
-  };
-  main?.addEventListener('pointermove',glowMove,{passive:true});main?.addEventListener('pointerleave',clearGlow);
   // Scroll-velocity pinch only on visible illustrations, not on clickable card geometry.
   const panels=[...document.querySelectorAll<HTMLElement>('.pillar-illustration')];
   const panelObserver=new IntersectionObserver(entries=>{for(const entry of entries){
@@ -107,7 +86,7 @@ export default function MotionDirector(){
   const reset=()=>{
    animations.forEach(a=>a.cancel());animations.clear();
    cancelAnimationFrame(frame);frame=0;lastTime=0;impulse=0;previous=window.scrollY;
-   panels.forEach(p=>p.style.removeProperty('--pinch'));clearGlow();
+   panels.forEach(p=>p.style.removeProperty('--pinch'));
   };
   const navLinks=[...document.querySelectorAll<HTMLAnchorElement>('.top nav a')];
   const cleanPath=(p:string)=>p.replace(/\/$/,'');
@@ -116,13 +95,12 @@ export default function MotionDirector(){
    if(current===target||(target==='/tools'&&current.startsWith('/tools/')))link.setAttribute('aria-current','page');
   }
   window.addEventListener('scroll',scroll,{passive:true});document.addEventListener('visibilitychange',reset);
-  document.addEventListener('focusin',focus);document.addEventListener('click',click);mq.addEventListener('change',reset);pointer.addEventListener('change',clearGlow);
+  document.addEventListener('focusin',focus);document.addEventListener('click',click);mq.addEventListener('change',reset);
   return()=>{
    reset();window.removeEventListener('scroll',scroll);document.removeEventListener('visibilitychange',reset);
    entryObserver.disconnect();panelObserver.disconnect();mutations.disconnect();
-   main?.removeEventListener('pointermove',glowMove);main?.removeEventListener('pointerleave',clearGlow);
    document.removeEventListener('focusin',focus);document.removeEventListener('click',click);
-   mq.removeEventListener('change',reset);pointer.removeEventListener('change',clearGlow);
+   mq.removeEventListener('change',reset);
    navLinks.forEach(el=>el.removeAttribute('aria-current'));
   };
  },[path]);

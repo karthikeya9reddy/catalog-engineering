@@ -83,20 +83,26 @@ test('craft polish: all sixteen routes, responsive layouts, semantic contrast an
     const tokens=getComputedStyle(document.documentElement);
     const luminance=(hex:string)=>{const raw=hex.trim().replace('#',''),n=raw.length===3?raw.split('').map(c=>c+c).join(''):raw;const rgb=[0,2,4].map(i=>parseInt(n.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};
     const ratio=(a:string,b:string)=>{const x=luminance(tokens.getPropertyValue(a)),y=luminance(tokens.getPropertyValue(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-    return [['--text','--surface'],['--muted','--bg'],['--muted','--surface'],['--accent','--surface'],['--accent','--soft'],['--primary-ink','--accent']].map(([a,b])=>ratio(a,b));
+    return [['--text','--surface'],['--muted','--bg'],['--muted','--surface'],['--accent','--surface'],['--accent','--soft'],['--primary-ink','--accent'],['--cream','--ink'],['--ochre','--ink']].map(([a,b])=>ratio(a,b));
    });
    expect(Math.min(...ratios),path+' '+theme).toBeGreaterThanOrEqual(4.5);
+   if(path==='/tools/'){
+    const overlap=await page.locator('.tool-card-end').evaluateAll(footers=>footers.some(f=>{const a=f.querySelector('.category-tag')!.getBoundingClientRect(),b=f.querySelector('b')!.getBoundingClientRect();return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top}));
+    expect(overlap,'Directory category labels must not overlap tool actions').toBe(false);
+   }
   }
  }
  await page.emulateMedia({colorScheme:'light',reducedMotion:'no-preference'});await page.setViewportSize({width:1440,height:900});
  await page.goto('/tools/');await expect(page.getByRole('link',{name:'All tools',exact:true})).toHaveAttribute('aria-current','page');
  const card=page.locator('.tool-card').first();await card.hover();
- await expect(card).toHaveAttribute('data-pointer-glow','true');
- await expect.poll(()=>card.evaluate(e=>(e as HTMLElement).style.getPropertyValue('--glow-x'))).not.toBe('');
- await page.mouse.move(2,2);await expect(card).not.toHaveAttribute('data-pointer-glow','true');
+ await expect(card).not.toHaveAttribute('data-pointer-glow','true');
+ expect(await card.evaluate(e=>getComputedStyle(e).backgroundImage)).toBe('none');
+ await page.mouse.move(2,2);
  await page.getByRole('button',{name:'Compare',exact:true}).click();await expect(page.getByRole('status')).toHaveText('2 of 10 tools');
  await page.emulateMedia({reducedMotion:'reduce'});await card.hover();await expect(card).not.toHaveAttribute('data-pointer-glow','true');
  await page.goto('/');await expect(page.locator('.instrument-orbit')).toBeVisible();
+ expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toBe('none');
+ expect(await page.locator('.hero-stage').evaluate(e=>getComputedStyle(e).backgroundImage)).toBe('none');
  expect(await page.locator('.instrument-orbit').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
  expect(await page.locator('.top').evaluate(e=>getComputedStyle(e,'::after').display)).toBe('none');
  expect(errors).toEqual([]);expect(external).toEqual([]);
