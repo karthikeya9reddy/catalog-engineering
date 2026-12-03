@@ -48,3 +48,24 @@ test('analytics policy is limited to informational pages and full-document links
  await expect(page.getByRole('heading',{name:'Prepare a catalog update'})).toBeVisible();
  expect(await page.locator('html').getAttribute('data-document-marker')).toBeNull();
 });
+
+test('colorful homepage task shortcuts, searchable directory, and all ten synthetic examples',async({page})=>{
+ const external:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
+ await page.setViewportSize({width:360,height:800});await page.goto('/');
+ await expect(page.getByRole('link',{name:/Find duplicate SKUs/})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Particle prism'})).toHaveCount(0);
+ await page.getByRole('link',{name:'See all 10 tools →'}).click();
+ await expect(page.getByRole('status')).toHaveText('10 of 10 tools');
+ await page.getByRole('button',{name:'Compare',exact:true}).click();
+ await expect(page.getByRole('status')).toHaveText('2 of 10 tools');
+ await page.getByRole('searchbox').fill('supplier');await expect(page.getByRole('status')).toHaveText('2 of 10 tools');
+ await page.getByRole('searchbox').fill('price');await expect(page.getByRole('link',{name:/Supplier Price Comparator/})).toBeVisible();
+ await page.getByRole('searchbox').fill('not-a-tool');await expect(page.getByText('No matching tools')).toBeVisible();
+ await page.getByRole('button',{name:'Show all tools'}).click();
+ await expect(page.getByRole('status')).toHaveText('10 of 10 tools');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ const links=await page.locator('main .cards a').evaluateAll(as=>as.map(a=>a.getAttribute('href')!));
+ for(const href of links){await page.goto(href);await page.getByRole('button',{name:'Load example'}).click();await expect(page.getByText(/Synthetic example loaded/)).toBeVisible();await expect(page.getByRole('button',{name:'Run analysis'})).toBeEnabled();await page.getByRole('button',{name:'Run analysis'}).click();await expect(page.getByRole('button',{name:'Download report'})).toBeVisible();await expect(page.locator('.tool-workbench').getByRole('alert')).toHaveCount(0)}
+ await page.goto('/tools/catalog-comparison/');await page.getByRole('button',{name:'Load example'}).click();await expect(page.getByText(/Synthetic example loaded/)).toBeVisible();
+ await page.getByLabel('First file').setInputFiles({name:'real.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\nReal,Product')});await expect(page.getByText(/Synthetic example loaded/)).toHaveCount(0);await expect(page.getByRole('button',{name:'Run analysis'})).toBeDisabled();expect(external).toEqual([]);
+});

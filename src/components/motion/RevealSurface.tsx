@@ -5,12 +5,12 @@ import {clamp,seeded} from './geometry';
 const records=[['A001','4006381333931','20.00','23.00'],['A002','5901234123457','15.00','15.00'],['A003','0001234567895','—','—'],['A004','1234567890128','18.00','19.00'],['A005','4006381333948','8.00','8.00']];
 type Point={x:number;y:number;vx:number;vy:number;r:number;life:number};
 function artwork(ctx:CanvasRenderingContext2D,w:number,h:number){
- const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#0f2929');g.addColorStop(1,'#9fcaad');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#392a77');g.addColorStop(.48,'#7968b6');g.addColorStop(1,'#8acbb9');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
  ctx.save();ctx.translate(w*.55,h*.51);ctx.rotate(-.10);const size=Math.min(w*.82,h*1.5);
- ctx.strokeStyle='#e1f8d5';ctx.lineWidth=1;ctx.globalAlpha=.7;
+ ctx.strokeStyle='#f2eaff';ctx.lineWidth=1;ctx.globalAlpha=.7;
  for(let i=0;i<22;i++){const y=(i-11)*size/22;ctx.beginPath();for(let j=0;j<=90;j++){const x=(j/90-.5)*size;const z=Math.sin(j*.06+i*.27)*size*.08;ctx.lineTo(x,y+z)}ctx.stroke()}
  for(let i=0;i<18;i++){const x=(i-8.5)*size/18;ctx.beginPath();for(let j=0;j<=90;j++){const y=(j/90-.5)*size;ctx.lineTo(x+Math.cos(j*.06+i*.27)*size*.08,y)}ctx.stroke()}
- ctx.restore();ctx.globalAlpha=1;ctx.fillStyle='#d7efcf';ctx.font='600 12px monospace';ctx.fillText('EXACT IDENTITY  /  TRACEABLE FIELD MAPPING',20,28);
+ ctx.restore();ctx.globalAlpha=1;ctx.fillStyle='#f5ebff';ctx.font='600 12px monospace';ctx.fillText('EXACT IDENTITY  /  TRACEABLE FIELD MAPPING',20,28);
 }
 export default function RevealSurface(){
  const root=useRef<HTMLDivElement>(null),liquid=useRef<HTMLCanvasElement>(null);
