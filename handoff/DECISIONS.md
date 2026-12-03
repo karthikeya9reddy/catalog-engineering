@@ -1,0 +1,21 @@
+# Decision record
+2026-11-27: founder requested removal of paid feature and approved updating framework before Codex handoff. V1 free-first replaces former freemium scope. Preserve all planned functional tools, Studio and Guard; eliminate monetization and accounts.
+
+| ADR | Decision | Status |
+|---|---|---|
+| D01 | All V1 functionality free; no signup, payments, subscriptions, ads or tracking | Revised baseline |
+| D02 | Shopify existing-variant cost-only adapter | Test-store verification pending |
+| D03 | Local-only raw data and opt-in profiles; no cross-device sync | Baseline |
+| D04 | TS/Next static export/React/workers/IndexedDB candidate | S01 feasibility and pinning pending |
+| D05 | Verified SKU namespace/crosswalk or exact valid GTIN | Baseline; no fuzzy matching |
+| D06 | F13 capacity limits, one currency per run | Test and calibrate |
+| D07 | No production deployment or live store writes | Founder approval required |
+| D08 | Desktop-first Studio, responsive public tools | Baseline |
+| D09 | Brand/domain placeholder | Founder chooses later |
+| D10 | No backend accounts, billing or provider | Replaces previous payment ADR |
+| D11 | Local config, not full catalog history | Baseline |
+| D12 | Shopify export flag default OFF | Test-store evidence required |
+| D13 | BP18 and BP22 repurposed for local lifecycle and recovery; same blueprint IDs, changed acceptance semantics | Supersedes old tests |
+| D14 | Adoption via free tools and outreach; no in-app tracking, no direct V1 revenue | Hypothesis, validate repeat use |
+
+Codex records date, alternatives, affected IDs, tests and approval for new ADRs. Routine implementation details within scope may be decided autonomously. Major scope, safety, spending or launch decisions require founder approval.
