@@ -1,0 +1,13 @@
+import type {ToolId} from './operations';
+export const content:Record<ToolId,{title:string;description:string;example:string}> = {
+ 'csv-inspector':{title:'CSV Inspector',description:'Inspect file structure, count columns and records, and locate blank values without uploading your file.',example:'Inspect a supplier CSV before mapping fields. Quoted multiline values count as a single record.'},
+ 'shopify-csv-validator':{title:'Shopify CSV Validator',description:'Check basic product CSV column and variant structure before reviewing updates.',example:'Check a file with Handle, Title, Option1 Name, Option1 Value, Variant SKU and Cost per item. This does not verify Shopify import acceptance.'},
+ 'duplicate-sku-finder':{title:'Duplicate SKU Finder',description:'Find repeated and blank identifiers with source row numbers, preserving leading zeros and case.',example:'001 and 1 remain different values. Duplicate rows are reported, never removed.'},
+ 'barcode-validator':{title:'Barcode Validator',description:'Validate exact GTIN-8, GTIN-12, GTIN-13 and GTIN-14 check digits.',example:'4006381333931 passes the check-digit test. A valid check digit is not proof of authenticity.'},
+ 'csv-cleaner':{title:'CSV Cleaner',description:'Preview trimming and newline normalization in selected nonidentity columns.',example:'Remove unwanted spaces from product descriptions without deleting rows or changing identifiers.'},
+ 'xlsx-to-csv':{title:'XLSX to CSV Converter',description:'Convert a selected visible worksheet containing text cells into UTF-8 CSV locally.',example:'Choose an exact worksheet name. Formula cells and numeric formatting-loss risks fail closed.'},
+ 'catalog-comparison':{title:'Catalog Comparison',description:'Compare two catalogs using explicit unique keys and selected common columns.',example:'Identify additions, missing items and changed fields. Missing items are not deletion instructions.'},
+ 'supplier-price-comparator':{title:'Supplier Price Comparator',description:'Compare exact decimal costs between two files in one explicitly chosen currency.',example:'20.00 to 23.00 is a 15% increase. A zero old cost has no percentage; currency conversion is not performed.'},
+ 'missing-data-detector':{title:'Missing Data Detector',description:'Find blanks in selected required columns and report source record numbers.',example:'An empty SKU is missing data, but a quantity of zero is not.'},
+ 'variant-checker':{title:'Variant Checker',description:'Check exact product handle and ordered option tuples for duplicates and incomplete layouts.',example:'Size M on two different handles is not a duplicate. Incomplete option pairs are blocked.'}
+};
