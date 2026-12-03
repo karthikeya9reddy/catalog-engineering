@@ -1,7 +1,7 @@
 {
   "name": "catalog-engineering",
   "version": "1.0.0",
-  "description": "Specification release 1.0-rc.2-free | 2026-11-27 | Status: revised free-first baseline, autonomous S01–S08 authorized for reversible local implementation. Replaces all previous V1 framework packages and prompts.",
+  "description": "Free, local-first catalog engineering tools and guarded staging workspace (V1 preview).",
   "main": "index.js",
   "directories": {
     "doc": "docs",
@@ -11,14 +11,14 @@
     "dev": "next dev",
     "build": "next build",
     "lint": "eslint src tests",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --exclude tests/e2e.spec.ts",
     "e2e": "playwright test"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
     "next": "16.5.0",
     "react": "19.3.1",
@@ -35,5 +35,8 @@
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
 }

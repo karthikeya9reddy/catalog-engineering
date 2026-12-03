@@ -19,3 +19,5 @@
 | D14 | Adoption via free tools and outreach; no in-app tracking, no direct V1 revenue | Hypothesis, validate repeat use |
 
 Codex records date, alternatives, affected IDs, tests and approval for new ADRs. Routine implementation details within scope may be decided autonomously. Major scope, safety, spending or launch decisions require founder approval.
+
+2026-12-03: founder expressly requested project completion, GitHub commits/push, Cloudflare free hosting and Google indexing. Selected Cloudflare Pages static export with free pages.dev URL; no spend or paid services. Existing repository is local only and no matching accessible GitHub repository exists; create a separate repository, retain local commit history and avoid modifying unrelated repositories. Final production data handling remains subject to independent review. Shopify cost adapter remains off. Public URL is provisional until Pages assigns a hostname.
