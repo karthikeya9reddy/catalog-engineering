@@ -1,0 +1,530 @@
+/* Catalog Engineering: reference-derived micro-interaction system. Each CE-R identifier maps to docs/REFERENCE-DETAILS.md. These are adaptations, not copied source interfaces. */
+:root{--ce-ease:cubic-bezier(.22,1,.36,1)}
+
+/* typographic entrances and registration — GSAP · 00:02–00:06; Umoh Samuel · 00:03 */
+/* CE-R001 — Hero opening title registers from a horizontal mask */
+.hero-line:first-child{display:inline-block;animation:ce-line-in .7s var(--ce-ease) both}
+/* CE-R002 — Second line follows on a separate cadence */
+.hero-line:last-child{display:inline-block;animation:ce-line-in .85s .12s var(--ce-ease) both}
+/* CE-R003 — Chapter label arrives with letter spacing contraction */
+.home-page .chapter-label{animation:ce-tracking .65s var(--ce-ease) both}
+/* CE-R004 — Hero description rises after the title */
+.hero-aside p{animation:ce-rise .65s .18s var(--ce-ease) both}
+/* CE-R005 — Hero action group enters on a later beat */
+.hero-aside .actions{animation:ce-rise .65s .26s var(--ce-ease) both}
+/* CE-R006 — Hero instrument tilts into its resting plane */
+.hero-instrument{animation:ce-instrument-in .9s .08s var(--ce-ease) both}
+/* CE-R007 — Header wordmark tracks tightly without shifting its target */
+.brand-name{transition:letter-spacing .3s var(--ce-ease)}
+/* CE-R008 — Brand hover slightly expands lettering */
+.brand:hover .brand-name{letter-spacing:-.025em}
+/* CE-R009 — Section heading has a measured short lead line */
+.home-page .chapter-heading h2{text-wrap:balance}
+/* CE-R010 — Editorial number labels register in mono type */
+.home-page .chapter-label>span:last-child{font-variant-numeric:tabular-nums;letter-spacing:.07em}
+
+/* button and navigation engineering — Free Agency · 00:05; Sidejob · 00:10; Lusion · 00:05 */
+/* CE-R011 — Primary controls reveal an inner edge on hover */
+.button:not(.secondary):hover,button:not(.secondary):not(:disabled):hover{box-shadow:inset 0 -2px 0 #0002}
+/* CE-R012 — Primary action has a tactile pressed state */
+.button:active,button:not(:disabled):active{translate:0 1px}
+/* CE-R013 — Secondary action uses a sliding inset rule */
+.button.secondary,button.secondary{transition:background .2s,border-color .2s,box-shadow .25s var(--ce-ease),translate .18s}
+/* CE-R014 — Secondary hover traces the left edge */
+.button.secondary:hover,button.secondary:not(:disabled):hover{box-shadow:inset 3px 0 0 var(--accent)}
+/* CE-R015 — Secondary focus preserves edge and visible ring */
+.button.secondary:focus-visible,button.secondary:focus-visible{box-shadow:inset 3px 0 0 var(--accent)}
+/* CE-R016 — Arrow icon builds from diagonal and offset tip */
+.arrow-ne::before{transition:transform .25s var(--ce-ease)}
+/* CE-R017 — Arrow tip rotates as the link opens */
+a:hover .arrow-ne::before,button:hover .arrow-ne::before{transform:rotate(7deg)}
+/* CE-R018 — Text link changes underline length using origin */
+.text-link{text-decoration-thickness:1px;transition:text-underline-offset .2s,color .2s}
+/* CE-R019 — Text link hover brings underline closer */
+.text-link:is(:hover,:focus-visible){text-underline-offset:2px}
+/* CE-R020 — Header call to action holds a distinct accent register */
+.top nav .button{letter-spacing:.01em;min-width:108px;justify-content:center}
+
+/* editorial hero stage — Table Tales · 00:10–00:45; Lusion · 00:05 */
+/* CE-R021 — Hero stage uses a fine contrasting keyline */
+.hero-stage{border:1px solid #355065}
+/* CE-R022 — Hero has a vertical editorial divider */
+.hero-composition{position:relative}
+/* CE-R023 — Large matrix sits against a calibrated seam */
+.hero-instrument{padding-left:18px;border-left:1px solid var(--ink-line)}
+/* CE-R024 — Instrument label adds a drawn status marker */
+.instrument-label span:first-child::before{content:'';display:inline-block;width:7px;height:7px;background:var(--ochre);margin-right:7px}
+/* CE-R025 — Instrument caption aligns endpoints to a ruled baseline */
+.instrument-caption{padding-top:7px;border-top:1px solid var(--ink-line)}
+/* CE-R026 — Hero lower navigation gains an offset rule */
+.hero-footline a{text-decoration-thickness:1px;text-underline-offset:4px}
+/* CE-R027 — Hero stage CTA has compact outside corners */
+.hero-stage .button{border-radius:3px}
+/* CE-R028 — Hero link arrow pushes on hover with no label motion */
+.hero-stage .text-link:hover{color:var(--ochre)}
+/* CE-R029 — Hero turns warm headline into the active accent */
+.hero-title-layout h1 em{text-decoration:none;letter-spacing:-.06em}
+/* CE-R030 — Hero status mark animates once like an editorial asterisk */
+.hero-stage .status-light{animation:ce-marker .7s .2s var(--ce-ease) both}
+
+/* matrix and passive reveal — Revelatio · 00:16; Keltic · 00:04; Table Tales · 01:30 */
+/* CE-R031 — Matrix receives a double registration frame */
+.reveal-surface::after{content:'';position:absolute;inset:5px;border:1px solid #a5c5d325;pointer-events:none}
+/* CE-R032 — Matrix grid separates major and minor rules */
+.surface-grid{background-image:linear-gradient(90deg,#e9e5d816 1px,transparent 1px),linear-gradient(#e9e5d816 1px,transparent 1px),linear-gradient(90deg,#e9e5d809 1px,transparent 1px),linear-gradient(#e9e5d809 1px,transparent 1px);background-size:64px 64px,64px 64px,16px 16px,16px 16px}
+/* CE-R033 — Orbit dashes describe the path without glow */
+.instrument-orbit{border-style:dashed}
+/* CE-R034 — Matrix sheet has a precise second plane offset */
+.data-plane{box-shadow:9px 10px 0 #62809e36,18px 20px 0 #62809e20}
+/* CE-R035 — Table header has a contrasting field rule */
+.sample-head{border-top-color:#8ba6b5;border-bottom:1px solid #8ba6b57a}
+/* CE-R036 — Identity column has a reference-colored first value */
+.sample-row span:first-child{color:#c9d9e3;font-weight:700}
+/* CE-R037 — Exact identifiers are independently tracked */
+.sample-row span:nth-child(2){letter-spacing:.045em}
+/* CE-R038 — Baseline values align at the right for comparison */
+.sample-row span:nth-child(3),.sample-head span:nth-child(3){text-align:right}
+/* CE-R039 — Offer values align under the offer column */
+.sample-row span:last-child,.sample-head span:last-child{text-align:right}
+/* CE-R040 — Caption draws a thin gold registration bar */
+.plane-caption::before{content:'';display:inline-block;width:12px;height:1px;background:var(--ochre);align-self:center;margin-right:5px}
+
+/* quick task row — Butter · 00:06–00:24; Yannice Berthault · 00:39 */
+/* CE-R041 — Quick tasks have a compact index heading with a leading rule */
+.quick-start-head h2{border-left:3px solid var(--accent);padding-left:10px}
+/* CE-R042 — Task shortcuts separate with a precise internal frame */
+.quick-grid{border-radius:4px}
+/* CE-R043 — Task shortcut marker slides in on hover */
+.quick-card::before{content:'';position:absolute;left:0;top:12%;bottom:12%;width:3px;background:var(--tone);transform:scaleY(0);transform-origin:bottom;transition:transform .35s var(--ce-ease)}
+/* CE-R044 — Task shortcut hover reveals its marker from the base */
+.quick-card:is(:hover,:focus-visible)::before{transform:scaleY(1)}
+/* CE-R045 — Task symbol fills with category color instead of gradient */
+.quick-card:is(:hover,:focus-visible) .quick-symbol{background:var(--tone);color:var(--surface);border-color:var(--tone)}
+/* CE-R046 — Task title underline grows on selection */
+.quick-card strong{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .2s}
+/* CE-R047 — Task title gains a custom accent underline */
+.quick-card:is(:hover,:focus-visible) strong{text-decoration-color:var(--tone)}
+/* CE-R048 — Task description retains its muted hierarchy during selection */
+.quick-card:is(:hover,:focus-visible) small{color:var(--text)}
+/* CE-R049 — Quick card arrow slides farther than surrounding content */
+.quick-card:is(:hover,:focus-visible) .arrow-ne{translate:3px -3px}
+/* CE-R050 — Quick card press has a local inset shadow */
+.quick-card:active{box-shadow:inset 0 0 0 2px var(--tone-border)}
+
+/* chapter navigation — Lusion · 00:05; Templates That Move · 00:28; Sidejob · 01:30 */
+/* CE-R051 — Chapter index becomes a five-part ruled editorial band */
+.chapter-nav{display:grid;grid-template-columns:1.15fr repeat(4,minmax(0,1fr));border-block:1px solid var(--line);margin-top:36px}
+/* CE-R052 — Chapter index masthead carries the publication code */
+.chapter-nav-label{padding:14px 12px 14px 0;display:flex;flex-direction:column;justify-content:center}
+/* CE-R053 — Chapter masthead code uses uppercase signal type */
+.chapter-nav-label span{font:700 10px/1.5 ui-monospace,monospace;letter-spacing:.09em;color:var(--accent)}
+/* CE-R054 — Chapter masthead helper sits beneath in a quieter hierarchy */
+.chapter-nav-label small{color:var(--muted);font-size:12px}
+/* CE-R055 — Chapter link cell keeps a stable three-column arrangement */
+.chapter-nav a{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;min-height:58px;border-left:1px solid var(--line);padding:12px;position:relative;text-decoration:none}
+/* CE-R056 — Chapter number is a fixed-width monospaced counter */
+.chapter-nav a>span{font:600 11px ui-monospace,monospace;color:var(--muted)}
+/* CE-R057 — Chapter link uses a diagonal directional arrow */
+.chapter-nav a i{font-style:normal;color:var(--accent);transition:translate .3s var(--ce-ease)}
+/* CE-R058 — Chapter hover changes the fill without reflow */
+.chapter-nav a:is(:hover,:focus-visible){background:var(--soft)}
+/* CE-R059 — Chapter active selection draws a bottom rule */
+.chapter-nav a[aria-current=location]{box-shadow:inset 0 -3px 0 var(--accent);color:var(--accent)}
+/* CE-R060 — Chapter arrow glides down toward its destination */
+.chapter-nav a:is(:hover,:focus-visible) i{translate:2px 2px}
+
+/* pillar cards — Gionatan Nese · 00:18–00:54; Table Tales · 00:10; Yannice Berthault · 00:39 */
+/* CE-R061 — Pillar title group shares a consistent alignment */
+.premium-pillars{align-items:stretch}
+/* CE-R062 — Pillar card uses square printed-stock corners */
+.pillar-card{border-radius:4px}
+/* CE-R063 — Pillar illustration carries a fine inset printing registration */
+.pillar-illustration::after{content:'';position:absolute;inset:8px;border:1px solid color-mix(in srgb,var(--pillar-ink) 24%,transparent);pointer-events:none}
+/* CE-R064 — Pillar graphic reveals a corner fold on hover */
+.pillar-illustration::before{content:'';position:absolute;top:0;right:0;width:28px;height:28px;background:var(--pillar-ink);clip-path:polygon(100% 0,100% 100%,0 0);transform:scale(.4);transform-origin:top right;transition:transform .4s var(--ce-ease)}
+/* CE-R065 — Pillar corner fold expands during focus or hover */
+.pillar-card:is(:hover,:focus-visible) .pillar-illustration::before{transform:scale(1)}
+/* CE-R066 — Pillar sheet layers have a material edge */
+.pillar-illustration i{box-shadow:2px 3px 0 color-mix(in srgb,var(--pillar-ink) 12%,transparent)}
+/* CE-R067 — Pillar layers cascade their fan opening */
+.pillar-illustration i:nth-child(2n){transition-delay:45ms}
+/* CE-R068 — Pillar footer arrow slides horizontally */
+.pillar-footer b{transition:translate .3s var(--ce-ease)}
+/* CE-R069 — Pillar footer arrow advances on hover */
+.pillar-card:is(:hover,:focus-visible) .pillar-footer b{translate:5px 0}
+/* CE-R070 — Pillar title gains a category ink on hover */
+.pillar-card:is(:hover,:focus-visible) h3{color:var(--accent)}
+
+/* workflow scene — Pixidimworld · 00:02–00:22; Autopilot · 00:12–00:48; Keltic · 00:18 */
+/* CE-R071 — Data tunnel receives an inset camera frame */
+.workflow-stage::before{content:'';position:absolute;inset:12px;border:1px solid #a6bcc136;pointer-events:none}
+/* CE-R072 — Reticle positions four registration corners */
+.tunnel-reticle{position:absolute;inset:18px;pointer-events:none;z-index:101}
+/* CE-R073 — Reticle corners are fine ochre rules */
+.tunnel-reticle i{position:absolute;width:13px;height:13px;border-color:var(--ochre);border-style:solid}
+/* CE-R074 — Upper-left reticle traces the top and left sides */
+.tunnel-reticle i:nth-child(1){left:0;top:0;border-width:1px 0 0 1px}
+/* CE-R075 — Upper-right reticle traces the top and right sides */
+.tunnel-reticle i:nth-child(2){right:0;top:0;border-width:1px 1px 0 0}
+/* CE-R076 — Lower-left reticle traces the lower and left sides */
+.tunnel-reticle i:nth-child(3){left:0;bottom:0;border-width:0 0 1px 1px}
+/* CE-R077 — Lower-right reticle traces the lower and right sides */
+.tunnel-reticle i:nth-child(4){right:0;bottom:0;border-width:0 1px 1px 0}
+/* CE-R078 — Current plane receives a moving direction marker */
+.tunnel-panel.current>span::before{content:'◆';font-size:9px;color:var(--ochre);margin-right:7px}
+/* CE-R079 — Layer cells draw a short alternating ruled diagram */
+.layer-grid i:nth-child(odd){height:5px;margin-top:3px}
+/* CE-R080 — Momentum controls get a precise square-corner tag on hover */
+.momentum-chip:is(:hover,:focus-visible){border-radius:5px;transition:border-radius .25s var(--ce-ease),background .2s}
+
+/* selective workflow index — Sidejob · 00:35–00:42; Revelatio · 00:52; Templates That Move · 02:06 */
+/* CE-R081 — Workflow controls form a stationary ruled list */
+.workflow-index{gap:0;border-top:1px solid var(--line)}
+/* CE-R082 — Workflow row corners meet as a compact list */
+.workflow-item{border-radius:0;border-top:0}
+/* CE-R083 — Workflow active number shifts to a colored field */
+.workflow-item[aria-pressed=true]>span:first-child{background:var(--accent);color:var(--primary-ink);padding:7px 4px;text-align:center}
+/* CE-R084 — Inactive stage number remains left aligned */
+.workflow-item:not([aria-pressed=true])>span:first-child{padding:7px 4px;text-align:center}
+/* CE-R085 — Stage name registers with an offset rule */
+.workflow-item[aria-pressed=true] strong{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+/* CE-R086 — Workflow row hover reveals a traveling arrow */
+.workflow-item:is(:hover,:focus-visible) .arrow-ne{translate:4px -2px}
+/* CE-R087 — Progress strip represents five equal stage cells */
+.workflow-progress{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:15px}
+/* CE-R088 — Incomplete stage cells have a neutral line */
+.workflow-progress i{height:4px;background:var(--line);transition:background .3s}
+/* CE-R089 — Completed stage cells use the signal color */
+.workflow-progress i[data-complete=true]{background:var(--accent)}
+/* CE-R090 — Selected narrative updates with a directional text wipe */
+.workflow-detail{animation:ce-register .3s var(--ce-ease) both;min-height:24px}
+
+/* two-sided specimen — Horned Hare · 00:20–00:52; Table Tales · 00:45; Gionatan Nese · 00:18 */
+/* CE-R091 — Specimen stage resembles an engraved plate backing */
+.specimen-stage{position:relative;border-radius:4px}
+/* CE-R092 — Registration label anchors above the rotating specimen */
+.specimen-registration{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;color:var(--muted);font:600 10px ui-monospace,monospace;z-index:2}
+/* CE-R093 — Specimen creates a fine corner index */
+.specimen-stage::before{content:'';position:absolute;inset:8px;border:1px solid #89775070;pointer-events:none}
+/* CE-R094 — Specimen front receives a second inner line */
+.specimen-face::before{content:'';position:absolute;inset:8px;border:1px solid currentColor;opacity:.18;pointer-events:none}
+/* CE-R095 — Specimen amount has sharp tabular glyphs */
+.specimen-face strong{font-variant-numeric:tabular-nums;letter-spacing:-.065em}
+/* CE-R096 — Specimen ruler is a five-cell construction bar */
+.specimen-ruler{display:flex;gap:3px;margin-top:12px}
+/* CE-R097 — Specimen ruler cells emphasize alternating lengths */
+.specimen-ruler i{height:2px;flex:1;background:currentColor;opacity:.4}
+/* CE-R098 — Specimen baseline starts with the first marker illuminated */
+.specimen-face:not(.specimen-back) .specimen-ruler i:first-child{opacity:1;background:var(--ochre)}
+/* CE-R099 — Proposed specimen illuminates the final marker */
+.specimen-back .specimen-ruler i:last-child{opacity:1}
+/* CE-R100 — Flip state feedback reads like a printed label */
+.specimen-status{border-left:2px solid var(--accent);padding-left:9px}
+
+/* instrument carousel — A24 collection · 00:03–00:30; Lil Yachty · 00:50; Yannice Berthault · 00:03 */
+/* CE-R101 — Instrument selection has a fixed guide caption */
+.cylinder-guide{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;color:#435a63;font:600 10px ui-monospace,monospace}
+/* CE-R102 — Cylinder background has a precise inner frame */
+.cylinder-stage::before{content:'';position:absolute;inset:8px;border:1px solid #456b8350;pointer-events:none}
+/* CE-R103 — Cylinder axis is an engraved dashed curve */
+.cylinder-axis{border-style:dashed}
+/* CE-R104 — Carrousel center card gains an internal keyline */
+.cylinder-card.selected::after{content:'';position:absolute;inset:6px;border:1px solid #e6bc6880;pointer-events:none}
+/* CE-R105 — Card identifiers mark the outer edge */
+.cylinder-card>span{border-bottom:1px solid currentColor;padding-bottom:7px}
+/* CE-R106 — Card category forms a bottom caption band */
+.cylinder-card>small{border-top:1px solid currentColor;padding-top:7px}
+/* CE-R107 — Selected carousel name registers when switched */
+.cylinder-controls h3{animation:ce-register .35s var(--ce-ease) both}
+/* CE-R108 — Carousel navigation buttons give precise travel feedback */
+.orbital-button{transition:background .2s,border-color .2s,rotate .3s var(--ce-ease)}
+/* CE-R109 — Carousel previous arrow tilts toward travel */
+.orbital-button:first-child:is(:hover,:focus-visible){rotate:-9deg}
+/* CE-R110 — Carousel next arrow tilts toward travel */
+.orbital-button:last-child:is(:hover,:focus-visible){rotate:9deg}
+
+/* search and filters — Butter · 00:24; Templates That Move · 01:17; Sidejob · 00:35 */
+/* CE-R111 — Directory heading gains a numbered publication note */
+.directory-head .eyebrow{border-left:2px solid var(--accent);padding-left:9px}
+/* CE-R112 — Directory filters use a native compact segmented structure */
+.directory-controls{border-radius:4px;gap:12px}
+/* CE-R113 — Directory search stretches to the full available rail */
+.directory-search{max-width:none}
+/* CE-R114 — Search field has a distinct leading icon compartment */
+.search-box>span{border-right:1px solid var(--line);padding-right:12px}
+/* CE-R115 — Search focus highlights the compartment */
+.search-box:focus-within>span{color:var(--text)}
+/* CE-R116 — Search field focus has a precise flat border */
+.search-box:focus-within{border-color:var(--accent);outline-offset:1px}
+/* CE-R117 — Filter buttons carry a subtle moving inner rule */
+.filter-group button{position:relative;overflow:hidden}
+/* CE-R118 — Filter selection retains an inset contrasting underline */
+.filter-group button[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--ochre)}
+/* CE-R119 — Filter hover marks the button with a blue inner line */
+.filter-group button:not([aria-pressed=true]):hover{box-shadow:inset 0 -2px 0 var(--accent)}
+/* CE-R120 — Directory count sits on a distinct ruled baseline */
+.directory-result{border-bottom:1px solid var(--line);margin-bottom:10px}
+
+/* stable tool rows — Sidejob · 00:35–00:42; Revelatio · 00:52; Horned Hare · 00:40 */
+/* CE-R121 — Directory adopts a split list and preview arrangement */
+.directory-spread{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:16px;align-items:start}
+/* CE-R122 — Tool list is one continuous ruled index on wide pages */
+.directory-spread .directory-cards{grid-template-columns:minmax(0,1fr);gap:5px}
+/* CE-R123 — Tool rows compress the icon and description into one visual unit */
+.directory-spread .tool-card{border-radius:4px;min-height:136px;padding:16px}
+/* CE-R124 — Selected row gains a fixed accent edge */
+.tool-card[data-selected=true]{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+/* CE-R125 — Selected row icon adopts its semantic color */
+.tool-card[data-selected=true] .tool-symbol{background:var(--tone);color:var(--surface)}
+/* CE-R126 — Selected row title takes the same accent */
+.tool-card[data-selected=true] h3{color:var(--accent)}
+/* CE-R127 — Tool cards stay stable on hover rather than shifting the target */
+.directory-spread .tool-card:is(:hover,:focus-visible){translate:none;background:var(--soft)}
+/* CE-R128 — Tool card pressed state is visible without needing hover */
+.tool-card:active{box-shadow:inset 0 0 0 2px var(--tone-border)}
+/* CE-R129 — Tool card open action uses a flowing arrow */
+.tool-card:is(:hover,:focus-visible) .tool-card-end .arrow-ne{translate:3px -2px}
+/* CE-R130 — Category tags present a quiet outline instead of solid candy fill */
+.tool-card .category-tag{background:transparent;border-style:solid}
+
+/* anchored tool previews — Horned Hare · 00:40–00:52; Butter · 00:24–00:48; Sidejob · 00:35 */
+/* CE-R131 — Preview anchors beside the active tool throughout the list */
+.index-preview{position:sticky;top:90px;background:var(--surface);border:1px solid var(--line);border-radius:4px;min-width:0;padding:20px;display:grid;gap:14px}
+/* CE-R132 — Preview label spans a ruled top rail */
+.preview-top{display:flex;justify-content:space-between;gap:5px;border-bottom:1px solid var(--line);padding-bottom:12px;font:600 10px ui-monospace,monospace;color:var(--muted)}
+/* CE-R133 — Synthetic tag includes a status lozenge */
+.preview-live i{display:inline-block;width:7px;height:7px;rotate:45deg;background:var(--tone);margin-right:6px}
+/* CE-R134 — Selected preview enters via a compact vertical registration */
+.preview-body{animation:ce-preview .35s var(--ce-ease) both;min-width:0}
+/* CE-R135 — Preview title pairs the tool glyph and name */
+.preview-title{display:flex;align-items:center;gap:12px;min-height:56px}
+/* CE-R136 — Preview glyph is a distinct large specimen tile */
+.preview-title>span{width:45px;height:45px;flex:0 0 45px;display:grid;place-items:center;background:var(--tone-bg);color:var(--tone);border:1px solid var(--tone-border);font-size:28px;font-weight:700;border-radius:4px}
+/* CE-R137 — Preview title is tightly sized to a fixed reading slot */
+.preview-title h2{font-size:clamp(20px,2.5vw,30px);margin:0;line-height:1.12}
+/* CE-R138 — Preview workflow separates the input and output into a mini flow */
+.preview-flow{display:grid;grid-template-columns:1fr;gap:3px;background:var(--bg);border:1px solid var(--line);padding:10px 12px;margin:12px 0;font-size:12px}
+/* CE-R139 — Preview flow arrow takes the category accent */
+.preview-flow b{color:var(--tone);line-height:1}
+/* CE-R140 — Preview action stretches across the entire panel */
+.preview-open{justify-content:space-between;width:100%}
+
+/* preview specimen and field engineering — Autopilot · 01:00; Table Tales · 00:45–01:30; CRZ Studio · 00:20 */
+/* CE-R141 — Preview artwork is a bounded navy inspection plate */
+.preview-art{background:var(--ink);color:var(--cream);border-radius:4px;padding:12px;min-height:170px;overflow:hidden}
+/* CE-R142 — Artwork top labels align along a technical header */
+.preview-art-top{display:flex;justify-content:space-between;font:600 9px ui-monospace,monospace;letter-spacing:.055em;color:#c2d1d2}
+/* CE-R143 — Preview table uses a stable layout and exact field spacing */
+.preview-art table{width:100%;table-layout:fixed;margin-top:10px;border-collapse:collapse}
+/* CE-R144 — Artwork header labels are cream-muted on the dark plate */
+.preview-art th{color:#dae0df;background:#203b4e;border-color:#496274;font:600 10px ui-monospace,monospace;text-align:left;padding:8px 5px}
+/* CE-R145 — Artwork data cells use smaller monospace numerals */
+.preview-art td{color:var(--cream);border-color:#496274;padding:9px 5px;font:500 11px/1.3 ui-monospace,monospace;overflow-wrap:anywhere}
+/* CE-R146 — Artwork alternates physical row colors */
+.preview-art tbody tr:nth-child(even){background:#203b4e}
+/* CE-R147 — Marked specimen field uses a gold inset border */
+.preview-art tr[data-marked=true]{background:#294c63;box-shadow:inset 2px 0 var(--ochre)}
+/* CE-R148 — Marked preview value highlights the final output field */
+.preview-art tr[data-marked=true] td:last-child{color:var(--ochre)}
+/* CE-R149 — Artwork caption has a separate tiny registration mark */
+.preview-art-bottom{display:flex;align-items:center;gap:6px;color:#d6dfe0;font:500 9px ui-monospace,monospace;margin-top:12px}
+/* CE-R150 — Artwork registration mark provides a labeled color cue */
+.preview-art-bottom i{width:9px;height:2px;background:var(--ochre);flex:0 0 9px}
+
+/* form controls — Butter · 00:24–00:36; Umoh Samuel · 00:57; Free Agency · 01:30 */
+/* CE-R151 — Workbench header is a precise flat segmented navigation */
+.tool-progress{gap:1px;border:1px solid var(--line);padding:0;background:var(--line);border-radius:4px;overflow:hidden}
+/* CE-R152 — Tool progress step uses a compact flat surface */
+.tool-progress>span{border-radius:0;min-height:44px}
+/* CE-R153 — Active tool step gets a horizontal reading mark */
+.tool-progress [data-current=true]{box-shadow:inset 0 -3px 0 var(--accent)}
+/* CE-R154 — Example card uses a solid left edge like a selected panel */
+.sample-callout,.studio-starter{border-left:3px solid var(--accent);border-radius:4px}
+/* CE-R155 — Field labels retain a visible receiving highlight */
+.form-grid label{transition:color .2s}
+/* CE-R156 — Focused input highlights its attached label */
+.form-grid label:focus-within{color:var(--accent)}
+/* CE-R157 — File selector button has its own crisp internal border */
+input[type=file]::file-selector-button{border:1px solid var(--tone-border,var(--line));transition:background .2s,color .2s}
+/* CE-R158 — Checkbox state has a marked but unintrusive field background */
+.check:has(input:checked){background:var(--soft);border-radius:3px}
+/* CE-R159 — Tool workbench heading number has a squared field badge */
+.tool-step-heading>span{border-radius:2px}
+/* CE-R160 — Tool workbench target number registers a small directional rule */
+.tool-step-heading{border-top:1px solid var(--line);padding-top:18px}
+
+/* data presentation — Revelatio · 01:12; Umoh Samuel · 00:57; Free Agency · 01:30 */
+/* CE-R161 — Results status heading is bounded by a contrast rule */
+.tool-workbench h2[role=status]{border-left:3px solid var(--accent);padding:9px 12px;background:var(--soft);border-radius:3px}
+/* CE-R162 — Result tables preserve a transparent ruled structure */
+.tool-workbench .table-wrap,.workspace .table-wrap{border:1px solid var(--line)}
+/* CE-R163 — Results table header uses a distinct pinned surface */
+.tool-workbench thead th,.workspace thead th{background:var(--bg);border-bottom:2px solid var(--line)}
+/* CE-R164 — Results header typography keeps source field names legible */
+.tool-workbench th,.workspace th{font-weight:700;letter-spacing:.005em}
+/* CE-R165 — Data rows preserve tabular positions */
+.tool-workbench td,.workspace td{font-variant-numeric:tabular-nums}
+/* CE-R166 — Hovered result rows have a visible leading line */
+.tool-workbench tbody tr:hover,.workspace tbody tr:hover{box-shadow:inset 3px 0 var(--accent)}
+/* CE-R167 — Result metric numbers receive distinct editorial weight */
+.metric strong{font-weight:650;font-variant-numeric:tabular-nums}
+/* CE-R168 — Result metric captions use lower emphasis and exact alignment */
+.metric{letter-spacing:.01em;font-size:12px}
+/* CE-R169 — Result metric hover changes only the top accent line */
+.metric:hover{border-top-color:var(--text)}
+/* CE-R170 — Metrics are bordered on a shared baseline */
+.metrics{align-items:stretch}
+
+/* Studio layout and state — Horned Hare · 00:40; Butter · 00:36; Sidejob · 01:30 */
+/* CE-R171 — Studio section has a compact anchor offset */
+.studio-section{scroll-margin-top:100px}
+/* CE-R172 — Studio section anchor selection traces the active section */
+.studio-section:target{border-color:var(--accent)}
+/* CE-R173 — Studio section label aligns with the top panel border */
+.workspace .studio-section h2{margin-top:0;letter-spacing:-.04em}
+/* CE-R174 — Studio step list is a ruled vertical index */
+.workspace .step{border-bottom:1px solid var(--line);border-radius:0}
+/* CE-R175 — Studio selected step has a filled number and text band */
+.workspace .step.active{font-weight:700;box-shadow:inset 2px 0 var(--accent)}
+/* CE-R176 — Studio step hover changes its inner surface rather than position */
+.workspace a.step:hover{background:var(--soft);text-decoration:none}
+/* CE-R177 — Studio unavailable steps stay distinguishable by a dashed marker */
+.workspace .step-pending{border-left-style:dashed}
+/* CE-R178 — Studio file metadata aligns data in a two-part label */
+.workspace .notice .inline{font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line);padding-bottom:7px}
+/* CE-R179 — Studio review amount columns align along decimals */
+.workspace #review td:nth-child(2),.workspace #review td:nth-child(3){text-align:right;white-space:nowrap}
+/* CE-R180 — Studio approval heading is separated by a ruled release threshold */
+.workspace #approval{border-top:2px solid var(--line);padding-top:18px;margin-top:24px}
+
+/* information index — Sidejob · 01:30; CRZ Studio · 00:12; Umoh Samuel · 00:57 */
+/* CE-R181 — Information section index is a ruled question list */
+.info-index{display:grid;gap:0;border:1px solid var(--line);background:var(--surface);border-radius:4px;margin-bottom:22px}
+/* CE-R182 — Information index has a compact title rail */
+.info-index>strong{padding:10px 14px;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
+/* CE-R183 — Information anchor uses a three-part row */
+.info-index a{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;min-height:44px;gap:10px;border-top:1px solid var(--line);padding:8px 14px;text-decoration:none}
+/* CE-R184 — Information index counters hold alignment */
+.info-index a span{font:600 11px ui-monospace,monospace;color:var(--muted)}
+/* CE-R185 — Information index arrow is an animated direction cue */
+.info-index a b{font-size:15px;color:var(--accent);transition:translate .25s var(--ce-ease)}
+/* CE-R186 — Information index row hover reveals a subtle selection surface */
+.info-index a:is(:hover,:focus-visible){background:var(--soft)}
+/* CE-R187 — Information index arrow moves diagonally on focus */
+.info-index a:is(:hover,:focus-visible) b{translate:2px 2px}
+/* CE-R188 — Information target section receives a precise selection keyline */
+.info-section:target{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+/* CE-R189 — Information numbered marker matches the section counter */
+.info-section:target .info-number{background:var(--accent);color:var(--primary-ink)}
+/* CE-R190 — Information title anchors with a consistent offset */
+.info-section{scroll-margin-top:100px}
+
+/* framing and progressive depth — Lusion · 00:45–01:05; Free Agency · 00:30; Lil Yachty · 00:05–00:15 */
+/* CE-R191 — Section headings receive a chapter-specific contrast rule */
+.chapter-heading{border-left:2px solid var(--line);padding-left:18px}
+/* CE-R192 — Chapter heading rule changes on hover without moving text */
+.chapter-heading:hover{border-left-color:var(--accent)}
+/* CE-R193 — Pillar chapter starts with a short visible index rail */
+.pillar-chapter .chapter-label::before{content:'';position:absolute;top:-1px;left:0;width:54px;height:2px;background:var(--accent)}
+/* CE-R194 — Method chapter uses an independent ochre rule */
+.workflow-chapter .chapter-label::before{content:'';position:absolute;top:-1px;left:0;width:54px;height:2px;background:#b88a3c}
+/* CE-R195 — Instruments chapter starts with a double rule */
+.distribution-chapter .chapter-label::before{content:'';position:absolute;top:-3px;left:0;width:54px;height:3px;border-block:1px solid var(--accent)}
+/* CE-R196 — Release section uses a dark typographic end field */
+.safety-chapter{background:var(--ink);color:var(--cream);border-color:var(--ink-line)}
+/* CE-R197 — Release accent uses ochre instead of blue on navy */
+.safety-chapter h2 em{color:var(--ochre)}
+/* CE-R198 — Release body type remains cream-muted */
+.safety-chapter p,.safety-chapter .chapter-label{color:#d6dfe0}
+/* CE-R199 — Release links retain a cream contrast underline */
+.safety-chapter .text-link{color:var(--cream)}
+/* CE-R200 — Release primary action has the same gold control language as the hero */
+.safety-chapter .button{background:var(--ochre);color:#182c38;border-color:var(--ochre)}
+
+/* Scene choreography: independent motions on the decorative surfaces only. */
+@keyframes ce-line-in{from{clip-path:inset(0 0 90% 0);translate:0 12px;opacity:.7}to{clip-path:inset(0);translate:0 0;opacity:1}}
+@keyframes ce-tracking{from{letter-spacing:.15em;opacity:.85}to{letter-spacing:.07em;opacity:1}}
+@keyframes ce-rise{from{translate:0 8px;opacity:.65}to{translate:0 0;opacity:1}}
+@keyframes ce-instrument-in{from{transform:perspective(900px) rotateY(-12deg) translateX(12px);opacity:.8}to{transform:none;opacity:1}}
+@keyframes ce-marker{from{rotate:0deg;scale:.65}to{rotate:45deg;scale:1}}
+@keyframes ce-register{from{translate:0 5px;opacity:.7}to{translate:0 0;opacity:1}}
+@keyframes ce-preview{from{translate:0 7px;opacity:.8}to{translate:0 0;opacity:1}}
+@keyframes ce-rule-draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes ce-reticle-enter{from{scale:.94;opacity:.4}to{scale:1;opacity:1}}
+@keyframes ce-scene-fold{from{transform:perspective(900px) rotateX(8deg);opacity:.9}to{transform:none;opacity:1}}
+@keyframes ce-instrument-sweep{from{transform:rotate(-25deg) scale(.85)}to{transform:rotate(12deg) scale(1.05)}}
+@supports(animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){
+  .pillar-chapter .chapter-label::before,.workflow-chapter .chapter-label::before,.distribution-chapter .chapter-label::before{animation:ce-rule-draw linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+  .tunnel-reticle{animation:ce-reticle-enter linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+  .specimen-stage{animation:ce-scene-fold linear both;animation-timeline:view();animation-range:entry 5% cover 35%}
+  .cylinder-axis{animation:ce-instrument-sweep linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+ }
+}
+/* Same-origin full-document transitions: do not use SPA navigation or carry analytics scripts across routes. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:ce-document-out .18s ease-in both}
+::view-transition-new(root){animation:ce-document-in .26s var(--ce-ease) both}
+@keyframes ce-document-out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes ce-document-in{from{opacity:.5;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Correct contextual contrast, narrow-layout reflow and input stability. */
+.preview-art tbody tr:hover{background:#284c67}
+.preview-art th,.preview-art td{border-bottom:1px solid #496274}
+.preview-body>p{font-size:13px;color:var(--muted);margin:10px 0 0;min-height:44px}
+.index-preview>small{font-size:11px;color:var(--muted);text-align:center}
+.preview-art td:first-child{font-variant-numeric:tabular-nums}
+.preview-body[data-kind=barcode] .preview-art td:nth-child(2){font-size:10px;word-break:break-all}
+.preview-body[data-kind=price] .preview-art td:nth-child(n+2),.preview-body[data-kind=price] .preview-art th:nth-child(n+2){text-align:right}
+.preview-body[data-kind=duplicate] .preview-art tr:nth-child(-n+2) td:nth-child(2){color:var(--ochre);font-weight:700}
+.preview-body[data-kind=missing] .preview-art tr[data-marked=true] td:last-child{border:1px dashed var(--ochre)}
+.preview-body[data-kind=clean] .preview-art td:nth-child(2){white-space:pre-wrap}
+.preview-body[data-kind=convert] .preview-art td:first-child{background:#365367}
+.preview-body[data-kind=variant] .preview-art td:nth-child(2){text-align:center}
+.preview-body[data-kind=diff] .preview-art tr:not([data-marked=true]) td:last-child{color:#b6d0e5}
+.preview-body[data-kind=schema] .preview-art th:first-child{border-left:2px solid var(--ochre)}
+.safety-chapter .button:hover{background:#f5d38d;color:#182c38;border-color:#f5d38d}
+.safety-chapter :focus-visible{outline-color:var(--ochre)}
+.safety-chapter .chapter-label{border-color:var(--ink-line)}
+.specimen-registration{color:#435a63}
+.cylinder-card.selected>small{border-color:#e6bc6866}
+.tool-card:focus-visible{outline-offset:2px}
+@media (max-width:950px){.hero-instrument{padding-left:0;border-left:0}.directory-spread{gap:12px;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}.index-preview{padding:12px}.chapter-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.chapter-nav-label{grid-column:1/-1;border-bottom:1px solid var(--line)}.chapter-nav a:first-of-type{border-left:0}}
+@media(max-width:760px){.directory-spread{grid-template-columns:1fr}.index-preview{position:static}.chapter-nav a{grid-template-columns:auto 1fr;gap:5px;padding:8px;min-height:48px}.chapter-nav a i{display:none}.chapter-nav a strong{font-size:12px}.chapter-nav a>span{font-size:10px}.chapter-heading{padding-left:12px}.hero-title-layout h1 .hero-line{display:inline}.hero-title-layout h1 em.hero-line{display:inline}.info-index{margin-bottom:16px}.preview-title{min-height:0}.preview-body>p{min-height:0}.directory-spread .tool-card{min-height:125px}}
+@media(max-width:480px){.chapter-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.chapter-nav a:nth-of-type(3){border-left:0}.chapter-nav a:nth-of-type(n+3){border-top:1px solid var(--line)}.instrument-label span:first-child::before{width:5px;height:5px;margin-right:4px}.hero-stage .chapter-label{letter-spacing:.025em}.hero-stage .chapter-label>span{max-width:75%}.preview-title>span{width:36px;height:36px;flex-basis:36px;font-size:22px}.specimen-registration{font-size:8px}.cylinder-guide{font-size:8px}.top nav .button{min-width:0}.studio-section,.info-section{scroll-margin-top:20px}}
+@media(prefers-color-scheme:dark){.specimen-registration{color:#d6dfe0}.cylinder-guide{color:#d6dfe0}.quick-card:is(:hover,:focus-visible) .quick-symbol,.tool-card[data-selected=true] .tool-symbol{color:#152b3a}.safety-chapter .button:not(.secondary){background:var(--ochre);color:#182c38}.safety-chapter .button:not(.secondary):hover{background:#f5d38d;color:#182c38}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}::view-transition-old(root),::view-transition-new(root){animation:none!important}.hero-line,.hero-instrument,.chapter-label,.preview-body,.workflow-detail{animation:none!important}.button:active,button:not(:disabled):active,.brand-name,.chapter-nav a i,.info-index a b{translate:none!important}.orbital-button{rotate:none!important}.pillar-illustration::before{transition:none!important}}
+
+/* Additional original scroll path, material transformations and route reveal. */
+.chapter-trace{height:88px;margin-top:12px;position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;isolation:isolate;overflow:hidden}
+.chapter-trace svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+.chapter-trace path{fill:none;stroke-width:1.4;vector-effect:non-scaling-stroke}
+.trace-track{stroke:var(--line)}
+.trace-draw{stroke:var(--accent);stroke-width:3!important}
+.chapter-trace span{justify-self:center;background:var(--bg);color:var(--muted);font:650 10px ui-monospace,monospace;letter-spacing:.05em;padding:3px 8px}
+.chapter-trace+.pillar-chapter{margin-top:18px}
+@keyframes ce-path-trace{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+@supports(animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){.trace-draw{animation:ce-path-trace linear both;animation-timeline:view();animation-range:entry 0% cover 55%}}
+}
+.pillar-illustration{transform:perspective(800px) rotateX(calc(var(--face-y,0)*-3deg)) rotateY(calc(var(--face-x,0)*4deg));transition:transform .35s var(--ce-ease)}
+.pillar-card:hover .pillar-illustration i{translate:calc(var(--face-x,0)*var(--j)*2px) calc(var(--face-y,0)*var(--j)*1.5px);transition:transform .65s var(--ce-ease),translate .3s var(--ce-ease)}
+.index-preview{min-height:490px}
+.preview-body .preview-art{min-height:188px}
+.preview-title{min-height:62px}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-new(root){animation:ce-document-mask .35s var(--ce-ease) both}
+ @keyframes ce-document-mask{from{clip-path:inset(0 0 93% 0);opacity:.85}to{clip-path:inset(0);opacity:1}}
+}
+@media(max-width:760px){.chapter-trace{height:48px}.chapter-trace span{font-size:8px;padding-inline:3px}.index-preview{min-height:0}.preview-title{min-height:0}}
+@media(prefers-reduced-motion:reduce){.pillar-illustration{transform:none}.pillar-card:hover .pillar-illustration i{translate:none!important}.trace-draw{animation:none!important}}
+
+/* Vector chevrons remain legible on system fonts lacking the southeast arrow glyph. */
+.chapter-nav a i,.info-index a b{display:inline-block;position:relative;width:12px;height:12px;font-size:0!important;color:var(--accent)}
+.chapter-nav a i::before,.info-index a b::before{content:'';position:absolute;right:1px;bottom:1px;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor}
+.chapter-nav a i::after,.info-index a b::after{content:'';position:absolute;left:0;right:0;top:5px;height:1.5px;background:currentColor;transform:rotate(45deg)}
+.directory-head{padding-block:clamp(22px,3vw,38px) 18px;margin-bottom:16px}
+.directory-head h1{font-size:clamp(35px,4.2vw,60px)}
+.directory-head .trust-row{margin-top:12px}
+.directory-result{min-height:42px}
+.directory-controls{padding:14px 18px}
+@media(max-width:760px){.chapter-nav a i{display:none}.directory-controls{padding:13px}.directory-head{padding-block:22px 16px}}

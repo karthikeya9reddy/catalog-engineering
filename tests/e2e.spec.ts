@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
 test('Studio synthetic demo, guarded staging, stale review and no external requests',async({page})=>{
  const unexpected:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))unexpected.push(r.url())});
  await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await page.getByLabel('I reviewed this exact run').check();const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download generic staging CSV'}).click()]);expect(file.suggestedFilename()).toBe('STAGING-NOT-FOR-SHOPIFY.csv');await page.getByLabel('Max increase').fill('1499');await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Release blocked or no changes')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await page.getByLabel('Project name').fill('Synthetic test project');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Synthetic test project'})).toBeVisible();await page.getByRole('button',{name:'Synthetic test project'}).click();await expect(page.getByText('Settings restored.')).toBeVisible();await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear all local data'}).click();await expect(page.getByRole('button',{name:'Synthetic test project'})).toHaveCount(0);expect(unexpected).toEqual([]);
@@ -105,5 +106,32 @@ test('craft polish: all sixteen routes, responsive layouts, semantic contrast an
  expect(await page.locator('.hero-stage').evaluate(e=>getComputedStyle(e).backgroundImage)).toBe('none');
  expect(await page.locator('.instrument-orbit').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
  expect(await page.locator('.top').evaluate(e=>getComputedStyle(e,'::after').display)).toBe('none');
+ expect(errors).toEqual([]);expect(external).toEqual([]);
+});
+
+test('recording-derived interactions: stable preview, chapter index, control states and document isolation',async({page})=>{
+ const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
+ await page.setViewportSize({width:1440,height:900});await page.goto('/tools/');
+ const referenceRules=[...readFileSync('src/app/reference.css','utf8').matchAll(/\/\* CE-R\d{3} — [^\n]+ \*\/\n([^\n]+)\n/g)].map(m=>m[1]);
+ expect(referenceRules).toHaveLength(200);
+ expect(await page.evaluate(rules=>rules.filter(rule=>{const sheet=new CSSStyleSheet();sheet.replaceSync(rule);return sheet.cssRules.length===1&&sheet.cssRules[0] instanceof CSSStyleRule&&sheet.cssRules[0].style.length>0}).length,referenceRules)).toBe(200);
+ const preview=page.locator('.index-preview');await expect(preview.getByRole('heading',{name:'CSV Inspector'})).toBeVisible();
+ const cards=page.locator('.tool-card');expect(await cards.count()).toBe(10);
+ await cards.nth(2).scrollIntoViewIfNeeded();await page.waitForTimeout(650);const original=await cards.nth(2).evaluate(el=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y+scrollY,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}));
+ await cards.nth(2).hover();await expect(preview.getByRole('heading',{name:'Duplicate SKU Finder'})).toBeVisible();await expect(cards.nth(2)).toHaveAttribute('data-selected','true');
+ expect(await cards.nth(2).evaluate(el=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y+scrollY,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}))).toEqual(original);
+ await cards.nth(3).focus();await expect(preview.getByRole('heading',{name:'Barcode Validator'})).toBeVisible();await expect(preview.locator('[data-kind=barcode]')).toBeVisible();
+ await page.getByRole('button',{name:'Compare',exact:true}).click();await expect(page.getByRole('status')).toHaveText('2 of 10 tools');await expect(preview.getByRole('heading',{name:'Catalog Comparison'})).toBeVisible();
+ await page.getByRole('searchbox').fill('price');await expect(preview.getByRole('heading',{name:'Supplier Price Comparator'})).toBeVisible();
+ await expect(preview.locator('[data-kind=price]')).toBeVisible();
+ await page.evaluate(()=>document.documentElement.dataset.documentMarker='before');await preview.getByRole('link',{name:/Open selected tool/}).click();await expect(page.getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();expect(await page.locator('html').getAttribute('data-document-marker')).toBeNull();
+ await page.goto('/');const chapters=page.getByRole('navigation',{name:'Homepage sections'});await expect(chapters.getByRole('link')).toHaveCount(4);
+ await chapters.getByRole('link',{name:/Method/}).click();await expect(chapters.getByRole('link',{name:/Method/})).toHaveAttribute('aria-current','location');
+ await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.locator('.workflow-progress i[data-complete=true]')).toHaveCount(3);
+ await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-registration')).toContainText('02 / OFFER');
+ await page.goto('/help/');const info=page.getByRole('navigation',{name:'On this page'});await info.getByRole('link').first().click();await expect(page.locator('.info-section:target')).toBeVisible();
+ await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});await page.setViewportSize({width:360,height:800});await page.goto('/tools/');
+ await expect(page.locator('.index-preview')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ expect(await page.locator('.preview-body').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
