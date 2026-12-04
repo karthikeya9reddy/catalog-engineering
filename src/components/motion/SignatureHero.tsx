@@ -5,16 +5,16 @@ import {createLiquid,liquidPath,settledLiquid,stepLiquid} from './liquid-geometr
 
 function Title({decorative=false}:{decorative?:boolean}){
  const words=['Catalog','Engineering'].map((word,line)=><span key={word} className="signature-word" data-word={word}>{[...word].map((letter,i)=>{
-  // A center-out arrival, alternating vertical approaches. Both visual layers
-  // use the same immutable parameters so the liquid edge never splits a glyph.
+  // Two coherent word waves converge from opposite vertical directions. The
+  // small center-out stagger is identical in both liquid typography layers.
   const distance=i-(word.length-1)/2;
-  const direction=(i+line)%2===0?1:-1;
-  const delay=160+line*350+Math.round(Math.abs(distance)*125);
+  const direction=line===0?-1:1;
+  const delay=80+line*180+Math.round(Math.abs(distance)*112);
   return <b key={i} className="signature-letter" style={{
    '--letter-delay':delay+'ms',
-   '--letter-lift':direction*(.82+Math.abs(distance)*.055)+'em',
-   '--letter-turn':direction*(12+Math.abs(distance)*1.6)+'deg',
-   '--letter-drift':distance*.065+'em',
+   '--letter-lift':direction*(.48+Math.abs(distance)*.028)+'em',
+   '--letter-turn':distance*1.45+'deg',
+   '--letter-drift':distance*.055+'em',
   } as React.CSSProperties}>{letter}</b>
  })}</span>);
  return decorative?<div className="signature-type" aria-hidden="true">{words}</div>:<h1 id="home-title" className="signature-type" aria-label="Catalog Engineering">{words}</h1>;

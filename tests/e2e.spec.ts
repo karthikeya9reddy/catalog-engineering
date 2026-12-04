@@ -622,10 +622,11 @@ test('signature title settles with damped rebounds and perfectly aligned liquid 
 test('the homepage settles together for at least five seconds without delaying interaction',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const motion=await page.evaluate(()=>{
-  const selectors=['.signature-primary .signature-art','.navigation-dock','.field-glow','.field-fold','.quick-train-title'];
+  const selectors=['.signature-primary .signature-art','.signature-primary .signature-type','.navigation-dock','.field-glow','.field-fold','.quick-train-title','.quick-photo','.pillar-illustration'];
   return selectors.map(selector=>{const e=document.querySelector(selector)!,a=e.getAnimations().find(a=>(a as CSSAnimation).animationName.startsWith('opening-'))!;return {selector,duration:a.effect!.getTiming().duration,running:a.playState==='running'}});
  });
  expect(motion.every(a=>Number(a.duration)>=5000&&a.running)).toBe(true);
+ expect(new Set(motion.map(a=>a.duration)).size).toBe(1);
  const hero=page.locator('.signature-hero');
  await expect(hero).toHaveAttribute('data-mode','pointer');
  await page.mouse.move(600,300);await page.mouse.move(800,350,{steps:5});
@@ -637,6 +638,31 @@ test('the homepage settles together for at least five seconds without delaying i
  expect(await page.evaluate(()=>document.getAnimations().filter(a=>(a as CSSAnimation).animationName?.startsWith('opening-')||(a as CSSAnimation).animationName==='letter-settle').length)).toBe(0);
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'All tools',exact:true}).click();
  await expect(page).toHaveURL(/\/tools\/$/);
+});
+test('the cinematic signature is one coherent wave with a restrained light sweep and a static endpoint',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const state=await page.locator('.signature-hero').evaluate(hero=>{
+  const letters=[...hero.querySelectorAll<HTMLElement>('.signature-primary .signature-letter')];
+  const lifts=letters.map(e=>parseFloat(e.style.getPropertyValue('--letter-lift')));
+  const tilts=letters.map(e=>Math.abs(parseFloat(e.style.getPropertyValue('--letter-turn'))));
+  const type=[...hero.querySelectorAll('.signature-type')];
+  const tracks=hero.getAnimations({subtree:true}).filter(a=>(a as CSSAnimation).animationName?.startsWith('opening-')||(a as CSSAnimation).animationName==='letter-settle');
+  const names=tracks.map(a=>(a as CSSAnimation).animationName);
+  const duration=Math.max(...tracks.map(a=>{const t=a.effect!.getTiming();return Number(t.duration)+Number(t.delay)}));
+  for(const a of tracks){a.pause();a.currentTime=2000}
+  const readability=letters.every(e=>Number(getComputedStyle(e).opacity)>=.95);
+  const scaleAligned=getComputedStyle(type[0]).scale===getComputedStyle(type[1]).scale;
+  for(const a of tracks)a.finish();
+  const art=hero.querySelector('.signature-primary .signature-art')!;
+  return {lifts,tilts,names,duration,readability,scaleAligned,settled:letters.every(e=>getComputedStyle(e).transform==='none'&&getComputedStyle(e).opacity==='1'),reflection:getComputedStyle(art,'::after').opacity};
+ });
+ expect(state.lifts.slice(0,7).every(y=>y<0)).toBe(true);
+ expect(state.lifts.slice(7).every(y=>y>0)).toBe(true);
+ expect(Math.max(...state.tilts)).toBeLessThan(9);
+ expect(state.names).toContain('opening-reflection');
+ expect(state.duration).toBeGreaterThanOrEqual(6000);
+ expect(state.readability&&state.scaleAligned&&state.settled).toBe(true);
+ expect(state.reflection).toBe('0');
 });
 test('signature hero touch has a static fallback and does not trap scrolling',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
