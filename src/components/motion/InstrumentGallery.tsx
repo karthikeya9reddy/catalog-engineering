@@ -10,7 +10,6 @@ type Drag={id:number;x:number;left:number;moved:boolean};
  * The unenhanced rail remains natively scrollable, including with reduced motion. */
 export default function InstrumentGallery(){
  const rail=useRef<HTMLDivElement>(null);
- const section=useRef<HTMLElement>(null);
  const stage=useRef<HTMLDivElement>(null);
  const panel=useRef<HTMLDivElement>(null);
  const drag=useRef<Drag|null>(null);
@@ -18,17 +17,15 @@ export default function InstrumentGallery(){
  const seek=useRef<(left:number)=>void>(()=>{});
  const reveal=useRef<(link:HTMLElement)=>void>(()=>{});
  useEffect(()=>{
-  const el=rail.current,root=section.current,track=stage.current,surface=panel.current;if(!el||!root||!track||!surface)return;
+  const el=rail.current,track=stage.current,surface=panel.current;if(!el||!track||!surface)return;
   const mq=matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=(n:number,hi:number)=>Math.max(0,Math.min(hi,n));
   let frame=0,enabled=false,travel=0,top=0,applied=el.scrollLeft;
   const maximum=()=>Math.max(0,el.scrollWidth-el.clientWidth);
   const start=()=>window.scrollY+track.getBoundingClientRect().top-top;
-  const progress=()=>root.style.setProperty('--rail-progress',String(maximum()?clamp(el.scrollLeft/maximum(),1):1));
   const draw=()=>{
    frame=0;
    if(enabled){const x=clamp((window.scrollY-start())/travel,1)*maximum();el.scrollLeft=x;applied=el.scrollLeft}
-   progress();
   };
   const queue=()=>{if(!frame)frame=requestAnimationFrame(draw)};
   const move=(left:number)=>{
@@ -36,7 +33,7 @@ export default function InstrumentGallery(){
    if(enabled&&maximum()){
     window.scrollTo({top:start()+x/maximum()*travel,behavior:'instant'});
    }
-   el.scrollLeft=x;applied=el.scrollLeft;progress();
+   el.scrollLeft=x;applied=el.scrollLeft;
    if(enabled)queue();
   };
   seek.current=move;
@@ -72,7 +69,6 @@ export default function InstrumentGallery(){
     const y=window.scrollY-start();
     if(y>=-2&&y<=travel+2){move(el.scrollLeft);return;}
    }
-   progress();
   };
   const resize=new ResizeObserver(measure);resize.observe(surface);resize.observe(el);
   for(const nav of document.querySelectorAll<HTMLElement>('.top,.chapter-nav'))resize.observe(nav);
@@ -80,11 +76,11 @@ export default function InstrumentGallery(){
   el.addEventListener('scroll',railScroll,{passive:true});mq.addEventListener('change',measure);measure();
   return()=>{cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);el.removeEventListener('scroll',railScroll);mq.removeEventListener('change',measure);delete track.dataset.pinned;track.style.removeProperty('--pin-top');track.style.removeProperty('--pin-height')};
  },[]);
- return <section className="distribution-chapter instrument-gallery" id="instruments" aria-labelledby="distribution-title" ref={section}>
+ return <section className="distribution-chapter instrument-gallery" id="instruments" aria-labelledby="distribution-title">
   <div className="chapter-label"><span>03 / INSTRUMENT INDEX</span><span>{publicToolCount} FREE UTILITIES</span></div>
   <div className="chapter-heading"><h2 id="distribution-title">A tool for<br/><em>every checkpoint.</em></h2><p>Explore the complete collection. Each instrument opens directly and runs locally in your browser.</p></div>
   <div className="instrument-track" ref={stage}><div className="instrument-panel" ref={panel}>
-  <div className="instrument-guide"><span>THE COLLECTION / 01 — {publicToolCount}</span><span id="instrument-instructions"><span className="instrument-hint-native">Swipe or drag to explore ↔</span><span className="instrument-hint-pinned">Scroll down to explore ↓</span></span></div>
+  <div className="instrument-guide"><span id="instrument-instructions"><span className="instrument-hint-native">Swipe or drag to explore ↔</span><span className="instrument-hint-pinned">Scroll down to explore ↓</span></span></div>
   <div className="instrument-rail" ref={rail} tabIndex={0} role="region" aria-label="Horizontal tool gallery" aria-describedby="instrument-instructions"
    onPointerDown={e=>{suppressClick.current=false;if(e.pointerType!=='mouse'||e.button!==0||!e.isPrimary)return;drag.current={id:e.pointerId,x:e.clientX,left:e.currentTarget.scrollLeft,moved:false}}}
    onPointerMove={e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;const distance=e.clientX-d.x;if(!d.moved&&Math.abs(distance)>7){d.moved=true;suppressClick.current=true;e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.dataset.dragging='true'}if(d.moved){e.preventDefault();seek.current(d.left-distance)}}}
@@ -110,7 +106,7 @@ export default function InstrumentGallery(){
     <div className="instrument-card-footer"><span>FREE / LOCAL</span><span className="instrument-open">Explore tool <span className="arrow-ne" aria-hidden="true">↗</span></span></div>
    </Link>})}
   </div>
-  <div className="instrument-gallery-footer"><span aria-hidden="true" className="instrument-progress"><i/></span><Link className="text-link" href="/tools/">View all {publicToolCount} tools →</Link></div>
+  <div className="instrument-gallery-footer"><Link className="text-link" href="/tools/">View all {publicToolCount} tools →</Link></div>
   </div></div>
  </section>
 }

@@ -5,28 +5,16 @@
 .demo-sequence[data-pinned=true]{height:var(--scene-height)}
 .demo-sequence[data-pinned=true] .demo-panel{position:sticky;top:var(--scene-top)}
 .demo-panel{min-width:0}
-.demo-caption{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;color:var(--muted);font:650 10px/1.4 ui-monospace,monospace;letter-spacing:.05em;border-top:1px solid var(--line);padding-top:11px;margin-top:-6px}
-.demo-caption span:first-child{color:var(--accent)}
 .specimen-stage{min-height:314px;isolation:isolate;background:#ede3ce;animation:none!important}
 .specimen-stage .specimen-scroll{position:relative;z-index:1;animation:none;transform:rotateX(10deg) rotateZ(-5deg)}
 .specimen[data-scene-mode=scroll] .specimen-scroll{transform:rotateX(10deg) rotateZ(calc(-7deg + 11deg * var(--scene-progress)))}
 .specimen[data-scene-mode=scroll] .specimen-rotor{transform:rotateY(calc(180deg * var(--scene-progress)));transition:none}
-.specimen-orbit{position:absolute;inset:23% 13%;border:1px solid #a58c5f75;border-radius:50%;transform:rotate(-12deg);pointer-events:none}
-.specimen-orbit::after{content:'';position:absolute;inset:12px;border:1px dashed #a58c5f6b;border-radius:50%}
-.specimen-orbit i{position:absolute;width:5px;height:5px;border:1px solid #9b783d;border-radius:50%;background:#ede3ce}
-.specimen-orbit i:nth-child(1){top:-3px;left:50%}.specimen-orbit i:nth-child(2){bottom:-3px;left:50%}.specimen-orbit i:nth-child(3){left:-3px;top:50%}.specimen-orbit i:nth-child(4){right:-3px;top:50%}
-.specimen-axis{position:absolute;top:19%;bottom:19%;left:50%;border-left:1px dashed #a58c5f75;pointer-events:none}
 .specimen-rotor::after{content:'';position:absolute;left:0;top:0;width:4px;height:100%;background:#9a8052;transform:translateX(-2px) rotateY(90deg);pointer-events:none}
-.specimen-trackline{position:absolute;bottom:17px;left:16px;right:16px;display:flex;align-items:center;gap:10px;font:650 9px ui-monospace,monospace;color:var(--muted)}
-.specimen-trackline>i{flex:1;height:3px;background:#ac986b55;position:relative}
-.specimen-trackline>i>b{position:absolute;inset:0;background:var(--accent);transform:scaleX(var(--scene-progress));transform-origin:left}
 .cost-comparison .comparison-instrument{animation:none}
-.compare-before{padding-left:clamp(0%,var(--split),50%)}
-.compare-after{padding-right:calc(100% - clamp(50%,var(--split),100%))}
-.compare-scan-ruler{position:absolute;inset:0 0 auto;height:8px;z-index:2;background:repeating-linear-gradient(90deg,#f8f1dc80 0 1px,transparent 1px 5%);pointer-events:none}
+.compare-before{left:var(--split);padding:0}
+.compare-after{right:calc(100% - var(--split));padding:0;clip-path:none}
 .cost-comparison[data-scene-mode=scroll] .compare-seam{background:#f6edd9;box-shadow:2px 0 0 #1036534d}
-.cost-comparison[data-scene-mode=scroll] .compare-seam span{border:1px solid #b39965;box-shadow:0 0 0 3px #10365330}
-@media(max-width:760px){.specimen-stage{min-height:270px}.demo-caption{font-size:9px;letter-spacing:0}.specimen-trackline{font-size:8px}}
+@media(max-width:760px){.specimen-stage{min-height:270px}}
 @media(prefers-reduced-motion:reduce){
  .demo-sequence[data-pinned=true]{height:auto}
  .demo-sequence[data-pinned=true] .demo-panel{position:static}
@@ -34,3 +22,15 @@
  .specimen[data-scene-mode=scroll] .specimen-rotor{transform:none}
  .specimen-rotor::after{display:none}
 }
+
+/* Direct visual controls: no separate progress or control chrome. */
+.specimen-stage[role=button]{cursor:pointer}
+.specimen-stage[role=button]:focus-visible,.comparison-window[role=slider]:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0!important}
+.comparison-window{min-height:clamp(225px,25vw,340px);border:0}
+.compare-seam{width:1px;box-shadow:none!important}
+.compare-face{gap:12px;overflow:hidden;container-type:inline-size}
+.compare-face strong{font-size:clamp(26px,19cqw,80px)}
+.compare-face span,.compare-face small{font-size:clamp(8px,3.4cqw,10px);white-space:nowrap}
+@container(max-width:117px){.compare-face strong,.compare-face span,.compare-face small{visibility:hidden}}
+@media(max-width:760px){.comparison-window{min-height:210px}.compare-face{gap:6px}}

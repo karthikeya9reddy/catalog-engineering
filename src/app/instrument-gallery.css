@@ -1,6 +1,6 @@
 /* Horizontally scrollable editorial collection. Every entire card is a link. */
-.instrument-gallery{min-width:0;--rail-progress:0}
-.instrument-guide{display:flex;align-items:center;justify-content:space-between;gap:12px;border-block:1px solid var(--line);padding:12px 0;color:var(--muted);font:650 11px/1.4 ui-monospace,monospace;letter-spacing:.04em}
+.instrument-gallery{min-width:0}
+.instrument-guide{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:0 0 4px;color:var(--muted);font:650 11px/1.4 ui-monospace,monospace;letter-spacing:.04em}
 .instrument-guide>span:last-child{color:var(--accent);text-align:right;font-family:system-ui,sans-serif;font-weight:600;letter-spacing:0}
 .instrument-guide>span:last-child span{font-size:17px;margin-left:7px;color:var(--accent)}
 .instrument-rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(260px,26vw,340px);gap:16px;overflow-x:auto;overflow-y:hidden;min-width:0;padding:16px 5px 21px;scroll-padding-inline:5px;scrollbar-width:thin;scrollbar-color:#9a855e #e6dece;cursor:grab;isolation:isolate}
@@ -26,9 +26,7 @@
 .instrument-card-copy h3{font-family:var(--editorial);font-weight:400;font-size:clamp(25px,2.2vw,34px);letter-spacing:-.025em;line-height:1.1;margin:0 0 9px;overflow-wrap:anywhere}
 .instrument-card-copy p{font-size:13px;line-height:1.55;margin:0;color:var(--card-fg)}
 .instrument-open{display:flex;align-items:center;gap:8px;font-family:system-ui,sans-serif;letter-spacing:0;font-weight:650;font-size:12px}
-.instrument-gallery-footer{display:flex;align-items:center;gap:24px;justify-content:space-between;margin-top:12px}
-.instrument-progress{height:2px;background:var(--line);flex:1;position:relative;overflow:hidden}
-.instrument-progress i{position:absolute;left:0;top:0;width:100%;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(var(--rail-progress));transition:transform .18s ease-out}
+.instrument-gallery-footer{display:flex;align-items:center;gap:24px;justify-content:flex-end;margin-top:12px}
 .instrument-gallery-footer .text-link{white-space:nowrap}
 @media(max-width:650px){
  .instrument-guide{font-size:9px}
@@ -38,7 +36,7 @@
  .instrument-rail[data-dragging=true]{scroll-snap-type:none}
  .instrument-gallery-footer{gap:12px}
 }
-@media(prefers-reduced-motion:reduce){.instrument-card{transition:none;translate:none!important}.instrument-card .tool-cover svg{transform:none!important;transition:none}.instrument-card .cover-accent-line{animation:none!important}.instrument-progress i{transition:none}}
+@media(prefers-reduced-motion:reduce){.instrument-card{transition:none;translate:none!important}.instrument-card .tool-cover svg{transform:none!important;transition:none}.instrument-card .cover-accent-line{animation:none!important}}
 @supports(animation-timeline:view(inline)){
  @media(prefers-reduced-motion:no-preference){
   .instrument-card:not(:hover):not(:focus-visible) .tool-cover svg{animation:instrument-ink linear both;animation-timeline:view(inline);animation-range:entry 0% entry 100%}
@@ -62,3 +60,6 @@
  .instrument-track[data-pinned=true] .instrument-hint-native{display:inline}
  .instrument-track[data-pinned=true] .instrument-hint-pinned{display:none}
 }
+
+.instrument-track[data-pinned=true] .instrument-rail{scrollbar-width:none}
+.instrument-track[data-pinned=true] .instrument-rail::-webkit-scrollbar{display:none}

@@ -128,7 +128,7 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  await page.evaluate(()=>document.documentElement.dataset.documentMarker='before');await preview.getByRole('link',{name:/Open selected tool/}).click();await expect(page.getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();expect(await page.locator('html').getAttribute('data-document-marker')).toBeNull();
  await page.goto('/');const chapters=page.getByRole('navigation',{name:'Homepage sections'});await expect(chapters.getByRole('link')).toHaveCount(4);
  await chapters.getByRole('link',{name:/Method/}).click();await expect(chapters.getByRole('link',{name:/Method/})).toHaveAttribute('aria-current','location');
- await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.locator('.workflow-progress i[data-complete=true]')).toHaveCount(3);
+ await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.getByRole('button',{name:/03 Compare/})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.workflow-progress')).toHaveCount(0);
  await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-registration')).toContainText('02 / OFFER');
  await page.goto('/help/');const info=page.getByRole('navigation',{name:'On this page'});await info.getByRole('link').first().click();await expect(page.locator('.info-section:target')).toBeVisible();
  await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});await page.setViewportSize({width:360,height:800});await page.goto('/tools/');
@@ -156,14 +156,14 @@ test('second reference pass: gallery, touch quick look, fixed comparison, scroll
  await page.getByRole('button',{name:'Hide preview for Supplier Price Comparator'}).click();
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const comparison=page.locator('.cost-comparison'),slider=comparison.getByRole('slider');
- await comparison.scrollIntoViewIfNeeded();await comparison.getByRole('button',{name:'Split',exact:true}).click();await expect(slider).toHaveValue('50');await slider.focus();await page.keyboard.press('ArrowRight');await expect(slider).toHaveValue('51');await expect(slider).toHaveAttribute('aria-valuetext','51 percent offer visible');
- await comparison.getByRole('button',{name:'Offer',exact:true}).click();await expect(slider).toHaveValue('100');await expect(comparison.getByRole('button',{name:'Offer',exact:true})).toHaveAttribute('aria-pressed','true');
- await comparison.getByRole('button',{name:'Baseline',exact:true}).click();await expect(slider).toHaveValue('0');
+ await comparison.scrollIntoViewIfNeeded();await slider.focus();await page.keyboard.press('Home');await expect(slider).toHaveAttribute('aria-valuenow','0');await page.keyboard.press('ArrowRight');await expect(slider).toHaveAttribute('aria-valuenow','1');await expect(slider).toHaveAttribute('aria-valuetext','1 percent offer visible');
+ await page.keyboard.press('End');await expect(slider).toHaveAttribute('aria-valuenow','100');await expect(comparison.getByRole('button')).toHaveCount(0);
+ await page.keyboard.press('Home');await expect(slider).toHaveAttribute('aria-valuenow','0');
  const windowBox=await comparison.locator('.comparison-window').boundingBox();expect(windowBox).not.toBeNull();
- await page.mouse.click(windowBox!.x+windowBox!.width*.75,windowBox!.y+windowBox!.height*.5);await expect(slider).toHaveValue('75');
+ await page.mouse.click(windowBox!.x+windowBox!.width*.75,windowBox!.y+windowBox!.height*.5);await expect(slider).toHaveAttribute('aria-valuenow','75');
  await expect(comparison.locator('.cost-delta strong')).toContainText('+3.00');await expect(comparison.locator('.cost-delta b')).toHaveText('+15.00%');
  const instruments=page.locator('.instrument-rail');await instruments.focus();await page.keyboard.press('End');await expect(instruments.getByRole('link',{name:'Catalog Quality Report',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(instruments.getByRole('link',{name:'CSV Inspector',exact:true})).toBeFocused();
- await expect(page.locator('.chapter-progress')).toBeVisible();expect(await page.locator('.chapter-nav').evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--chapter-progress')))).toBeGreaterThan(0);
+ await expect(page.locator('.chapter-progress,.chapter-trace,.instrument-progress,.workflow-progress')).toHaveCount(0);await expect(page.locator('.chapter-nav a[aria-current=location]')).toHaveCount(1);
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.locator('.comparison-instrument')).toHaveCSS('animation-name','none');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
@@ -342,7 +342,7 @@ test('scroll-driven instruments: normal page scroll pins, traverses and reverses
  const forward=await scroll();await page.mouse.wheel(0,-300);await expect.poll(scroll).toBeLessThan(forward-100);
  await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),start+travel);
  await expect.poll(scroll).toBeGreaterThan((await max())-10);
- await expect.poll(()=>gallery.evaluate(e=>Number((e as HTMLElement).style.getPropertyValue('--rail-progress')))).toBeGreaterThan(.98);
+ await expect(gallery.locator('.instrument-progress')).toHaveCount(0);
  await page.mouse.wheel(0,500);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(start+travel+50);
  expect((await panel.boundingBox())!.y).toBeLessThan(pinnedY-10);
  await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),start+2);await expect.poll(scroll).toBeLessThan(10);
@@ -373,6 +373,9 @@ test('scroll-led specimen and comparison: native scroll, mid-turn, reverse, manu
  const progress=(scene:import('@playwright/test').Locator)=>scene.evaluate(e=>Number(e.getAttribute('data-scene-progress')));
  const go=async(y:number)=>page.evaluate(top=>scrollTo({top,behavior:'instant'}),y);
  await expect(specimenTrack).toHaveAttribute('data-pinned','true');await expect(compareTrack).toHaveAttribute('data-pinned','true');
+ await expect(page.locator('.demo-caption,.specimen-trackline,.specimen-ruler,.compare-scan-ruler,.comparison-range-label,.comparison-stops,.instrument-progress,.chapter-progress,.workflow-progress,.chapter-trace')).toHaveCount(0);
+ await expect(comparison.locator('button,input[type=range]')).toHaveCount(0);await expect(specimen.locator('button')).toHaveCount(0);
+ expect(await page.locator('.top').evaluate(e=>getComputedStyle(e,'::after').content)).toBe('none');
  let g=await locate(specimenTrack);await go(g.start);await expect.poll(()=>progress(specimen)).toBeLessThan(3);
  const y=(await specimen.boundingBox())!.y;
  await page.mouse.move(10,450);await page.mouse.wheel(0,170);await expect.poll(()=>progress(specimen)).toBeGreaterThan(40);
@@ -383,8 +386,8 @@ test('scroll-led specimen and comparison: native scroll, mid-turn, reverse, manu
  await specimen.getByRole('button',{name:'Show proposed cost'}).click();await expect(specimen).toHaveAttribute('data-scene-mode','manual');await go(g.start+g.travel*.25);await expect(specimen.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');
  g=await locate(compareTrack);await go(g.start);await expect.poll(()=>progress(comparison)).toBeLessThan(3);
  await go(g.start+g.travel*.5);await expect.poll(()=>progress(comparison)).toBeGreaterThan(45);await expect.poll(()=>progress(comparison)).toBeLessThan(55);
- await go(g.start+g.travel);await expect(slider).toHaveValue('100');await go(g.start+g.travel*.2);await expect.poll(()=>progress(comparison)).toBeLessThan(23);
- await comparison.getByRole('button',{name:'Split',exact:true}).click();await go(g.start+g.travel*.8);await expect(slider).toHaveValue('50');await expect(comparison).toHaveAttribute('data-scene-mode','manual');
+ await go(g.start+g.travel);await expect(slider).toHaveAttribute('aria-valuenow','100');await go(g.start+g.travel*.2);await expect.poll(()=>progress(comparison)).toBeLessThan(23);
+ await slider.click({position:{x:(await slider.boundingBox())!.width*.5,y:(await slider.boundingBox())!.height*.5}});await go(g.start+g.travel*.8);await expect(slider).toHaveAttribute('aria-valuenow','50');await expect(comparison).toHaveAttribute('data-scene-mode','manual');
  await expect(comparison.locator('.cost-delta strong')).toContainText('+3.00');await expect(comparison.locator('.cost-delta b')).toHaveText('+15.00%');
  // Leave and re-enter: the native scroll timeline re-arms.
  await go(0);await page.waitForTimeout(100);g=await locate(compareTrack);await go(g.start+g.travel*.8);await expect.poll(()=>progress(comparison)).toBeGreaterThan(75);
@@ -406,10 +409,10 @@ test('scroll-led specimen and comparison: native scroll, mid-turn, reverse, manu
  await expect.poll(()=>progress(comparison)).toBeGreaterThan(beforeTouch+5);await expect(comparison).toHaveAttribute('data-scene-mode','scroll');
  await mask.scrollIntoViewIfNeeded();rect=(await mask.boundingBox())!;
  await touchSwipe(rect.x+rect.width*.25,rect.y+rect.height*.5,rect.width*.45,0);
- await expect(comparison).toHaveAttribute('data-scene-mode','manual');await expect(slider).toHaveValue('70');
+ await expect(comparison).toHaveAttribute('data-scene-mode','manual');await expect(slider).toHaveAttribute('aria-valuenow','70');
  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp.detach();
  await page.emulateMedia({reducedMotion:'reduce'});await expect(specimenTrack).not.toHaveAttribute('data-pinned','true');await expect(compareTrack).not.toHaveAttribute('data-pinned','true');
- await comparison.getByRole('button',{name:'Offer',exact:true}).click();await expect(slider).toHaveValue('100');
+ await slider.focus();await page.keyboard.press('End');await expect(slider).toHaveAttribute('aria-valuenow','100');
  await expect(comparison.locator('.comparison-instrument')).toHaveCSS('animation-name','none');
 });
 
