@@ -14,7 +14,6 @@ export default function EditorialField(){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const fine=matchMedia('(hover: hover) and (pointer: fine)');
   const surface=el.querySelector<HTMLElement>('.field-fold')!;
-  const drift=el.querySelector<HTMLElement>('.tidal-surface')!;
   const enabled=()=>!reduced.matches&&!document.hidden;
   let frame=0,x=0,y=0,paintedX=NaN,paintedY=NaN,phase=0,target=0,paintedPhase=NaN,last=0,extent=1,paintedProgress=NaN;
   const readTarget=()=>{target=clamp(window.scrollY/extent)};
@@ -23,8 +22,9 @@ export default function EditorialField(){
    const dt=last?Math.min(50,now-last):16.67;last=now;
    phase+=(target-phase)*(1-Math.exp(-dt/105));
    if(Math.abs(target-phase)<.0002)phase=target;
-   if(x!==paintedX||y!==paintedY){drift.style.transform=`translate3d(${(x*.55).toFixed(1)}px,${(y*.55).toFixed(1)}px,0)`;paintedX=x;paintedY=y}
-   if(target!==paintedProgress){el!.dataset.progress=target.toFixed(4);paintedProgress=target}
+   if(x!==paintedX){el!.style.setProperty('--field-x',x.toFixed(1)+'px');paintedX=x}
+   if(y!==paintedY){el!.style.setProperty('--field-y',y.toFixed(1)+'px');paintedY=y}
+   if(target!==paintedProgress){el!.style.setProperty('--field-progress',target.toFixed(4));paintedProgress=target}
    if(phase!==paintedPhase){
     const angle=phase*Math.PI*2.6;
     const dx=Math.sin(angle)*42,dy=(Math.cos(angle)-1)*38,tilt=Math.sin(angle)*1.6;
@@ -44,8 +44,8 @@ export default function EditorialField(){
   function leave(){x=0;y=0;queue()}
   function reset(){
    cancelAnimationFrame(frame);frame=0;last=0;x=0;y=0;phase=0;paintedX=paintedY=paintedPhase=paintedProgress=NaN;
-   delete el!.dataset.progress;
-   surface.style.removeProperty('transform');drift.style.removeProperty('transform');
+   for(const name of ['--field-x','--field-y','--field-progress'])el!.style.removeProperty(name);
+   surface.style.removeProperty('transform');
    if(enabled())measure();
   }
   const resize=new ResizeObserver(measure);resize.observe(document.body);
