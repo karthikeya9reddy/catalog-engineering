@@ -5,9 +5,10 @@ import {studioSuggestions,confirmCrosswalk,type TextMapping,type ConfirmRequest}
 import {conflictRows,batchPreview,applyBatch} from './intelligence/conflicts';
 import {describe,compareSchema,validateDescriptor,type Descriptor} from './intelligence/drift';
 import {inspectVariants} from './intelligence/variants';
+import {runIntelligenceTool,type IntelligenceInput} from './intelligence/tools';
 import type {Table} from './data';
 type Parse={buffer:ArrayBuffer;format:string;sheet:string;delimiter:string;studio:boolean};
-type Req={requestId:string;runId:string;revision:number}&({operation:'parse';payload:Parse}|{operation:'studio';payload:StudioInput}|{operation:'tool';payload:ToolInput}|{operation:'export';payload:Parameters<typeof staging>[0]}|{operation:'suggest';payload:{input:StudioInput;mappings:Record<string,TextMapping>}}|{operation:'confirm-crosswalk';payload:ConfirmRequest}|{operation:'conflict-report';payload:{input:StudioInput;filter:Parameters<typeof conflictRows>[1]}}|{operation:'batch-preview';payload:{input:StudioInput;kind:'keep'|'exclude'}}|{operation:'batch-apply';payload:{input:StudioInput;preview:ReturnType<typeof batchPreview>;reason:string;confirmed:boolean}}|{operation:'schema-describe';payload:{table:Table;supplierId:string;currency:string;unit:string}}|{operation:'schema-compare';payload:{previous:unknown;current:Descriptor;mapped:string[]}}|{operation:'variant-diagnostics';payload:{table:Table}});
+type Req={requestId:string;runId:string;revision:number}&({operation:'parse';payload:Parse}|{operation:'studio';payload:StudioInput}|{operation:'tool';payload:ToolInput}|{operation:'export';payload:Parameters<typeof staging>[0]}|{operation:'suggest';payload:{input:StudioInput;mappings:Record<string,TextMapping>}}|{operation:'confirm-crosswalk';payload:ConfirmRequest}|{operation:'conflict-report';payload:{input:StudioInput;filter:Parameters<typeof conflictRows>[1]}}|{operation:'batch-preview';payload:{input:StudioInput;kind:'keep'|'exclude'}}|{operation:'batch-apply';payload:{input:StudioInput;preview:ReturnType<typeof batchPreview>;reason:string;confirmed:boolean}}|{operation:'schema-describe';payload:{table:Table;supplierId:string;currency:string;unit:string}}|{operation:'schema-compare';payload:{previous:unknown;current:Descriptor;mapped:string[]}}|{operation:'variant-diagnostics';payload:{table:Table}}|{operation:'intelligence-tool';payload:IntelligenceInput});
 self.onmessage=async(e:MessageEvent<Req>)=>{const q=e.data;const base={requestId:q.requestId,runId:q.runId,revision:q.revision};try{let value;switch(q.operation){
  case 'parse':{const p=q.payload;value=p.format==='xlsx'?await readXLSX(p.buffer,p.sheet,p.studio):await readCSV(p.buffer,p.delimiter,p.studio);break}
  case 'studio':value=await runStudio(q.payload);break;
@@ -20,6 +21,7 @@ self.onmessage=async(e:MessageEvent<Req>)=>{const q=e.data;const base={requestId
  case 'batch-apply':value=applyBatch(await runStudio(q.payload.input),q.payload.input,q.payload.preview,q.payload.reason,q.payload.confirmed);break;
  case 'schema-describe':value=describe(q.payload.table,q.payload.supplierId,1,q.payload.currency,q.payload.unit);break;
  case 'schema-compare':value=compareSchema(validateDescriptor(q.payload.previous),validateDescriptor(q.payload.current),q.payload.mapped);break;
+ case 'intelligence-tool':value=runIntelligenceTool(q.payload);break;
  case 'variant-diagnostics':value=inspectVariants(q.payload.table);break;
  default:fail('OPERATION','Unknown operation')
  }self.postMessage({...base,type:'result',value})}catch(error){self.postMessage({...base,type:'error',code:'PROCESSING',safeMessage:error instanceof Error?error.message:'Processing failed'})}};

@@ -14,7 +14,7 @@ def parse(p):
     parser=Parser(); parser.feed(p.read_text()); return parser
 sitemap=ElementTree.parse(root/'sitemap.xml')
 urls=[n.text for n in sitemap.findall('.//{*}loc')]
-assert len(urls)==15 and len(set(urls))==15
+assert len(urls)==21 and len(set(urls))==21
 for url in urls:
     path=urlparse(url).path.strip('/')
     file=root/path/'index.html'
@@ -29,5 +29,5 @@ assert 'noindex' in parse(root/'studio/index.html').robots
 assert all('/studio/' not in url for url in urls)
 assert 'Sitemap: ' in (root/'robots.txt').read_text()
 assert 'frame-ancestors' in (root/'_headers').read_text()
-assert len(list((root/'tools').glob('*/index.html')))==10
-print('Static output checked: 15 canonical URLs, ten tools, internal links, sitemap, Studio noindex, headers.')
+assert len(list((root/'tools').glob('*/index.html')))==16
+print('Static output checked: 21 canonical URLs, sixteen tools, internal links, sitemap, Studio noindex, headers.')

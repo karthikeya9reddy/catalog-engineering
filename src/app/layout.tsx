@@ -5,6 +5,7 @@ import './premium.css';
 import './craft.css';
 import './reference.css';
 import './reference-next.css';
+import './intelligence.css';
 import MotionDirector from '../components/motion/MotionDirector';
 import {siteUrl} from './seo';
 export const metadata:Metadata={metadataBase:new URL(siteUrl),verification:process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?{google:process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION}:undefined,title:{default:'Catalog Engineering | Prepare catalog changes',template:'%s | Catalog Engineering'},description:'Free local catalog engineering and review tools.'};
