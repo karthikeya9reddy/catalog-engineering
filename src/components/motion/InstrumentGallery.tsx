@@ -50,6 +50,8 @@ export default function InstrumentGallery(){
     const css=getComputedStyle(nav);
     if(css.position==='sticky'||css.position==='fixed')inset=Math.max(inset,(parseFloat(css.top)||0)+nav.offsetHeight+12);
    }
+   // The browser can clamp scrollLeft during responsive reflow; do not treat that as user input.
+   applied=el.scrollLeft;
    const height=surface.offsetHeight,available=window.innerHeight-inset-12;
    enabled=!mq.matches&&maximum()>0&&height<=available;
    if(enabled){
@@ -77,8 +79,8 @@ export default function InstrumentGallery(){
   return()=>{cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);el.removeEventListener('scroll',railScroll);mq.removeEventListener('change',measure);delete track.dataset.pinned;track.style.removeProperty('--pin-top');track.style.removeProperty('--pin-height')};
  },[]);
  return <section className="distribution-chapter instrument-gallery" id="instruments" aria-labelledby="distribution-title">
-  <div className="chapter-label"><span>03 / INSTRUMENT INDEX</span><span>{publicToolCount} FREE UTILITIES</span></div>
-  <div className="chapter-heading"><h2 id="distribution-title">A tool for<br/><em>every checkpoint.</em></h2><p>Explore the complete collection. Each instrument opens directly and runs locally in your browser.</p></div>
+  <div className="chapter-label"><span>Free tools</span></div>
+  <div className="chapter-heading"><h2 id="distribution-title">A tool for<br/><em>every checkpoint.</em></h2><p>All 16 tools run locally in your browser.</p></div>
   <div className="instrument-track" ref={stage}><div className="instrument-panel" ref={panel}>
   <div className="instrument-guide"><span id="instrument-instructions"><span className="instrument-hint-native">Swipe or drag to explore ↔</span><span className="instrument-hint-pinned">Scroll down to explore ↓</span></span></div>
   <div className="instrument-rail" ref={rail} tabIndex={0} role="region" aria-label="Horizontal tool gallery" aria-describedby="instrument-instructions"
@@ -99,11 +101,10 @@ export default function InstrumentGallery(){
     const next=e.key==='Home'?0:e.key==='End'?links.length-1:Math.max(0,Math.min(links.length-1,index+(e.key==='ArrowRight'?1:-1)));
     e.preventDefault();links[next].focus({preventScroll:true});reveal.current(links[next]);
    }}>
-   {publicToolIds.map((id,i)=>{const tool=publicToolContent[id],meta=toolPresentation[id];return <Link className="instrument-card" key={id} href={'/tools/'+id+'/'} aria-label={tool.title} draggable={false} data-tone={meta.tone}>
-    <div className="instrument-card-index"><span>INSTRUMENT / {String(i+1).padStart(2,'0')}</span><span>{meta.category}</span></div>
+   {publicToolIds.map((id)=>{const tool=publicToolContent[id],meta=toolPresentation[id];return <Link className="instrument-card" key={id} href={'/tools/'+id+'/'} aria-label={tool.title} draggable={false} data-tone={meta.tone}>
     <ToolCover id={id}/>
-    <div className="instrument-card-copy"><h3>{tool.title}</h3><p>{tool.description}</p></div>
-    <div className="instrument-card-footer"><span>FREE / LOCAL</span><span className="instrument-open">Explore tool <span className="arrow-ne" aria-hidden="true">↗</span></span></div>
+    <div className="instrument-card-copy"><h3>{tool.title}</h3></div>
+    <span className="instrument-card-arrow arrow-ne" aria-hidden="true">↗</span>
    </Link>})}
   </div>
   <div className="instrument-gallery-footer"><Link className="text-link" href="/tools/">View all {publicToolCount} tools →</Link></div>

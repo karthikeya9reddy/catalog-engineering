@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-const chapters=[['pillars','01','System'],['method','02','Method'],['instruments','03','Instruments'],['release','04','Release']];
+const chapters=[['pillars','01','System'],['method','02','Method'],['instruments','03','Tools'],['release','04','Safety']];
 export default function ChapterNav(){
  const [active,setActive]=useState('');
  useEffect(()=>{
@@ -10,5 +10,5 @@ export default function ChapterNav(){
   window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue,{passive:true});update();
   return()=>{window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);cancelAnimationFrame(raf)};
  },[]);
- return <nav className="chapter-nav" aria-label="Homepage sections"><div className="chapter-nav-label"><span>CE / FIELD GUIDE</span><small>{active?chapters.find(c=>c[0]===active)?.[2]:'Explore by chapter'}</small></div>{chapters.map(([id,n,name])=><a key={id} href={'#'+id} aria-current={active===id?'location':undefined}><span>{n}</span><strong>{name}</strong><i aria-hidden="true">↘</i></a>)}</nav>
+ return <nav className="chapter-nav" aria-label="Homepage sections">{chapters.map(([id,,name])=><a key={id} href={'#'+id} aria-current={active===id?'location':undefined}><strong>{name}</strong></a>)}</nav>
 }

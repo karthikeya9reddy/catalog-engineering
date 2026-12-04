@@ -10,7 +10,7 @@ function artwork(ctx:CanvasRenderingContext2D,w:number,h:number){
  ctx.strokeStyle='#f6f1df';ctx.lineWidth=1;ctx.globalAlpha=.7;
  for(let i=0;i<22;i++){const y=(i-11)*size/22;ctx.beginPath();for(let j=0;j<=90;j++){const x=(j/90-.5)*size;const z=Math.sin(j*.06+i*.27)*size*.08;ctx.lineTo(x,y+z)}ctx.stroke()}
  for(let i=0;i<18;i++){const x=(i-8.5)*size/18;ctx.beginPath();for(let j=0;j<=90;j++){const y=(j/90-.5)*size;ctx.lineTo(x+Math.cos(j*.06+i*.27)*size*.08,y)}ctx.stroke()}
- ctx.restore();ctx.globalAlpha=1;ctx.fillStyle='#f7f0df';ctx.font='600 12px monospace';ctx.fillText('EXACT IDENTITY  /  TRACEABLE FIELD MAPPING',20,28);
+ ctx.restore();ctx.globalAlpha=1;
 }
 export default function RevealSurface(){
  const root=useRef<HTMLDivElement>(null),liquid=useRef<HTMLCanvasElement>(null);
@@ -37,9 +37,7 @@ export default function RevealSurface(){
  },[]);
  return <div ref={root} className="reveal-surface" aria-label="Illustrative catalog data visualization">
    <div className="surface-grid" aria-hidden="true"/><div className="instrument-orbit" aria-hidden="true"/>
-   <div className="data-plane" aria-hidden="true"><div className="plane-index"><span>BASELINE / 01</span><span>FIELD MATRIX</span></div><div className="sample-data"><div className="sample-head"><span>SKU</span><span>GTIN</span><span>BASE</span><span>OFFER</span></div>{records.map((r,i)=><div key={r[0]} className={'sample-row sample-'+i}>{r.map((v,j)=><span key={j}>{v}</span>)}</div>)}</div><div className="plane-caption">SYNTHETIC DATA · NOT AN ACTUAL RUN</div></div>
+   <div className="data-plane" aria-hidden="true"><div className="sample-data"><div className="sample-head"><span>SKU</span><span>GTIN</span><span>BASE</span><span>OFFER</span></div>{records.map((r,i)=><div key={r[0]} className={'sample-row sample-'+i}>{r.map((v,j)=><span key={j}>{v}</span>)}</div>)}</div></div>
    <canvas ref={liquid} aria-hidden="true" className="reveal-canvas"/>
-   <div className="scene-coordinate" aria-hidden="true">CE / 00.01<br/>DATA TO DECISION</div>
-   <span className="surface-hint" aria-hidden="true">Move over the matrix to reveal field connections</span>
  </div>
 }
