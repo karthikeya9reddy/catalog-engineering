@@ -1,8 +1,5 @@
 /* Horizontally scrollable editorial collection. Every entire card is a link. */
 .instrument-gallery{min-width:0}
-.instrument-guide{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:0 0 4px;color:var(--muted);font:650 11px/1.4 ui-monospace,monospace;letter-spacing:.04em}
-.instrument-guide>span:last-child{color:var(--accent);text-align:right;font-family:system-ui,sans-serif;font-weight:600;letter-spacing:0}
-.instrument-guide>span:last-child span{font-size:17px;margin-left:7px;color:var(--accent)}
 .instrument-rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(260px,26vw,340px);gap:16px;overflow-x:auto;overflow-y:hidden;min-width:0;padding:16px 5px 21px;scroll-padding-inline:5px;scrollbar-width:thin;scrollbar-color:#9a855e #e6dece;cursor:grab;isolation:isolate}
 .instrument-rail:focus-visible{outline-offset:1px}
 .instrument-rail[data-dragging=true],.instrument-rail[data-dragging=true] *{cursor:grabbing!important;user-select:none}
@@ -29,7 +26,6 @@
 .instrument-gallery-footer{display:flex;align-items:center;gap:24px;justify-content:flex-end;margin-top:12px}
 .instrument-gallery-footer .text-link{white-space:nowrap}
 @media(max-width:650px){
- .instrument-guide{font-size:9px}
  .instrument-rail{grid-auto-columns:min(84%,295px);gap:12px;padding-block:13px 18px;scroll-snap-type:x proximity}
  .instrument-card{scroll-snap-align:start;padding:15px}
  .instrument-card-copy h3{font-size:28px}
@@ -47,18 +43,12 @@
 /* Native page scroll supplies the travel distance. Only this panel pins. */
 .instrument-track{min-width:0;overflow-anchor:none}
 .instrument-panel{min-width:0}
-.instrument-hint-pinned{display:none}
 .instrument-track[data-pinned=true]{height:var(--pin-height)}
 .instrument-track[data-pinned=true] .instrument-panel{position:sticky;top:var(--pin-top)}
 .instrument-track[data-pinned=true] .instrument-rail{scroll-snap-type:none;overscroll-behavior-x:contain}
-.instrument-track[data-pinned=true] .instrument-hint-native{display:none}
-.instrument-track[data-pinned=true] .instrument-hint-pinned{display:inline}
-.instrument-guide>span:last-child .instrument-hint-native,.instrument-guide>span:last-child .instrument-hint-pinned{font-size:inherit;margin:0}
 @media(prefers-reduced-motion:reduce){
  .instrument-track[data-pinned=true]{height:auto}
  .instrument-track[data-pinned=true] .instrument-panel{position:static}
- .instrument-track[data-pinned=true] .instrument-hint-native{display:inline}
- .instrument-track[data-pinned=true] .instrument-hint-pinned{display:none}
 }
 
 .instrument-track[data-pinned=true] .instrument-rail{scrollbar-width:none}

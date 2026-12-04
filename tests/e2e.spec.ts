@@ -976,3 +976,16 @@ test('editorial story chapters explain the product, animate inline art and keep 
   const band=await page.locator('.story-purpose').boundingBox();expect(band!.x).toBeLessThanOrEqual(1);expect(band!.width).toBeGreaterThan(width-20);
  }
 });
+
+test('homepage demonstrations need no visible interaction instructions and preserve accessible controls',async({page})=>{
+ await page.goto('/');
+ for(const copy of ['Scroll or select to turn the sample card.','Scroll or drag to reveal a changed file structure.','Swipe or drag to explore','Scroll down to explore']){
+  await expect(page.getByText(copy,{exact:false})).toHaveCount(0);
+ }
+ await expect(page.locator('.specimen-stage')).toHaveAttribute('role','button');
+ await expect(page.locator('.comparison-window')).toHaveAttribute('aria-describedby','schema-example-description');
+ await expect(page.locator('.instrument-rail')).toHaveAttribute('aria-describedby','instrument-instructions');
+ await expect(page.locator('#instrument-instructions')).toHaveClass('visually-hidden');
+ await expect(page.getByText('Sample data only.',{exact:true})).toBeVisible();
+ await expect(page.locator('.instrument-rail .instrument-card')).toHaveCount(16);
+});
