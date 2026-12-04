@@ -8,7 +8,7 @@ import InstrumentGallery from '../components/motion/InstrumentGallery';
 import {toolPresentation,type PublicToolId} from '../components/tool-presentation';
 import {ToolGlyph} from '../components/ToolCover';
 import StoryMotion from '../components/motion/StoryMotion';
-import {ChapterMarker,StoryHeading,StoryIntro,StoryProcess,StoryTrust} from '../components/HomeStory';
+import {ChapterMarker,StoryHeading,StoryIntro,StoryProcess} from '../components/HomeStory';
 export const metadata={alternates:{canonical:'/'}};
 const shortcuts:[PublicToolId,string,string][]=[
  ['csv-inspector','Inspect a CSV','inspect'],
@@ -29,6 +29,5 @@ export default function Home(){return <div className="home-page">
  <section className="pillar-chapter story-chapter story-capabilities" id="pillars"><StoryHeading number="03" title="The toolkit" note="Three connected capabilities" heading={<>Make every update<br/><em>explainable.</em></>}><p>Use a single instrument for a quick check, or connect the checks in Studio. The same principle applies throughout: understand the evidence before making a change.</p></StoryHeading><div className="premium-pillars">{pillars.map(([t,d,h],i)=><Link className="pillar-card" href={h} key={t}><div className={'pillar-illustration pillar-art-'+i} aria-hidden="true">{Array.from({length:6},(_,j)=><i key={j}/>)}</div><div className="pillar-copy"><h3>{t}</h3><span className="arrow-ne" aria-hidden="true">↗</span></div><p>{d}</p></Link>)}</div></section>
  <section className="story-chapter story-method" aria-labelledby="method-heading"><StoryHeading number="04" title="How it works" note="From source to reviewed staging" heading={<>A workflow built<br/><em>around evidence.</em></>} id="method-heading"><p>Five clear stages take source files from initial import to reviewed proposed changes, with evidence at every step.</p></StoryHeading><WorkflowScene/><StoryProcess/></section>
  <section className="story-chapter story-demonstrations" aria-labelledby="examples-heading"><StoryHeading number="05" title="See the difference" note="Interactive synthetic examples" heading={<>Small changes.<br/><em>Big consequences.</em></>} id="examples-heading"><p>A changed supplier cost or missing identifier can affect a whole catalog. These two interactive specimens show why comparison and structure checks matter. They use synthetic data, not your files.</p></StoryHeading><SpecimenFlip/><SchemaComparison/></section>
- <StoryTrust/>
- <div className="story-gallery-label"><ChapterMarker number="07" title="The instrument library" note="Explore all sixteen"/></div><InstrumentGallery/>
+ <div className="story-gallery-label"><ChapterMarker number="06" title="The instrument library" note="Explore all sixteen"/></div><InstrumentGallery/>
  </div></div>}

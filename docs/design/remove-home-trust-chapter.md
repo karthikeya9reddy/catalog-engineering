@@ -1,0 +1,2 @@
+# Remove homepage trust chapter (BP17/BP19/BP24)
+Founder requests removal of the sixth chapter, "Made for careful work". Remove its homepage markup, FAQ and exclusively associated styles; renumber the final instrument library to 06. Preserve all dedicated security/help/legal routes, existing navigation, footer and synthetic-data disclosure. Files: page.tsx, HomeStory.tsx, story-chapters.css, e2e.spec.ts. No dependency or data changes. Verify lint, units, export, responsive layout and train/gallery/reversible scrolling. Rollback: revert this scoped commit.

@@ -37,20 +37,3 @@ export function StoryProcess(){
   {process.map(([n,title,copy])=><article key={n} data-story-reveal><span className="story-step-no">{n}</span><h3>{title}</h3><p>{copy}</p></article>)}
  </div>
 }
-const questions=[
- ['Who is this for?',<>People preparing or maintaining product catalogs, checking supplier data, or reviewing spreadsheet changes. Start with a single free tool or open Studio for the full workflow.</>],
- ['Do my files leave my device?',<>Catalog data is processed locally in browser workers. There is no catalog upload endpoint, account or remote catalog database. Static hosting may log connection metadata. Read our <Link href="/security/">privacy and security guide</Link> for the details.</>],
- ['Which files can I use?',<>The public tools accept supported CSV and XLSX files up to 10 MiB and 25,000 records per file. Select the delimiter or exact visible worksheet name. Studio has its own limits and checks, explained in the <Link href="/help/">workflow guide</Link>.</>],
- ['Can I import the output directly into Shopify?',<>No. Shopify CSV validation is diagnostic. Studio exports generic staging and reports, not a verified Shopify import; the Shopify export adapter is disabled.</>],
- ['Can I try without using my own files?',<>Yes. Each tool has a synthetic example, and Studio includes a complete synthetic demo. The preview has not received independent security or privacy review, so use synthetic data until these gates are complete.</>],
- ['Is there an account or payment required?',<>No account or payment system is implemented. Local project settings and optional reviewed history can be saved on your device when you choose; they are not encrypted by this application.</>],
-];
-export function StoryTrust(){
- return <section className="story-chapter story-trust" id="trust" aria-labelledby="trust-heading">
-  <StoryHeading number="06" title="Made for careful work" note="Privacy · limits · exports" heading={<>Your data.<br/><em>Your decision.</em></>} id="trust-heading">
-   <p>The tools are designed to make changes understandable, not to hide the decisions behind automation. Files are processed in the browser; approval stays with you.</p>
-   <Link className="button story-light-action" href="/security/">Privacy &amp; security <span aria-hidden="true">↗</span></Link>
-  </StoryHeading>
-  <div className="story-faq"><h3>Good to know.</h3><div className="story-questions">{questions.map(([q,a],i)=><details key={String(q)}><summary><span className="story-faq-no">{String(i+1).padStart(2,'0')}</span><span>{q}</span><span className="story-faq-plus" aria-hidden="true">+</span></summary><div className="story-answer">{a}</div></details>)}</div></div>
- </section>
-}

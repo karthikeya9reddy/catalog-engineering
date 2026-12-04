@@ -951,7 +951,7 @@ test('engineered controls share directional fronts, semantic colors, accessible 
 test('editorial story chapters explain the product, animate inline art and keep the instrument gallery last',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const markers=page.locator('.home-content .story-marker b');
- await expect(markers).toHaveText(['01','02','03','04','05','06','07']);
+ await expect(markers).toHaveText(['01','02','03','04','05','06']);
  expect(await page.locator('.home-content').evaluate(el=>el.lastElementChild?.id)).toBe('instruments');
  await expect(page.locator('#instruments .instrument-rail a')).toHaveCount(16);
  const manifesto=page.locator('.story-manifest');
@@ -964,11 +964,9 @@ test('editorial story chapters explain the product, animate inline art and keep 
  await manifesto.locator('.story-stamp').first().hover();
  await expect(film).toHaveCSS('animation-name','story-stamp-hover-film');
  await expect(page.locator('.story-process-ledger article h3')).toHaveText(['Import','Match','Compare','Guard','Review']);
- const questions=page.locator('.story-questions details');await expect(questions).toHaveCount(6);
- await questions.nth(1).locator('summary').focus();await page.keyboard.press('Enter');
- await expect(questions.nth(1)).toHaveAttribute('open','');
- await expect(questions.nth(1).getByRole('link')).toHaveAttribute('href','/security/');
- await page.keyboard.press('Enter');await expect(questions.nth(1)).not.toHaveAttribute('open','');
+ await expect(page.locator('.story-trust,.story-questions')).toHaveCount(0);
+ await expect(page.locator('.story-gallery-label .story-marker b')).toHaveText('06');
+ expect(await page.locator('a[href="/security/"]').count()).toBeGreaterThan(0);
  await page.emulateMedia({reducedMotion:'reduce'});await expect(film).toHaveCSS('animation-name','none');
  for(const width of [360,768,1920]){
   await page.setViewportSize({width,height:850});
