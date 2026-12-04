@@ -910,7 +910,10 @@ test('floating navigation dock and themed scrollbar keep every destination acces
  // The shared parent is the actual native scroll compositor; its child texture is intentionally static.
  const glow=page.locator('.field-motion');await page.waitForTimeout(350);const prior=await glow.evaluate(e=>getComputedStyle(e).transform);const before=await page.evaluate(()=>scrollY);
  await page.mouse.move(25,450);await page.mouse.wheel(0,600);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(before+590);await expect.poll(()=>glow.evaluate(e=>getComputedStyle(e).transform)).not.toBe(prior);
- await page.emulateMedia({reducedMotion:'reduce'});await expect(glow).toHaveCSS('transform','none');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect.poll(()=>glow.evaluate(e=>{const t=getComputedStyle(e).transform;return (t==='none'||new DOMMatrix(t).isIdentity)&&e.getAnimations().length===0})).toBe(true);
+ await page.mouse.wheel(0,300);
+ await expect.poll(()=>glow.evaluate(e=>{const t=getComputedStyle(e).transform;return (t==='none'||new DOMMatrix(t).isIdentity)&&e.getAnimations().length===0})).toBe(true);
  });
 
 test('engineered controls share directional fronts, semantic colors, accessible state and editorial type',async({page,request})=>{
