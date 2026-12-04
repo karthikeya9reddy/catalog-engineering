@@ -1,10 +1,12 @@
+import {inspectVariants} from './intelligence/variants';
+import {validateDescriptor,type Descriptor} from './intelligence/drift';
 import {fieldLineage} from './intelligence/lineage';
 import {evaluateSuite,validateSuite,type Suite} from './intelligence/suite';
 import {diagnoseShopify} from './shopify';
 import {col,currency,csv,decimal,digest,duplicates,fail,gtin,money,qty,unique,variants,unsafeCell,type Table} from './data';
 export type Mapping={sku:string;gtin:string;cost:string;quantity:string;trusted:boolean};
 export type Source={id:string;table:Table;mapping:Mapping;crosswalk?:Record<string,string>};
-export type StudioInput={baseline:Source;suppliers:Source[];currency:string;thresholdBps:number;absoluteDelta?:string;multiplier:string;offset:string;choices:Record<string,string>;exclusions:Record<string,string>;decisionRevision?:number;decisionReasons?:Record<string,string>;intelligence?:{suite:Suite;driftBlock?:string}};
+export type StudioInput={baseline:Source;suppliers:Source[];currency:string;thresholdBps:number;absoluteDelta?:string;multiplier:string;offset:string;choices:Record<string,string>;exclusions:Record<string,string>;decisionRevision?:number;decisionReasons?:Record<string,string>;intelligence?:{suite:Suite;driftBlock?:string;schemaRevisions?:Record<string,Descriptor>}};
 type Offer={id:string;source:string;row:number;sku:string;cost:string;quantity:number|null};
 export type Review={key:string;sku:string;before:string;after:string|null;offers:Offer[];selected:string|null;status:'unchanged'|'ready'|'conflict'|'blocked';quantity:number|null;row:number};
 export type Issue={code:string;message:string;source:string;row:number;severity:'BLOCK'|'WARN'};
@@ -15,6 +17,7 @@ export async function runStudio(input:StudioInput){
  const {baseline,suppliers,thresholdBps,multiplier,offset,choices,exclusions,absoluteDelta}=input;currency(input.currency);
  if(!Number.isInteger(thresholdBps)||thresholdBps<0||thresholdBps>100000)fail('POLICY','Threshold must be 0 to 100000 basis points');transform(0n,multiplier,'0');if(absoluteDelta!==undefined&&absoluteDelta!==''&&!/^\d{1,13}$/.test(absoluteDelta))fail('POLICY','Absolute delta needs nonnegative integer minor units');if(!suppliers.length||suppliers.length>5||new Set([baseline.id,...suppliers.map(s=>s.id)]).size!==suppliers.length+1)fail('SOURCES','Use one baseline and up to five unique suppliers');
  if([baseline,...suppliers].some(s=>s.table.rows.length>50000)||[baseline,...suppliers].reduce((n,s)=>n+s.table.rows.length,0)>100000)fail('ROW_LIMIT','Studio limit is 100,000 cumulative rows');
+ const tables=[baseline,...suppliers].map(s=>s.table);if(tables.reduce((n,t)=>n+(t.byteLength??0),0)>60*1024*1024)fail('FILE_LIMIT','Studio cumulative input size exceeds 60 MiB');if(tables.reduce((n,t)=>n+(t.uncompressedBytes??0),0)>200*1024*1024)fail('ZIP_LIMIT','Studio cumulative workbook declarations exceed 200 MiB');if(tables.reduce((n,t)=>n+(t.rows.length+1)*t.headers.length,0)>2_000_000)fail('TABLE_LIMIT','Studio cumulative cell limit exceeded');
  const issues:Issue[]=[];const issue=(code:string,message:string,source:string,row:number,severity:Issue['severity']='BLOCK')=>issues.push({code,message,source,row,severity});
  const t=baseline.table,m=baseline.mapping;checkMapped(t,m);
  const variantRows=t.headers.includes('Handle')?variants(t):null;
@@ -33,6 +36,8 @@ export async function runStudio(input:StudioInput){
  if(!offer){row.status='conflict';issue('CONFLICT','Select a supplier offer or keep baseline',baseline.id,b.row);return row}
  row.selected=offer.id;row.quantity=offer.quantity;try{const before=BigInt(b.cost),after=transform(BigInt(offer.cost),multiplier,offset);row.after=after.toString();if(after>before&&(before===0n||(after-before)*10000n>before*BigInt(thresholdBps))){row.status='blocked';issue('MAX_INCREASE','Proposed cost exceeds increase policy',baseline.id,b.row)}else if(absoluteDelta&&((after>before?after-before:before-after)>BigInt(absoluteDelta))){row.status='blocked';issue('MAX_ABSOLUTE_DELTA','Proposed cost exceeds absolute delta policy',baseline.id,b.row)}else row.status=after===before?'unchanged':'ready';if(unsafeCell(row.sku))fail('FORMULA','Formula-like identifier cannot be exported')}catch(e){row.status='blocked';issue('RULE',e instanceof Error?e.message:'Invalid rule',baseline.id,b.row)}return row});
  const counts={total:reviews.length,ready:reviews.filter(r=>r.status==='ready').length,unchanged:reviews.filter(r=>r.status==='unchanged').length,conflict:reviews.filter(r=>r.status==='conflict').length,blocked:reviews.filter(r=>r.status==='blocked').length};
+ if(input.intelligence&&(t.headers.includes('Handle')||t.headers.includes('URL handle'))){const v=inspectVariants(t);for(const d of v.issues)if(d.severity==='BLOCK')issue('VARIANT_RELATIONSHIP',String(d.code),baseline.id,Number(d.row));}
+ if(input.intelligence?.schemaRevisions)for(const [id,raw] of Object.entries(input.intelligence.schemaRevisions)){const d=validateDescriptor(raw),s=[baseline,...suppliers].find(s=>s.id===id);if(!s||d.currency!==input.currency||d.sheet!==(s.table.sheet??'')||JSON.stringify(d.headers)!==JSON.stringify(s.table.headers))issue('SCHEMA_DRIFT','Confirmed schema revision no longer matches current source',id,1);}
  if(input.intelligence?.driftBlock)issue('SCHEMA_DRIFT',input.intelligence.driftBlock,baseline.id,1);
  const lineage=input.intelligence?fieldLineage(input,reviews):undefined;
  if(lineage)for(const error of lineage.errors)issue('LINEAGE',error.message,baseline.id,error.row);

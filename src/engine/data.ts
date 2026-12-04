@@ -1,4 +1,4 @@
-export type Table={headers:string[];rows:string[][];hash:string;sheet?:string;numeric?:number[][]};
+export type Table={headers:string[];rows:string[][];hash:string;sheet?:string;numeric?:number[][];byteLength?:number;uncompressedBytes?:number};
 export type Diagnostic={code:string;severity:'BLOCK'|'WARN'|'INFO';source:string;row:number;field:string;message:string;remedy:string};
 export const limits={bytes:10*1024*1024,rows:25000,cols:100,cell:65536,cells:2_000_000};
 export function fail(code:string,message:string):never{throw new Error(code+': '+message)}
@@ -13,7 +13,7 @@ export function parseCSV(text:string,delimiter=',',rowCap=limits.rows):Omit<Tabl
  for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else{quoted=false;closed=true}}else cell+=c}else if(c===delimiter)push();else if(c==='\r'||c==='\n'){if(c==='\r'&&text[i+1]==='\n')i++;end()}else if(c==='"'&&!cell&&!closed)quoted=true;else {if(closed||c==='"')fail('CSV_QUOTE','Malformed quoting near record '+(records.length+1));cell+=c}if(cell.length>limits.cell)fail('CELL_LIMIT','Cell too large')}
  if(quoted)fail('CSV_QUOTE','Unclosed quoted field');if(row.length||cell||closed)end();const headers=records.shift();if(!headers||headers.some(h=>!h.trim())||new Set(headers).size!==headers.length)fail('HEADER','Header must exist and be unique and nonblank');records.forEach((r,i)=>{if(r.length!==headers.length)fail('RAGGED','Record '+(i+2)+' has '+r.length+' cells; expected '+headers.length)});return {headers,rows:records}
 }
-export async function readCSV(buffer:ArrayBuffer,delimiter=',',studio=false):Promise<Table>{if(buffer.byteLength>(studio?20:10)*1024*1024)fail('FILE_LIMIT','File exceeds byte limit');const text=new TextDecoder('utf-8',{fatal:true}).decode(buffer);if(text.includes('\0'))fail('FORMAT','Unexpected binary data');return {...parseCSV(text,delimiter,studio?50000:25000),hash:await hash(buffer)}}
+export async function readCSV(buffer:ArrayBuffer,delimiter=',',studio=false):Promise<Table>{if(buffer.byteLength>(studio?20:10)*1024*1024)fail('FILE_LIMIT','File exceeds byte limit');const text=new TextDecoder('utf-8',{fatal:true}).decode(buffer);if(text.includes('\0'))fail('FORMAT','Unexpected binary data');return {...parseCSV(text,delimiter,studio?50000:25000),hash:await hash(buffer),byteLength:buffer.byteLength}}
 export function unsafeCell(s:string){return /^[\s\u0000-\u001f]*[=+\-@]/u.test(s)||/^[\t\r\n]/.test(s)}
 export function csv(rows:string[][],safe=true){return rows.map(row=>row.map(s=>{if(safe&&unsafeCell(s))fail('FORMULA','Formula-like value rejected; use diagnostic JSON');return '"'+s.replaceAll('"','""')+'"'}).join(',')).join('\r\n')+'\r\n'}
 export const currencies=['USD','EUR','GBP','INR'] as const;

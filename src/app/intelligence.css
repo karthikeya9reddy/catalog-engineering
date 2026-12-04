@@ -14,3 +14,6 @@
 .intelligence-workbench .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .intelligence-workbench input,.intelligence-workbench select{max-width:100%;min-width:0}
 @media(max-width:600px){.intelligence-workbench .form-grid{grid-template-columns:minmax(0,1fr)}}
+/* Keep bounded report columns readable on small screens; scroll the region, not the page. */
+.intelligence-report table{width:max-content;min-width:100%}
+.intelligence-report th,.intelligence-report td{min-width:10ch;max-width:36ch;vertical-align:top}
