@@ -38,6 +38,10 @@ export default function InstrumentGallery(){
   };
   seek.current=move;
   reveal.current=link=>{
+   // Full-bleed scrollports have intentional endpoint gutters. Keyboard Home
+   // and End should reveal the true first/last resting positions, not crop padding.
+   if(link===el.firstElementChild){move(0);return}
+   if(link===el.lastElementChild){move(maximum());return}
    const base=el.getBoundingClientRect(),rect=link.getBoundingClientRect(),x=rect.left-base.left+el.scrollLeft;
    const current=enabled?applied:el.scrollLeft;
    if(x<current+5)move(x-5);

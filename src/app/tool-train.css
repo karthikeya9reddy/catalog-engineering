@@ -1,3 +1,7 @@
+/* Homepage content has no artificial desktop-width cap. Text and static
+   cards retain responsive gutters; the animated tracks clip only at the viewport. */
+.home-content{max-width:none}
+.home-content .instrument-rail{width:calc(100% + 2 * var(--page-edge));margin-inline:calc(-1 * var(--page-edge));padding-inline:var(--page-edge);scroll-padding-inline:var(--page-edge)}
 /* A normal-flow editorial canvas. Its moving layers are clipped at the
    horizontal edges only; the tail may pass through the next chapter gap.
    They are not sticky, and never intercept scrolling. */

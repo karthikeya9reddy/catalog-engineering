@@ -1,14 +1,25 @@
-import {clamp} from './geometry';
+import {clamp,ease,lerp} from './geometry';
 
-/** Travel within the shared overscan. Preserve both textures' resting scale
- * and keep their edges outside the visible canvas on small/short viewports. */
+// Ordered chromatic stops: pearl opening, cool blue, sea glass, lavender,
+// warm champagne and a balanced finale. Scroll moves one cached surface.
+const course=[
+ [0,0,0],
+ [.18,-.83,.72],
+ [.38,.88,-.75],
+ [.60,-.90,-.87],
+ [.82,.75,.86],
+ [1,-.34,-.55],
+] as const;
+
+/** Keep the complete viewport inside both images, even at mobile widths. */
+export function fieldBleed(size:number){return Math.max(0,((1+2*.28)*1.09-1)*Math.max(0,size)/2-16)}
 export function fieldOffset(progress:number,width:number,height:number){
- const angle=clamp(progress)*Math.PI*3.2;
- // The fold has 42px overscan and a 1.09 resting scale. Reserve 13px
- // for the independent pointer offset and 3px of rendering tolerance.
- const bleed=(size:number)=>42+.045*(Math.max(0,size)+84)-16;
- const x=Math.min(76,bleed(width)),y=Math.min(55,bleed(height)/2);
- return {x:Math.sin(angle)*x,y:(Math.cos(angle)-1)*y};
+ const p=clamp(progress);
+ const i=Math.max(0,course.findIndex((step,index)=>index>0&&p<=step[0])-1);
+ const [start,x0,y0]=course[i], [end,x1,y1]=course[i+1];
+ const t=ease((p-start)/(end-start));
+ const ax=Math.min(Math.max(0,width)*.28,fieldBleed(width)),ay=Math.min(Math.max(0,height)*.27,fieldBleed(height));
+ return {x:lerp(x0,x1,t)*ax,y:lerp(y0,y1,t)*ay};
 }
 export function fieldPose(progress:number,width:number,height:number){
  const {x,y}=fieldOffset(progress,width,height);

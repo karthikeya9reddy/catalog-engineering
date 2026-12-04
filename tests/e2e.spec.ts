@@ -504,6 +504,29 @@ test('instrument artwork has task-specific motion in all three card contexts',as
  await expect(checkpoint.locator('.diagram-object')).toHaveCSS('transition-duration','0s');
 });
 
+test('homepage tracks are viewport-full-bleed and chromatic field spans every viewport at all scroll stops',async({page})=>{
+ for(const [width,height] of [[390,844],[1440,900],[1920,900],[2133,1012],[2560,1080]]){
+  await page.setViewportSize({width,height});await page.goto('/');
+  const rail=page.locator('.instrument-rail'),stage=page.locator('.quick-flight-stage'),field=page.locator('.editorial-field');
+  await expect(field).toHaveAttribute('data-field-driver','native');
+  const full=async(e:typeof rail)=>{const r=(await e.boundingBox())!;expect(Math.abs(r.x)).toBeLessThan(1);expect(Math.abs(r.width-width)).toBeLessThan(2)};
+  await full(rail);if(width>=900){await expect(page.locator('.quick-start')).toHaveAttribute('data-flight','active');await full(stage)}
+  await expect(field.locator('.field-glow')).toHaveCSS('background-image',/chromatic-field\.webp/);
+  await expect(field.locator('.field-fold')).toHaveCSS('background-image',/chromatic-veil\.webp/);
+  const poses:string[]=[];
+  for(const fraction of [.18,.38,.60,.82,1]){
+   await page.evaluate(f=>scrollTo(0,(document.documentElement.scrollHeight-innerHeight)*f),fraction);
+   await expect.poll(()=>field.evaluate((e,f)=>Math.abs(Number((e as HTMLElement).style.getPropertyValue('--field-progress'))-f),fraction)).toBeLessThan(.01);
+   await page.waitForTimeout(80);
+   const state=await field.evaluate(e=>({pose:getComputedStyle(e.querySelector('.field-motion')!).transform,cover:[...e.querySelectorAll('.field-glow,.field-fold')].every(el=>{const r=el.getBoundingClientRect();return r.left<=1&&r.right>=innerWidth-1&&r.top<=1&&r.bottom>=innerHeight-1})}));
+   expect(state.cover).toBe(true);poses.push(state.pose);
+  }
+  expect(new Set(poses).size).toBe(5);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await full(rail);
+ }
+});
+
 test('editorial browsing avoids accidental selections without blocking tool data',async({page})=>{
  await page.goto('/');
  await expect(page.locator('.signature-type').first()).toHaveCSS('user-select','none');

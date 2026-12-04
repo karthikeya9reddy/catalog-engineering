@@ -70,7 +70,7 @@ export default function EditorialField(){
   <div className="field-motion">
    <div className="field-glow"/>
    <div className="field-drift tidal-surface">
-    <div className="field-fold" data-fold="tide" style={{backgroundImage:"url('/editorial/tide-field.webp')"}}/>
+    <div className="field-fold" data-fold="tide" style={{backgroundImage:"url('/editorial/chromatic-veil.webp')"}}/>
    </div>
   </div>
  </div>
