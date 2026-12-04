@@ -78,6 +78,6 @@ export default function WorkflowScene(){
    <span className="workflow-label">{step.name}</span>
    {step.photos.map((photo,side)=><div className={'workflow-band workflow-band-'+side} key={photo}><div className="workflow-tile"><Image className="workflow-photo" src={photo} alt="" width={360} height={250} loading="lazy" decoding="async"/></div></div>)}
   </div>)}</div><span className="visually-hidden" id="workflow-keyboard-help">Scroll or move your pointer over a word to explore the five sample stages. Use arrow keys, Home and End to select a stage.</span><p className="workflow-detail visually-hidden" aria-live="polite">{steps[active].detail}</p></div></div>
-  <div className="workflow-actions"><div className="workflow-fields" aria-label="Illustrative data field objects">{['SKU','GTIN','COST'].map(s=><button className="momentum-chip" key={s} type="button" onClick={e=>e.currentTarget.classList.toggle('chip-activated')} aria-label={'Nudge '+s+' data field'}>{s}<span aria-hidden="true">↗</span></button>)}</div><Link className="button workflow-studio-link" href="/studio/">Open Studio <span className="arrow-ne">↗</span></Link></div>
+  <div className="workflow-actions"><Link className="button workflow-studio-link" href="/studio/">Open Studio <span className="arrow-ne">↗</span></Link></div>
  </section>
 }

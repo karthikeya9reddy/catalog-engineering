@@ -1,0 +1,4 @@
+# Remove illustrative workflow field chips
+BP17/BP19, F08/F11. Remove only the three decorative SKU, GTIN and COST nudge buttons shown by the founder. Preserve Open Studio, all five stages, photographs, scroll/hover/keyboard motion, transparent glow and the rest of the homepage. Files: WorkflowScene.tsx, tidal.css, e2e.spec.ts. No dependencies or processing changes. Risk: unintended changes to workflow footer layout or links; retain the Studio action at its existing desktop edge and mobile alignment. Verify absence of all three controls and retained action and motion on desktop/mobile. Rollback by reverting this commit.
+
+Lint, strict typecheck, 108 unit tests, static build/export checker and four targeted browser tests passed, including hover and scroll selection, responsive composition, no workflow buttons, and the preserved Studio link.

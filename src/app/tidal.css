@@ -157,13 +157,9 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .workflow-tile{aspect-ratio:1.48;overflow:hidden;border-radius:3px;background:#d7e1e9;box-shadow:0 12px 30px #142a431f}
 .workflow-tile .workflow-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .workflow-chapter[data-reel=active] .workflow-row:not([data-current=true]) .workflow-band:not([style]){visibility:hidden;opacity:0}
-.workflow-chapter .workflow-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--content-max);padding:0 var(--page-edge);margin:clamp(28px,4vw,65px) auto 0}
-.workflow-chapter .workflow-fields{display:flex;gap:6px}
-.workflow-fields .momentum-chip{background:#f1f7f9;color:#172c48;border-color:#bccce0;box-shadow:none}
-.workflow-fields .momentum-chip.chip-activated{background:#bbd6ee}
-.workflow-fields .momentum-chip span{color:inherit}
+.workflow-chapter .workflow-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;max-width:var(--content-max);padding:0 var(--page-edge);margin:clamp(28px,4vw,65px) auto 0}
 .workflow-stage:focus-visible{outline:3px solid #244477;outline-offset:-3px}
-@media(max-width:700px){.workflow-row{gap:9px;min-height:clamp(75px,16vw,112px)}.workflow-label{font-size:clamp(40px,12vw,75px)}.workflow-band{width:clamp(47px,17vw,95px)}.workflow-reel{padding-inline:4px}.workflow-tile{aspect-ratio:1.25}.workflow-chapter .workflow-actions{flex-wrap:wrap}}
+@media(max-width:700px){.workflow-row{gap:9px;min-height:clamp(75px,16vw,112px)}.workflow-label{font-size:clamp(40px,12vw,75px)}.workflow-band{width:clamp(47px,17vw,95px)}.workflow-reel{padding-inline:4px}.workflow-tile{aspect-ratio:1.25}.workflow-chapter .workflow-actions{flex-wrap:wrap;justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){.workflow-label{transition:none}.workflow-band{transform:none!important;opacity:1!important;visibility:visible!important}}
 /* GSAP already interpolates these scroll-led transforms; don't restart a CSS transition every frame. */
 .home-page[data-editorial-motion=active] .quick-card:not(:is(:hover,:focus-visible)) .quick-photo,.home-page[data-editorial-motion=active] .pillar-card:not(:is(:hover,:focus-visible)) .pillar-illustration i{transition-property:background,box-shadow}
