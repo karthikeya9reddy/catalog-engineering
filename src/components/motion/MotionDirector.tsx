@@ -56,6 +56,7 @@ export default function MotionDirector(){
    else entryObserver.observe(el);
   });
   const mutations=new MutationObserver(records=>{
+   if(!permitted())return;
    const found=new Set<Element>();
    for(const record of records){
     for(const n of record.removedNodes)if(n instanceof HTMLElement){if(n.matches('.tool-card'))entryObserver.unobserve(n);n.querySelectorAll('.tool-card').forEach(el=>entryObserver.unobserve(el))}
@@ -90,7 +91,8 @@ export default function MotionDirector(){
    });
   };
   const tiltLeave=(e:PointerEvent)=>{if(e.target instanceof Element&&e.target.closest('.pillar-card')&&!((e.relatedTarget instanceof Element)&&e.relatedTarget.closest('.pillar-card')===e.target.closest('.pillar-card')))tiltClear()};
-  main?.addEventListener('pointermove',tiltMove,{passive:true});main?.addEventListener('pointerout',tiltLeave,{passive:true});
+  const pillars=[...document.querySelectorAll('.pillar-card')];
+  for(const pillar of pillars){pillar.addEventListener('pointermove',tiltMove as EventListener,{passive:true});pillar.addEventListener('pointerout',tiltLeave as EventListener,{passive:true})}
   const reset=()=>{tiltClear();
    animations.forEach(a=>a.cancel());animations.clear();
   };
@@ -103,7 +105,7 @@ export default function MotionDirector(){
   document.addEventListener('visibilitychange',reset);
   document.addEventListener('focusin',focus);document.addEventListener('click',click);mq.addEventListener('change',reset);
   return()=>{
-   reset();main?.removeEventListener('pointermove',tiltMove);main?.removeEventListener('pointerout',tiltLeave);document.removeEventListener('visibilitychange',reset);
+   reset();for(const pillar of pillars){pillar.removeEventListener('pointermove',tiltMove as EventListener);pillar.removeEventListener('pointerout',tiltLeave as EventListener)}document.removeEventListener('visibilitychange',reset);
    entryObserver.disconnect();mutations.disconnect();
    document.removeEventListener('focusin',focus);document.removeEventListener('click',click);
    mq.removeEventListener('change',reset);

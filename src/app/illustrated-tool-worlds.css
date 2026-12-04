@@ -42,3 +42,6 @@ main .tool-directory[data-view=gallery] .tool-card .tool-cover:has(.world-svg),.
 @keyframes world-breeze{0%,100%{transform:none}50%{transform:rotate(2deg) translateY(-1px)}}
 @keyframes world-twinkle{0%,100%{opacity:.65;scale:.9}50%{opacity:1;scale:1.16}}
 @media(prefers-reduced-motion:reduce){.world-svg *{animation:none!important;transition:none!important}}
+
+/* The outer scene has fixed dimensions; contain local illustration repainting. */
+:is(.tool-cover,.tool-glyph):has(.world-svg){contain:paint}

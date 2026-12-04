@@ -38,6 +38,7 @@ export function installToolTrain(stage:HTMLElement,rail:HTMLElement,heading:HTML
  const tail=tailNode;
  let geometry:TrainScene|undefined,frame=0,measurePending=true,lastScroll=NaN,lastProgress=NaN;
  let keyboard=stage.matches(':has(:focus-visible)');
+ const windowProgress=()=>{if(!geometry)return NaN;const {start,end}=trainWindow(geometry);return clamp((scrollY-start)/(end-start))};
  const focus=()=>{keyboard=stage.matches(':has(:focus-visible)');measurePending=true;schedule()};
  const read=():TrainScene=>({
   top:stage.getBoundingClientRect().top+scrollY,height:stage.offsetHeight,viewport:innerHeight,width:stage.clientWidth,
@@ -45,7 +46,7 @@ export function installToolTrain(stage:HTMLElement,rail:HTMLElement,heading:HTML
   firstLeft:first.offsetLeft,lastRight:last.offsetLeft+last.offsetWidth,tailHeight:tail.offsetHeight,
   centers:cards.map(card=>card.offsetLeft+card.offsetWidth/2),tailCenter:tail.offsetLeft+tail.offsetWidth/2
  });
- const shift=(element:HTMLElement,x:number,y:number,angle=0)=>{element.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${angle.toFixed(3)}deg)`};
+ const shift=(element:HTMLElement,x:number,y:number,angle=0)=>{const transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${angle.toFixed(3)}deg)`;if(element.style.transform!==transform)element.style.transform=transform};
  function render(){
   frame=0;if(document.hidden||keyboard){measurePending=true;return}
   if(measurePending||!geometry){geometry=read();measurePending=false;lastScroll=lastProgress=NaN}
@@ -58,11 +59,12 @@ export function installToolTrain(stage:HTMLElement,rail:HTMLElement,heading:HTML
   cards.forEach((card,i)=>{const {y,angle}=pose.cards[i];shift(card,0,y,angle)});
   shift(tail,0,pose.tailY);
  }
- const schedule=()=>{if(!frame&&!document.hidden)frame=requestAnimationFrame(render)};
+ const schedule=()=>{if(frame||document.hidden||keyboard)return;if(!measurePending&&geometry&&windowProgress()===lastProgress)return;frame=requestAnimationFrame(render)};
  const resize=()=>{measurePending=true;schedule()};
- const observer=new ResizeObserver(resize);observer.observe(stage);observer.observe(rail);observer.observe(heading);
+ const observer=new ResizeObserver(resize);observer.observe(stage);observer.observe(rail);observer.observe(heading);observer.observe(document.body);
+ const viewportObserver=new IntersectionObserver(([entry])=>{stage.dataset.trainVisible=entry.isIntersecting?'true':'false'},{rootMargin:'120px'});viewportObserver.observe(stage);
  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',resize,{passive:true});
  stage.addEventListener('focusin',focus);stage.addEventListener('focusout',focus);document.addEventListener('visibilitychange',resize);
  render();
- return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',resize);stage.removeEventListener('focusin',focus);stage.removeEventListener('focusout',focus);document.removeEventListener('visibilitychange',resize);[rail,heading,tail,...cards].forEach(el=>el.style.removeProperty('transform'))};
+ return()=>{cancelAnimationFrame(frame);observer.disconnect();viewportObserver.disconnect();delete stage.dataset.trainVisible;window.removeEventListener('scroll',schedule);window.removeEventListener('resize',resize);stage.removeEventListener('focusin',focus);stage.removeEventListener('focusout',focus);document.removeEventListener('visibilitychange',resize);[rail,heading,tail,...cards].forEach(el=>el.style.removeProperty('transform'))};
 }

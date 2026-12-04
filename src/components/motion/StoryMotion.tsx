@@ -17,7 +17,7 @@ function installTransfer(root:Element){
  let frame=0,start=0,end=1,active=false,disposed=false,lastScroll=-1;
  let geometry:Array<{x:number;y:number;dx:number;dy:number;sx:number;sy:number}>=[];
  const draw=()=>{
-  frame=0;if(!active)return;
+  frame=0;if(!active||document.hidden)return;
   const p=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,end-start)));
   const state=p<=0?'inline':p>=1?'docked':'travel';
   if(stage.dataset.transfer!==state)stage.dataset.transfer=state;
@@ -28,26 +28,28 @@ function installTransfer(root:Element){
    node.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+(1+(g.sx-1)*u)+','+(1+(g.sy-1)*u)+')';
   });
  };
- const queue=()=>{if(!active||frame)return;const y=window.scrollY;if(y===lastScroll)return;lastScroll=y;if((y<=start&&stage.dataset.transfer==='inline')||(y>=end&&stage.dataset.transfer==='docked'))return;frame=requestAnimationFrame(draw)};
+ const queue=()=>{if(!active||frame||document.hidden)return;const y=window.scrollY;if(y===lastScroll)return;lastScroll=y;if((y<=start&&stage.dataset.transfer==='inline')||(y>=end&&stage.dataset.transfer==='docked'))return;frame=requestAnimationFrame(draw)};
  const measure=()=>{
   if(disposed)return;
   active=!media.matches;
-  if(!active){delete stage.dataset.transfer;return}
+  if(!active){cancelAnimationFrame(frame);frame=0;delete stage.dataset.transfer;return}
   lastScroll=-1;
   const base=stage.getBoundingClientRect(),from=manifest.getBoundingClientRect(),to=timeline.getBoundingClientRect();
   start=scrollY+from.top+from.height*.5-innerHeight*.5+32;
   end=Math.max(start+100,scrollY+to.top+to.height*.5-innerHeight*.5);
-  geometry=sources.map((source,i)=>{
-   const a=source.getBoundingClientRect(),b=targets[i].getBoundingClientRect(),w=source.offsetWidth||1,h=source.offsetHeight||1;
-   const node=clones[i];node.style.width=w+'px';node.style.height=h+'px';node.style.fontSize=getComputedStyle(source).fontSize;
+  // Read all geometry before mutating a clone; avoid five forced style/layout flushes.
+  const measurements=sources.map((source,i)=>({a:source.getBoundingClientRect(),b:targets[i].getBoundingClientRect(),w:source.offsetWidth||1,h:source.offsetHeight||1,font:getComputedStyle(source).fontSize}));
+  geometry=measurements.map(({a,b,w,h,font},i)=>{
+   const node=clones[i];node.style.width=w+'px';node.style.height=h+'px';node.style.fontSize=font;
    return {x:a.left-base.left+(a.width-w)/2,y:a.top-base.top+(a.height-h)/2,dx:b.left-a.left-(a.width-w)/2,dy:b.top-a.top-(a.height-h)/2,sx:b.width/w,sy:b.height/h};
   });
-  draw();
+  cancelAnimationFrame(frame);frame=0;draw();
  };
  const ro=new ResizeObserver(measure);ro.observe(stage);ro.observe(manifest);ro.observe(timeline);
  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure,{passive:true});
- media.addEventListener('change',measure);document.fonts.ready.then(()=>{if(!disposed)measure()});measure();
- return ()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);delete stage.dataset.transfer;clones.forEach(node=>node.remove())};
+ const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0}else measure()};
+ document.addEventListener('visibilitychange',visibility);media.addEventListener('change',measure);document.fonts.ready.then(()=>{if(!disposed)measure()});measure();
+ return ()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility);delete stage.dataset.transfer;clones.forEach(node=>node.remove())};
 }
 
 /** Viewport-scoped motion, only on decorative inline emblems and text.
@@ -61,14 +63,14 @@ export default function StoryMotion(){
   const io=new IntersectionObserver(entries=>{
    for(const entry of entries){
     const node=entry.target as HTMLElement;
-    if(entry.isIntersecting&&!media.matches)node.dataset.storyVisible='true';
+    if(entry.isIntersecting&&!media.matches&&!document.hidden)node.dataset.storyVisible='true';
     else delete node.dataset.storyVisible;
    }
   },{threshold:.16});
   nodes.forEach(node=>io.observe(node));
   const reset=()=>{nodes.forEach(node=>{delete node.dataset.storyVisible;io.unobserve(node);io.observe(node)})};
-  media.addEventListener('change',reset);
-  return()=>{stopTransfer();io.disconnect();media.removeEventListener('change',reset);nodes.forEach(node=>delete node.dataset.storyVisible)};
+  media.addEventListener('change',reset);document.addEventListener('visibilitychange',reset);
+  return()=>{stopTransfer();io.disconnect();media.removeEventListener('change',reset);document.removeEventListener('visibilitychange',reset);nodes.forEach(node=>delete node.dataset.storyVisible)};
  },[]);
  return null;
 }

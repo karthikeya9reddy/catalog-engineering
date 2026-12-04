@@ -31,7 +31,7 @@ export function useScrollScene<T extends HTMLElement>(initial:number,distance:nu
    const y=window.scrollY,visible=start+height>y&&start<y+innerHeight;
    if(!visible&&encountered.current){manual.current=false;encountered.current=false;scrollMode=false}
    if(visible)encountered.current=true;
-   if(manual.current){smoothed=value.current;return}
+   if(manual.current){cancelAnimationFrame(frame);frame=0;last=0;smoothed=value.current;return}
    const span=Math.min(distance,innerHeight*.55);const raw=(y+innerHeight*.68-center+span/2)/span;
    goal=clamp(raw*100);
    if(!scrollMode){scrollMode=true;setMode('scroll')}

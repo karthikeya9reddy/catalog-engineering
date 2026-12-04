@@ -20,14 +20,14 @@ export default function InstrumentGallery(){
   const el=rail.current,track=stage.current,surface=panel.current;if(!el||!track||!surface)return;
   const mq=matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=(n:number,hi:number)=>Math.max(0,Math.min(hi,n));
-  let frame=0,enabled=false,travel=0,top=0,applied=el.scrollLeft,startY=0,maxScroll=0;
+  let frame=0,measureFrame=0,enabled=false,travel=0,top=0,applied=el.scrollLeft,startY=0,maxScroll=0;
   const maximum=()=>maxScroll;
   const start=()=>startY;
   const draw=()=>{
    frame=0;
-   if(enabled){const x=clamp((window.scrollY-start())/travel,1)*maximum();if(Math.abs(x-applied)>.5){applied=Math.round(x);el.scrollLeft=applied}}
+   if(enabled&&!document.hidden){const x=Math.round(clamp((window.scrollY-start())/Math.max(1,travel),1)*maximum());if(x!==applied){applied=x;el.scrollLeft=x}}
   };
-  const queue=()=>{if(enabled&&!frame&&Math.abs(clamp((window.scrollY-start())/travel,1)*maximum()-applied)>.5)frame=requestAnimationFrame(draw)};
+  const queue=()=>{if(enabled&&!frame&&!document.hidden&&Math.round(clamp((window.scrollY-start())/Math.max(1,travel),1)*maximum())!==applied)frame=requestAnimationFrame(draw)};
   const move=(left:number)=>{
    const x=clamp(left,maximum());
    if(enabled&&maximum()){
@@ -80,11 +80,13 @@ export default function InstrumentGallery(){
     if(y>=-2&&y<=travel+2){move(el.scrollLeft);return;}
    }
   };
-  const resize=new ResizeObserver(measure);resize.observe(surface);resize.observe(el);resize.observe(document.body);
+  const scheduleMeasure=()=>{if(!measureFrame&&!document.hidden)measureFrame=requestAnimationFrame(()=>{measureFrame=0;measure()})};
+  const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);cancelAnimationFrame(measureFrame);frame=measureFrame=0}else scheduleMeasure()};
+  const resize=new ResizeObserver(scheduleMeasure);resize.observe(surface);resize.observe(el);resize.observe(document.body);
   for(const nav of document.querySelectorAll<HTMLElement>('.top,.chapter-nav'))resize.observe(nav);
-  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure,{passive:true});
+  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',scheduleMeasure,{passive:true});document.addEventListener('visibilitychange',visibility);
   el.addEventListener('scroll',railScroll,{passive:true});mq.addEventListener('change',measure);measure();
-  return()=>{cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);el.removeEventListener('scroll',railScroll);mq.removeEventListener('change',measure);delete track.dataset.pinned;track.style.removeProperty('--pin-top');track.style.removeProperty('--pin-height');seek.current=()=>{};reveal.current=()=>{}};
+  return()=>{cancelAnimationFrame(frame);cancelAnimationFrame(measureFrame);resize.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',scheduleMeasure);document.removeEventListener('visibilitychange',visibility);el.removeEventListener('scroll',railScroll);mq.removeEventListener('change',measure);delete track.dataset.pinned;track.style.removeProperty('--pin-top');track.style.removeProperty('--pin-height');seek.current=()=>{};reveal.current=()=>{}};
  },[]);
  return <section className="distribution-chapter instrument-gallery" id="instruments" aria-labelledby="distribution-title">
 

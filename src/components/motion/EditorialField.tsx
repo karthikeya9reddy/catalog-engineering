@@ -10,12 +10,13 @@ export default function EditorialField(){
  const field=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const el=field.current;if(!el)return;
-  const motion=el.querySelector<HTMLElement>('.field-motion')!;
+  const motion=el.querySelector<HTMLElement>('.field-motion');if(!motion)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const fine=matchMedia('(hover: hover) and (pointer: fine)');
   const enabled=()=>!reduced.matches&&!document.hidden;
   let frame=0,x=0,y=0,paintedX=NaN,paintedY=NaN,phase=0,target=0,last=0,extent=1,paintedProgress=NaN;
-  let width=0,height=0,native:Animation|undefined;
+  let width=0,height=0,native:Animation|undefined,lastTransform='',initial=true;
+  const round=(n:number)=>Math.round(n*10)/10;
   function startTimeline(){
    native?.cancel();native=undefined;
    if(typeof ScrollTimeline==='function'&&enabled()){
@@ -34,11 +35,11 @@ export default function EditorialField(){
    const dt=last?Math.min(50,now-last):16.67;last=now;
    phase+=(target-phase)*(1-Math.exp(-dt/75));
    if(Math.abs(target-phase)<.0002)phase=target;
-   motion.style.transform=fieldPose(phase,width,height);
+   const transform=fieldPose(phase,width,height);if(transform!==lastTransform){motion.style.transform=transform;lastTransform=transform}
    if(phase!==target)queue();else last=0;
   }
   function queue(){if(enabled()&&!frame)frame=requestAnimationFrame(draw)}
-  function scroll(){target=clamp(window.scrollY/extent);queue()}
+  function scroll(){const next=clamp(window.scrollY/extent);if(next===target&&!initial)return;initial=false;target=next;queue()}
   function measure(){
    if(!enabled())return;
    extent=Math.max(1,document.documentElement.scrollHeight-innerHeight);
@@ -48,13 +49,13 @@ export default function EditorialField(){
   }
   function pointer(e:PointerEvent){
    if(!enabled()||!fine.matches||e.pointerType!=='mouse')return;
-   x=clamp(e.clientX/Math.max(1,innerWidth)*2-1,-1,1)*22;
-   y=clamp(e.clientY/Math.max(1,innerHeight)*2-1,-1,1)*16;queue();
+   const nx=round(clamp(e.clientX/Math.max(1,width)*2-1,-1,1)*22),ny=round(clamp(e.clientY/Math.max(1,height)*2-1,-1,1)*16);
+   if(nx===x&&ny===y)return;x=nx;y=ny;queue();
   }
-  function leave(){x=0;y=0;queue()}
+  function leave(){if(x===0&&y===0)return;x=0;y=0;queue()}
   function reset(){
    cancelAnimationFrame(frame);frame=0;last=0;x=0;y=0;phase=0;paintedX=paintedY=paintedProgress=NaN;
-   native?.cancel();native=undefined;delete el!.dataset.fieldDriver;width=height=0;
+   native?.cancel();native=undefined;delete el!.dataset.fieldDriver;width=height=0;lastTransform='';initial=true;
    for(const name of ['--field-x','--field-y','--field-progress'])el!.style.removeProperty(name);
    motion.style.removeProperty('transform');
    if(enabled())measure();

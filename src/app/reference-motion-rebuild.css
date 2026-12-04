@@ -97,3 +97,5 @@ footer a{--control-base:transparent;--control-ink:#e4ee73;--control-crest:#45462
   animation-play-state:running;
  }
 }
+
+/* Pause the in-place films when the document is hidden (the observer clears visibility). */

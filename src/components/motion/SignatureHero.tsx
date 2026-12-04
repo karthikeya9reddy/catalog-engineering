@@ -13,9 +13,9 @@ export default function SignatureHero(){
   const el=root.current,mask=layer.current,outline=edge.current,highlight=rim.current;
   if(!el||!mask||!outline||!highlight)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),coarse=matchMedia('(hover: none), (pointer: coarse)');
-  let state=createLiquid(),width=0,height=0,tx=0,ty=0,target=0,frame=0,last=0,visible=true,inside=false,touchUntil=0,initialized=false,docTop=0,docLeft=0,travel=-1,paintedPath='',scrollFrame=0,fieldCovered=false;
+  let state=createLiquid(),width=0,height=0,tx=0,ty=0,target=0,frame=0,last=0,visible=true,inside=false,touchUntil=0,initialized=false,docTop=0,docLeft=0,travel=-1,titleProgress=-1,paintedPath='',scrollFrame=0,fieldCovered=false;
   const paint=()=>{
-   const d=liquidPath(state);if(d===paintedPath)return;paintedPath=d;mask.style.clipPath='path("'+d+'")';outline.setAttribute('d',d);highlight.setAttribute('d',d);
+   const d=liquidPath(state);if(d!==paintedPath){paintedPath=d;mask.style.clipPath='path("'+d+'")';outline.setAttribute('d',d);highlight.setAttribute('d',d)}
    const radius=state.radius.value.toFixed(1),center=state.x.value.toFixed(1)+','+state.y.value.toFixed(1),liquid=state.radius.value>.65?'open':'closed';
    if(el.dataset.radius!==radius)el.dataset.radius=radius;
    if(el.dataset.center!==center)el.dataset.center=center;
@@ -25,9 +25,12 @@ export default function SignatureHero(){
    const p=clamp((window.scrollY-docTop)/Math.max(1,height));
    const covered=window.scrollY<=docTop&&height>=innerHeight;
    if(covered!==fieldCovered){fieldCovered=covered;el.dataset.fieldCovered=String(covered)}
+   // Use the same native scroll frame for both material and typography; no second GSAP scrub.
+   const title=reduced.matches?0:clamp((window.scrollY-docTop)/Math.max(1,height-innerHeight*.2));
+   if(title!==titleProgress){titleProgress=title;el.style.setProperty('--title-progress',String(title))}
    const q=reduced.matches?0:ease(p);
    if(q!==travel){travel=q;el.style.setProperty('--hero-travel',String(q))}
-   if(p>.85){inside=false;touchUntil=0;target=0}
+   if(p>.85&&!coarse.matches){inside=false;touchUntil=0;target=0}
   };
   const radius=()=>Math.min(height*.41,width*.36,440);
   const staticView=()=>{
@@ -45,7 +48,7 @@ export default function SignatureHero(){
    if(target===0&&!touchUntil&&state.radius.value<.65){state=createLiquid(tx,ty);initialized=false;paint();last=0;return}
    paint();
    if(Math.abs(state.radius.value-target)>.15||Math.abs(state.radius.velocity)>.3||Math.hypot(state.x.value-tx,state.y.value-ty)>.3||Math.hypot(state.x.velocity,state.y.velocity)>.3||state.energy>.006||touchUntil||state.nodes.some(n=>Math.abs(n.velocity)>.008))schedule();
-   else{last=0;if(target===0){state.radius.value=0;paint()}}
+   else{last=0;if(target===0){state.radius.value=0;paint()}else{state.radius.value=target;state.x.value=tx;state.y.value=ty;paint()}}
   }
   const measure=()=>{
    const rect=el.getBoundingClientRect();width=rect.width;height=rect.height;docTop=rect.top+window.scrollY;docLeft=rect.left+window.scrollX;
@@ -56,7 +59,7 @@ export default function SignatureHero(){
   const move=(event:PointerEvent)=>{
    if(reduced.matches||event.pointerType==='touch'||!visible)return;
    tx=event.clientX+window.scrollX-docLeft;ty=event.clientY+window.scrollY-docTop;
-   if(!initialized||state.radius.value<1){state=createLiquid(tx,ty);initialized=true}
+   if(!initialized){state=createLiquid(tx,ty);initialized=true}
    inside=true;target=radius();if(el.dataset.mode!=='pointer')el.dataset.mode='pointer';schedule();
   };
   const leave=()=>{if(!inside)return;inside=false;target=0;schedule()};
@@ -65,8 +68,8 @@ export default function SignatureHero(){
    tx=event.clientX+window.scrollX-docLeft;ty=event.clientY+window.scrollY-docTop;
    target=radius();touchUntil=performance.now()+1300;el.dataset.mode='touch';schedule();
   };
-  const onScroll=()=>{if(!visible&&travel===1)return;if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;scroll();if(!inside&&!coarse.matches&&state.radius.value>.65){target=0;schedule()}})};
-  const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;if(!visible){stop();inside=false;target=0;if(!coarse.matches&&!reduced.matches){state.radius.value=0;paint()}}else if(coarse.matches||reduced.matches)measure();else scroll()});
+  const onScroll=()=>{if(!visible&&travel===1&&titleProgress===1)return;if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;scroll();if(!inside&&!coarse.matches&&state.radius.value>.65){target=0;schedule()}})};
+  const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;if(!visible){stop();inside=false;touchUntil=0;target=0;if(!coarse.matches&&!reduced.matches){state=createLiquid(tx,ty);initialized=false;paint()}}else if(coarse.matches||reduced.matches)measure();else scroll()});
   // Ignore the mandatory initial ResizeObserver notification when geometry is unchanged.
   // It must not cancel the first pointer event after hydration.
   const sizeObserver=new ResizeObserver(()=>{const rect=el.getBoundingClientRect();if(Math.abs(rect.width-width)>.1||Math.abs(rect.height-height)>.1)measure()});

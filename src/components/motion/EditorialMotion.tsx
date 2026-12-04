@@ -15,8 +15,6 @@ export default function EditorialMotion(){
   mm.add({motion:'(prefers-reduced-motion: no-preference)',desktop:'(min-width: 900px) and (min-height: 600px)'},ctx=>{
    if(!ctx.conditions?.motion)return;
    const desktop=ctx.conditions.desktop;
-   const hero=home.querySelector<HTMLElement>('.signature-hero');
-   if(hero)gsap.fromTo(hero,{'--title-progress':0},{'--title-progress':1,ease:'none',scrollTrigger:{trigger:hero,start:'top top',end:'bottom 20%',scrub:.16}});
    const shortcuts=home.querySelector<HTMLElement>('.quick-start');
    const grid=shortcuts?.querySelector<HTMLElement>('.quick-grid');
    const cards=[...home.querySelectorAll<HTMLElement>('.quick-flight')];

@@ -27,7 +27,6 @@ body:has(.signature-hero) .top{background:#14263deF}
 .signature-word::after{transform:translateY(calc(var(--title-progress)*1.9em));opacity:calc(var(--title-progress)*.40)}
 .signature-secondary .signature-word::before,.signature-secondary .signature-word::after{-webkit-text-stroke-color:#233e77}
 .signature-word::before,.signature-word::after{clip-path:none}
-@keyframes signature-register{from{translate:0 .42em;clip-path:inset(0 -5% 100% -5%);opacity:0}to{translate:0 0;clip-path:inset(-15% -5% -240% -5%);opacity:1}}
 /* Four linked cards travel laterally during ordinary, reversible document scrolling. */
 .home-content .quick-start{margin-top:clamp(24px,4vw,64px);padding-bottom:clamp(14px,3vw,48px)}
 .quick-flight-stage{min-width:0}

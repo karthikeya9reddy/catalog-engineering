@@ -35,7 +35,7 @@
 @media(prefers-reduced-motion:reduce){.instrument-card{transition:none;translate:none!important}.instrument-card .tool-cover svg{transform:none!important;transition:none}.instrument-card .cover-accent-line{animation:none!important}}
 @supports(animation-timeline:view(inline)){
  @media(prefers-reduced-motion:no-preference){
-  .instrument-card:not(:hover):not(:focus-visible) .tool-cover svg{animation:instrument-ink linear both;animation-timeline:view(inline);animation-range:entry 0% entry 100%}
+  .instrument-card:not(:hover):not(:focus-visible) .tool-cover svg:not(.world-svg){animation:instrument-ink linear both;animation-timeline:view(inline);animation-range:entry 0% entry 100%}
   @keyframes instrument-ink{from{transform:scale(.88);opacity:.76}to{transform:scale(.98);opacity:1}}
  }
 }
