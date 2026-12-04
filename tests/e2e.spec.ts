@@ -730,7 +730,7 @@ test('signature hero touch has a static fallback and does not trap scrolling',as
  await context.close();
 });
 
-test('editorial motion uses local photographs, preserves geometry, and reverses on scroll',async({page})=>{
+test('editorial motion uses illustrated tool covers, preserves geometry, and reverses on scroll',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const home=page.locator('.home-page'),hero=page.locator('.signature-hero'),quick=page.locator('.quick-flight'),art=page.locator('.pillar-illustration');
  await expect(home).toHaveAttribute('data-editorial-motion','active');
@@ -738,9 +738,8 @@ test('editorial motion uses local photographs, preserves geometry, and reverses 
  await expect(quick).toHaveCount(4);await expect(art).toHaveCount(3);
  await expect(art.locator('img,picture')).toHaveCount(0);
  await expect(art.locator('i')).toHaveCount(18);
- const photos=await page.locator('.quick-photo').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundImage));
- expect(new Set(photos).size).toBe(4);
- for(const photo of photos){const url=photo.match(/url\("([^"]+)"\)/)?.[1];expect(url).toContain('/editorial/');expect((await page.request.get(url!)).ok()).toBe(true)}
+ await expect(page.locator('.quick-grid .world-svg')).toHaveCount(4);
+ for(const photo of await page.locator('.quick-photo').all())await expect(photo).toHaveCSS('visibility','hidden');
  const progress=()=>hero.evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--title-progress')));
  await page.evaluate(()=>scrollTo(0,400));await expect.poll(progress).toBeGreaterThan(.2);
  await page.evaluate(()=>scrollTo(0,0));await expect.poll(progress).toBeLessThan(.01);
@@ -1066,4 +1065,24 @@ test('75 percent navigation dock scales proportionately without clipping',async(
   expect(boxes.every(b=>b.left>=0&&b.right<=width&&b.labelLeft>=b.left-1&&b.labelRight<=b.right+1)).toBe(true);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  }
+});
+
+
+test('illustrated tool worlds have sixteen unique symbols and responsive hover motion',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/tools/');
+ const worlds=page.locator('.directory-cards .world-svg');await expect(worlds).toHaveCount(16);
+ expect(new Set(await worlds.evaluateAll(es=>es.map(e=>e.getAttribute('data-illustrated-tool')))).size).toBe(16);
+ expect(new Set(await worlds.evaluateAll(es=>es.map(e=>e.getAttribute('data-world-motion')))).size).toBe(16);
+ const card=page.locator('.directory-cards .tool-card').filter({hasText:'CSV Cleaner'});
+ const broom=card.locator('.world-actor');await card.hover();
+ await expect(broom).toHaveCSS('animation-name','world-sweep');
+ const start=await broom.evaluate(e=>getComputedStyle(e).transform);
+ await expect.poll(()=>broom.evaluate(e=>getComputedStyle(e).transform)).not.toBe(start);
+ await page.mouse.move(1,1);await expect(broom).toHaveCSS('animation-name','none');
+ await page.emulateMedia({reducedMotion:'reduce'});await card.hover();await expect(broom).toHaveCSS('animation-name','none');
+ await page.setViewportSize({width:360,height:800});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await page.goto('/');await expect(page.locator('.instrument-rail .world-svg')).toHaveCount(16);
+ await expect(page.locator('.quick-grid .world-svg')).toHaveCount(4);
+ await expect(page.locator('.story-timeline .world-svg')).toHaveCount(0);
+ await page.screenshot({path:'artifacts/premium-motion/illustrated-tool-gallery.png',fullPage:true});
 });
