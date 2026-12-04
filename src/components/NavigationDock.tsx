@@ -42,7 +42,8 @@ export default function NavigationDock(){
     const interrupted=waves.length>0;
     // Freeze interrupted fronts exactly where they are; paint over them, never
     // snap back to a base color. Bound temporary layers under frantic re-entry.
-    for(const wave of waves){wave.node.style.clipPath=getComputedStyle(wave.node).clipPath;wave.animation.cancel()}
+    const frozen=waves.map(wave=>getComputedStyle(wave.node).clipPath);
+    for(const [i,wave] of waves.entries()){wave.node.style.clipPath=frozen[i];wave.animation.cancel()}
     if(waves.length>8){paint(settled);desired=on}
     const withdrawing=!on&&!interrupted&&settled;
     const cx=!on&&!withdrawing?rect.width-x:x,cy=!on&&!withdrawing?rect.height-y:y;

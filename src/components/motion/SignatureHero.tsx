@@ -4,19 +4,7 @@ import {clamp,ease} from './geometry';
 import {createLiquid,liquidPath,settledLiquid,stepLiquid} from './liquid-geometry';
 
 function Title({decorative=false}:{decorative?:boolean}){
- const words=['Catalog','Engineering'].map((word,line)=><span key={word} className="signature-word" data-word={word}>{[...word].map((letter,i)=>{
-  // Two coherent word waves converge from opposite vertical directions. The
-  // small center-out stagger is identical in both liquid typography layers.
-  const distance=i-(word.length-1)/2;
-  const direction=line===0?-1:1;
-  const delay=80+line*180+Math.round(Math.abs(distance)*112);
-  return <b key={i} className="signature-letter" style={{
-   '--letter-delay':delay+'ms',
-   '--letter-lift':direction*(.48+Math.abs(distance)*.028)+'em',
-   '--letter-turn':distance*1.45+'deg',
-   '--letter-drift':distance*.055+'em',
-  } as React.CSSProperties}>{letter}</b>
- })}</span>);
+ const words=['Catalog','Engineering'].map(word=><span key={word} className="signature-word" data-word={word}>{[...word].map((letter,i)=><b key={i} className="signature-letter">{letter}</b>)}</span>);
  return decorative?<div className="signature-type" aria-hidden="true">{words}</div>:<h1 id="home-title" className="signature-type" aria-label="Catalog Engineering">{words}</h1>;
 }
 export default function SignatureHero(){
@@ -39,7 +27,7 @@ export default function SignatureHero(){
    if(covered!==fieldCovered){fieldCovered=covered;el.dataset.fieldCovered=String(covered)}
    const q=reduced.matches?0:ease(p);
    if(q!==travel){travel=q;el.style.setProperty('--hero-travel',String(q))}
-   if(p>.85){inside=false;target=0}
+   if(p>.85){inside=false;touchUntil=0;target=0}
   };
   const radius=()=>Math.min(height*.41,width*.36,440);
   const staticView=()=>{
@@ -52,7 +40,10 @@ export default function SignatureHero(){
    frame=0;if(!visible||document.hidden||reduced.matches){last=0;return}
    const dt=last?Math.min(.05,(now-last)/1000):1/60;last=now;
    if(touchUntil&&now>touchUntil){touchUntil=0;target=radius()*.78;tx=width*.65;ty=height*.49}
-   stepLiquid(state,tx,ty,target,dt);paint();
+   stepLiquid(state,tx,ty,target,dt);
+   // Once the aperture is visually closed, there is no reason to keep simulating its hidden edge.
+   if(target===0&&!touchUntil&&state.radius.value<.65){state=createLiquid(tx,ty);initialized=false;paint();last=0;return}
+   paint();
    if(Math.abs(state.radius.value-target)>.15||Math.abs(state.radius.velocity)>.3||Math.hypot(state.x.value-tx,state.y.value-ty)>.3||Math.hypot(state.x.velocity,state.y.velocity)>.3||state.energy>.006||touchUntil||state.nodes.some(n=>Math.abs(n.velocity)>.008))schedule();
    else{last=0;if(target===0){state.radius.value=0;paint()}}
   }
@@ -79,13 +70,11 @@ export default function SignatureHero(){
   const sizeObserver=new ResizeObserver(measure);
   el.addEventListener('pointermove',move,{passive:true});el.addEventListener('pointerleave',leave,{passive:true});el.addEventListener('pointerdown',tap,{passive:true});
   window.addEventListener('scroll',onScroll,{passive:true});reduced.addEventListener('change',measure);coarse.addEventListener('change',measure);
-  const openingDone=(event:AnimationEvent)=>{if(event.animationName==='opening-type')delete el.dataset.opening};
-  el.addEventListener('animationend',openingDone);
-  const visibility=()=>{if(document.hidden){stop();inside=false;target=0}else if(visible)measure()};
+  const visibility=()=>{if(document.hidden){stop();inside=false;touchUntil=0;target=0}else if(visible)measure()};
   document.addEventListener('visibilitychange',visibility);observer.observe(el);sizeObserver.observe(el);measure();
-  return()=>{stop();cancelAnimationFrame(scrollFrame);el.removeEventListener('animationend',openingDone);observer.disconnect();sizeObserver.disconnect();el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointerdown',tap);window.removeEventListener('scroll',onScroll);reduced.removeEventListener('change',measure);coarse.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility)};
+  return()=>{stop();cancelAnimationFrame(scrollFrame);observer.disconnect();sizeObserver.disconnect();el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointerdown',tap);window.removeEventListener('scroll',onScroll);reduced.removeEventListener('change',measure);coarse.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility)};
  },[]);
- return <section className="signature-hero" data-opening="true" ref={root} aria-labelledby="home-title">
+ return <section className="signature-hero" ref={root} aria-labelledby="home-title">
   <div className="signature-layer signature-primary"><div className="signature-art signature-wave" aria-hidden="true"/><Title/></div>
   <div className="signature-layer signature-secondary" ref={layer} aria-hidden="true"><div className="signature-art signature-catalog"/><Title decorative/></div>
   <svg className="signature-edge" aria-hidden="true" focusable="false"><path ref={edge} d="M0 0Z" className="liquid-rim-shadow"/><path ref={rim} d="M0 0Z" className="liquid-rim-light"/></svg>

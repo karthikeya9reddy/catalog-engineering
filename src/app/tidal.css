@@ -9,54 +9,13 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .editorial-field{background-color:var(--bg);background-image:linear-gradient(135deg,#f4f6fc,#e9f1f5 49%,#f7efe6)}
 .editorial-field::before{display:none}
 .editorial-field .tidal-surface{position:absolute;inset:-28%;width:auto;height:auto;opacity:1;transform:none;transition:none}
-/* One shared raster; independent opening scale/opacity tracks remain on the original children. */
+/* A single shared decorative field surface. */
 .field-motion{position:absolute;inset:0;pointer-events:none;transform:none;translate:calc(var(--field-x,0px)*.55) calc(var(--field-y,0px)*.55);transition:translate .38s cubic-bezier(.22,1,.36,1);will-change:transform}
 @media(prefers-reduced-motion:reduce){.field-motion{transform:none!important;translate:none!important;transition:none!important;will-change:auto}}
 .tidal-surface .field-tide{opacity:.58}
 .top{background:#142940f5}
 .signature-type .signature-word{animation:none}
-/* Opening registration: the two words arrive as coherent waves, then absorb
-   the remaining momentum together. The liquid copies use the identical track. */
-.signature-letter{display:inline-block;font:inherit;transform-origin:50% 77%;animation:letter-settle 5.7s linear var(--letter-delay,0ms) backwards}
-@keyframes letter-settle{
- 0%{opacity:0;transform:translate3d(var(--letter-drift),var(--letter-lift),0) rotate(var(--letter-turn)) scale(.93);animation-timing-function:cubic-bezier(.18,.62,.25,1)}
- 17%{opacity:1}
- 51%{opacity:1;transform:translate3d(0,calc(var(--letter-lift)*-.125),0) rotate(calc(var(--letter-turn)*-.24)) scale(1.018);animation-timing-function:cubic-bezier(.36,0,.3,1)}
- 70%{transform:translate3d(0,calc(var(--letter-lift)*.046),0) rotate(calc(var(--letter-turn)*.09)) scale(.995);animation-timing-function:cubic-bezier(.36,0,.3,1)}
- 85%{transform:translate3d(0,calc(var(--letter-lift)*-.015),0) rotate(calc(var(--letter-turn)*-.032)) scale(1.001);animation-timing-function:cubic-bezier(.3,.04,.2,1)}
- 99.9%,100%{opacity:1;transform:none}
-}
-
-/* One cinematic, non-blocking composition. The opening uses individual
-   compositor properties so the scroll/hover transforms keep working. Nothing
-   transforms the document or takes control of the pointer or the wheel. */
-@media(prefers-reduced-motion:no-preference){
- body:has(.signature-hero) .signature-art{animation:opening-material 6.52s linear}
- body:has(.signature-hero) .signature-type{animation:opening-type 6.52s linear}
- body:has(.signature-hero) .navigation-dock{animation:opening-dock 6.52s linear}
- body:has(.signature-hero) .field-glow{animation:opening-glow 6.52s linear}
- body:has(.signature-hero) .field-fold{animation:opening-fold 6.52s linear}
- .home-content :is(.quick-train-title,.chapter-heading,.specimen h3,.cost-intro h3),
- body:has(.signature-hero) footer{animation:opening-detail 6.52s cubic-bezier(.24,.64,.25,1)}
- .home-content :is(.quick-photo,.pillar-illustration){animation:opening-surface 6.52s cubic-bezier(.24,.64,.25,1)}
- @keyframes opening-type{
-  0%{scale:.915;translate:0 .06em;animation-timing-function:cubic-bezier(.2,.55,.25,1)}
-  52%{scale:1.006;translate:0 -.009em;animation-timing-function:cubic-bezier(.36,0,.3,1)}
-  75%{scale:.998;translate:0 .002em;animation-timing-function:cubic-bezier(.36,0,.3,1)}
-  100%{scale:1;translate:0 0}
- }
- @keyframes opening-material{
-  0%{scale:1.205;translate:-1.4% -1.6%;opacity:.86;animation-timing-function:cubic-bezier(.2,.52,.27,1)}
-  52%{scale:1.045;translate:.25% .35%;opacity:1;animation-timing-function:cubic-bezier(.32,0,.28,1)}
-  78%{scale:1.008;translate:-.05% -.08%;animation-timing-function:cubic-bezier(.25,.35,.2,1)}
-  100%{scale:1;translate:0 0;opacity:1}
- }
- @keyframes opening-dock{0%{translate:0 3px;opacity:.84;animation-timing-function:cubic-bezier(.2,.6,.25,1)}40%{translate:0 0;opacity:1}100%{translate:0 0;opacity:1}}
- @keyframes opening-glow{0%{scale:1.12;opacity:.38;animation-timing-function:cubic-bezier(.22,.58,.25,1)}52%{scale:1.04;opacity:.72;animation-timing-function:cubic-bezier(.3,0,.3,1)}100%{scale:1;opacity:.78}}
- @keyframes opening-fold{0%{scale:1.10;opacity:.5;animation-timing-function:cubic-bezier(.22,.58,.25,1)}56%{scale:1.025;opacity:.94;animation-timing-function:cubic-bezier(.3,0,.28,1)}100%{scale:1;opacity:1}}
- @keyframes opening-detail{0%{opacity:.8}60%{opacity:.96}100%{opacity:1}}
- @keyframes opening-surface{0%{opacity:.8;scale:1.04}60%{opacity:.96;scale:1.008}100%{opacity:1;scale:1}}
-}
+.signature-letter{display:inline-block;font:inherit}
 
 .home-content{--chapter-gap:clamp(76px,8vw,132px);padding-bottom:clamp(80px,7vw,120px)}
 .home-content .quick-start{margin-top:0;padding-block:clamp(28px,4vw,58px)}

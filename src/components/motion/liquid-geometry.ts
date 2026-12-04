@@ -38,7 +38,8 @@ export function liquidPath(s:LiquidState){
  if(r<.65)return 'M0 0Z';
  const points=s.nodes.map((node,i)=>{return {x:s.x.value+COS[i]*r*node.value*1.14,y:s.y.value+SIN[i]*r*node.value*.92}});
  // Closed Catmull–Rom spline converted to cubic Béziers, continuous tangent at the seam.
- const f=(n:number)=>n.toFixed(2);
+ // Subpixel precision remains sufficient for screen rendering, with fewer redundant path writes.
+ const f=(n:number)=>n.toFixed(1);
  let path='M'+f(points[0].x)+' '+f(points[0].y);
  for(let i=0;i<COUNT;i++){
   const p=points[(i+COUNT-1)%COUNT],a=points[i],b=points[(i+1)%COUNT],q=points[(i+2)%COUNT];
