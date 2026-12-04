@@ -1,7 +1,7 @@
-import type {ToolId} from '../engine/operations';
+import type {PublicToolId} from './tool-presentation';
 
-/** Ten original editorial diagrams; fixed synthetic geometry, no merchant data. */
-export default function ToolCover({id}:{id:ToolId}){
+/** Original editorial diagrams; fixed synthetic geometry, no merchant data. */
+export default function ToolCover({id}:{id:PublicToolId}){
  let diagram:React.ReactNode;
  switch(id){
  case 'csv-inspector':diagram=<><rect x="40" y="25" width="160" height="90" rx="3"/>{[53,79,105].map(y=><path key={y} d={`M40 ${y} H200`}/>)}<path d="M92 25V115M149 25V115"/><rect className="cover-accent" x="94" y="55" width="53" height="23"/></>;break;
@@ -14,6 +14,12 @@ export default function ToolCover({id}:{id:ToolId}){
  case 'supplier-price-comparator':diagram=<><path d="M35 108H205M35 28V108"/><rect x="62" y="56" width="39" height="52"/><rect className="cover-accent" x="139" y="39" width="39" height="69"/><path className="cover-accent-line" d="M82 42L158 24M149 19L158 24 152 32"/><text x="81" y="51" textAnchor="middle">20</text><text x="158" y="34" textAnchor="middle">23</text></>;break;
  case 'missing-data-detector':diagram=<><rect x="40" y="27" width="160" height="87" rx="3"/><path d="M40 56H200M40 85H200M93 27V114M146 27V114"/><rect className="cover-accent-line" x="149" y="58" width="48" height="24" strokeDasharray="4 3"/><path d="M53 42H81M105 42H133M158 42H187M53 71H81M105 71H133M53 99H81M105 99H133M158 99H187"/></>;break;
  case 'variant-checker':diagram=<><rect x="88" y="20" width="64" height="27" rx="3"/><rect x="31" y="86" width="70" height="30" rx="3"/><rect x="139" y="86" width="70" height="30" rx="3"/><path className="cover-accent-line" d="M120 47V66H66V86M120 66H174V86"/><text x="120" y="37" textAnchor="middle">SKU</text><text x="66" y="105" textAnchor="middle">M</text><text x="174" y="105" textAnchor="middle">L</text></>;break;
+ case 'schema-drift-comparator':diagram=<><rect x="30" y="28" width="78" height="84" rx="3"/><rect x="132" y="28" width="78" height="84" rx="3"/><path d="M40 48H98M40 70H98M40 92H98M142 48H200M142 70H200"/><path className="cover-accent-line" d="M108 48H132M108 70L132 92M142 92H200" strokeDasharray="4 2"/><text x="171" y="106" textAnchor="middle">NEW</text></>;break;
+ case 'product-identity-inspector':diagram=<><circle cx="72" cy="61" r="25"/><circle cx="168" cy="61" r="25"/><path className="cover-accent-line" d="M97 61H143"/><path d="M72 86V109H168V86" strokeDasharray="4 4"/><text x="72" y="65" textAnchor="middle">001</text><text x="168" y="65" textAnchor="middle">001</text><text x="120" y="125" textAnchor="middle">EVIDENCE</text></>;break;
+ case 'supplier-conflict-analyzer':diagram=<><rect x="30" y="27" width="76" height="86" rx="3"/><rect x="134" y="27" width="76" height="86" rx="3"/><text x="68" y="46" textAnchor="middle">A</text><text x="172" y="46" textAnchor="middle">B</text><text x="68" y="77" textAnchor="middle">22.00</text><text x="172" y="77" textAnchor="middle">24.00</text><path className="cover-accent-line" d="M110 61L130 81M130 61L110 81"/></>;break;
+ case 'cost-change-risk-scanner':diagram=<><path d="M40 108V28M40 108H205"/><path className="cover-accent-line" d="M40 56H205" strokeDasharray="5 3"/><path d="M52 96L93 84 132 62 184 31"/><circle className="cover-accent" cx="184" cy="31" r="5"/><text x="170" y="51" textAnchor="middle">LIMIT</text></>;break;
+ case 'variant-relationship-inspector':diagram=<><rect x="86" y="18" width="68" height="27" rx="3"/><path d="M120 45V67H58V86M120 67V86M120 67H182V86"/>{[28,90,152].map(x=><rect key={x} x={x} y="86" width="60" height="30" rx="3"/>)}<text x="120" y="35" textAnchor="middle">HANDLE</text>{[58,120,182].map((x,i)=><text key={x} x={x} y="105" textAnchor="middle">{i===2?'L':'M'}</text>)}<path className="cover-accent-line" d="M58 120H120"/></>;break;
+ case 'catalog-quality-report':diagram=<><rect x="43" y="22" width="154" height="96" rx="3"/>{[44,70,96].map((y,i)=><g key={y}><rect x="56" y={y-8} width="16" height="16"/><path d={i===1?`M61 ${y-4}l7 8m0 -8l-7 8`:`M59 ${y}l4 4 7 -9`} className="cover-accent-line"/><path d={`M88 ${y}H182`}/></g>)}</>;break;
  }
  return <div className="tool-cover" data-cover={id} aria-hidden="true"><div className="cover-label"><span>FIELD OBJECT</span><span>CE / V1</span></div><svg viewBox="0 0 240 140" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">{diagram}</svg><div className="cover-registration"><i/><span>SYNTHETIC DIAGRAM</span></div></div>
 }

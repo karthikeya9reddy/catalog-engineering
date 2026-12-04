@@ -133,3 +133,8 @@
 .tool-directory[data-view=gallery] .tool-entry:has(.inline-tool-preview){align-self:start}
 @media(min-width:1100px){.home-page #pillars,.home-page #method,.home-page #instruments,.home-page #release{scroll-margin-top:65px}}
 @media(max-width:480px){.comparison-window{min-height:170px}.compare-face strong{font-size:36px}.compare-face span,.compare-face small{max-width:90%;font-size:8px}.compare-face i{width:55%}}
+
+/* Shared 16-tool instrument registry: direct selection complements the carousel. */
+.cylinder-picker{display:grid;gap:6px;width:100%;min-width:0;font-size:13px;color:var(--muted)}
+.cylinder-picker select{width:100%;min-width:0;max-width:100%;color:var(--text)}
+.cylinder-controls{min-width:0}
