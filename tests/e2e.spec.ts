@@ -649,14 +649,14 @@ test('editorial motion uses local photographs, preserves geometry, and reverses 
  await expect(heading).toHaveCount(1);
  await expect(shortcuts.getByRole('link',{name:'More tools'})).toHaveAttribute('href','/tools/');
  await expect(shortcuts).toHaveAttribute('data-flight','active');
- await expect(shortcuts.locator('.quick-flight-stage')).toHaveCSS('position','sticky');
+ await expect(shortcuts.locator('.quick-flight-stage')).toHaveCSS('position','relative');
  const sweep=()=>grid.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
- const seek=async(fraction:number)=>shortcuts.evaluate((e,f)=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!;const top=e.getBoundingClientRect().top+scrollY;const start=top-innerHeight*.83;const release=top+(e as HTMLElement).offsetHeight-stage.offsetHeight-(parseFloat(getComputedStyle(stage).top)||0);const end=release-Math.min(100,innerHeight*.12);scrollTo(0,start+(end-start)*f)},fraction);
+ const seek=async(fraction:number)=>shortcuts.evaluate((e,f)=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!,grid=stage.querySelector<HTMLElement>('.quick-grid')!;const center=stage.getBoundingClientRect().top+scrollY+grid.offsetTop+grid.offsetHeight/2;const start=center-innerHeight-grid.offsetHeight*.3,end=center-innerHeight*.28;scrollTo(0,start+(end-start)*f)},fraction);
  const titleX=()=>heading.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
  await seek(.15);await expect.poll(sweep).toBeGreaterThan(600);
  const firstX=await titleX();
  await seek(.55);await expect.poll(sweep).toBeLessThan(400);
- await expect.poll(titleX).toBeGreaterThan(firstX+100);
+ await expect.poll(titleX).toBeLessThan(firstX-100);
  await expect.poll(()=>quick.first().evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--flight')))).toBeLessThan(.5);
  await seek(1);await expect.poll(sweep).toBeLessThan(-1000);
  const tail=shortcuts.getByRole('link',{name:'More tools'});
@@ -682,20 +682,53 @@ test('editorial motion uses local photographs, preserves geometry, and reverses 
  await expect(art.first().locator('i').first()).toHaveCSS('transition-duration','0s');
 });
 
-test('tool train completes its full leftward glide before sticky release across desktop sizes',async({page})=>{
+test('tool train title and cards share progress with a curving spatial path',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const section=page.locator('.quick-start'),grid=section.locator('.quick-grid'),title=section.locator('.quick-train-title');
+ await expect(section).toHaveAttribute('data-flight','active');
+ const bounds=await section.evaluate(e=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!,grid=stage.querySelector<HTMLElement>('.quick-grid')!;const center=stage.getBoundingClientRect().top+scrollY+grid.offsetTop+grid.offsetHeight/2;return {start:center-innerHeight-grid.offsetHeight*.3,end:center-innerHeight*.28}});
+ const measure=()=>section.evaluate(e=>{
+  const matrix=(el:Element)=>new DOMMatrixReadOnly(getComputedStyle(el).transform);
+  const heading=e.querySelector('.quick-train-title')!,rect=heading.getBoundingClientRect(),rail=e.querySelector('.quick-grid')!;
+  return {headingX:matrix(heading).m41,gridX:matrix(rail).m41,left:rect.left,right:rect.right,curves:[...e.querySelectorAll('.quick-flight')].map(card=>{const r=card.getBoundingClientRect(),m=matrix(card);return {y:m.m42,angle:Math.atan2(m.b,m.a)*180/Math.PI,visible:r.right>0&&r.left<innerWidth}})};
+ });
+ const states:Awaited<ReturnType<typeof measure>>[]=[];
+ for(const fraction of [0,.2,.35,.5,.65,.8,1]){
+  await page.evaluate(y=>scrollTo(0,y),bounds.start+(bounds.end-bounds.start)*fraction);await page.waitForTimeout(680);
+  states.push(await measure());expect(states.at(-1)!.left).toBeGreaterThanOrEqual(0);expect(states.at(-1)!.right).toBeLessThanOrEqual(1440);
+ }
+ const first=states[0],last=states.at(-1)!;
+ expect(first.headingX-last.headingX).toBeGreaterThan(300);
+ for(const state of states.slice(1,-1)){
+  const titleProgress=(state.headingX-first.headingX)/(last.headingX-first.headingX),gridProgress=(state.gridX-first.gridX)/(last.gridX-first.gridX);
+  expect(Math.abs(titleProgress-gridProgress)).toBeLessThan(.015);
+ }
+ const curves=states.flatMap(s=>s.curves.filter(c=>c.visible));
+ expect(Math.max(...curves.map(c=>c.y))).toBeGreaterThan(25);expect(Math.min(...curves.map(c=>c.y))).toBeLessThan(-25);
+ expect(Math.max(...curves.map(c=>Math.abs(c.angle)))).toBeGreaterThan(5);
+ await expect(grid).not.toHaveCSS('transform','none');await expect(title).toBeVisible();
+});
+
+test('tool train moves horizontally while the page advances vertically across desktop sizes',async({page})=>{
  for(const [width,height] of [[1024,768],[1440,900],[1920,1080]]){
   await page.setViewportSize({width,height});await page.goto('/');
   const section=page.locator('.quick-start'),grid=section.locator('.quick-grid'),stage=section.locator('.quick-flight-stage'),last=section.locator('.quick-flight').last(),tail=section.getByRole('link',{name:'More tools'});
-  await expect(section).toHaveAttribute('data-flight','active');
-  const bounds=await section.evaluate(e=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!;const top=scrollY+e.getBoundingClientRect().top;const inset=parseFloat(getComputedStyle(stage).top)||0;return {start:top-innerHeight*.83,release:top+(e as HTMLElement).offsetHeight-stage.offsetHeight-inset,inset}});
+  await expect(section).toHaveAttribute('data-flight','active');await expect(stage).toHaveCSS('position','relative');
+  const bounds=await section.evaluate(e=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!,g=stage.querySelector<HTMLElement>('.quick-grid')!;const center=stage.getBoundingClientRect().top+scrollY+g.offsetTop+g.offsetHeight/2;return {start:center-innerHeight-g.offsetHeight*.3,end:center-innerHeight*.28,extra:(e as HTMLElement).offsetHeight-stage.offsetHeight}});
+  expect(bounds.extra).toBeLessThanOrEqual(2);
   const x=()=>grid.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
   await page.evaluate(y=>scrollTo(0,y),bounds.start+40);await expect.poll(x).toBeGreaterThan(width*.65);
-  await page.evaluate(y=>scrollTo(0,y),bounds.release-10);
+  await page.evaluate(y=>scrollTo(0,y),bounds.start+(bounds.end-bounds.start)*.35);await page.waitForTimeout(550);
+  const beforeX=await x(),beforeTop=(await stage.boundingBox())!.y,beforeScroll=await page.evaluate(()=>scrollY);
+  await page.mouse.move(10,height*.55);await page.mouse.wheel(0,170);
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(beforeScroll+165);
+  await expect.poll(x).toBeLessThan(beforeX-100);
+  expect(Math.abs((await stage.boundingBox())!.y-beforeTop+170)).toBeLessThan(3);
+  await page.evaluate(y=>scrollTo(0,y),bounds.end);
   await expect.poll(async()=>{const r=await last.boundingBox();return r?r.x+r.width:Infinity}).toBeLessThanOrEqual(0);
-  await expect.poll(async()=>{const r=await tail.boundingBox();return !!r&&r.x>=0&&r.x+r.width<=width}).toBe(true);
-  expect(Math.abs((await stage.boundingBox())!.y-bounds.inset)).toBeLessThan(2);
+  await expect.poll(async()=>{const r=await tail.boundingBox();return !!r&&r.x>=0&&r.x+r.width<=width&&r.y>=0&&r.y+r.height<=height}).toBe(true);
   await page.waitForTimeout(650);const end=await x();await page.waitForTimeout(220);expect(await x()).toBe(end);
-  await page.evaluate(y=>scrollTo(0,y),bounds.release+160);await expect.poll(x).toBe(end);
+  await page.evaluate(y=>scrollTo(0,y),bounds.end+160);await expect.poll(x).toBe(end);
   await page.evaluate(y=>scrollTo(0,y),bounds.start+40);await expect.poll(x).toBeGreaterThan(width*.65);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  }
@@ -758,8 +791,8 @@ test('floating navigation dock and themed scrollbar keep every destination acces
  test('homepage keeps compact horizontal scenes, native workflow scrolling and responsive glow',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  await expect(page.locator('.workflow-chapter')).toHaveAttribute('data-reel','active');
- for(const selector of ['.workflow-stage','.specimen','.cost-comparison'])await expect(page.locator(selector)).not.toHaveCSS('position','sticky');
- for(const selector of ['.quick-flight-stage','.instrument-panel'])await expect(page.locator(selector)).toHaveCSS('position','sticky');
+ for(const selector of ['.quick-flight-stage','.workflow-stage','.specimen','.cost-comparison'])await expect(page.locator(selector)).not.toHaveCSS('position','sticky');
+ await expect(page.locator('.instrument-panel')).toHaveCSS('position','sticky');
  expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThan(9000);
  await expect(page.locator('.workflow-chapter')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await page.locator('.workflow-row').nth(1).evaluate(e=>scrollTo(0,scrollY+e.getBoundingClientRect().top-innerHeight*.4));

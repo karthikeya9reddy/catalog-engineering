@@ -18,3 +18,12 @@ export function prismPoints(count:number){
  a.set([x,y,z],i*3)}
  return a;
 }
+
+/** Viewport-anchored S path. Zero displacement and tangent at both edges. */
+export function trainCurve(position:number,amplitude:number,width:number){
+ if(position<=0||position>=1)return {y:0,angle:0};
+ const theta=Math.PI*position;
+ const wave=Math.sin(theta)*Math.sin(2*theta);
+ const slope=1.25*amplitude*Math.PI*(Math.cos(theta)*Math.sin(2*theta)+2*Math.sin(theta)*Math.cos(2*theta))/Math.max(1,width);
+ return {y:1.25*amplitude*wave,angle:clamp(Math.atan(slope)*180/Math.PI*.8,-11,11)};
+}

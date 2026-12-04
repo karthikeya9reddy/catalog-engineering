@@ -2,34 +2,41 @@
 import {useEffect} from 'react';
 import {gsap} from 'gsap';
 import {ScrollTrigger} from 'gsap/dist/ScrollTrigger';
-import {clamp,ease,lerp} from './geometry';
+import {clamp,ease,lerp,trainCurve} from './geometry';
 
 /** A single scroll-following compositor pass, with cached physical endpoints.
- * Never intercept wheel/touch; finish before the sticky stage releases. */
+ * Never intercept wheel/touch or pin the stage: horizontal progress follows its normal vertical passage. */
 function installQuickTrain(section:HTMLElement,stage:HTMLElement,grid:HTMLElement,heading:HTMLElement,cards:HTMLElement[]){
- let frame=0,lastTime=0,phase=0,goal=0,start=0,end=1,release=1,exit=0,entry=0,titleFrom=0,titleTo=0,painted=NaN;
- let measured=false,viewport=innerHeight;
+ let frame=0,lastTime=0,phase=0,goal=0,start=0,end=1,finish=1,exit=0,entry=0,titleFrom=0,titleTo=0,painted=NaN;
+ let measured=false,viewport=innerHeight,width=1,gridLeft=0,amplitude=0;
+ const tail=grid.querySelector<HTMLElement>('.quick-train-tail');
+ let centers:number[]=[],tailCenter=0;
  const focused=()=>stage.matches(':has(:focus-visible)');
  const paint=()=>{
   if(phase===painted)return;painted=phase;
-  const p=ease(phase);
-  grid.style.transform=`translate3d(${lerp(entry,exit,p).toFixed(2)}px,0,0)`;
-  heading.style.transform=`translate3d(${lerp(titleFrom,titleTo,p).toFixed(2)}px,0,0)`;
+  const p=ease(phase),x=lerp(entry,exit,p);
+  grid.style.transform=`translate3d(${x.toFixed(2)}px,0,0)`;
+  // The heading shares the train's exact eased progression, staying inside
+  // the stage from right alignment through the center to the left.
+  const titleWave=trainCurve(1-p,10,width);
+  heading.style.transform=`translate3d(${lerp(titleFrom,titleTo,p).toFixed(2)}px,${titleWave.y.toFixed(2)}px,0)`;
   cards.forEach((card,i)=>{
-   const sign=i%2===0?1:-1;
-   const arrive=ease((phase-i*.035)/.46),depart=ease((phase-.48-i*.025)/.34),settle=ease((phase-.86)/.14);
-   const y=lerp(lerp(lerp(sign*55,sign*9,arrive),-sign*38,depart),0,settle);
-   const angle=lerp(lerp(lerp(sign*6,sign*1.5,arrive),-sign*4,depart),0,settle);
+   const u=(gridLeft+x+centers[i])/width;
+   // A spatial curve, not separate timed bobs: each card follows the same
+   // smooth S-shaped trajectory as its screen position moves left.
+   const {y,angle}=trainCurve(u,amplitude,width);
    card.style.transform=`translate3d(0,${y.toFixed(2)}px,0) rotate(${angle.toFixed(3)}deg)`;
-   card.style.setProperty('--flight',lerp(lerp(1-arrive,.7,depart),0,settle).toFixed(3));
+   const theta=Math.PI*clamp(u);
+   card.style.setProperty('--flight',(Math.sin(theta)*Math.abs(Math.cos(theta))*.7).toFixed(3));
   });
+  if(tail){const {y}=trainCurve((gridLeft+x+tailCenter)/width,amplitude*.48,width);tail.style.transform=`translate3d(0,${(y*(1-ease((phase-.88)/.12))).toFixed(2)}px,0)`}
  };
  const stop=()=>{cancelAnimationFrame(frame);frame=0;lastTime=0};
  const updateGoal=()=>{goal=clamp((scrollY-start)/Math.max(1,end-start))};
  function draw(now:number){
   frame=0;if(document.hidden||focused()){lastTime=0;return}
   const dt=lastTime?Math.min(48,now-lastTime):16.667;lastTime=now;
-  phase+=(goal-phase)*(1-Math.exp(-dt/86));
+  phase+=(goal-phase)*(1-Math.exp(-dt/65));
   if(Math.abs(phase-goal)<.0006)phase=goal;
   paint();
   if(phase!==goal)frame=requestAnimationFrame(draw);else lastTime=0;
@@ -37,26 +44,35 @@ function installQuickTrain(section:HTMLElement,stage:HTMLElement,grid:HTMLElemen
  const queue=()=>{
   if(!measured||document.hidden||focused())return;
   updateGoal();
-  // Enforce the measured final position on release (also for a large wheel jump);
-  // outside the entry range, settle once instead of animating invisible cards.
-  if(scrollY<start-viewport*.2||scrollY>=release){stop();phase=goal;paint();return}
+  // Finish while the departing action is still on-screen, even on a large wheel jump.
+  // Outside the visible trajectory settle once rather than animating hidden cards.
+  if(scrollY<start-viewport*.2||scrollY>=finish){stop();phase=goal;paint();return}
   if(!frame&&phase!==goal)frame=requestAnimationFrame(draw);
  };
  const measure=()=>{
   if(focused())return;
   const finalCard=cards.at(-1);if(!finalCard)return;
-  const top=section.getBoundingClientRect().top+scrollY;
-  const sticky=parseFloat(getComputedStyle(stage).top)||0;
+  const top=stage.getBoundingClientRect().top+scrollY;
   viewport=innerHeight;
-  release=top+section.offsetHeight-stage.offsetHeight-sticky;
-  start=top-viewport*.83;
-  // The last 100px of vertical travel is a settling buffer, not repeated motion.
-  end=Math.max(start+1,release-Math.min(100,viewport*.12));
-  entry=section.clientWidth*.91;
+  // Tie travel to the real card row crossing the viewport, not a sticky
+  // track. It begins just beneath the viewport and finishes with the
+  // trailing link comfortably inside the upper quarter.
+  const center=top+grid.offsetTop+grid.offsetHeight/2;
+  start=center-viewport-grid.offsetHeight*.3;
+  end=Math.max(start+1,center-viewport*.28);
+  finish=end+Math.min(90,viewport*.1);
+  width=section.clientWidth;gridLeft=grid.offsetLeft;
+  centers=cards.map(card=>card.offsetLeft+card.offsetWidth/2);
+  if(tail)tailCenter=tail.offsetLeft+tail.offsetWidth/2;
+  const css=getComputedStyle(stage);
+  const remaining=stage.clientHeight-heading.offsetHeight-grid.offsetHeight-(parseFloat(css.paddingTop)||0)-(parseFloat(css.paddingBottom)||0)-(parseFloat(css.rowGap)||0);
+  amplitude=clamp(remaining*.42,18,92);
+  entry=width*.91;
   // offsetLeft/Width are untransformed, unlike bounding rects; the last card
   // is neutral at phase 1. Its right edge clears the left clip by 8px.
   exit=-(grid.offsetLeft+finalCard.offsetLeft+finalCard.offsetWidth+8);
-  titleFrom=-section.clientWidth*.34;titleTo=section.clientWidth*.11;
+  // Heading's measured width prevents clipping on desktop and short layouts.
+  titleFrom=Math.max(0,width-heading.offsetLeft-heading.offsetWidth-gridLeft);titleTo=0;
   measured=true;updateGoal();stop();phase=goal;painted=NaN;paint();
  };
  const resume=()=>{if(!focused())measure()};
@@ -65,7 +81,7 @@ function installQuickTrain(section:HTMLElement,stage:HTMLElement,grid:HTMLElemen
  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure,{passive:true});
  stage.addEventListener('focusout',resume);document.addEventListener('visibilitychange',reset);measure();
  return()=>{stop();resize.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);stage.removeEventListener('focusout',resume);document.removeEventListener('visibilitychange',reset);
-  grid.style.removeProperty('transform');heading.style.removeProperty('transform');cards.forEach(card=>{card.style.removeProperty('transform');card.style.removeProperty('--flight')});
+  grid.style.removeProperty('transform');heading.style.removeProperty('transform');tail?.style.removeProperty('transform');cards.forEach(card=>{card.style.removeProperty('transform');card.style.removeProperty('--flight')});
  };
 }
 
