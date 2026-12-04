@@ -12,8 +12,9 @@
     "build": "next build",
     "lint": "eslint src tests",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run --exclude tests/e2e.spec.ts",
-    "e2e": "playwright test"
+    "test": "vitest run --exclude tests/e2e.spec.ts --exclude tests/compat.spec.ts",
+    "e2e": "playwright test",
+    "test:compat": "playwright test --config playwright.compat.config.ts"
   },
   "keywords": [],
   "author": "",

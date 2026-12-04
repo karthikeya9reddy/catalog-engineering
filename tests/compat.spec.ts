@@ -11,9 +11,9 @@ test('normal navigation, real CSV processing and no third-party requests in each
  await expect.poll(async()=>Number(await page.locator('.signature-hero').getAttribute('data-radius'))).toBeGreaterThan(100);
  await page.goto('/tools/csv-inspector/');
  await page.locator('input[type=file]').first().setInputFiles({name:'test.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title\n001,Widget\n002,Another')});
- const analyze=page.locator('button').filter({hasText:/^Analyze$/});
+ const analyze=page.getByRole('button',{name:'Run analysis',exact:true});
  await expect(analyze).toBeEnabled({timeout:15000});await analyze.click();
- await expect(page.getByText('2 records · 2 columns',{exact:false}).first()).toBeVisible({timeout:15000});
+ await expect(page.getByRole('status').filter({hasText:'2 records · 2 columns'})).toBeVisible({timeout:15000});
  expect(errors).toEqual([]);expect(offOrigin).toEqual([]);
 });
 test('mobile reduced motion, sixteen tools and keyboard navigation',async({page})=>{
