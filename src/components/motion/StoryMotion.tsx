@@ -57,7 +57,7 @@ export default function StoryMotion(){
   const root=document.querySelector('.home-page');if(!root)return;
   const media=matchMedia('(prefers-reduced-motion: reduce)');
   const stopTransfer=installTransfer(root);
-  const nodes=[...root.querySelectorAll<HTMLElement>('[data-story-reveal]')];
+  const nodes=[...root.querySelectorAll<HTMLElement>('[data-story-reveal],.story-timeline')];
   const io=new IntersectionObserver(entries=>{
    for(const entry of entries){
     const node=entry.target as HTMLElement;
