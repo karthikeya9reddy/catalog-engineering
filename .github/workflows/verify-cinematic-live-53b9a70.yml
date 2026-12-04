@@ -1,0 +1,63 @@
+name: Verify cinematic homepage on production
+on:
+  push:
+    branches: [verify-cinematic-live-53b9a70]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify live homepage opening and normal inner routes
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, time, re
+          from html.parser import HTMLParser
+          base='https://catalog-engineering.pages.dev/'
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.styles=[];self.photos=0;self.intro=False;self.hero=False;self.letters=0;self.illustrations=set()
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs);classes=a.get('class','').split()
+                  if tag=='link' and a.get('rel')=='stylesheet' and a.get('href'): self.styles.append(a['href'])
+                  if 'quick-photo' in classes:self.photos+=1
+                  if 'page-entrance' in classes or a.get('id')=='route-liquid-mask':self.intro=True
+                  if 'signature-hero' in classes and a.get('data-opening')=='true':self.hero=True
+                  if 'signature-letter' in classes:self.letters+=1
+                  if tag=='svg' and a.get('data-illustrated-tool'):self.illustrations.add(a['data-illustrated-tool'])
+          def fetch(url):
+              req=urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'CatalogEngineeringReleaseCheck/1.0'})
+              with urllib.request.urlopen(req,timeout=15) as res:
+                  assert res.status==200
+                  return res.read(),res.headers
+          ids=['csv-inspector','shopify-csv-validator','duplicate-sku-finder','barcode-validator','csv-cleaner','xlsx-to-csv','catalog-comparison','supplier-price-comparator','missing-data-detector','variant-checker','schema-drift-comparator','product-identity-inspector','supplier-conflict-analyzer','cost-change-risk-scanner','variant-relationship-inspector','catalog-quality-report']
+          for attempt in range(10):
+              try:
+                  for route in ('','tools/','studio/','security/','help/','legal/',*['tools/'+i+'/' for i in ids]):
+                      raw,headers=fetch(base+route+'?release=53b9a70-'+str(attempt))
+                      page=Page();page.feed(raw.decode())
+                      assert not page.intro,('obsolete inner transition',route)
+                      assert headers.get('X-Content-Type-Options')=='nosniff',route
+                      assert headers.get('Cross-Origin-Resource-Policy')=='same-origin',route
+                      if not route:
+                          assert page.hero and page.letters==36,('cinematic not propagated',page.hero,page.letters)
+                          assert page.photos==4 and len(page.illustrations)==16
+                          css='\n'.join(fetch(urllib.parse.urljoin(base,s))[0].decode() for s in page.styles)
+                          for marker in ('opening-material','opening-type','opening-dock','letter-settle','6.52s','data-train-visible'):
+                              assert marker in css,marker
+                          assert 'route-liquid-expand' not in css
+                          for name in ('inspect','validate','duplicate','compare'):
+                              assert len(fetch(base+'editorial/'+name+'.webp')[0])>1000
+                      else:
+                          assert not page.hero and page.letters==0,route
+                      if route=='tools/':assert len(page.illustrations)==16
+                      print('Verified production HTTP 200:',base+route,flush=True)
+                  print('CINEMATIC LIVE: homepage opening, all 22 routes, original photos, Diamond assets and security headers verified.',flush=True)
+                  break
+              except Exception as e:
+                  print('Attempt',attempt+1,str(e),flush=True)
+                  if attempt==9:raise
+                  time.sleep(12)
+          PY
