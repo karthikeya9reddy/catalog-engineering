@@ -177,3 +177,17 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .workflow-stage .momentum-chip span{color:inherit}
 .workflow-stage .momentum-chip.chip-activated{background:#bed6ec;color:#152b47}
 @media(max-width:600px){.workflow-stage .motion-chips{top:12px;bottom:auto;right:12px;gap:4px}.workflow-stage .momentum-chip{padding:8px 10px}}
+
+/* Centered workflow photograph — 60% of the desktop viewport, no adjacent list. */
+.workflow-chapter .workflow-layout{width:60vw;max-width:100%;margin-inline:auto;grid-template-columns:minmax(0,1fr);gap:12px}
+.workflow-chapter .workflow-stage{height:60svh;min-height:320px;max-height:none;border-radius:15px}
+.workflow-studio-link{justify-self:end;gap:32px}
+.workflow-stage:focus-visible{outline:3px solid #244477;outline-offset:5px}
+@media(max-width:899px){.workflow-chapter .workflow-layout{width:100%}.workflow-chapter .workflow-stage{height:clamp(300px,55svh,520px);min-height:0}}
+
+/* A bound photograph turns like a book page over its next opaque sheet. */
+.workflow-stage .tunnel-planes{perspective:1800px;perspective-origin:28% 50%;transform-style:preserve-3d}
+.workflow-stage .tunnel-panel{transform-origin:0 50%;backface-visibility:hidden}
+.workflow-stage .tunnel-panel[data-near=true]{will-change:transform}
+.workflow-stage .tunnel-panel::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,#06122500 24%,#06122530 72%,#061225b0 100%);opacity:var(--page-shade,0)}
+@media(prefers-reduced-motion:reduce){.workflow-stage .tunnel-panel[data-near=true]{will-change:auto}.workflow-stage .tunnel-panel::after{opacity:0}}

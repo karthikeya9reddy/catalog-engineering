@@ -1,0 +1,6 @@
+# Centered workflow gallery
+BP17/BP19/BP24; F00/F02/F06/F07/F10; unchanged access and processing contracts.
+Remove the marked headline, sample label and five visible workflow controls. Center the original photo scene at 60vw on desktop, 60svh high, responsive down to small phones. Retain the unmarked Studio link and sample chips; scroll-driven photo changes remain reversible, with focusable keyboard selection and discrete reduced-motion changes.
+Files: WorkflowScene.tsx, tidal.css, e2e.spec.ts. No dependency, backend, data, Shopify gate or external asset changes. Risks: caption clipping, mobile overflow, scroll selection and keyboard regression. Validate photo dimensions, removed elements, all five stages, keyboard and reduced motion, lint/types/unit/build/export, affected browser tests. Rollback by reverting this checkpoint.
+
+Follow-up: replace the dissolve with a reversible 3D, left-bound paper turn, including an edge shading pass and the next photograph underneath. At most two planes; scroll remains native, reduced motion swaps discretely. Test actual intermediate rotation, no opacity dissolve, reversed timeline, settled full-bleed and all five keyboard states. No new dependencies.
