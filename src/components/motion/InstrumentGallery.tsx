@@ -79,8 +79,8 @@ export default function InstrumentGallery(){
   return()=>{cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);el.removeEventListener('scroll',railScroll);mq.removeEventListener('change',measure);delete track.dataset.pinned;track.style.removeProperty('--pin-top');track.style.removeProperty('--pin-height')};
  },[]);
  return <section className="distribution-chapter instrument-gallery" id="instruments" aria-labelledby="distribution-title">
-  <div className="chapter-label"><span>Free tools</span></div>
-  <div className="chapter-heading"><h2 id="distribution-title">A tool for<br/><em>every checkpoint.</em></h2><p>All 16 tools run locally in your browser.</p></div>
+
+  <div className="chapter-heading"><h2 id="distribution-title">A tool for<br/><em>every checkpoint.</em></h2><p>16 free, local tools.</p></div>
   <div className="instrument-track" ref={stage}><div className="instrument-panel" ref={panel}>
   <div className="instrument-guide"><span id="instrument-instructions"><span className="instrument-hint-native">Swipe or drag to explore ↔</span><span className="instrument-hint-pinned">Scroll down to explore ↓</span></span></div>
   <div className="instrument-rail" ref={rail} tabIndex={0} role="region" aria-label="Horizontal tool gallery" aria-describedby="instrument-instructions"

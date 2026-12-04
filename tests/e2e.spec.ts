@@ -24,7 +24,7 @@ test('premium scenes, pointer reveal, carousel, scroll reversibility and keyboar
  await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.getByRole('button',{name:/01 Import/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().bottom+window.scrollY-innerHeight*.12));await expect(page.getByRole('button',{name:/05 Review/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.getByRole('button',{name:/01 Import/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').scrollIntoViewIfNeeded();await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.getByRole('button',{name:/03 Compare/})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.workflow-detail')).toHaveText('20.00 → 23.00 USD');await page.waitForTimeout(500);
  await page.getByRole('button',{name:'Nudge SKU data field'}).click();await expect(page.getByRole('button',{name:'Nudge SKU data field'})).toHaveClass(/chip-activated/);await page.screenshot({path:'artifacts/premium-motion/desktop-workflow.png'});
  await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await page.waitForTimeout(900);await page.screenshot({path:'artifacts/premium-motion/desktop-specimen.png'});await page.getByRole('button',{name:'Show baseline'}).click();await expect(page.locator('.specimen-status')).toHaveText('Baseline: 20.00 USD');const instrumentRail=page.locator('.instrument-rail');await instrumentRail.scrollIntoViewIfNeeded();await instrumentRail.focus();await page.keyboard.press('End');await expect(instrumentRail.getByRole('link',{name:'Catalog Quality Report',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(instrumentRail.getByRole('link',{name:'CSV Inspector',exact:true})).toBeFocused();await page.screenshot({path:'artifacts/premium-motion/desktop-instruments.png'});
- await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:/01 Import/}).click();await expect(page.locator('.workflow-detail')).toHaveText('Source file → immutable snapshot');expect(await page.locator('.tunnel-panel.current .workflow-art').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog changes. Without the guesswork.'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);await page.screenshot({path:'artifacts/premium-motion/mobile-home.png',fullPage:true});expect(errors).toEqual([]);expect(bad).toEqual([]);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:/01 Import/}).click();await expect(page.locator('.workflow-detail')).toHaveText('Source file → immutable snapshot');expect(await page.locator('.tunnel-panel.current .tunnel-content').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog changes. Without the guesswork.'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);await page.screenshot({path:'artifacts/premium-motion/mobile-home.png',fullPage:true});expect(errors).toEqual([]);expect(bad).toEqual([]);
 });
 test('Shopify current dialect stays diagnostic only; dark and reduced motion work',async({page})=>{
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
@@ -128,7 +128,7 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  await page.evaluate(()=>document.documentElement.dataset.documentMarker='before');await preview.getByRole('link',{name:/Open selected tool/}).click();await expect(page.getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();expect(await page.locator('html').getAttribute('data-document-marker')).toBeNull();
  await page.goto('/');const chapters=page.getByRole('navigation',{name:'Homepage sections'});await expect(chapters.getByRole('link')).toHaveCount(4);
  await chapters.getByRole('link',{name:/Method/}).click();await expect(chapters.getByRole('link',{name:/Method/})).toHaveAttribute('aria-current','location');
- await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.getByRole('button',{name:/03 Compare/})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.workflow-progress')).toHaveCount(0);await expect(page.locator('.tunnel-panel .workflow-art')).toHaveCount(5);await expect(page.locator('.tunnel-panel.current .workflow-art')).toHaveCSS('visibility','visible');expect(await page.locator('.tunnel-planes').textContent()).toBe('');expect(await page.locator('.tunnel-panel:not(.current) .workflow-art').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).visibility==='hidden'))).toBe(true);
+ await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.getByRole('button',{name:/03 Compare/})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.workflow-progress')).toHaveCount(0);await expect(page.locator('.tunnel-panel .tunnel-content')).toHaveCount(5);await expect(page.locator('.tunnel-panel[data-front=true] .tunnel-content')).toHaveText('Compare');await expect(page.locator('.tunnel-panel[data-front=true] .tunnel-content')).toHaveCSS('visibility','visible');expect(await page.locator('.tunnel-panel[data-front=false] .tunnel-content').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).visibility==='hidden'))).toBe(true);
  await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen')).toHaveAttribute('data-flipped','true');await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await expect(page.locator('.specimen-registration')).toHaveCount(0);
  await page.goto('/help/');const info=page.getByRole('navigation',{name:'On this page'});await info.getByRole('link').first().click();await expect(page.locator('.info-section:target')).toBeVisible();
  await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});await page.setViewportSize({width:360,height:800});await page.goto('/tools/');
@@ -156,12 +156,12 @@ test('second reference pass: gallery, touch quick look, fixed comparison, scroll
  await page.getByRole('button',{name:'Hide preview for Supplier Price Comparator'}).click();
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const comparison=page.locator('.cost-comparison'),slider=comparison.getByRole('slider');
- await comparison.scrollIntoViewIfNeeded();await slider.focus();await page.keyboard.press('Home');await expect(slider).toHaveAttribute('aria-valuenow','0');await page.keyboard.press('ArrowRight');await expect(slider).toHaveAttribute('aria-valuenow','1');await expect(slider).toHaveAttribute('aria-valuetext','1 percent offer visible');
+ await comparison.scrollIntoViewIfNeeded();await slider.focus();await page.keyboard.press('Home');await expect(slider).toHaveAttribute('aria-valuenow','0');await page.keyboard.press('ArrowRight');await expect(slider).toHaveAttribute('aria-valuenow','1');await expect(slider).toHaveAttribute('aria-valuetext','1 percent incoming schema visible');
  await page.keyboard.press('End');await expect(slider).toHaveAttribute('aria-valuenow','100');await expect(comparison.getByRole('button')).toHaveCount(0);
  await page.keyboard.press('Home');await expect(slider).toHaveAttribute('aria-valuenow','0');
  const windowBox=await comparison.locator('.comparison-window').boundingBox();expect(windowBox).not.toBeNull();
  await page.mouse.click(windowBox!.x+windowBox!.width*.75,windowBox!.y+windowBox!.height*.5);await expect(slider).toHaveAttribute('aria-valuenow','75');
- await expect(comparison.locator('.cost-delta strong')).toContainText('+3.00');await expect(comparison.locator('.cost-delta b')).toHaveText('+15.00%');
+ await expect(comparison.locator('.schema-removed')).toContainText('GTIN');await expect(comparison.locator('.schema-added')).toContainText('Currency');await expect(comparison.getByRole('link',{name:/Compare your file schemas/})).toHaveAttribute('href','/tools/schema-drift-comparator/');
  const instruments=page.locator('.instrument-rail');await instruments.focus();await page.keyboard.press('End');await expect(instruments.getByRole('link',{name:'Catalog Quality Report',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(instruments.getByRole('link',{name:'CSV Inspector',exact:true})).toBeFocused();
  await expect(page.locator('.chapter-progress,.chapter-trace,.instrument-progress,.workflow-progress')).toHaveCount(0);await expect(page.locator('.chapter-nav a[aria-current=location]')).toHaveCount(1);
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.locator('.comparison-instrument')).toHaveCSS('animation-name','none');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
@@ -296,7 +296,7 @@ test('unified discovery: all sixteen checkpoint entries, categories, searchable 
  await expect(page.locator('.intelligence-directory')).toHaveCount(0);
 });
 
-test('editorial restoration: 1920px Chrome color preference parity, original covers and self-hosted type',async({page})=>{
+test('graphite identity: desktop color preference parity, original covers and native type',async({page})=>{
  await page.setViewportSize({width:1920,height:1080});
  const appearances=[];
  for(const colorScheme of ['light','dark'] as const){
@@ -307,11 +307,11 @@ test('editorial restoration: 1920px Chrome color preference parity, original cov
   await expect(page.locator('.hero-instrument')).toBeVisible();
   const appearance=await page.evaluate(()=>{
    const root=getComputedStyle(document.documentElement),hero=getComputedStyle(document.querySelector('.hero-stage')!),title=getComputedStyle(document.querySelector('h1')!);
-   return {page:root.getPropertyValue('--bg').trim(),navy:hero.backgroundColor,heading:title.fontFamily,scheme:root.colorScheme,font:document.fonts.check('400 72px "Catalog Editorial"'),width:document.documentElement.scrollWidth};
+   return {page:root.getPropertyValue('--bg').trim(),navy:hero.backgroundColor,heading:title.fontFamily,scheme:root.colorScheme,font:document.fonts.check('650 72px system-ui'),width:document.documentElement.scrollWidth};
   });
   expect(appearance.font).toBe(true);
-  expect(appearance.heading).toContain('Catalog Editorial');
-  expect(appearance.navy).toBe('rgb(16, 54, 83)');
+  expect(appearance.heading).toContain('system-ui');
+  expect(appearance.navy).toBe('rgb(32, 40, 56)');
   expect(appearance.width).toBeLessThanOrEqual(1920);
   appearances.push(appearance);
   await page.screenshot({path:'artifacts/premium-motion/editorial-'+colorScheme+'.png'});
@@ -389,7 +389,7 @@ test('scroll-led specimen and comparison: native scroll, mid-turn, reverse, manu
  await go(g.start+g.travel*.5);await expect.poll(()=>progress(comparison)).toBeGreaterThan(45);await expect.poll(()=>progress(comparison)).toBeLessThan(55);
  await go(g.start+g.travel);await expect(slider).toHaveAttribute('aria-valuenow','100');await go(g.start+g.travel*.2);await expect.poll(()=>progress(comparison)).toBeLessThan(23);
  await slider.click({position:{x:(await slider.boundingBox())!.width*.5,y:(await slider.boundingBox())!.height*.5}});await go(g.start+g.travel*.8);await expect(slider).toHaveAttribute('aria-valuenow','50');await expect(comparison).toHaveAttribute('data-scene-mode','manual');
- await expect(comparison.locator('.cost-delta strong')).toContainText('+3.00');await expect(comparison.locator('.cost-delta b')).toHaveText('+15.00%');
+ await expect(comparison.locator('.schema-removed')).toContainText('GTIN');await expect(comparison.locator('.schema-added')).toContainText('Currency');await expect(comparison.getByRole('link',{name:/Compare your file schemas/})).toHaveAttribute('href','/tools/schema-drift-comparator/');
  // Leave and re-enter: the native scroll timeline re-arms.
  await go(0);await page.waitForTimeout(100);g=await locate(compareTrack);await go(g.start+g.travel*.8);await expect.poll(()=>progress(comparison)).toBeGreaterThan(75);
  for(const width of [1920,1280,768,390,360]){
@@ -434,4 +434,24 @@ test('global editorial field responds only to presentation coordinates, respects
  await page.emulateMedia({reducedMotion:'reduce'});await page.mouse.move(100,100);
  await expect.poll(async()=> (await read()).x).toBe('');
  await expect(field.locator('.field-drift')).toHaveCSS('transition-duration','0s');
+});
+
+test('responsive composition fits desktop aspect ratios, short screens and portrait without clipping',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ for(const [width,height] of [[1920,1080],[2560,1080],[1366,768],[1280,720],[1024,600],[768,1024],[390,844],[360,640],[844,390]]){
+  await page.setViewportSize({width,height});await page.goto('/');await page.evaluate(()=>document.fonts.ready);
+  const geometry=await page.evaluate(()=>{
+   const box=(selector:string)=>document.querySelector(selector)!.getBoundingClientRect();
+   const hero=box('.hero-stage'),main=box('main'),title=box('.hero-title-layout'),art=box('.hero-instrument'),brand=box('.brand'),quick=box('.quick-grid');
+   return {viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth,mainWidth:main.width,heroLeft:hero.left,heroRight:hero.right,brandLeft:brand.left,heroWidth:hero.width,titleRight:title.right,artLeft:art.left,titleBottom:title.bottom,artTop:art.top,quickRight:quick.right,heroBottom:hero.bottom};
+  });
+  expect(geometry.document,width+'px viewport').toBeLessThanOrEqual(width);
+  expect(geometry.heroLeft).toBeGreaterThanOrEqual(12);expect(geometry.heroRight).toBeLessThanOrEqual(width-12);
+  expect(Math.abs(geometry.heroLeft-geometry.brandLeft)).toBeLessThan(3);
+  expect(geometry.heroWidth).toBeGreaterThan(Math.min(width-45,1920)*.87);
+  expect(geometry.quickRight).toBeLessThanOrEqual(geometry.heroRight+1);
+  if(width>1000){expect(geometry.titleRight).toBeLessThanOrEqual(geometry.artLeft);expect(geometry.heroBottom).toBeLessThanOrEqual(height+40);}
+  else expect(geometry.titleBottom).toBeLessThanOrEqual(geometry.artTop);
+  await expect(page.locator('main h1')).toBeVisible();
+ }
 });
