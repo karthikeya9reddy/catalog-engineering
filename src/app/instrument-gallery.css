@@ -45,3 +45,20 @@
   @keyframes instrument-ink{from{transform:scale(.88);opacity:.76}to{transform:scale(.98);opacity:1}}
  }
 }
+
+/* Native page scroll supplies the travel distance. Only this panel pins. */
+.instrument-track{min-width:0;overflow-anchor:none}
+.instrument-panel{min-width:0}
+.instrument-hint-pinned{display:none}
+.instrument-track[data-pinned=true]{height:var(--pin-height)}
+.instrument-track[data-pinned=true] .instrument-panel{position:sticky;top:var(--pin-top)}
+.instrument-track[data-pinned=true] .instrument-rail{scroll-snap-type:none;overscroll-behavior-x:contain}
+.instrument-track[data-pinned=true] .instrument-hint-native{display:none}
+.instrument-track[data-pinned=true] .instrument-hint-pinned{display:inline}
+.instrument-guide>span:last-child .instrument-hint-native,.instrument-guide>span:last-child .instrument-hint-pinned{font-size:inherit;margin:0}
+@media(prefers-reduced-motion:reduce){
+ .instrument-track[data-pinned=true]{height:auto}
+ .instrument-track[data-pinned=true] .instrument-panel{position:static}
+ .instrument-track[data-pinned=true] .instrument-hint-native{display:inline}
+ .instrument-track[data-pinned=true] .instrument-hint-pinned{display:none}
+}

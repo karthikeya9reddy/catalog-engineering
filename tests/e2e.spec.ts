@@ -324,31 +324,45 @@ test('editorial restoration: 1920px Chrome color preference parity, original cov
  await expect(page.locator('.related-tools a')).toHaveCount(6);
 });
 
-test('horizontal instruments: 16 direct links, wheel, drag, keyboard, responsive reflow and no legacy controls',async({page})=>{
+test('scroll-driven instruments: normal page scroll pins, traverses and reverses all 16 links',async({page})=>{
  await page.setViewportSize({width:1920,height:1080});
- await page.goto('/');const gallery=page.locator('#instruments'),rail=gallery.locator('.instrument-rail'),cards=rail.locator('.instrument-card');
- await rail.scrollIntoViewIfNeeded();
+ await page.goto('/');const gallery=page.locator('#instruments'),rail=gallery.locator('.instrument-rail'),cards=rail.locator('.instrument-card'),track=gallery.locator('.instrument-track'),panel=track.locator('.instrument-panel');
+ await expect(track).toHaveAttribute('data-pinned','true');
  await expect(cards).toHaveCount(16);await expect(gallery.getByRole('button')).toHaveCount(0);
  await expect(gallery.getByRole('combobox')).toHaveCount(0);
  expect(new Set(await cards.evaluateAll(es=>es.map(e=>e.getAttribute('href')))).size).toBe(16);
  const scroll=()=>rail.evaluate(e=>e.scrollLeft);const max=()=>rail.evaluate(e=>e.scrollWidth-e.clientWidth);
- const box=(await rail.boundingBox())!;await page.mouse.move(box.x+box.width*.60,box.y+box.height*.5);
- await page.mouse.wheel(0,600);await expect.poll(scroll).toBeGreaterThan(100);
- await rail.evaluate(e=>{e.scrollLeft=0});const first=(await cards.first().boundingBox())!;
- await page.mouse.move(first.x+first.width*.8,first.y+first.height*.5);await page.mouse.down();await page.mouse.move(first.x+first.width*.2,first.y+first.height*.5,{steps:6});await page.mouse.up();
+ const geometry=()=>track.evaluate(e=>({start:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--pin-top')),travel:e.clientHeight-e.querySelector('.instrument-panel')!.clientHeight}));
+ const {start,travel}=await geometry();await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),start+2);
+ await expect.poll(scroll).toBeLessThan(10);
+ const pinnedY=(await panel.boundingBox())!.y;
+ // Pointer is deliberately OUTSIDE the gallery: vertical document scrolling alone drives it.
+ await page.mouse.move(15,550);await page.mouse.wheel(0,600);
+ await expect.poll(scroll).toBeGreaterThan(300);expect(Math.abs((await panel.boundingBox())!.y-pinnedY)).toBeLessThan(3);
+ const forward=await scroll();await page.mouse.wheel(0,-300);await expect.poll(scroll).toBeLessThan(forward-100);
+ await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),start+travel);
+ await expect.poll(scroll).toBeGreaterThan((await max())-10);
+ await expect.poll(()=>gallery.evaluate(e=>Number((e as HTMLElement).style.getPropertyValue('--rail-progress')))).toBeGreaterThan(.98);
+ await page.mouse.wheel(0,500);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(start+travel+50);
+ expect((await panel.boundingBox())!.y).toBeLessThan(pinnedY-10);
+ await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),start+2);await expect.poll(scroll).toBeLessThan(10);
+ const first=(await cards.first().boundingBox())!;await page.mouse.move(first.x+first.width*.8,first.y+first.height*.5);await page.mouse.down();await page.mouse.move(first.x+first.width*.2,first.y+first.height*.5,{steps:6});await page.mouse.up();
  await expect.poll(scroll).toBeGreaterThan(100);await expect(page).toHaveURL(/\/$/);
  await rail.focus();await page.keyboard.press('End');await expect(cards.last()).toBeFocused();await expect.poll(scroll).toBeGreaterThan((await max())-10);
- const progress=await gallery.evaluate(e=>Number((e as HTMLElement).style.getPropertyValue('--rail-progress')));expect(progress).toBeGreaterThan(.98);
- const before=await page.evaluate(()=>scrollY);await page.mouse.move(box.x+box.width*.6,box.y+box.height*.5);await page.mouse.wheel(0,400);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(before);
  await rail.focus();await page.keyboard.press('Home');await expect(cards.first()).toBeFocused();await expect.poll(scroll).toBeLessThan(10);
  await page.keyboard.press('ArrowRight');await expect(cards.nth(1)).toBeFocused();
  for(const width of [1920,1280,768,390,360]){
-  await page.setViewportSize({width,height:900});await rail.scrollIntoViewIfNeeded();
+  await page.setViewportSize({width,height:900});await expect(track).toHaveAttribute('data-pinned','true');
+  const g=await geometry();await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),g.start+g.travel*.5);
+  await expect.poll(async()=>Math.abs(await scroll()/(await max())-.5)).toBeLessThan(.03);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-  expect(await max()).toBeGreaterThan(0);
   expect(await cards.evaluateAll(es=>es.every(e=>e.scrollHeight<=e.clientHeight+2&&e.scrollWidth<=e.clientWidth+2))).toBe(true);
  }
- await cards.last().scrollIntoViewIfNeeded();await cards.last().click();await expect(page).toHaveURL(/catalog-quality-report\/$/);
+ await page.setViewportSize({width:390,height:330});await expect(track).not.toHaveAttribute('data-pinned','true');
+ await page.setViewportSize({width:390,height:844});await expect(track).toHaveAttribute('data-pinned','true');
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(track).not.toHaveAttribute('data-pinned','true');
+ await rail.focus();await page.keyboard.press('End');await expect(cards.last()).toBeFocused();await expect.poll(scroll).toBeGreaterThan((await max())-10);
+ await cards.last().click();await expect(page).toHaveURL(/catalog-quality-report\/$/);
 });
 
 test('global editorial field responds only to presentation coordinates, respects reduced motion and never intercepts controls',async({page})=>{
