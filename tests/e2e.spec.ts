@@ -13,9 +13,9 @@ test('public tools, real uploaded file, all SEO pages and mobile layout',async({
 });
 test('premium scenes, pointer reveal, carousel, scroll reversibility and keyboard',async({page})=>{
  const errors:string[]=[],bad:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))bad.push(r.url())});
- await page.setViewportSize({width:1440,height:900});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog changes. Without the guesswork.'})).toBeVisible();
- const surface=page.locator('.reveal-surface');await surface.scrollIntoViewIfNeeded();const box=await surface.boundingBox();expect(box).not.toBeNull();
- await page.mouse.move(box!.x+box!.width*.3,box!.y+box!.height*.4);await page.mouse.move(box!.x+box!.width*.6,box!.y+box!.height*.5,{steps:8});await expect.poll(()=>page.locator('.reveal-canvas').evaluate((c:HTMLCanvasElement)=>c.getContext('2d')!.getImageData(Math.floor(c.width*.58),Math.floor(c.height*.5),1,1).data[3])).toBeGreaterThan(0);
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog Engineering'})).toBeVisible();
+ const surface=page.locator('.signature-hero');const box=await surface.boundingBox();expect(box).not.toBeNull();
+ await page.mouse.move(box!.x+box!.width*.3,box!.y+box!.height*.4);await page.mouse.move(box!.x+box!.width*.6,box!.y+box!.height*.5,{steps:8});await expect.poll(async()=>Number(await surface.getAttribute('data-radius'))).toBeGreaterThan(100);await expect(surface.locator('.liquid-rim-light')).toHaveAttribute('d',/^M.*C.*Z$/);
  await expect(page.getByRole('button',{name:'Reveal mapping'})).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Particle prism'})).toHaveCount(0);
  await expect(page.locator('.particle-canvas')).toHaveCount(0);
@@ -24,7 +24,7 @@ test('premium scenes, pointer reveal, carousel, scroll reversibility and keyboar
  await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.getByRole('button',{name:/01 Import/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().bottom+window.scrollY-innerHeight*.12));await expect(page.getByRole('button',{name:/05 Review/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.getByRole('button',{name:/01 Import/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').scrollIntoViewIfNeeded();await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.getByRole('button',{name:/03 Compare/})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.workflow-detail')).toHaveText('20.00 → 23.00 USD');await page.waitForTimeout(500);
  await page.getByRole('button',{name:'Nudge SKU data field'}).click();await expect(page.getByRole('button',{name:'Nudge SKU data field'})).toHaveClass(/chip-activated/);await page.screenshot({path:'artifacts/premium-motion/desktop-workflow.png'});
  await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await page.waitForTimeout(900);await page.screenshot({path:'artifacts/premium-motion/desktop-specimen.png'});await page.getByRole('button',{name:'Show baseline'}).click();await expect(page.locator('.specimen-status')).toHaveText('Baseline: 20.00 USD');const instrumentRail=page.locator('.instrument-rail');await instrumentRail.scrollIntoViewIfNeeded();await instrumentRail.focus();await page.keyboard.press('End');await expect(instrumentRail.getByRole('link',{name:'Catalog Quality Report',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(instrumentRail.getByRole('link',{name:'CSV Inspector',exact:true})).toBeFocused();await page.screenshot({path:'artifacts/premium-motion/desktop-instruments.png'});
- await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:/01 Import/}).click();await expect(page.locator('.workflow-detail')).toHaveText('Source file → immutable snapshot');expect(await page.locator('.tunnel-panel.current .tunnel-content').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog changes. Without the guesswork.'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);await page.screenshot({path:'artifacts/premium-motion/mobile-home.png',fullPage:true});expect(errors).toEqual([]);expect(bad).toEqual([]);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:/01 Import/}).click();await expect(page.locator('.workflow-detail')).toHaveText('Source file → immutable snapshot');expect(await page.locator('.tunnel-panel.current .tunnel-content').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog Engineering'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);await page.screenshot({path:'artifacts/premium-motion/mobile-home.png',fullPage:true});expect(errors).toEqual([]);expect(bad).toEqual([]);
 });
 test('Shopify current dialect stays diagnostic only; dark and reduced motion work',async({page})=>{
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
@@ -36,7 +36,7 @@ test('Shopify current dialect stays diagnostic only; dark and reduced motion wor
  await expect(page.getByRole('cell',{name:'Duplicate variant tuple'})).toBeVisible();
  await page.goto('/studio/');
  await expect(page.getByText(/Shopify.*disabled/i).first()).toBeVisible();
- await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog changes. Without the guesswork.'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog Engineering'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
  await page.screenshot({path:'artifacts/premium-motion/mobile-dark.png',fullPage:true});
 });
 
@@ -46,7 +46,7 @@ test('analytics policy denies tracking throughout V1.1 and full-document links i
  for(const path of ['/studio/','/tools/shopify-csv-validator/','/tools/csv-inspector/'])expect((await request.get(path)).headers()['content-security-policy']).not.toContain(beacon);
  await page.goto('/');
  await page.evaluate(()=>document.documentElement.setAttribute('data-document-marker','before'));
- await page.getByRole('link',{name:'Open Engineering Studio ↗'}).click();
+ await page.getByRole('link',{name:'Open Studio',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Prepare a catalog update'})).toBeVisible();
  expect(await page.locator('html').getAttribute('data-document-marker')).toBeNull();
 });
@@ -102,10 +102,10 @@ test('craft polish: all sixteen routes, responsive layouts, semantic contrast an
  await page.mouse.move(2,2);
  await page.getByRole('button',{name:'Compare',exact:true}).click();await expect(page.getByRole('status')).toHaveText('5 of 16 tools');
  await page.emulateMedia({reducedMotion:'reduce'});await card.hover();await expect(card).not.toHaveAttribute('data-pointer-glow','true');
- await page.goto('/');await expect(page.locator('.instrument-orbit')).toBeVisible();
+ await page.goto('/');await expect(page.locator('.signature-hero')).toBeVisible();
  expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toBe('none');
- expect(await page.locator('.hero-stage').evaluate(e=>getComputedStyle(e).backgroundImage)).toBe('none');
- expect(await page.locator('.instrument-orbit').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
+ expect(await page.locator('.signature-wave').evaluate(e=>getComputedStyle(e).backgroundImage)).toContain('/hero/wave.webp');
+ expect(await page.locator('.signature-type span').first().evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
  expect(await page.locator('.top').evaluate(e=>getComputedStyle(e,'::after').display)).toBe('none');
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
@@ -303,15 +303,15 @@ test('paper ink identity: desktop color preference parity, original covers and n
   await page.emulateMedia({colorScheme,reducedMotion:'reduce'});
   await page.goto('/');
   await page.evaluate(()=>document.fonts.ready);
-  await expect(page.locator('.hero-stage')).toBeVisible();
-  await expect(page.locator('.hero-instrument')).toBeVisible();
+  await expect(page.locator('.signature-hero')).toBeVisible();
+  await expect(page.locator('.signature-wave')).toBeVisible();
   const appearance=await page.evaluate(()=>{
-   const root=getComputedStyle(document.documentElement),hero=getComputedStyle(document.querySelector('.hero-stage')!),title=getComputedStyle(document.querySelector('h1')!);
+   const root=getComputedStyle(document.documentElement),hero=getComputedStyle(document.querySelector('.signature-hero')!),title=getComputedStyle(document.querySelector('h1')!);
    return {page:root.getPropertyValue('--bg').trim(),navy:hero.backgroundColor,heading:title.fontFamily,scheme:root.colorScheme,font:document.fonts.check('650 72px system-ui'),width:document.documentElement.scrollWidth};
   });
   expect(appearance.font).toBe(true);
   expect(appearance.heading).toContain('system-ui');
-  expect(appearance.navy).toBe('rgb(35, 62, 119)');
+  expect(appearance.navy).toBe('rgb(19, 41, 76)');
   expect(appearance.width).toBeLessThanOrEqual(1920);
   appearances.push(appearance);
   await page.screenshot({path:'artifacts/premium-motion/editorial-'+colorScheme+'.png'});
@@ -442,16 +442,16 @@ test('responsive composition fits desktop aspect ratios, short screens and portr
   await page.setViewportSize({width,height});await page.goto('/');await page.evaluate(()=>document.fonts.ready);
   const geometry=await page.evaluate(()=>{
    const box=(selector:string)=>document.querySelector(selector)!.getBoundingClientRect();
-   const hero=box('.hero-stage'),main=box('main'),title=box('.hero-title-layout'),art=box('.hero-instrument'),brand=box('.brand'),quick=box('.quick-grid');
-   return {viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth,mainWidth:main.width,heroLeft:hero.left,heroRight:hero.right,brandLeft:brand.left,heroWidth:hero.width,titleRight:title.right,artLeft:art.left,titleBottom:title.bottom,artTop:art.top,quickRight:quick.right,heroBottom:hero.bottom};
+   const hero=box('.signature-hero'),title=box('.signature-primary .signature-type'),duplicate=box('.signature-secondary .signature-type'),quick=box('.quick-grid');
+   return {viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth,heroWidth:hero.width,heroLeft:hero.left,heroTop:hero.top,heroHeight:hero.height,titleLeft:title.left,titleRight:title.right,titleTop:title.top,titleBottom:title.bottom,duplicateLeft:duplicate.left,duplicateTop:duplicate.top,quickRight:quick.right};
   });
   expect(geometry.document,width+'px viewport').toBeLessThanOrEqual(width);
-  expect(geometry.heroLeft).toBeGreaterThanOrEqual(12);expect(geometry.heroRight).toBeLessThanOrEqual(width-12);
-  expect(Math.abs(geometry.heroLeft-geometry.brandLeft)).toBeLessThan(3);
-  expect(geometry.heroWidth).toBeGreaterThan(Math.min(width-45,1920)*.87);
-  expect(geometry.quickRight).toBeLessThanOrEqual(geometry.heroRight+1);
-  if(width>1000){expect(geometry.titleRight).toBeLessThanOrEqual(geometry.artLeft);expect(geometry.heroBottom).toBeLessThanOrEqual(height+40);}
-  else expect(geometry.titleBottom).toBeLessThanOrEqual(geometry.artTop);
+  expect(Math.abs(geometry.heroLeft)).toBeLessThan(1);expect(Math.abs(geometry.heroTop)).toBeLessThan(1);
+  expect(Math.abs(geometry.heroWidth-geometry.viewport)).toBeLessThan(2);expect(Math.abs(geometry.heroHeight-height)).toBeLessThan(2);
+  expect(geometry.titleLeft).toBeGreaterThanOrEqual(0);expect(geometry.titleRight).toBeLessThanOrEqual(width);
+  expect(geometry.titleTop).toBeGreaterThanOrEqual(0);expect(geometry.titleBottom).toBeLessThanOrEqual(height);
+  expect(Math.abs(geometry.titleLeft-geometry.duplicateLeft)).toBeLessThan(1);expect(Math.abs(geometry.titleTop-geometry.duplicateTop)).toBeLessThan(1);
+  expect(geometry.quickRight).toBeLessThanOrEqual(width);
   await expect(page.locator('main h1')).toBeVisible();
  }
 });
@@ -509,7 +509,7 @@ test('paper palette is exact and the engraved background moves reversibly withou
  expect(colors).toEqual(['#e5ded0','#2d2d2d','#a2afaf','#d7a667','#233e77']);
  await expect(page.locator('.field-wash,.field-ribbon,.field-grain')).toHaveCount(0);
  const field=page.locator('.editorial-field'),tide=page.locator('.field-tide');
- await expect(field).toHaveCSS('background-color','rgb(244, 240, 232)');
+ await expect(field).toHaveCSS('background-color','rgb(238, 242, 246)');
  await expect(tide).toHaveCount(1);
  const read=()=>field.evaluate(e=>(e as HTMLElement).style.getPropertyValue('--field-progress'));
  await expect.poll(read).toBe('0.0000');
@@ -523,4 +523,34 @@ test('paper palette is exact and the engraved background moves reversibly withou
  await page.goto('/studio/');await expect(field).toHaveCount(1);
  await page.emulateMedia({reducedMotion:'reduce'});await expect(tide).toHaveCSS('transition-duration','0s');
  await expect(tide).toHaveCSS('transform','none');
+});
+
+test('signature liquid hero moves with inertia, retracts, shares type alignment, and supports reduced motion',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const hero=page.locator('.signature-hero'),secondary=hero.locator('.signature-secondary');
+ await expect(hero.getByRole('heading',{name:'Catalog Engineering'})).toHaveCount(1);
+ await expect(hero.locator('a,button')).toHaveCount(0);
+ await expect(hero).toHaveAttribute('data-liquid','closed');
+ await page.mouse.move(850,360);await expect.poll(async()=>Number(await hero.getAttribute('data-radius'))).toBeGreaterThan(260);
+ const first=await hero.getAttribute('data-center');const d=await hero.locator('.liquid-rim-light').getAttribute('d');
+ await page.mouse.move(1130,490);await expect.poll(()=>hero.getAttribute('data-center')).not.toBe(first);
+ await expect.poll(()=>hero.locator('.liquid-rim-light').getAttribute('d')).not.toBe(d);
+ expect(await secondary.evaluate(e=>getComputedStyle(e).clipPath)).toContain('path(');
+ await page.mouse.move(10,20);await expect.poll(async()=>Number(await hero.getAttribute('data-radius')),{timeout:5000}).toBeLessThan(1);
+ await page.evaluate(()=>scrollTo(0,450));await expect.poll(()=>hero.evaluate(e=>Number((e as HTMLElement).style.getPropertyValue('--hero-travel')))).toBeGreaterThan(.4);
+ await page.evaluate(()=>scrollTo(0,0));await expect.poll(()=>hero.evaluate(e=>Number((e as HTMLElement).style.getPropertyValue('--hero-travel')))).toBe(0);
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(hero).toHaveAttribute('data-mode','reduced');await expect(hero).toHaveAttribute('data-liquid','open');
+ const staticPath=await secondary.evaluate(e=>getComputedStyle(e).clipPath);
+ await page.mouse.move(400,330);await page.waitForTimeout(300);expect(await secondary.evaluate(e=>getComputedStyle(e).clipPath)).toBe(staticPath);
+ await expect(hero.locator('h1 span').first()).toHaveCSS('animation-name','none');
+});
+test('signature hero touch has a static fallback and does not trap scrolling',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ const p=await context.newPage();await p.goto('/');const hero=p.locator('.signature-hero');
+ await expect(hero).toHaveAttribute('data-mode','touch');await expect(hero).toHaveAttribute('data-liquid','open');
+ const first=await hero.getAttribute('data-center');
+ await p.touchscreen.tap(100,300);await expect.poll(()=>hero.getAttribute('data-center')).not.toBe(first);
+ await p.evaluate(()=>scrollTo(0,500));await expect.poll(()=>p.evaluate(()=>scrollY)).toBeGreaterThan(400);
+ expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ await context.close();
 });
