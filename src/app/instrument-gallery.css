@@ -1,0 +1,47 @@
+/* Horizontally scrollable editorial collection. Every entire card is a link. */
+.instrument-gallery{min-width:0;--rail-progress:0}
+.instrument-guide{display:flex;align-items:center;justify-content:space-between;gap:12px;border-block:1px solid var(--line);padding:12px 0;color:var(--muted);font:650 11px/1.4 ui-monospace,monospace;letter-spacing:.04em}
+.instrument-guide>span:last-child{color:var(--accent);text-align:right;font-family:system-ui,sans-serif;font-weight:600;letter-spacing:0}
+.instrument-guide>span:last-child span{font-size:17px;margin-left:7px;color:var(--accent)}
+.instrument-rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(260px,26vw,340px);gap:16px;overflow-x:auto;overflow-y:hidden;min-width:0;padding:16px 5px 21px;scroll-padding-inline:5px;scrollbar-width:thin;scrollbar-color:#9a855e #e6dece;cursor:grab;isolation:isolate}
+.instrument-rail:focus-visible{outline-offset:1px}
+.instrument-rail[data-dragging=true],.instrument-rail[data-dragging=true] *{cursor:grabbing!important;user-select:none}
+.instrument-card{--card-bg:var(--surface);--card-fg:var(--ink);--card-line:#c9b795;min-width:0;display:grid;grid-template-rows:auto auto 1fr auto;gap:15px;padding:18px;background:var(--card-bg);color:var(--card-fg);border:1px solid var(--card-line);border-radius:5px;position:relative;text-decoration:none;cursor:pointer;user-select:none;transition:border-color .25s,translate .35s var(--ce-ease),box-shadow .35s var(--ce-ease)}
+.instrument-card:nth-child(4n+1){--card-bg:var(--ink);--card-fg:var(--cream);--card-line:#ac915e}
+.instrument-card:nth-child(4n+2){--card-bg:#e9e2cf}
+.instrument-card:nth-child(4n+3){--card-bg:#e4ebed;--card-line:#aec1c9}
+.instrument-card:is(:hover,:focus-visible){text-decoration:none;border-color:#b48b43;translate:0 -3px;box-shadow:0 7px 0 #10365312}
+.instrument-card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.instrument-card:nth-child(4n+1):focus-visible{outline-color:#aa7736}
+.instrument-card-index,.instrument-card-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;font:650 10px/1.4 ui-monospace,monospace;letter-spacing:.035em}
+.instrument-card-index{border-bottom:1px solid color-mix(in srgb,var(--card-fg) 25%,transparent);padding-bottom:10px}
+.instrument-card-index span:last-child{text-align:right}
+.instrument-card-footer{border-top:1px solid color-mix(in srgb,var(--card-fg) 25%,transparent);padding-top:12px}
+.instrument-card:nth-child(4n+1) .instrument-card-index,.instrument-card:nth-child(4n+1) .instrument-card-footer{color:var(--ochre)}
+.instrument-card .tool-cover{grid-area:auto;height:clamp(150px,16vw,196px);background:color-mix(in srgb,var(--card-bg) 85%,var(--card-fg) 15%);border-color:color-mix(in srgb,var(--card-fg) 32%,transparent);color:var(--card-fg)}
+.instrument-card:nth-child(4n+1) .tool-cover{background:#1a4666;color:var(--ochre);border-color:#947d52}
+.instrument-card .tool-cover svg{height:75%;width:100%}
+.instrument-card:is(:hover,:focus-visible) .tool-cover svg{transform:scale(1.04)}
+.instrument-card:is(:hover,:focus-visible) .cover-accent-line{stroke-dasharray:240;animation:ce-ink-trace .65s var(--ce-ease)}
+.instrument-card-copy h3{font-family:var(--editorial);font-weight:400;font-size:clamp(25px,2.2vw,34px);letter-spacing:-.025em;line-height:1.1;margin:0 0 9px;overflow-wrap:anywhere}
+.instrument-card-copy p{font-size:13px;line-height:1.55;margin:0;color:var(--card-fg)}
+.instrument-open{display:flex;align-items:center;gap:8px;font-family:system-ui,sans-serif;letter-spacing:0;font-weight:650;font-size:12px}
+.instrument-gallery-footer{display:flex;align-items:center;gap:24px;justify-content:space-between;margin-top:12px}
+.instrument-progress{height:2px;background:var(--line);flex:1;position:relative;overflow:hidden}
+.instrument-progress i{position:absolute;left:0;top:0;width:100%;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(var(--rail-progress));transition:transform .18s ease-out}
+.instrument-gallery-footer .text-link{white-space:nowrap}
+@media(max-width:650px){
+ .instrument-guide{font-size:9px}
+ .instrument-rail{grid-auto-columns:min(84%,295px);gap:12px;padding-block:13px 18px;scroll-snap-type:x proximity}
+ .instrument-card{scroll-snap-align:start;padding:15px}
+ .instrument-card-copy h3{font-size:28px}
+ .instrument-rail[data-dragging=true]{scroll-snap-type:none}
+ .instrument-gallery-footer{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){.instrument-card{transition:none;translate:none!important}.instrument-card .tool-cover svg{transform:none!important;transition:none}.instrument-card .cover-accent-line{animation:none!important}.instrument-progress i{transition:none}}
+@supports(animation-timeline:view(inline)){
+ @media(prefers-reduced-motion:no-preference){
+  .instrument-card:not(:hover):not(:focus-visible) .tool-cover svg{animation:instrument-ink linear both;animation-timeline:view(inline);animation-range:entry 0% entry 100%}
+  @keyframes instrument-ink{from{transform:scale(.88);opacity:.76}to{transform:scale(.98);opacity:1}}
+ }
+}

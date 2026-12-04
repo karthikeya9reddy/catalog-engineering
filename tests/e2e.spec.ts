@@ -23,7 +23,7 @@ test('premium scenes, pointer reveal, carousel, scroll reversibility and keyboar
  await page.screenshot({path:'artifacts/premium-motion/desktop-reveal.png'});
  await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.getByRole('button',{name:/01 Import/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().bottom+window.scrollY-innerHeight*.12));await expect(page.getByRole('button',{name:/05 Review/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.getByRole('button',{name:/01 Import/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').scrollIntoViewIfNeeded();await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.getByRole('button',{name:/03 Compare/})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.workflow-detail')).toHaveText('20.00 → 23.00 USD');await page.waitForTimeout(500);
  await page.getByRole('button',{name:'Nudge SKU data field'}).click();await expect(page.getByRole('button',{name:'Nudge SKU data field'})).toHaveClass(/chip-activated/);await page.screenshot({path:'artifacts/premium-motion/desktop-workflow.png'});
- await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await page.waitForTimeout(900);await page.screenshot({path:'artifacts/premium-motion/desktop-specimen.png'});await page.getByRole('button',{name:'Show baseline'}).click();await expect(page.locator('.specimen-status')).toHaveText('Baseline: 20.00 USD');await page.getByRole('button',{name:'Next instrument'}).scrollIntoViewIfNeeded();await page.getByRole('button',{name:'Next instrument'}).focus();await page.keyboard.press('Enter');await expect(page.locator('.cylinder-controls h3')).toHaveText('Shopify CSV Validator');await page.getByRole('button',{name:'Previous instrument'}).click();await expect(page.locator('.cylinder-controls h3')).toHaveText('CSV Inspector');await page.getByRole('button',{name:'Previous instrument'}).click();await expect(page.locator('.cylinder-controls h3')).toHaveText('Catalog Quality Report');await page.waitForTimeout(800);await page.screenshot({path:'artifacts/premium-motion/desktop-cylinder.png'});
+ await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await page.waitForTimeout(900);await page.screenshot({path:'artifacts/premium-motion/desktop-specimen.png'});await page.getByRole('button',{name:'Show baseline'}).click();await expect(page.locator('.specimen-status')).toHaveText('Baseline: 20.00 USD');const instrumentRail=page.locator('.instrument-rail');await instrumentRail.scrollIntoViewIfNeeded();await instrumentRail.focus();await page.keyboard.press('End');await expect(instrumentRail.getByRole('link',{name:'Catalog Quality Report',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(instrumentRail.getByRole('link',{name:'CSV Inspector',exact:true})).toBeFocused();await page.screenshot({path:'artifacts/premium-motion/desktop-instruments.png'});
  await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:/01 Import/}).click();await expect(page.locator('.workflow-detail')).toHaveText('Source file → immutable snapshot');expect(await page.locator('.data-plane').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog changes. Without the guesswork.'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);await page.screenshot({path:'artifacts/premium-motion/mobile-home.png',fullPage:true});expect(errors).toEqual([]);expect(bad).toEqual([]);
 });
 test('Shopify current dialect stays diagnostic only; dark and reduced motion work',async({page})=>{
@@ -162,7 +162,7 @@ test('second reference pass: gallery, touch quick look, fixed comparison, scroll
  const windowBox=await comparison.locator('.comparison-window').boundingBox();expect(windowBox).not.toBeNull();
  await page.mouse.click(windowBox!.x+windowBox!.width*.75,windowBox!.y+windowBox!.height*.5);await expect(slider).toHaveValue('75');
  await expect(comparison.locator('.cost-delta strong')).toContainText('+3.00');await expect(comparison.locator('.cost-delta b')).toHaveText('+15.00%');
- await page.getByRole('button',{name:'Next instrument'}).focus();await page.keyboard.press('End');await expect(page.locator('.cylinder-controls h3')).toHaveText('Catalog Quality Report');await page.keyboard.press('Home');await expect(page.locator('.cylinder-controls h3')).toHaveText('CSV Inspector');
+ const instruments=page.locator('.instrument-rail');await instruments.focus();await page.keyboard.press('End');await expect(instruments.getByRole('link',{name:'Catalog Quality Report',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(instruments.getByRole('link',{name:'CSV Inspector',exact:true})).toBeFocused();
  await expect(page.locator('.chapter-progress')).toBeVisible();expect(await page.locator('.chapter-nav').evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--chapter-progress')))).toBeGreaterThan(0);
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.locator('.comparison-instrument')).toHaveCSS('animation-name','none');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  expect(errors).toEqual([]);expect(external).toEqual([]);
@@ -267,14 +267,13 @@ test('unified discovery: all sixteen checkpoint entries, categories, searchable 
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.setViewportSize({width:360,height:800});await page.goto('/');
  const ring=page.locator('#instruments');
- await expect(ring.locator('.cylinder-card')).toHaveCount(16);
- await expect(ring.getByLabel('Jump to any tool')).toHaveCount(0);
- await expect(ring.locator('.cylinder-dots button')).toHaveCount(16);
+ await expect(ring.locator('.instrument-card')).toHaveCount(16);
+ await expect(ring.getByRole('button')).toHaveCount(0);
  for(const [id,title] of cases){
-  await ring.getByRole('button',{name:title,exact:true}).click();
-  await expect(ring.getByRole('heading',{name:title})).toBeVisible();
-  await expect(ring.getByRole('link',{name:/Open selected tool/})).toHaveAttribute('href','/tools/'+id+'/');
-  await expect(ring.getByRole('button',{name:title,exact:true})).toHaveAttribute('aria-pressed','true');
+  const link=ring.getByRole('link',{name:title,exact:true});
+  await link.scrollIntoViewIfNeeded();
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href','/tools/'+id+'/');
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  await ring.getByRole('link',{name:/View all 16 tools/}).click();
@@ -325,37 +324,31 @@ test('editorial restoration: 1920px Chrome color preference parity, original cov
  await expect(page.locator('.related-tools a')).toHaveCount(6);
 });
 
-test('instrument ring stays stable on every direct selection, wrap, drag and responsive dot arrangement',async({page})=>{
+test('horizontal instruments: 16 direct links, wheel, drag, keyboard, responsive reflow and no legacy controls',async({page})=>{
  await page.setViewportSize({width:1920,height:1080});
- await page.goto('/');const ring=page.locator('#instruments');
- await expect(ring.getByLabel('Jump to any tool')).toHaveCount(0);
- const dots=ring.locator('.cylinder-dots');await dots.scrollIntoViewIfNeeded();
- const before=await dots.evaluate(e=>({top:e.getBoundingClientRect().top+scrollY,height:e.getBoundingClientRect().height}));
- const options=await dots.locator('button').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')!));
- expect(options).toHaveLength(16);
- for(let i=0;i<16;i++){
-  await dots.locator('button').nth(i).click();
-  await expect(ring.locator('.cylinder-card.selected strong')).toHaveText(options[i]);
-  await expect(ring.locator('.cylinder-card[data-offset="0"]')).toHaveCount(1);
-  expect(await ring.locator('.cylinder-card').evaluateAll(es=>es.filter(e=>getComputedStyle(e).display!=='none').length)).toBe(5);
-  expect(await ring.locator('.cylinder-card').evaluateAll(es=>es.filter(e=>getComputedStyle(e).display!=='none').every(e=>getComputedStyle(e).opacity==='1'))).toBe(true);
-  const fits=await ring.locator('.cylinder-card.selected').evaluate(e=>e.scrollHeight<=e.clientHeight+2&&e.scrollWidth<=e.clientWidth+2);
-  expect(fits,options[i]).toBe(true);
- }
- const after=await dots.evaluate(e=>({top:e.getBoundingClientRect().top+scrollY,height:e.getBoundingClientRect().height}));
- expect(Math.abs(after.top-before.top)).toBeLessThanOrEqual(2);expect(after.height).toBe(before.height);
- await ring.getByRole('button',{name:'Next instrument'}).click();await expect(dots.locator('button').nth(0)).toHaveAttribute('aria-pressed','true');
- await ring.getByRole('button',{name:'Previous instrument'}).click();await expect(dots.locator('button').nth(15)).toHaveAttribute('aria-pressed','true');
- await ring.getByRole('button',{name:'Previous instrument'}).click();await expect(dots.locator('button').nth(14)).toHaveAttribute('aria-pressed','true');
- const stage=ring.locator('.cylinder-stage');await stage.scrollIntoViewIfNeeded();const b=(await stage.boundingBox())!;
- await page.mouse.move(b.x+b.width*.7,b.y+b.height*.5);await page.mouse.down();await page.mouse.move(b.x+b.width*.3,b.y+b.height*.5,{steps:5});await page.mouse.up();await expect(dots.locator('button').nth(15)).toHaveAttribute('aria-pressed','true');
+ await page.goto('/');const gallery=page.locator('#instruments'),rail=gallery.locator('.instrument-rail'),cards=rail.locator('.instrument-card');
+ await rail.scrollIntoViewIfNeeded();
+ await expect(cards).toHaveCount(16);await expect(gallery.getByRole('button')).toHaveCount(0);
+ await expect(gallery.getByRole('combobox')).toHaveCount(0);
+ expect(new Set(await cards.evaluateAll(es=>es.map(e=>e.getAttribute('href')))).size).toBe(16);
+ const scroll=()=>rail.evaluate(e=>e.scrollLeft);const max=()=>rail.evaluate(e=>e.scrollWidth-e.clientWidth);
+ const box=(await rail.boundingBox())!;await page.mouse.move(box.x+box.width*.60,box.y+box.height*.5);
+ await page.mouse.wheel(0,600);await expect.poll(scroll).toBeGreaterThan(100);
+ await rail.evaluate(e=>{e.scrollLeft=0});const first=(await cards.first().boundingBox())!;
+ await page.mouse.move(first.x+first.width*.8,first.y+first.height*.5);await page.mouse.down();await page.mouse.move(first.x+first.width*.2,first.y+first.height*.5,{steps:6});await page.mouse.up();
+ await expect.poll(scroll).toBeGreaterThan(100);await expect(page).toHaveURL(/\/$/);
+ await rail.focus();await page.keyboard.press('End');await expect(cards.last()).toBeFocused();await expect.poll(scroll).toBeGreaterThan((await max())-10);
+ const progress=await gallery.evaluate(e=>Number((e as HTMLElement).style.getPropertyValue('--rail-progress')));expect(progress).toBeGreaterThan(.98);
+ const before=await page.evaluate(()=>scrollY);await page.mouse.move(box.x+box.width*.6,box.y+box.height*.5);await page.mouse.wheel(0,400);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(before);
+ await rail.focus();await page.keyboard.press('Home');await expect(cards.first()).toBeFocused();await expect.poll(scroll).toBeLessThan(10);
+ await page.keyboard.press('ArrowRight');await expect(cards.nth(1)).toBeFocused();
  for(const width of [1920,1280,768,390,360]){
-  await page.setViewportSize({width,height:900});
-  const grid=await dots.locator('button').evaluateAll(es=>{const rows=new Map<number,number>();for(const e of es){const r=e.getBoundingClientRect();rows.set(Math.round(r.top),(rows.get(Math.round(r.top))??0)+1)}return [...rows.values()]});
-  expect(new Set(grid).size).toBe(1);expect(grid.reduce((a,b)=>a+b,0)).toBe(16);
+  await page.setViewportSize({width,height:900});await rail.scrollIntoViewIfNeeded();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-  expect(await ring.locator('.cylinder-card.selected').evaluate(e=>e.scrollHeight<=e.clientHeight+2&&e.scrollWidth<=e.clientWidth+2)).toBe(true);
+  expect(await max()).toBeGreaterThan(0);
+  expect(await cards.evaluateAll(es=>es.every(e=>e.scrollHeight<=e.clientHeight+2&&e.scrollWidth<=e.clientWidth+2))).toBe(true);
  }
+ await cards.last().scrollIntoViewIfNeeded();await cards.last().click();await expect(page).toHaveURL(/catalog-quality-report\/$/);
 });
 
 test('global editorial field responds only to presentation coordinates, respects reduced motion and never intercepts controls',async({page})=>{

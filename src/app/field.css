@@ -6,51 +6,11 @@ body{isolation:isolate}
 .field-brass{stroke:#9b783d;opacity:.28}
 .field-contour path,.field-brass path,.field-brass ellipse{vector-effect:non-scaling-stroke}
 .field-node{fill:#9b783d;opacity:.58}
-/* Carousel: five opaque visible neighbors, all other records stay mounted but unpainted.
-   Jumps never animate across the wrap seam. The selected card remains frontmost. */
-.cylinder-layout{align-items:start;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
-.cylinder-stage{height:clamp(350px,28vw,440px);cursor:grab;user-select:none;align-self:start}
-.cylinder-stage:active{cursor:grabbing}
-.cylinder-axis{width:88%;height:74%;box-shadow:none;border:1px dashed #6e8594;opacity:.62}
-.cylinder-guide{z-index:5;gap:8px;pointer-events:none}
-.cylinder-card[data-visible=false]{display:none;transition:none!important}
-.cylinder-card[data-visible=true]{opacity:1;box-sizing:border-box;width:clamp(176px,40%,248px);height:76%;padding:17px;gap:8px;transform:translateX(calc(var(--offset)*52%)) translateY(calc(var(--distance)*10px)) rotateY(calc(var(--offset)*-19deg)) rotateZ(calc(var(--offset)*-4deg)) scale(calc(1 - var(--distance)*.09));transition:transform .46s var(--ce-ease),background-color .22s,color .22s;box-shadow:4px 6px 0 #10365320}
-.cylinder-card.selected[data-visible=true]{transform:none;z-index:3;box-shadow:8px 10px 0 #10365324}
-.cylinder-stage[data-motion=jump] .cylinder-card{transition:none!important}
-.cylinder-card b{font-size:clamp(52px,6vw,88px);line-height:1}
-.cylinder-card strong{font-size:clamp(19px,1.65vw,29px);letter-spacing:-.025em;line-height:1.1;overflow-wrap:anywhere}
-.cylinder-card>span,.cylinder-card>small{font-size:9px;letter-spacing:.035em;overflow-wrap:anywhere}
-.cylinder-card:not(.selected) strong,.cylinder-card:not(.selected) small{visibility:hidden}
-.cylinder-card.selected>span,.cylinder-card.selected>small{border-color:#dcb97388}
-.cylinder-controls{align-self:stretch;justify-content:flex-start;gap:12px;min-width:0}
-.cylinder-controls h3{min-height:2.25em;max-width:100%;font-size:clamp(28px,3vw,43px);line-height:1.08;overflow-wrap:anywhere;animation:none}
-.cylinder-dots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:440px;gap:0}
-.cylinder-dots button{min-width:0;min-height:44px;width:100%;padding:0;justify-content:center;border-radius:3px}
-.cylinder-dots button::before{background:#8298a1;scale:1}
-.cylinder-dots button[aria-pressed=true]::before{background:var(--accent);scale:1.4;box-shadow:0 0 0 3px var(--surface)}
-.cylinder-dots button:hover::before{background:var(--accent)}
 /* Chapter and page-entry accent reveals. Content itself never disappears or shifts layout. */
 @media(prefers-reduced-motion:no-preference){
  .chapter-label[data-entered=true]::after{content:'';position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--ochre);transform-origin:left;animation:field-rule .75s var(--ce-ease) both;pointer-events:none}
  .hero-stage .chapter-label[data-entered=true]::after{display:none}
  @keyframes field-rule{from{transform:scaleX(0);opacity:.3}to{transform:scaleX(1);opacity:.84}}
 }
-@media(max-width:950px){
- .cylinder-layout{grid-template-columns:minmax(0,1fr)}
- .cylinder-stage{height:360px}
- .cylinder-controls h3{min-height:2.25em}
-}
-@media(max-width:600px){
- .field-contour{opacity:.10}.field-brass{opacity:.18}
- .cylinder-stage{height:310px}
- .cylinder-card[data-visible=true]{width:clamp(144px,48%,214px);height:74%;padding:11px;gap:5px}
- .cylinder-card b{font-size:50px}
- .cylinder-card strong{font-size:19px}
- .cylinder-card>span,.cylinder-card>small{font-size:8px;padding-block:5px}
- .cylinder-controls h3{min-height:2.2em}
- .cylinder-dots{grid-template-columns:repeat(4,minmax(0,1fr));max-width:320px}
-}
-@media(prefers-reduced-motion:reduce){
- .field-drift{transform:none!important;transition:none!important}
- .cylinder-card{transition:none!important}
-}
+@media(max-width:600px){.field-contour{opacity:.10}.field-brass{opacity:.18}}
+@media(prefers-reduced-motion:reduce){.field-drift{transform:none!important;transition:none!important}}

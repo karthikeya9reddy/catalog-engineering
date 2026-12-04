@@ -8,6 +8,7 @@ import './reference-next.css';
 import './intelligence.css';
 import './editorial.css';
 import './field.css';
+import './instrument-gallery.css';
 import EditorialField from '../components/motion/EditorialField';
 import MotionDirector from '../components/motion/MotionDirector';
 import {siteUrl} from './seo';

@@ -28,7 +28,7 @@ export default function MotionDirector(){
   };
   const click=(e:MouseEvent)=>{
    const el=e.target instanceof Element?e.target.closest('button:not(:disabled),.button'):null;
-   if(el&&!el.closest('.workflow-stage,.cylinder-controls')){
+   if(el&&!el.closest('.workflow-stage,.instrument-rail')){
     run(el,[{scale:'1'},{scale:'.97',offset:.23},{scale:'1.012',offset:.68},{scale:'1'}],360);
    }
   };
