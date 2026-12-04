@@ -44,14 +44,17 @@
 /* Compact connected reference header: approx 60% of the reference capture.
    Keep the existing pointer-origin two-front + label animation controller. */
 .top .navigation-dock{display:grid;grid-template-columns:1.65fr repeat(3,1fr);width:min(100%,320px);gap:0;padding:0;border:1px solid #242421;border-radius:2px;background:#242421;box-shadow:none}
-.top .navigation-dock nav{display:contents}
+.top .navigation-dock{display:flex}
+.top .navigation-dock .brand{flex:1.65 1 0}
+.top .navigation-dock nav{display:flex;flex:3 1 0;min-width:0;width:auto;gap:0}
+.top .navigation-dock nav .nav-tile{flex:1 1 0}
 .top .navigation-dock .nav-tile,.top .navigation-dock nav a.nav-tile:not(.button){border-radius:0;min-height:38px;min-width:0;padding:5px 3px;font:600 11px/1.1 var(--ce-type);gap:4px;border:0;border-right:1px solid #242421;box-shadow:none}
 .top .navigation-dock .nav-tile:last-child{border-right:0}
 .top .navigation-dock .nav-tile-label{white-space:normal;text-align:center}
 .top .navigation-dock .brand-name{font-size:10px;max-width:74px;white-space:normal;line-height:1.05;text-align:left}
 .top .navigation-dock .logo{width:20px;height:20px;border-radius:1px;flex:none}
 .top .navigation-dock .nav-tile[data-tile=brand]{--tile-base:#f7f5ef;--tile-crest:#b9a8fb;--tile-fill:#a9df9c}
-.top .navigation-dock .nav-tile[data-tile=tools]{--tile-base:#f7f5ef;--tile-crest:#a9df9c;--tile-fill:#c4b7fa}
+.top .navigation-dock .nav-tile[data-tile=tools]{--tile-base:#e4ee73;--tile-crest:#a9df9c;--tile-fill:#c4b7fa}
 .top .navigation-dock .nav-tile[data-tile=security]{--tile-base:#a9df9c;--tile-crest:#c4b7fa;--tile-fill:#f5c148}
 .top .navigation-dock .nav-tile[data-tile=help]{--tile-base:#c4b7fa;--tile-crest:#a9df9c;--tile-fill:#f5c148}
 .top .navigation-dock .nav-tile:is([data-wave-ready],:not([data-wave-ready])){color:#22221d}
@@ -60,14 +63,25 @@
 /* All ordinary actions, including compact buttons, use the same material and
    two-stage pointer-origin reveal. Preserve native input and disabled semantics. */
 main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):not(:disabled,[aria-disabled=true]),footer a{
- border-radius:2px;--control-crest:#c4b7fa;--control-fill:#a9df9c;--control-line:#292923;font-family:var(--ce-type);font-weight:600;
+ border-radius:2px;--control-base:#f7f5ef;--control-ink:#22221d;--control-crest:#c4b7fa;--control-fill:#a9df9c;--control-line:#292923;font-family:var(--ce-type);font-weight:600;
 }
 main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):not(:disabled,[aria-disabled=true]):is(:hover,:focus-visible),footer a:is(:hover,:focus-visible){--control-ink:#22221d}
 main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::before,footer a::before{transition-duration:.39s}
 main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::after,footer a::after{transition-duration:.39s}
-main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):not(:disabled,[aria-disabled=true]):is(:hover,:focus-visible)::after,footer a:is(:hover,:focus-visible)::after{transition-delay:.076s}
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):not(:disabled,[aria-disabled=true]):is(:hover,:focus-visible)::after,footer a:is(:hover,:focus-visible)::after{transition-delay:.072s}
 main#main-content :is(button[data-control-tone=export],button[data-control-tone=confirm],.filter-group button[aria-pressed=true]){--control-crest:#c4b7fa;--control-fill:#f5c148}
 main#main-content button[data-control-tone=danger]{--control-crest:#ffb38e;--control-fill:#f5c148}
 main#main-content input[type=file]::file-selector-button{border-radius:2px;background:#f7f5ef;color:#22221d;border:1px solid #292923;transition:background-color .39s cubic-bezier(.24,.72,.26,1)}
 main#main-content input[type=file]:not(:disabled)::file-selector-button:hover{background:#a9df9c;border-color:#292923}
 @media(prefers-reduced-motion:reduce){main#main-content input[type=file]::file-selector-button{transition:none}}
+
+/* Keep a single readable ink through all moving color fronts. */
+main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=sample]{--control-base:#c4b7fa;--control-crest:#afd0ff;--control-fill:#a9df9c;--control-ink:#22221d}
+main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=export]{--control-base:#b8e1bd;--control-crest:#c4b7fa;--control-fill:#e4ee73;--control-ink:#22221d}
+main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=confirm],main#main-content .filter-group button:not(:disabled)[aria-pressed=true]{--control-base:#e4ee73;--control-crest:#c4b7fa;--control-fill:#f5c148;--control-ink:#22221d}
+main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=warm],main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=danger]{--control-base:#ffb38e;--control-crest:#f5c148;--control-fill:#e4ee73;--control-ink:#22221d}
+main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=utility],main#main-content .filter-group button:not(:disabled)[aria-pressed=false]{--control-base:#afd0ff;--control-crest:#c4b7fa;--control-fill:#a9df9c;--control-ink:#22221d}
+main#main-content :is(.story-light-action,.story-demonstrations .text-link,.story-train-band .more-tools):not([aria-disabled=true]){--control-base:#e4ee73;--control-ink:#22221d;--control-crest:#c4b7fa;--control-fill:#a9df9c}
+footer a{--control-base:transparent;--control-ink:#e4ee73;--control-crest:#45462b;--control-fill:#393b25}
+@media(pointer:coarse){.top .navigation-dock .nav-tile,.top .navigation-dock nav a.nav-tile:not(.button){min-height:44px}}
+@media(prefers-reduced-motion:reduce){main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::before,main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::after,footer a::before,footer a::after{transition:none!important}}
