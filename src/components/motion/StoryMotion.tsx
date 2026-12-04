@@ -14,7 +14,7 @@ function installTransfer(root:Element){
  if(sources.length!==5||targets.length!==5)return ()=>{};
  const media=matchMedia('(prefers-reduced-motion: reduce)');
  const clones=sources.map(source=>{const node=source.cloneNode(true) as HTMLElement;node.classList.add('story-flight');node.setAttribute('aria-hidden','true');stage.append(node);return node});
- let frame=0,start=0,end=1,active=false,disposed=false;
+ let frame=0,start=0,end=1,active=false,disposed=false,lastScroll=-1;
  let geometry:Array<{x:number;y:number;dx:number;dy:number;sx:number;sy:number}>=[];
  const draw=()=>{
   frame=0;if(!active)return;
@@ -28,13 +28,14 @@ function installTransfer(root:Element){
    node.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+(1+(g.sx-1)*u)+','+(1+(g.sy-1)*u)+')';
   });
  };
- const queue=()=>{if(active&&!frame)frame=requestAnimationFrame(draw)};
+ const queue=()=>{if(!active||frame)return;const y=window.scrollY;if(y===lastScroll)return;lastScroll=y;if((y<=start&&stage.dataset.transfer==='inline')||(y>=end&&stage.dataset.transfer==='docked'))return;frame=requestAnimationFrame(draw)};
  const measure=()=>{
   if(disposed)return;
   active=!media.matches;
   if(!active){delete stage.dataset.transfer;return}
+  lastScroll=-1;
   const base=stage.getBoundingClientRect(),from=manifest.getBoundingClientRect(),to=timeline.getBoundingClientRect();
-  start=scrollY+from.top+from.height*.5-innerHeight*.5;
+  start=scrollY+from.top+from.height*.5-innerHeight*.5+32;
   end=Math.max(start+100,scrollY+to.top+to.height*.5-innerHeight*.5);
   geometry=sources.map((source,i)=>{
    const a=source.getBoundingClientRect(),b=targets[i].getBoundingClientRect(),w=source.offsetWidth||1,h=source.offsetHeight||1;
@@ -50,7 +51,7 @@ function installTransfer(root:Element){
 }
 
 /** Viewport-scoped motion, only on decorative inline emblems and text.
- * No frame loop, scroll handler, masks over text, or layout changes. */
+ * The transfer additionally schedules a single frame only while scrolling within its range. */
 export default function StoryMotion(){
  useEffect(()=>{
   const root=document.querySelector('.home-page');if(!root)return;
