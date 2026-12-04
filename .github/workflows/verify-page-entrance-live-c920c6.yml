@@ -1,0 +1,65 @@
+name: Verify page entrance and restored train photos
+on:
+  push:
+    branches: [verify-page-entrance-live-c920c6]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify live homepage and interior page
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, time
+          from html.parser import HTMLParser
+          base = 'https://catalog-engineering.pages.dev/'
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.styles = []
+                  self.photos = 0
+                  self.illustrations = set()
+                  self.entrance = False
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  classes = a.get('class','').split()
+                  if 'quick-photo' in classes:
+                      self.photos += 1
+                  if 'page-entrance' in classes:
+                      self.entrance = True
+                  if tag == 'svg' and a.get('data-illustrated-tool'):
+                      self.illustrations.add(a['data-illustrated-tool'])
+                  if tag == 'link' and a.get('rel') == 'stylesheet' and a.get('href'):
+                      self.styles.append(a['href'])
+          def fetch(url):
+              req = urllib.request.Request(url, headers={'Cache-Control':'no-cache','User-Agent':'CatalogEngineeringReleaseCheck/1.0'})
+              with urllib.request.urlopen(req, timeout=15) as res:
+                  assert res.status == 200
+                  return res.read().decode()
+          for attempt in range(8):
+              try:
+                  for path in ('', 'tools/', 'tools/csv-inspector/'):
+                      page = Page()
+                      page.feed(fetch(base+path+'?release=c920c6-'+str(attempt)))
+                      assert page.entrance, (path,'Missing shared entrance')
+                      css = '\n'.join(fetch(urllib.parse.urljoin(base,s)) for s in page.styles)
+                      for marker in ('route-entrance-out','route-entrance-liquid','hero/wave.webp','hero/catalog.webp'):
+                          assert marker in css, (path,marker)
+                      if path == '':
+                          assert page.photos == 4, page.photos
+                          assert len(page.illustrations) == 16, page.illustrations
+                          assert '.quick-photo{visibility:hidden}' not in css.replace(' ','')
+                          for photo in ('inspect','validate','duplicate','compare'):
+                              assert '/editorial/'+photo+'.webp' in css, photo
+                      if path == 'tools/':
+                          assert len(page.illustrations)==16, page.illustrations
+                      print('Verified HTTP 200 and new production entrance/artwork:',base+path,flush=True)
+                  break
+              except Exception as e:
+                  print('Attempt',attempt+1,str(e),flush=True)
+                  if attempt == 7:
+                      raise
+                  time.sleep(12)
+          PY
