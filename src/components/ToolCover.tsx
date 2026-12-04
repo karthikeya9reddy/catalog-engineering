@@ -1,4 +1,5 @@
 import type {PublicToolId} from './tool-presentation';
+import IllustratedTool from './IllustratedTool';
 
 /** Original editorial diagrams; fixed synthetic geometry, no merchant data. */
 export function ToolDiagram({id}:{id:PublicToolId}){
@@ -25,5 +26,5 @@ export function ToolDiagram({id}:{id:PublicToolId}){
 }
 
 /** The same engineered artwork at miniature and cover scale; never use font glyphs as tool icons. */
-export function ToolGlyph({id}:{id:PublicToolId}){return <span className="tool-glyph" data-glyph={id} aria-hidden="true"><ToolDiagram id={id}/></span>}
-export default function ToolCover({id}:{id:PublicToolId}){return <div className="tool-cover" data-cover={id} aria-hidden="true"><ToolDiagram id={id}/></div>}
+export function ToolGlyph({id,illustrated=false}:{id:PublicToolId;illustrated?:boolean}){return <span className="tool-glyph" data-glyph={id} aria-hidden="true">{illustrated?<IllustratedTool id={id}/>:<ToolDiagram id={id}/>}</span>}
+export default function ToolCover({id}:{id:PublicToolId}){return <div className="tool-cover" data-cover={id} aria-hidden="true"><IllustratedTool id={id}/></div>}
