@@ -143,34 +143,31 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .tidal-surface .field-fold{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat;transform:scale(1.09);transform-origin:center;will-change:transform}
 @media(prefers-reduced-motion:reduce){.tidal-surface .field-fold{transform:none!important;will-change:auto}}
 
-/* Scroll-linked editorial filmstrip. A single sticky viewport, native scrolling,
-   no page-turn card, no progress rail, no background box or scroll hijacking. */
-.home-content .workflow-chapter{position:relative;margin-inline:calc(-1 * var(--page-edge));overflow-anchor:none}
-.workflow-chapter .workflow-layout{width:100%;max-width:none;display:block;position:relative}
-.workflow-chapter[data-reel=active] .workflow-layout{height:calc(84svh + clamp(700px,145svh,1600px))}
-.workflow-chapter .workflow-stage{background:none;border:0;border-radius:0;box-shadow:none;perspective:none;contain:paint;isolation:isolate;display:block;overflow:clip;min-height:0;height:auto;color:var(--text)}
+/* Natural-flow editorial index. The real rows scroll at native speed. */
+.home-content .workflow-chapter{position:relative;margin-inline:calc(-1 * var(--page-edge));overflow-anchor:none;background:#f5f8fc;padding-block:clamp(36px,5vw,78px)}
+.workflow-chapter .workflow-layout{width:100%;max-width:none;display:block;position:relative;height:auto}
+.workflow-chapter .workflow-stage{background:none;border:0;border-radius:0;box-shadow:none;perspective:none;display:block;overflow:clip;min-height:0;height:auto;color:var(--text);position:relative}
 .workflow-chapter .workflow-stage::before{display:none}
-.workflow-chapter[data-reel=active] .workflow-stage{position:sticky;top:8svh;height:84svh}
-.workflow-reel{width:100%;position:relative;display:grid;gap:24px;padding-block:24px}
-.workflow-row{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,25vw,400px) minmax(0,1fr);align-items:center;position:relative;min-width:0}
-.workflow-label{grid-column:2;grid-row:1;font-size:clamp(30px,5.2vw,90px);line-height:1.03;font-weight:580;letter-spacing:-.065em;text-align:center;white-space:nowrap;color:var(--accent);z-index:2}
-.workflow-band{display:flex;align-items:center;gap:clamp(6px,1vw,16px);min-width:0;grid-row:1}
-.workflow-band-0{grid-column:1;justify-content:flex-end}
-.workflow-band-1{grid-column:3;justify-content:flex-start}
-.workflow-tile{flex:0 0 auto;height:clamp(88px,12.5svh,156px);width:clamp(78px,9vw,168px);overflow:hidden;border-radius:7px;background:#bed1e3;border:1px solid #526f8929}
-.workflow-tile[data-shape="1"]{width:clamp(60px,6vw,110px)}
-.workflow-tile[data-shape="2"]{width:clamp(98px,12vw,220px)}
+.workflow-reel{width:100%;position:relative;display:grid;justify-items:center;gap:0;padding:0 15px}
+.workflow-row{display:grid;grid-template-columns:auto max-content auto;align-items:center;justify-content:center;gap:clamp(12px,2vw,36px);position:relative;min-width:0;width:100%;min-height:clamp(100px,12.3vw,210px);perspective:1000px}
+.workflow-label{grid-column:2;grid-row:1;font-size:clamp(55px,10.5vw,195px);line-height:.96;font-weight:680;letter-spacing:-.075em;text-align:center;white-space:nowrap;color:#182b45;z-index:2;transition:color .25s ease}
+.workflow-row[data-current=true] .workflow-label{color:#315b9b}
+.workflow-band{display:block;grid-row:1;transform-origin:50% 50%;width:clamp(110px,15vw,265px);backface-visibility:hidden;pointer-events:none}
+.workflow-band-0{grid-column:1;justify-self:end}.workflow-band-1{grid-column:3;justify-self:start}
+.workflow-tile{aspect-ratio:1.48;overflow:hidden;border-radius:3px;background:#d7e1e9;box-shadow:0 12px 30px #142a431f}
 .workflow-tile .workflow-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.workflow-chapter[data-reel=active] .workflow-reel{height:100%;display:block;padding:0}
-.workflow-chapter[data-reel=active] .workflow-row{position:absolute;inset-inline:0;top:50%;height:0;min-height:0;grid-template-rows:0}
-.workflow-chapter[data-reel=active] .workflow-label,.workflow-chapter[data-reel=active] .workflow-band{align-self:center;transform-origin:center}
-.workflow-chapter[data-reel=active] .workflow-row:not([data-current=true]) .workflow-label{color:var(--text)}
-.workflow-chapter[data-reel=active] .workflow-row[data-current=true] .workflow-label{color:var(--accent)}
-.workflow-chapter .workflow-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--content-max);padding:0 var(--page-edge);margin:16px auto 0}
+.workflow-chapter[data-reel=active] .workflow-row:not([data-current=true]) .workflow-band:not([style]){visibility:hidden;opacity:0}
+.workflow-chapter .workflow-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--content-max);padding:0 var(--page-edge);margin:clamp(28px,4vw,65px) auto 0}
 .workflow-chapter .workflow-fields{display:flex;gap:6px}
 .workflow-fields .momentum-chip{background:#f1f7f9;color:#172c48;border-color:#bccce0;box-shadow:none}
 .workflow-fields .momentum-chip.chip-activated{background:#bbd6ee}
 .workflow-fields .momentum-chip span{color:inherit}
 .workflow-stage:focus-visible{outline:3px solid #244477;outline-offset:-3px}
-@media(max-width:700px){.workflow-chapter[data-reel=active] .workflow-layout{height:calc(76svh + 105svh)}.workflow-chapter[data-reel=active] .workflow-stage{height:76svh;top:12svh}.workflow-row{grid-template-columns:minmax(0,1fr) minmax(130px,42vw) minmax(0,1fr)}.workflow-label{font-size:clamp(28px,7vw,48px)}.workflow-tile{width:84px;height:94px}.workflow-tile[data-shape="1"]{width:64px}.workflow-tile[data-shape="2"]{width:110px}.workflow-chapter .workflow-actions{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){.workflow-chapter .workflow-stage{padding-block:24px}.workflow-label{opacity:1;color:var(--text);font-size:clamp(26px,4vw,54px)}.workflow-row[data-current=true] .workflow-label{color:var(--accent)}.workflow-tile{height:clamp(70px,9svh,110px)}}
+@media(max-width:700px){.workflow-row{gap:9px;min-height:clamp(75px,16vw,112px)}.workflow-label{font-size:clamp(40px,12vw,75px)}.workflow-band{width:clamp(47px,17vw,95px)}.workflow-reel{padding-inline:4px}.workflow-tile{aspect-ratio:1.25}.workflow-chapter .workflow-actions{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.workflow-label{transition:none}.workflow-band{transform:none!important;opacity:1!important;visibility:visible!important}}
+/* GSAP already interpolates these scroll-led transforms; don't restart a CSS transition every frame. */
+.home-page[data-editorial-motion=active] .quick-card:not(:is(:hover,:focus-visible)) .quick-photo,.home-page[data-editorial-motion=active] .pillar-card:not(:is(:hover,:focus-visible)) .pillar-illustration i{transition-property:background,box-shadow}
+
+/* Soft light is rasterized once, then translated; no animated gradient or blur. */
+.editorial-field .field-glow{position:absolute;inset:-14%;pointer-events:none;opacity:.78;background:radial-gradient(ellipse at 14% 24%,#ffffffdc 0%,transparent 46%),radial-gradient(ellipse at 74% 25%,#84b9f26e 0%,transparent 47%),radial-gradient(ellipse at 88% 83%,#f4c9829c 0%,transparent 43%),radial-gradient(ellipse at 28% 83%,#c3dcf4a8 0%,transparent 55%);transform:scale(1.12);will-change:transform}
+@media(prefers-reduced-motion:reduce){.editorial-field .field-glow{transform:none!important;will-change:auto}}

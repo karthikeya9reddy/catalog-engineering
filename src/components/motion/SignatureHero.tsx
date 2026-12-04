@@ -33,7 +33,7 @@ export default function SignatureHero(){
    el.dataset.liquid=state.radius.value>.65?'open':'closed';
   };
   const scroll=()=>{
-   const p=clamp(window.scrollY-docTop/Math.max(1,height));
+   const p=clamp((window.scrollY-docTop)/Math.max(1,height));
    const q=reduced.matches?0:ease(p);
    if(q!==travel){travel=q;el.style.setProperty('--hero-travel',String(q))}
    if(p>.85){inside=false;target=0}
