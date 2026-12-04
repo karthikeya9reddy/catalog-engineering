@@ -32,7 +32,7 @@ export default function MotionDirector(){
     run(el,[{scale:'1'},{scale:'.97',offset:.23},{scale:'1.012',offset:.68},{scale:'1'}],360);
    }
   };
-  const selectors='.page-head,.chapter-heading,.quick-card,.pillar-card,.tool-card,.directory-controls,.workflow-item,.specimen>div:first-child,.cylinder-controls,.safety-chapter,.info-section,.tool-workbench,.workspace .panel,.tool-workbench+.section';
+  const selectors='.page-head,.chapter-label,.chapter-heading,.quick-card,.pillar-card,.tool-card,.directory-controls,.workflow-item,.specimen>div:first-child,.safety-chapter,.info-section,.tool-workbench,.workspace .panel,.tool-workbench+.section';
   const seen=new WeakSet<Element>();
   const entryObserver=new IntersectionObserver(entries=>{
    let i=0;
@@ -43,9 +43,11 @@ export default function MotionDirector(){
     seen.add(entry.target);
     // Keep content visible and interactive even while the accent motion plays.
     const el=entry.target,card=el.matches('.quick-card,.pillar-card,.tool-card,.workflow-item');
+    if(el.matches('.chapter-label')){el.setAttribute('data-entered','true');continue}
     const functional=!!el.closest('.workspace,.tool-workbench');
-    if(functional)continue;
-    run(el,[{opacity:.88,translate:card?'0 8px':'0 12px'},{opacity:1,translate:'0 0'}],card?500:600,Math.min(i++*32,128));
+    if(functional){if(el.matches('.tool-workbench,.workspace .panel'))run(el,[{borderColor:'var(--ochre)'},{borderColor:'var(--line)'}],650);continue;}
+    const chapter=el.matches('.chapter-heading,.page-head');
+    run(el,[{opacity:chapter ? .82 : .92,translate:chapter?'0 24px':card?'0 9px':'0 16px'},{opacity:1,translate:'0 0'}],card?520:chapter?780:720,Math.min(i++*36,144));
    }
   },{threshold:.08});
   main?.querySelectorAll(selectors).forEach(el=>entryObserver.observe(el));
