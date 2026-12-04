@@ -148,24 +148,24 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .home-content .workflow-chapter{position:relative;margin-inline:calc(-1 * var(--page-edge));overflow-anchor:none}
 .workflow-chapter .workflow-layout{width:100%;max-width:none;display:block;position:relative}
 .workflow-chapter[data-reel=active] .workflow-layout{height:calc(84svh + clamp(700px,145svh,1600px))}
-.workflow-chapter .workflow-stage{background:none;border:0;border-radius:0;box-shadow:none;perspective:none;contain:paint;isolation:isolate;display:block;overflow:clip;min-height:0;height:auto;color:var(--text)}
+.workflow-chapter .workflow-stage{background:#edf4fa;border:0;border-radius:0;box-shadow:none;perspective:none;contain:paint;isolation:isolate;display:block;overflow:clip;min-height:0;height:auto;color:var(--text)}
 .workflow-chapter .workflow-stage::before{display:none}
 .workflow-chapter[data-reel=active] .workflow-stage{position:sticky;top:8svh;height:84svh}
 .workflow-reel{width:100%;position:relative;display:grid;gap:24px;padding-block:24px}
-.workflow-row{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,25vw,400px) minmax(0,1fr);align-items:center;position:relative;min-width:0}
-.workflow-label{grid-column:2;grid-row:1;font-size:clamp(30px,5.2vw,90px);line-height:1.03;font-weight:580;letter-spacing:-.065em;text-align:center;white-space:nowrap;color:var(--accent);z-index:2}
-.workflow-band{display:flex;align-items:center;gap:clamp(6px,1vw,16px);min-width:0;grid-row:1}
+.workflow-row{display:grid;grid-template-columns:minmax(0,1fr) clamp(155px,21vw,320px) minmax(0,1fr);align-items:center;position:relative;min-width:0}
+.workflow-label{grid-column:2;grid-row:1;font-size:clamp(34px,4.5vw,76px);line-height:1.05;font-weight:550;letter-spacing:-.055em;text-align:center;white-space:nowrap;color:var(--accent);z-index:2}
+.workflow-band{display:flex;align-items:center;gap:clamp(7px,.8vw,14px);min-width:0;grid-row:1}
 .workflow-band-0{grid-column:1;justify-content:flex-end}
 .workflow-band-1{grid-column:3;justify-content:flex-start}
-.workflow-tile{flex:0 0 auto;height:clamp(88px,12.5svh,156px);width:clamp(78px,9vw,168px);overflow:hidden;border-radius:7px;background:#bed1e3;border:1px solid #526f8929}
-.workflow-tile[data-shape="1"]{width:clamp(60px,6vw,110px)}
-.workflow-tile[data-shape="2"]{width:clamp(98px,12vw,220px)}
+.workflow-tile{flex:0 0 auto;height:clamp(96px,15.5svh,190px);width:clamp(82px,9vw,176px);overflow:hidden;border-radius:3px;background:#d6e2ec;border:0}
+.workflow-tile[data-shape="1"]{width:clamp(72px,7vw,130px)}
+.workflow-tile[data-shape="2"]{width:clamp(102px,11vw,210px)}
 .workflow-tile .workflow-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .workflow-chapter[data-reel=active] .workflow-reel{height:100%;display:block;padding:0}
 .workflow-chapter[data-reel=active] .workflow-row{position:absolute;inset-inline:0;top:50%;height:0;min-height:0;grid-template-rows:0}
 .workflow-chapter[data-reel=active] .workflow-label,.workflow-chapter[data-reel=active] .workflow-band{align-self:center;transform-origin:center}
-.workflow-chapter[data-reel=active] .workflow-row:not([data-current=true]) .workflow-label{color:var(--text)}
-.workflow-chapter[data-reel=active] .workflow-row[data-current=true] .workflow-label{color:var(--accent)}
+.workflow-chapter[data-reel=active] .workflow-row .workflow-label{color:var(--text)}
+.workflow-chapter[data-reel=active] .workflow-row[data-current=true] .workflow-label{color:var(--text)}
 .workflow-chapter .workflow-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--content-max);padding:0 var(--page-edge);margin:16px auto 0}
 .workflow-chapter .workflow-fields{display:flex;gap:6px}
 .workflow-fields .momentum-chip{background:#f1f7f9;color:#172c48;border-color:#bccce0;box-shadow:none}
@@ -174,3 +174,8 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .workflow-stage:focus-visible{outline:3px solid #244477;outline-offset:-3px}
 @media(max-width:700px){.workflow-chapter[data-reel=active] .workflow-layout{height:calc(76svh + 105svh)}.workflow-chapter[data-reel=active] .workflow-stage{height:76svh;top:12svh}.workflow-row{grid-template-columns:minmax(0,1fr) minmax(130px,42vw) minmax(0,1fr)}.workflow-label{font-size:clamp(28px,7vw,48px)}.workflow-tile{width:84px;height:94px}.workflow-tile[data-shape="1"]{width:64px}.workflow-tile[data-shape="2"]{width:110px}.workflow-chapter .workflow-actions{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.workflow-chapter .workflow-stage{padding-block:24px}.workflow-label{opacity:1;color:var(--text);font-size:clamp(26px,4vw,54px)}.workflow-row[data-current=true] .workflow-label{color:var(--accent)}.workflow-tile{height:clamp(70px,9svh,110px)}}
+
+/* Scroll-linked transforms are already interpolated by GSAP. Avoid a second
+   CSS transition being restarted on every scroll frame; keep deliberate hover motion. */
+.home-page[data-editorial-motion=active] .quick-card:not(:is(:hover,:focus-visible)) .quick-photo,.home-page[data-editorial-motion=active] .pillar-card:not(:is(:hover,:focus-visible)) .pillar-illustration i{transition-property:background,box-shadow}
+@media(prefers-reduced-motion:reduce){.home-page[data-editorial-motion=active] .quick-photo,.home-page[data-editorial-motion=active] .pillar-illustration i{transition:none!important}}

@@ -6,14 +6,13 @@ import Image from 'next/image';
 import Link from '../DocumentLink';
 import {clamp,ease} from './geometry';
 
-// All images are local, illustrative photographs. Alternate wide and portrait
-// crops are art-directed from the existing catalog photo collection.
+// Each frame is an original, individually composed catalog-themed artwork.
 const steps=[
- {name:'Import',detail:'Source file → immutable snapshot',photos:['inspect','guard-detail','workflow-import','duplicate','import-wide','workflow-review','label-detail','match-portrait']},
- {name:'Match',detail:'Verified identifier → baseline variant',photos:['import-detail','match-detail','workflow-match','validate','duplicate-detail','workflow-guard','review-wide','inspect-detail']},
- {name:'Compare',detail:'20.00 → 23.00 USD',photos:['compare','match-wide','workflow-compare','inspect','compare-wide','workflow-review','guard-portrait','import-portrait']},
- {name:'Guard',detail:'15% example increase → review',photos:['validate','compare-detail','workflow-guard','workflow-match','guard-wide','quote-detail','review-portrait','duplicate']},
- {name:'Review',detail:'Generic staging → not Shopify import',photos:['compare-portrait','review-detail','workflow-review','workflow-guard','proof-detail','inspect','workflow-import','duplicate-detail']},
+ {name:'Import',detail:'Source file → immutable snapshot',photos:['workflow-import','01','02','03','04','25','24','31']},
+ {name:'Match',detail:'Verified identifier → baseline variant',photos:['workflow-match','duplicate','05','06','07','08','09','29']},
+ {name:'Compare',detail:'20.00 → 23.00 USD',photos:['compare','workflow-compare','10','11','12','13','14','20']},
+ {name:'Guard',detail:'15% example increase → review',photos:['workflow-guard','validate','inspect','15','16','17','18','21']},
+ {name:'Review',detail:'Generic staging → not Shopify import',photos:['workflow-review','19','22','23','26','27','28','30']},
 ];
 const last=steps.length-1;
 
@@ -36,35 +35,46 @@ export default function WorkflowScene(){
     const bands=[...row.querySelectorAll<HTMLElement>('.workflow-band')];
     return {row,label,bands:bands.map(b=>({el:b,tiles:[...b.querySelectorAll<HTMLElement>('.workflow-tile')]}))};
    });
-   let spacing=80,spread=0,previous=-1;
-   const measure=()=>{spacing=clamp(art.clientHeight*.145,65,115);spread=clamp(art.clientWidth*.17,70,270);previous=-1;paint()};
+   let spacing=84,spread=0,previous=-1;
+   const measure=()=>{spacing=clamp(art.clientHeight*.135,60,104);spread=clamp(art.clientWidth*.09,36,180);previous=-1;paint()};
+   const move=(node:HTMLElement,x:number,y:number,scale=1)=>{
+    node.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(4)})`;
+   };
+   const hidden=new Set<HTMLElement>();
    function paint(){
     const p=state.position;if(p===previous)return;previous=p;
     const chapter=Math.round(p);
     for(let i=0;i<entries.length;i++){
      const {row,label,bands}=entries[i],d=i-p,dist=Math.abs(d);
-     row.style.transform=`translate3d(0,${d*spacing}px,0)`;
-     label.style.opacity=String(.24+.76*ease(1-dist));
-     label.style.transform=`scale(${1-.11*clamp(dist)})`;
-     // The outgoing and incoming strips briefly coexist. Each side travels
-     // horizontally and each frame follows a different phase of the same wave.
+     move(row,0,d*spacing);
+     // Labels stay on a continuous vertical reel; the color never flashes at a breakpoint.
+     const emphasis=ease(1-dist);
+     label.style.opacity=(.11+.89*emphasis).toFixed(3);
      const alpha=ease(1-dist);
      for(const [side,band] of bands.entries()){
+      if(dist>=1){
+       if(!hidden.has(band.el)){band.el.style.opacity='0';band.el.style.visibility='hidden';hidden.add(band.el)}
+       continue;
+      }
+      if(hidden.delete(band.el)||band.el.style.visibility!=='visible')band.el.style.visibility='visible';
       const sign=side===0?-1:1;
-      band.el.style.transform=`translate3d(${sign*(dist*spread*.86)+d*spread*.46}px,0,0)`;
-      band.el.style.opacity=String(alpha);band.el.style.visibility=alpha<.002?'hidden':'visible';
-      if(alpha<.002)continue;
+      // The belt moves sideways continuously. The outer frames are phase-delayed
+      // relative to the inner frames, creating a traveling diagonal wave.
+      move(band.el,sign*spread*(.28*dist)+d*spread*.38,0);
+      band.el.style.opacity=alpha.toFixed(3);
       for(const [j,tile] of band.tiles.entries()){
-       const phase=j*.42+side*.24;
-       const wave=Math.sin(d*Math.PI+phase)*Math.sin(Math.PI*clamp(dist))*spacing*.58;
-       tile.style.transform=`translate3d(0,${wave}px,0) rotate(${wave*.045}deg) scale(${1-.12*clamp(dist)})`;
+       const outward=side===0?3-j:j;
+       const phase=outward/3;
+       const wave=ease(dist)*(1-ease(dist));
+       const y=Math.sign(d)*wave*spacing*(.2+phase*2.5);
+       move(tile,sign*phase*spread*wave*.42,y,1-wave*(.1+phase*.4));
       }
      }
     }
     select(chapter);
    }
    const tween=gsap.to(state,{position:last,ease:'none',onUpdate:paint,scrollTrigger:{
-    trigger:el,start:'top 8%',end:'bottom 92%',scrub:.42,invalidateOnRefresh:true,onRefresh:measure
+    trigger:el,start:'top 8%',end:'bottom 92%',scrub:.26,invalidateOnRefresh:true,onRefresh:measure
    }});
    measure();
    drive.current=(n)=>{
@@ -92,7 +102,7 @@ export default function WorkflowScene(){
     <div className="workflow-reel" aria-hidden="true">
      {steps.map((step,i)=><div className="workflow-row" key={step.name} data-stage={i} data-current={i===active}>
       {[0,1].map(side=><div className={'workflow-band workflow-band-'+side} key={side}>{step.photos.slice(side*4,side*4+4).map((photo,j)=><div className="workflow-tile" data-shape={(i+j+side)%3} key={photo}>
-       <Image className="workflow-photo" src={photo.endsWith('-detail')||photo.endsWith('-wide')||photo.endsWith('-portrait')?'/editorial/reel/'+photo+'.webp':'/editorial/'+photo+'.webp'} alt="" width={360} height={280} loading="lazy" decoding="async"/>
+       <Image className="workflow-photo" src={/^\d+$/.test(photo)?'/editorial/reel-v2/frame-'+photo+'.webp':'/editorial/'+photo+'.webp'} alt="" width={360} height={280} loading="lazy" decoding="async"/>
       </div>)}</div>)}
       <span className="workflow-label">{step.name}</span>
      </div>)}
