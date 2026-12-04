@@ -1,0 +1,2 @@
+# Structural check
+12 frameworks, 18 new blueprint IDs, 96 new acceptance requirements. Every new and inherited reference resolves; new dependency graph acyclic; all acceptance IDs map to blueprint text. Original V1 ZIP included unchanged (SHA256 d8af9a2d53c0303030bb51e565901a60c439ababb05ad83bfcfaba054b1b8168); 34 inherited blueprints and 142 inherited requirements verified by ZIP inspection. Total 238 inherited + new test requirements; all new statuses NOT_RUN. No runtime testing or repository inspection performed. No claims of production readiness.

@@ -1,0 +1,9 @@
+# V1.1 specification instructions
+Read README, frameworks, contracts, blueprint index, verification and handoff. These instructions describe the upgrade; do not blindly overwrite repository instructions.
+- 100% AI-assisted implementation, tests and documentation. Founder controls major decisions and launch.
+- Inspect repository status, current branch, tags, versions and build commands. Preserve uncommitted files; ask if unrelated modifications conflict. Identify a known-good baseline commit and create a separate V1.1 integration branch without publishing. No reset, force push, clean, bulk refactor or new scaffolding. Record baseline tests, UI screenshots and routes before changes.
+- Keep current stack, UI/design system, layout, animations, URLs and existing behavior unless explicitly changed by a blueprint; small additive modules behind locally testable feature flags. Never replace a working engine.
+- Follow inherited V1 rules: local deterministic processing, no silent identity guesses, no raw file upload, no live-store writes. Match suggestions never become matches without explicit decision and full revalidation. No payment, login, ads, tracking, runtime AI or backend.
+- Add fixtures independently before changes; run affected tests plus full baseline regression suite at every stage. Pin only necessary dependency changes, record license/security review. Report actual tests and blockers. Do not weaken safety rules, modify golden outputs to force success, or invent results.
+- Do not run destructive migration, publish, spend money or create accounts without approval. Keep safe feature flags off if external verification missing. No new public launch without founder signoff and independent review.
+- Proceed U01–U08 without routine approval, only stop affected dependent tasks on blockers; continue safe independent work. Document commit, changed files, traceability, tests, limitations and rollback at each checkpoint.

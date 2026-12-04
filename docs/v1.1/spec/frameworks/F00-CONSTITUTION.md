@@ -1,0 +1,2 @@
+# Constitution
+V1.1 extends V1.0 free-first. All three pillars and all 16 public tools are free, without account or advertising. One shared deterministic engine, privacy-first, no monetization. No destructive or silent decisions; safety gates outrank convenience. Existing V1 behavior is a protected contract. Scope expansion, deployment and irreversible changes require founder approval. Never claim superiority, safety or benchmark results without evidence.
