@@ -1,0 +1,2 @@
+# Gallery-only tool discovery (BP17/BP19)
+Founder requested removal of the tools index layout. Keep the existing gallery art, responsive grid, search, category filters, counts, quick looks and direct tool links. Remove index/gallery state, index controls, sticky index preview and pointer-driven selection state; no hidden duplicate DOM or alternate layout. No dependencies or domain changes. Verify all sixteen distinct gallery covers, filtering, quick look, focus and navigation on desktop and mobile. Revert checkpoint to restore prior index.

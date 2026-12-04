@@ -22,9 +22,9 @@ const previews:Record<PublicToolId,Preview>={
  'variant-relationship-inspector':{headers:['Handle','Option','Result'],rows:[['shirt','M','Unique'],['shirt','M','Duplicate']],marked:1,caption:'Duplicate tuples are flagged within the same product.',kind:'variant'},
  'catalog-quality-report':{headers:['Check','Checked','Issues'],rows:[['Required','3','1'],['SKU','3','0'],['Barcode','3','1']],marked:0,caption:'Separate check results, not a universal quality score.',kind:'quality'}
 };
-export default function ToolPreview({id,inline=false}:{id:PublicToolId;inline?:boolean}){
+export default function ToolPreview({id}:{id:PublicToolId}){
  const p=previews[id],meta=toolPresentation[id];
- return <aside className={inline?"inline-preview":"index-preview"} aria-label="Selected tool example" data-tone={meta.tone}>
+ return <aside className="inline-preview" aria-label="Selected tool example" data-tone={meta.tone}>
 
  <div key={id} className="preview-body" data-kind={p.kind}>
  <div className="preview-title"><ToolGlyph id={id}/><h2>{content[id].title}</h2></div>

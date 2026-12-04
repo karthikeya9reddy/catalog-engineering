@@ -116,14 +116,12 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  const referenceRules=[...readFileSync('src/app/reference.css','utf8').matchAll(/\/\* CE-R\d{3} — [^\n]+ \*\/\n([^\n]+)\n/g)].map(m=>m[1]);
  expect(referenceRules).toHaveLength(200);
  expect(await page.evaluate(rules=>rules.filter(rule=>{const sheet=new CSSStyleSheet();sheet.replaceSync(rule);return sheet.cssRules.length===1&&sheet.cssRules[0] instanceof CSSStyleRule&&sheet.cssRules[0].style.length>0}).length,referenceRules)).toBe(200);
- const preview=page.locator('.index-preview');await expect(preview.getByRole('heading',{name:'CSV Inspector'})).toBeVisible();
- const cards=page.locator('.tool-card');expect(await cards.count()).toBe(16);
- await cards.nth(2).scrollIntoViewIfNeeded();await page.waitForTimeout(650);const original=await cards.nth(2).evaluate(el=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y+scrollY,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}));
- await cards.nth(2).hover();await expect(preview.getByRole('heading',{name:'Duplicate SKU Finder'})).toBeVisible();await expect(cards.nth(2)).toHaveAttribute('data-selected','true');
- expect(await cards.nth(2).evaluate(el=>({x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y+scrollY,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}))).toEqual(original);
- await cards.nth(3).focus();await expect(preview.getByRole('heading',{name:'Barcode Validator'})).toBeVisible();await expect(preview.locator('[data-kind=barcode]')).toBeVisible();
- await page.getByRole('button',{name:'Compare',exact:true}).click();await expect(page.getByRole('status')).toHaveText('5 of 16 tools');await expect(preview.getByRole('heading',{name:'Catalog Comparison'})).toBeVisible();
- await page.getByRole('searchbox').fill('price');await expect(preview.getByRole('heading',{name:'Supplier Price Comparator'})).toBeVisible();
+ await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);
+ const cards=page.locator('.tool-card');await expect(cards).toHaveCount(16);await expect(page.locator('.tool-cover')).toHaveCount(16);
+ await page.getByRole('button',{name:'Compare',exact:true}).click();await expect(page.getByRole('status')).toHaveText('5 of 16 tools');
+ await page.getByRole('searchbox').fill('Supplier Price Comparator');await expect(cards).toHaveCount(1);
+ await page.getByRole('button',{name:'Preview Supplier Price Comparator'}).click();
+ const preview=page.locator('.inline-preview');await expect(preview.getByRole('heading',{name:'Supplier Price Comparator'})).toBeVisible();
  await expect(preview.locator('[data-kind=price]')).toBeVisible();
  await page.evaluate(()=>document.documentElement.dataset.documentMarker='before');await preview.getByRole('link',{name:/Open selected tool/}).click();await expect(page.getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();expect(await page.locator('html').getAttribute('data-document-marker')).toBeNull();
  await page.goto('/');await expect(page.getByRole('navigation',{name:'Homepage sections'})).toHaveCount(0);
@@ -132,7 +130,7 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen')).toHaveAttribute('data-flipped','true');await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await expect(page.locator('.specimen-registration')).toHaveCount(0);
  await page.goto('/help/');const info=page.getByRole('navigation',{name:'On this page'});await info.getByRole('link').first().click();await expect(page.locator('.info-section:target')).toBeVisible();
  await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});await page.setViewportSize({width:360,height:800});await page.goto('/tools/');
- await expect(page.locator('.index-preview')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);await page.getByRole('button',{name:'Preview CSV Inspector'}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  expect(await page.locator('.preview-body').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
@@ -140,7 +138,6 @@ test('recording-derived interactions: stable preview, chapter index, control sta
 test('second reference pass: gallery, touch quick look, fixed comparison, scroll progress and keyboard carousel',async({page})=>{
  const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
  await page.setViewportSize({width:1440,height:900});await page.goto('/tools/');
- await page.getByRole('button',{name:'Gallery',exact:true}).click();
  await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  await expect(page.locator('.tool-cover')).toHaveCount(16);
  expect(new Set(await page.locator('.tool-cover svg').evaluateAll(xs=>xs.map(x=>x.innerHTML))).size).toBe(16);
@@ -150,7 +147,7 @@ test('second reference pass: gallery, touch quick look, fixed comparison, scroll
  await expect(page.locator('.inline-preview').getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Hide preview for Supplier Price Comparator'}).click();await expect(page.locator('.inline-preview')).toHaveCount(0);
  await page.getByRole('searchbox').fill('supplier');await expect(page.getByRole('status')).toHaveText('4 of 16 tools');
- await page.getByRole('button',{name:'Index',exact:true}).click();await expect(page.locator('.tool-cover')).toHaveCount(0);await expect(page.locator('.index-preview')).toBeVisible();
+ await expect(page.locator('.tool-cover')).toHaveCount(4);await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);
  await page.setViewportSize({width:360,height:800});await page.getByRole('button',{name:'Preview Supplier Price Comparator'}).click();
  await expect(page.locator('.inline-preview').getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  await page.getByRole('button',{name:'Hide preview for Supplier Price Comparator'}).click();
@@ -286,10 +283,8 @@ test('unified discovery: all sixteen checkpoint entries, categories, searchable 
   await expect(card).toBeVisible();
   await page.getByRole('button',{name:'Preview '+title}).click();
   await expect(page.locator('.inline-preview').getByRole('heading',{name:title})).toBeVisible();
-  await page.getByRole('button',{name:'Gallery',exact:true}).click();
-  await expect(card.locator('.tool-cover svg')).toBeVisible();
+   await expect(card.locator('.tool-cover svg')).toBeVisible();
   await expect(card.locator('.tool-cover svg').locator('path,rect,circle,g').first()).toBeAttached();
-  await page.getByRole('button',{name:'Index',exact:true}).click();
   await page.getByRole('button',{name:'Clear filters'}).click();
  }
  await expect(page.getByRole('status')).toHaveText('16 of 16 tools');
@@ -318,7 +313,6 @@ test('paper ink identity: desktop color preference parity, original covers and n
  }
  expect(appearances[0]).toEqual(appearances[1]);
  await page.goto('/tools/');
- await page.getByRole('button',{name:'Gallery',exact:true}).click();
  await expect(page.locator('.tool-cover')).toHaveCount(16);
  await page.goto('/studio/');
  await expect(page.locator('.related-tools a')).toHaveCount(6);
@@ -473,9 +467,6 @@ test('crafted instruments share artwork, alternate demonstrations, and preserve 
  const diagram=await page.locator('.quick-grid [data-glyph=csv-inspector] svg').evaluate(e=>e.innerHTML);
  expect(await page.locator('.instrument-rail [data-cover=csv-inspector] svg').evaluate(e=>e.innerHTML)).toBe(diagram);
  await page.goto('/tools/');
- await expect(page.locator('.directory-cards .tool-glyph')).toHaveCount(16);
- expect(await page.locator('.directory-cards [data-glyph=csv-inspector] svg').evaluate(e=>e.innerHTML)).toBe(diagram);
- await page.getByRole('button',{name:'Gallery',exact:true}).click();
  await expect(page.locator('.directory-cards .tool-cover')).toHaveCount(16);
  expect(await page.locator('.directory-cards [data-cover=csv-inspector] svg').evaluate(e=>e.innerHTML)).toBe(diagram);
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:360,height:800});await page.goto('/');
@@ -484,14 +475,13 @@ test('crafted instruments share artwork, alternate demonstrations, and preserve 
  const mobile=await page.evaluate(()=>document.querySelector('.comparison-instrument')!.getBoundingClientRect().top>document.querySelector('.cost-intro')!.getBoundingClientRect().top);expect(mobile).toBe(true);
 });
 
-test('instrument artwork has task-specific motion in all three card contexts',async({page})=>{
+test('instrument artwork has task-specific motion in directory and homepage card contexts',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
  await page.goto('/tools/');
  const index=page.locator('.directory-cards .tool-card').filter({hasText:'Barcode Validator'});
  await index.hover();
  await expect(index.locator('.diagram-scan')).toHaveCSS('animation-name','instrument-scan');
  expect(new Set(await page.locator('.directory-cards .diagram-object').evaluateAll(es=>es.map(e=>e.innerHTML))).size).toBe(16);
- await page.getByRole('button',{name:'Gallery',exact:true}).click();
  const gallery=page.locator('.directory-cards .tool-card').filter({hasText:'Supplier Price Comparator'});
  await gallery.hover();
  await expect(gallery.locator('.diagram-bar').first()).toHaveCSS('animation-name','instrument-grow');
@@ -588,10 +578,9 @@ test('paper palette is exact and the composited tidal background moves reversibl
  await page.evaluate(()=>window.scrollTo(0,0));await expect.poll(read).toBe('0.0000');
  await expect.poll(transform).toBe(initialTransform);
  expect(await fold.evaluate(e=>getComputedStyle(e).backgroundImage)).toBe(initialFold);
- await page.goto('/tools/');await expect(page.locator('.tool-glyph')).toHaveCount(17);
+ await page.goto('/tools/');await expect(page.locator('.tool-cover')).toHaveCount(16);await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);
  await expect(page.locator('.top .button')).toHaveCount(0);
  await expect(page.locator('.top .logo')).toHaveCSS('background-color','rgb(36, 68, 119)');
- await page.getByRole('button',{name:'Gallery',exact:true}).click();
  expect(new Set(await page.locator('.directory-cards .tool-cover').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor))).size).toBe(5);
  await page.goto('/studio/');await expect(field).toHaveCount(1);
  await expect(field).toHaveAttribute('data-field-driver','native');
