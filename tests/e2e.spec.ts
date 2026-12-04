@@ -126,8 +126,8 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  await page.getByRole('searchbox').fill('price');await expect(preview.getByRole('heading',{name:'Supplier Price Comparator'})).toBeVisible();
  await expect(preview.locator('[data-kind=price]')).toBeVisible();
  await page.evaluate(()=>document.documentElement.dataset.documentMarker='before');await preview.getByRole('link',{name:/Open selected tool/}).click();await expect(page.getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();expect(await page.locator('html').getAttribute('data-document-marker')).toBeNull();
- await page.goto('/');const chapters=page.getByRole('navigation',{name:'Homepage sections'});await expect(chapters.getByRole('link')).toHaveCount(4);
- await chapters.getByRole('link',{name:/Method/}).click();await expect(chapters.getByRole('link',{name:/Method/})).toHaveAttribute('aria-current','location');
+ await page.goto('/');await expect(page.getByRole('navigation',{name:'Homepage sections'})).toHaveCount(0);
+ await page.locator('.workflow-chapter').scrollIntoViewIfNeeded();
  await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.getByRole('button',{name:/03 Compare/})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.workflow-progress')).toHaveCount(0);await expect(page.locator('.tunnel-panel .tunnel-content')).toHaveCount(5);await expect(page.locator('.tunnel-panel[data-front=true] .tunnel-content')).toHaveText('Compare');await expect(page.locator('.tunnel-panel[data-front=true] .tunnel-content')).toHaveCSS('visibility','visible');expect(await page.locator('.tunnel-panel[data-front=false] .tunnel-content').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).visibility==='hidden'))).toBe(true);
  await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen')).toHaveAttribute('data-flipped','true');await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await expect(page.locator('.specimen-registration')).toHaveCount(0);
  await page.goto('/help/');const info=page.getByRole('navigation',{name:'On this page'});await info.getByRole('link').first().click();await expect(page.locator('.info-section:target')).toBeVisible();
@@ -163,7 +163,7 @@ test('second reference pass: gallery, touch quick look, fixed comparison, scroll
  await page.mouse.click(windowBox!.x+windowBox!.width*.75,windowBox!.y+windowBox!.height*.5);await expect(slider).toHaveAttribute('aria-valuenow','75');
  await expect(comparison.locator('.schema-removed')).toContainText('GTIN');await expect(comparison.locator('.schema-added')).toContainText('Currency');await expect(comparison.getByRole('link',{name:/Compare your file schemas/})).toHaveAttribute('href','/tools/schema-drift-comparator/');
  const instruments=page.locator('.instrument-rail');await instruments.focus();await page.keyboard.press('End');await expect(instruments.getByRole('link',{name:'Catalog Quality Report',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(instruments.getByRole('link',{name:'CSV Inspector',exact:true})).toBeFocused();
- await expect(page.locator('.chapter-progress,.chapter-trace,.instrument-progress,.workflow-progress')).toHaveCount(0);await expect(page.locator('.chapter-nav a[aria-current=location]')).toHaveCount(1);
+ await expect(page.locator('.chapter-progress,.chapter-trace,.instrument-progress,.workflow-progress')).toHaveCount(0);await expect(page.locator('.chapter-nav')).toHaveCount(0);
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.locator('.comparison-instrument')).toHaveCSS('animation-name','none');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
@@ -509,7 +509,7 @@ test('paper palette is exact and the engraved background moves reversibly withou
  expect(colors).toEqual(['#e5ded0','#2d2d2d','#a2afaf','#d7a667','#233e77']);
  await expect(page.locator('.field-wash,.field-ribbon,.field-grain')).toHaveCount(0);
  const field=page.locator('.editorial-field'),tide=page.locator('.field-tide');
- await expect(field).toHaveCSS('background-color','rgb(238, 242, 246)');
+ await expect(field).toHaveCSS('background-color','rgb(238, 244, 251)');
  await expect(tide).toHaveCount(1);
  const read=()=>field.evaluate(e=>(e as HTMLElement).style.getPropertyValue('--field-progress'));
  await expect.poll(read).toBe('0.0000');
@@ -553,4 +553,29 @@ test('signature hero touch has a static fallback and does not trap scrolling',as
  await p.evaluate(()=>scrollTo(0,500));await expect.poll(()=>p.evaluate(()=>scrollY)).toBeGreaterThan(400);
  expect(await p.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
  await context.close();
+});
+
+test('editorial motion uses local photographs, preserves geometry, and reverses on scroll',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const home=page.locator('.home-page'),hero=page.locator('.signature-hero'),quick=page.locator('.quick-flight'),art=page.locator('.pillar-illustration');
+ await expect(home).toHaveAttribute('data-editorial-motion','active');
+ await expect(page.locator('.chapter-nav')).toHaveCount(0);
+ await expect(quick).toHaveCount(4);await expect(art).toHaveCount(3);
+ await expect(art.locator('img,picture')).toHaveCount(0);
+ await expect(art.locator('i')).toHaveCount(18);
+ const photos=await page.locator('.quick-photo').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundImage));
+ expect(new Set(photos).size).toBe(4);
+ for(const photo of photos){const url=photo.match(/url\("([^"]+)"\)/)?.[1];expect(url).toContain('/editorial/');expect((await page.request.get(url!)).ok()).toBe(true)}
+ const progress=()=>hero.evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--title-progress')));
+ await page.evaluate(()=>scrollTo(0,400));await expect.poll(progress).toBeGreaterThan(.2);
+ await page.evaluate(()=>scrollTo(0,0));await expect.poll(progress).toBeLessThan(.01);
+ await page.locator('.quick-start').evaluate(e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-100));
+ await expect.poll(()=>quick.first().evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--flight')))).toBeLessThan(.05);
+ await page.locator('.pillar-chapter').evaluate(e=>scrollTo(0,e.getBoundingClientRect().top+scrollY+300));
+ await expect.poll(()=>art.first().evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--assembly')))).toBeGreaterThan(.5);
+ await expect(page.locator('.instrument-panel .chapter-heading')).toHaveCount(1);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(home).not.toHaveAttribute('data-editorial-motion','active');
+ await expect(quick.first()).toHaveCSS('transform','none');
+ await expect(art.first().locator('i').first()).toHaveCSS('transition-duration','0s');
 });

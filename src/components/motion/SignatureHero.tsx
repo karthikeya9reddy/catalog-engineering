@@ -4,8 +4,8 @@ import {clamp,ease} from './geometry';
 import {createLiquid,liquidPath,settledLiquid,stepLiquid} from './liquid-geometry';
 
 function Title({decorative=false}:{decorative?:boolean}){
- const words=<><span>Catalog</span><span>Engineering</span></>;
- return decorative?<div className="signature-type" aria-hidden="true">{words}</div>:<h1 id="home-title" className="signature-type">{words}</h1>;
+ const words=<><span className="signature-word" data-word="Catalog">Catalog</span>{' '}<span className="signature-word" data-word="Engineering">Engineering</span></>;
+ return decorative?<div className="signature-type" aria-hidden="true">{words}</div>:<h1 id="home-title" className="signature-type" aria-label="Catalog Engineering">{words}</h1>;
 }
 export default function SignatureHero(){
  const root=useRef<HTMLElement>(null),layer=useRef<HTMLDivElement>(null),edge=useRef<SVGPathElement>(null),rim=useRef<SVGPathElement>(null);
