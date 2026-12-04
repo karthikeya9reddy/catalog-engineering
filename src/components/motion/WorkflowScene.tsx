@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import Link from '../DocumentLink';
-import WorkflowArtwork from './WorkflowArtwork';
+import Image from 'next/image';
 import {clamp,ease,sceneProgress} from './geometry';
 const steps=[
  {n:'01',name:'Import',desc:'Inspect supplier files.',tag:'CSV / XLSX',detail:'Source file → immutable snapshot'},
@@ -11,7 +11,7 @@ const steps=[
  {n:'05',name:'Review',desc:'Review changes.',tag:'STAGING',detail:'Generic staging → not Shopify import'},
 ];
 
-// Only the nearest data plane has visible text; diagrams can remain in depth.
+// Only the nearest photo plane has visible text; adjacent photos provide spatial depth.
 export default function WorkflowScene(){
  const section=useRef<HTMLElement>(null),scene=useRef<HTMLDivElement>(null);
  const [active,setActive]=useState(0);const controls=useRef<HTMLDivElement>(null);const drive=useRef<(n:number)=>void>(()=>{});
@@ -69,7 +69,7 @@ export default function WorkflowScene(){
  return()=>{io.disconnect();resize.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',read);window.removeEventListener('resize',measure);mq.removeEventListener('change',reset);document.removeEventListener('visibilitychange',reset);ctl?.removeEventListener('pointerdown',manual);ctl?.removeEventListener('keydown',manual);tokens.forEach(token=>{token.removeEventListener('click',hit);token.removeEventListener('pointerenter',hover)})}
  },[]);
  return <section className="workflow-chapter" id="method" ref={section} aria-labelledby="workflow-movement-title"><div className="chapter-heading"><h2 id="workflow-movement-title">Follow the data.<br/><em>Not the noise.</em></h2><p>Sample workflow.</p></div>
- <div className="workflow-layout"><div className="workflow-stage" ref={scene}><div className="tunnel-lines" aria-hidden="true"/><div className="tunnel-reticle" aria-hidden="true"><i/><i/><i/><i/></div><div className="tunnel-planes" aria-hidden="true">{steps.map((s,i)=><div className={'tunnel-panel '+(i===active?'current':'')} key={s.n} data-stage={i}><div className="workflow-plane-edge"/><div className="tunnel-content"><b>{s.name}</b></div><div className="workflow-plane-art"><WorkflowArtwork stage={i}/></div></div>)}</div><div className="build-swarm" aria-hidden="true">{['Source','Map','Verify','Review','Stage'].map(s=><span className="build-cursor" key={s}><i>↖</i></span>)}</div><div className="motion-chips" aria-label="Illustrative data field objects">{['SKU','GTIN','COST'].map(s=><button className="momentum-chip" key={s} type="button" onClick={e=>e.currentTarget.classList.toggle('chip-activated')} aria-label={'Nudge '+s+' data field'}>{s}<span className="arrow-ne">↗</span></button>)}</div></div>
+ <div className="workflow-layout"><div className="workflow-stage" ref={scene}><div className="tunnel-lines" aria-hidden="true"/><div className="tunnel-reticle" aria-hidden="true"><i/><i/><i/><i/></div><div className="tunnel-planes" aria-hidden="true">{steps.map((s,i)=><div className={'tunnel-panel '+(i===active?'current':'')} key={s.n} data-stage={i}><div className="workflow-plane-edge"/><div className="tunnel-content"><b>{s.name}</b></div><div className="workflow-plane-art"><Image className="workflow-photo" src={`/editorial/workflow-${s.name.toLowerCase()}.webp`} alt="" width={960} height={640} loading="lazy" decoding="async"/></div></div>)}</div><div className="build-swarm" aria-hidden="true">{['Source','Map','Verify','Review','Stage'].map(s=><span className="build-cursor" key={s}><i>↖</i></span>)}</div><div className="motion-chips" aria-label="Illustrative data field objects">{['SKU','GTIN','COST'].map(s=><button className="momentum-chip" key={s} type="button" onClick={e=>e.currentTarget.classList.toggle('chip-activated')} aria-label={'Nudge '+s+' data field'}>{s}<span className="arrow-ne">↗</span></button>)}</div></div>
  <div className="workflow-index" ref={controls}>{steps.map((s,i)=><button className="workflow-item" aria-pressed={active===i} onClick={()=>drive.current(i)} type="button" key={s.n}><span className="workflow-step-id">{s.n}</span><div><strong>{s.name}</strong><small>{s.desc}</small></div><span className="workflow-step-arrow" aria-hidden="true">↗</span></button>)}<p key={active} className="workflow-detail visually-hidden" aria-live="polite">{steps[active].detail}</p><Link className="button" href="/studio/">Open Studio <span className="arrow-ne">↗</span></Link></div></div>
  </section>
 }

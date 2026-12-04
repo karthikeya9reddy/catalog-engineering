@@ -460,8 +460,8 @@ test('crafted instruments share artwork, alternate demonstrations, and preserve 
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  await expect(page.locator('.quick-grid .tool-glyph')).toHaveCount(4);
  await expect(page.locator('.quick-grid .tool-glyph svg')).toHaveCount(4);
- await expect(page.locator('.tunnel-panel .workflow-drawing')).toHaveCount(5);
- expect(new Set(await page.locator('.workflow-drawing').evaluateAll(es=>es.map(e=>e.innerHTML))).size).toBe(5);
+ await expect(page.locator('.tunnel-panel .workflow-photo')).toHaveCount(5);
+ expect(new Set(await page.locator('.workflow-photo').evaluateAll(es=>es.map(e=>e.getAttribute('src')))).size).toBe(5);
  await page.getByRole('button',{name:/03 Compare/}).click();
  await expect(page.locator('.tunnel-panel[data-front=true] .tunnel-content')).toHaveText('Compare');
  expect(await page.locator('.tunnel-panel[data-front=false] .tunnel-content').evaluateAll(es=>es.every(e=>getComputedStyle(e).visibility==='hidden'))).toBe(true);
@@ -534,7 +534,7 @@ test('paper palette is exact and the composited tidal background moves reversibl
  await expect(layers.first()).toHaveCSS('transform','none');
 });
 
-test('workflow artwork assembles in five distinct states and becomes idle after settlement',async({page})=>{
+test('workflow photographs settle in five distinct states and become idle after settlement',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const stage=page.locator('.workflow-stage');
  await stage.evaluate(e=>window.scrollTo({top:scrollY+e.getBoundingClientRect().top-120,behavior:'instant'}));
@@ -543,14 +543,15 @@ test('workflow artwork assembles in five distinct states and becomes idle after 
   await page.getByRole('button',{name:new RegExp('0'+(i+1)+' '+name)}).click();
   const front=stage.locator('.tunnel-panel[data-front=true]');
   await expect(front.locator('.tunnel-content')).toHaveText(name);
-  await expect(front.locator('.art-part').first()).toHaveCSS('animation-name','workflow-assemble');
-  await expect.poll(()=>front.locator('.art-part').evaluateAll(es=>es.every(e=>e.getAnimations().every(a=>a.playState==='finished')))).toBe(true);
+  await expect(front.locator('.workflow-photo')).toHaveCSS('animation-name','workflow-photo-settle');
+  await expect.poll(()=>front.locator('.workflow-photo').evaluate(e=>e instanceof HTMLImageElement&&e.complete&&e.naturalWidth>=640)).toBe(true);
+  await expect.poll(()=>front.locator('.workflow-photo').evaluateAll(es=>es.every(e=>e.getAnimations().every(a=>a.playState==='finished')))).toBe(true);
   await expect.poll(()=>stage.locator('.build-cursor').evaluateAll(es=>es.every(e=>getComputedStyle(e).opacity==='0'))).toBe(true);
   expect(await stage.locator('.tunnel-panel[data-near=true]').count()).toBeLessThanOrEqual(3);
  }
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.getByRole('button',{name:/01 Import/}).click();
- await expect(stage.locator('.tunnel-panel.current .art-part').first()).toHaveCSS('animation-name','none');
+ await expect(stage.locator('.tunnel-panel.current .workflow-photo')).toHaveCSS('animation-name','none');
 });
 test('signature liquid hero moves with inertia, retracts, shares type alignment, and supports reduced motion',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');

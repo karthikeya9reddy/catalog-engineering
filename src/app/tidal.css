@@ -143,43 +143,22 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .tidal-surface .field-fold{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat;transform:scale(1.09);transform-origin:center;will-change:transform}
 @media(prefers-reduced-motion:reduce){.tidal-surface .field-fold{transform:none!important;will-change:auto}}
 
-/* Method artwork — dimensional, legible synthetic records, not decorative stock images. */
+/* Photographic method cards: original local assets, finite compositor-only settlement. */
 .workflow-stage{background:radial-gradient(ellipse at 52% 48%,#294963,#122a41 78%);contain:paint}
 .workflow-stage .tunnel-lines{opacity:.46;transition:none}
-.workflow-stage .tunnel-panel{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(9px,1.1vw,20px);padding:clamp(16px,2.1vw,36px);box-shadow:0 1px 0 #ffffff30 inset,5px 8px 0 #0b172c66,0 12px 22px #06172845;backface-visibility:hidden}
+.workflow-stage .tunnel-panel{display:block;padding:0;isolation:isolate;box-shadow:0 1px 0 #ffffff30 inset,5px 8px 0 #0b172c66,0 12px 22px #06172845;backface-visibility:hidden;background:#20384f;overflow:hidden}
 .tunnel-panel[data-near=false]{visibility:hidden}
 .tunnel-panel[data-near=true]{will-change:transform,opacity}
-.workflow-stage .tunnel-panel[data-stage="0"]{background:linear-gradient(145deg,#3a5d91,#253e69)}
-.workflow-stage .tunnel-panel[data-stage="1"]{background:linear-gradient(145deg,#456b75,#263e50)}
-.workflow-stage .tunnel-panel[data-stage="2"]{background:linear-gradient(145deg,#425b8a,#293d65)}
-.workflow-stage .tunnel-panel[data-stage="3"]{background:linear-gradient(145deg,#476c73,#2b414f)}
-.workflow-stage .tunnel-panel[data-stage="4"]{background:linear-gradient(145deg,#456079,#263c53)}
-.workflow-stage .tunnel-content b{font-size:clamp(27px,3.4vw,62px)}
-.workflow-stage .workflow-plane-art{padding-left:clamp(7px,1.2vw,18px);border-left-color:#dce8f126}
-.workflow-drawing{color:#e6edf6;overflow:visible}
-.workflow-drawing .art-depth{fill:#081d35;fill-opacity:.37;stroke:#b6cce3;stroke-opacity:.17;stroke-width:1}
-.workflow-drawing .art-paper{fill:#cddce9;fill-opacity:.11;stroke:#c6daeb;stroke-width:1.2}
-.workflow-drawing .art-glass{fill:#132d4c;fill-opacity:.86;stroke:#b9d1e7;stroke-width:1.2}
-.workflow-drawing .art-cell{fill:#b1cbe0;fill-opacity:.11;stroke:#c6d9eb;stroke-opacity:.30;stroke-width:1}
-.workflow-drawing .art-accent-fill{fill:var(--plane-accent);fill-opacity:.25;stroke:var(--plane-accent);stroke-width:1.2}
-.workflow-drawing .art-stroke{stroke:#dce8f6;stroke-width:1.4}
-.workflow-drawing .art-muted{stroke:#c1d6eb;stroke-opacity:.37;stroke-width:1}
-.workflow-drawing .art-connector{stroke:var(--plane-accent);stroke-width:2.1}
-.workflow-drawing .art-status{fill:#b9ded3;stroke:#e4f3ed;stroke-width:.9}
-.workflow-drawing .art-check{stroke:#204b54;stroke-width:1.7}
-.workflow-drawing .art-bar-before{fill:#819ebc;stroke:#d0e1f3;stroke-width:1}
-.workflow-drawing .art-bar-after{fill:#c0d8e5;stroke:#e4f1fa;stroke-width:1}
-.workflow-drawing text{fill:#edf3fa;stroke:none;font-family:system-ui,sans-serif;font-weight:650;letter-spacing:.025em}
-.workflow-drawing .art-label{font-size:9px;letter-spacing:.10em}
-.workflow-drawing .art-label-small{font-size:8px;letter-spacing:.055em}
-.workflow-drawing .art-code{font-size:10px;font-family:ui-monospace,monospace}
-.workflow-drawing .art-value{font-size:14px;font-weight:720;letter-spacing:-.04em}
-.workflow-stage .tunnel-panel[data-front=true] .workflow-drawing,.workflow-stage .tunnel-panel.current:not([data-front]) .workflow-drawing{animation:none}
-.workflow-stage .tunnel-panel[data-front=true] .art-part{transform-box:fill-box;transform-origin:center;animation:workflow-assemble .56s cubic-bezier(.2,.76,.22,1) both}
-.workflow-stage .tunnel-panel[data-front=true] .art-part-two{animation-delay:.09s}
-.workflow-stage .tunnel-panel[data-front=true] .art-part-three{animation-delay:.18s}
-.workflow-stage .tunnel-panel[data-front=true] .art-bars{transform-origin:center bottom;animation-name:workflow-bars}
-@keyframes workflow-assemble{from{opacity:.15;transform:translate3d(14px,9px,0) scale(.95)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
-@keyframes workflow-bars{from{opacity:.2;transform:scaleY(.58)}to{opacity:1;transform:scaleY(1)}}
-@media(max-width:600px){.workflow-stage .tunnel-panel{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:14px;gap:6px}.workflow-stage .workflow-plane-art{padding-left:0;border-left:0}.workflow-stage .tunnel-content b{font-size:30px}.workflow-stage .workflow-drawing{max-height:155px}}
-@media(prefers-reduced-motion:reduce){.tunnel-panel.current{visibility:visible}.tunnel-panel[data-near=true]{will-change:auto}.workflow-stage .art-part{animation:none!important;transform:none!important;opacity:1!important}}
+.workflow-stage .workflow-plane-art{position:absolute;inset:0;display:block;padding:0;border:0;height:100%;overflow:hidden;opacity:1;z-index:0}
+.workflow-stage .workflow-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 48%;transform-origin:center}
+.workflow-stage .workflow-plane-art::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#07182ded 0%,#07182da8 22%,#07182d14 64%,transparent 85%);pointer-events:none}
+.workflow-stage .workflow-plane-edge{z-index:2;border-color:#f4f8ff35}
+.workflow-stage .tunnel-content{position:absolute;z-index:3;bottom:clamp(21px,2.4vw,38px);left:clamp(22px,2.7vw,44px);right:18px;display:block;color:#fff;pointer-events:none}
+.workflow-stage .tunnel-content::before{display:none}
+.workflow-stage .tunnel-content b{font-size:clamp(30px,3.7vw,64px);font-weight:680;color:#fff;text-shadow:0 2px 9px #0513259c;letter-spacing:-.055em}
+.workflow-stage .tunnel-panel[data-front=true] .workflow-photo{animation:workflow-photo-settle .78s cubic-bezier(.18,.78,.22,1) both}
+.workflow-stage .tunnel-panel[data-front=true] .tunnel-content b{animation:workflow-caption-settle .5s cubic-bezier(.18,.78,.22,1) .07s both}
+@keyframes workflow-photo-settle{from{transform:scale(1.095) translate3d(0,2%,0);opacity:.83}to{transform:none;opacity:1}}
+@keyframes workflow-caption-settle{from{transform:translate3d(0,10px,0);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:600px){.workflow-stage .tunnel-content{left:20px;bottom:20px}.workflow-stage .tunnel-content b{font-size:32px}.workflow-stage .workflow-photo{object-position:center}}
+@media(prefers-reduced-motion:reduce){.tunnel-panel.current{visibility:visible}.tunnel-panel[data-near=true]{will-change:auto}.workflow-stage .workflow-photo,.workflow-stage .tunnel-content b{animation:none!important;transform:none!important;opacity:1!important}}
