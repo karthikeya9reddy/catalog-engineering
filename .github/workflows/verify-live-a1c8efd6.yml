@@ -1,0 +1,23 @@
+name: Verify Cloudflare live release
+on:
+  push:
+    branches: [verify-live-a1c8efd6]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm public homepage serves redesigned markup
+        run: |
+          set -eu
+          curl --fail --silent --show-error --location --max-time 20 'https://catalog-engineering.pages.dev/?release=a1c8efd6' -o "$RUNNER_TEMP/catalog.html"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          s = (Path(os.environ['RUNNER_TEMP']) / 'catalog.html').read_text()
+          for marker in ['story-transfer-stage', 'story-timeline', 'capability-art', 'data-artwork']:
+              assert marker in s, 'Missing live release marker: ' + marker
+              print('Verified:', marker)
+          PY
