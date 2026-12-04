@@ -23,7 +23,7 @@ test('premium scenes, pointer reveal, carousel, scroll reversibility and keyboar
  await page.screenshot({path:'artifacts/premium-motion/desktop-reveal.png'});
  await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.getByRole('button',{name:/01 Import/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().bottom+window.scrollY-innerHeight*.12));await expect(page.getByRole('button',{name:/05 Review/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.getByRole('button',{name:/01 Import/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').scrollIntoViewIfNeeded();await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.getByRole('button',{name:/03 Compare/})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.workflow-detail')).toHaveText('20.00 → 23.00 USD');await page.waitForTimeout(500);
  await page.getByRole('button',{name:'Nudge SKU data field'}).click();await expect(page.getByRole('button',{name:'Nudge SKU data field'})).toHaveClass(/chip-activated/);await page.screenshot({path:'artifacts/premium-motion/desktop-workflow.png'});
- await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await page.waitForTimeout(900);await page.screenshot({path:'artifacts/premium-motion/desktop-specimen.png'});await page.getByRole('button',{name:'Show baseline'}).click();await expect(page.locator('.specimen-status')).toHaveText('Baseline: 20.00 USD');const instrumentRail=page.locator('.instrument-rail');await instrumentRail.scrollIntoViewIfNeeded();await instrumentRail.focus();await page.keyboard.press('End');await expect(instrumentRail.getByRole('link',{name:'Catalog Quality Report',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(instrumentRail.getByRole('link',{name:'CSV Inspector',exact:true})).toBeFocused();await page.screenshot({path:'artifacts/premium-motion/desktop-instruments.png'});
+ await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await page.waitForTimeout(900);await page.screenshot({path:'artifacts/premium-motion/desktop-specimen.png'});await page.getByRole('button',{name:'Show baseline'}).click();await expect(page.locator('.specimen-status')).toHaveText('Baseline: 20.00 USD');const instrumentRail=page.locator('.instrument-rail');await instrumentRail.scrollIntoViewIfNeeded();await instrumentRail.focus();await page.keyboard.press('End');await expect(instrumentRail.getByRole('link',{name:'Catalog Quality Report',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(instrumentRail.getByRole('link',{name:'CSV Inspector',exact:true})).toBeFocused();await page.screenshot({path:'artifacts/premium-motion/desktop-instruments.png'});
  await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:/01 Import/}).click();await expect(page.locator('.workflow-detail')).toHaveText('Source file → immutable snapshot');expect(await page.locator('.data-plane').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog changes. Without the guesswork.'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);await page.screenshot({path:'artifacts/premium-motion/mobile-home.png',fullPage:true});expect(errors).toEqual([]);expect(bad).toEqual([]);
 });
 test('Shopify current dialect stays diagnostic only; dark and reduced motion work',async({page})=>{
@@ -129,7 +129,7 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  await page.goto('/');const chapters=page.getByRole('navigation',{name:'Homepage sections'});await expect(chapters.getByRole('link')).toHaveCount(4);
  await chapters.getByRole('link',{name:/Method/}).click();await expect(chapters.getByRole('link',{name:/Method/})).toHaveAttribute('aria-current','location');
  await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.locator('.workflow-progress i[data-complete=true]')).toHaveCount(3);
- await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-registration')).toContainText('02 / OFFER');
+ await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-registration')).toContainText('02 / OFFER');
  await page.goto('/help/');const info=page.getByRole('navigation',{name:'On this page'});await info.getByRole('link').first().click();await expect(page.locator('.info-section:target')).toBeVisible();
  await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});await page.setViewportSize({width:360,height:800});await page.goto('/tools/');
  await expect(page.locator('.index-preview')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
@@ -156,7 +156,7 @@ test('second reference pass: gallery, touch quick look, fixed comparison, scroll
  await page.getByRole('button',{name:'Hide preview for Supplier Price Comparator'}).click();
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const comparison=page.locator('.cost-comparison'),slider=comparison.getByRole('slider');
- await comparison.scrollIntoViewIfNeeded();await expect(slider).toHaveValue('50');await slider.focus();await page.keyboard.press('ArrowRight');await expect(slider).toHaveValue('55');await expect(slider).toHaveAttribute('aria-valuetext','55 percent offer visible');
+ await comparison.scrollIntoViewIfNeeded();await comparison.getByRole('button',{name:'Split',exact:true}).click();await expect(slider).toHaveValue('50');await slider.focus();await page.keyboard.press('ArrowRight');await expect(slider).toHaveValue('51');await expect(slider).toHaveAttribute('aria-valuetext','51 percent offer visible');
  await comparison.getByRole('button',{name:'Offer',exact:true}).click();await expect(slider).toHaveValue('100');await expect(comparison.getByRole('button',{name:'Offer',exact:true})).toHaveAttribute('aria-pressed','true');
  await comparison.getByRole('button',{name:'Baseline',exact:true}).click();await expect(slider).toHaveValue('0');
  const windowBox=await comparison.locator('.comparison-window').boundingBox();expect(windowBox).not.toBeNull();
@@ -363,6 +363,54 @@ test('scroll-driven instruments: normal page scroll pins, traverses and reverses
  await page.emulateMedia({reducedMotion:'reduce'});await expect(track).not.toHaveAttribute('data-pinned','true');
  await rail.focus();await page.keyboard.press('End');await expect(cards.last()).toBeFocused();await expect.poll(scroll).toBeGreaterThan((await max())-10);
  await cards.last().click();await expect(page).toHaveURL(/catalog-quality-report\/$/);
+});
+
+test('scroll-led specimen and comparison: native scroll, mid-turn, reverse, manual control and responsive fallbacks',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const specimen=page.locator('.specimen'),comparison=page.locator('.cost-comparison'),slider=comparison.getByRole('slider');
+ const specimenTrack=page.locator('.specimen-sequence'),compareTrack=page.locator('.comparison-sequence');
+ const locate=async(track:import('@playwright/test').Locator)=>track.evaluate(e=>({start:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top')),travel:parseFloat((e as HTMLElement).style.getPropertyValue('--scene-travel'))}));
+ const progress=(scene:import('@playwright/test').Locator)=>scene.evaluate(e=>Number(e.getAttribute('data-scene-progress')));
+ const go=async(y:number)=>page.evaluate(top=>scrollTo({top,behavior:'instant'}),y);
+ await expect(specimenTrack).toHaveAttribute('data-pinned','true');await expect(compareTrack).toHaveAttribute('data-pinned','true');
+ let g=await locate(specimenTrack);await go(g.start);await expect.poll(()=>progress(specimen)).toBeLessThan(3);
+ const y=(await specimen.boundingBox())!.y;
+ await page.mouse.move(10,450);await page.mouse.wheel(0,170);await expect.poll(()=>progress(specimen)).toBeGreaterThan(40);
+ expect(Math.abs((await specimen.boundingBox())!.y-y)).toBeLessThan(3);
+ expect(await specimen.locator('.specimen-rotor').evaluate(e=>getComputedStyle(e).transform)).not.toBe('none');
+ await go(g.start+g.travel);await expect.poll(()=>progress(specimen)).toBeGreaterThan(97);await expect(specimen.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');
+ await go(g.start+g.travel*.15);await expect.poll(()=>progress(specimen)).toBeLessThan(18);await expect(specimen.locator('.specimen-status')).toHaveText('Baseline: 20.00 USD');
+ await specimen.getByRole('button',{name:'Show proposed cost'}).click();await expect(specimen).toHaveAttribute('data-scene-mode','manual');await go(g.start+g.travel*.25);await expect(specimen.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');
+ g=await locate(compareTrack);await go(g.start);await expect.poll(()=>progress(comparison)).toBeLessThan(3);
+ await go(g.start+g.travel*.5);await expect.poll(()=>progress(comparison)).toBeGreaterThan(45);await expect.poll(()=>progress(comparison)).toBeLessThan(55);
+ await go(g.start+g.travel);await expect(slider).toHaveValue('100');await go(g.start+g.travel*.2);await expect.poll(()=>progress(comparison)).toBeLessThan(23);
+ await comparison.getByRole('button',{name:'Split',exact:true}).click();await go(g.start+g.travel*.8);await expect(slider).toHaveValue('50');await expect(comparison).toHaveAttribute('data-scene-mode','manual');
+ await expect(comparison.locator('.cost-delta strong')).toContainText('+3.00');await expect(comparison.locator('.cost-delta b')).toHaveText('+15.00%');
+ // Leave and re-enter: the native scroll timeline re-arms.
+ await go(0);await page.waitForTimeout(100);g=await locate(compareTrack);await go(g.start+g.travel*.8);await expect.poll(()=>progress(comparison)).toBeGreaterThan(75);
+ for(const width of [1920,1280,768,390,360]){
+  await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await expect(specimen.locator('.specimen-stage')).toBeVisible();await expect(comparison.locator('.comparison-window')).toBeVisible();
+ }
+ // A vertical finger swipe over the mask is page navigation, not manual comparison input.
+ await page.setViewportSize({width:390,height:844});await go(0);await page.waitForTimeout(100);
+ const mask=comparison.locator('.comparison-window');await mask.scrollIntoViewIfNeeded();await expect(comparison).toHaveAttribute('data-scene-mode','scroll');
+ const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+ const touchSwipe=async(x:number,y:number,dx:number,dy:number)=>{
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  for(let i=1;i<=8;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*i/8,y:y+dy*i/8}]});await page.waitForTimeout(28);}
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ };
+ let rect=(await mask.boundingBox())!,beforeTouch=await progress(comparison);
+ await touchSwipe(rect.x+rect.width*.5,rect.y+rect.height*.65,0,-120);
+ await expect.poll(()=>progress(comparison)).toBeGreaterThan(beforeTouch+5);await expect(comparison).toHaveAttribute('data-scene-mode','scroll');
+ await mask.scrollIntoViewIfNeeded();rect=(await mask.boundingBox())!;
+ await touchSwipe(rect.x+rect.width*.25,rect.y+rect.height*.5,rect.width*.45,0);
+ await expect(comparison).toHaveAttribute('data-scene-mode','manual');await expect(slider).toHaveValue('70');
+ await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp.detach();
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(specimenTrack).not.toHaveAttribute('data-pinned','true');await expect(compareTrack).not.toHaveAttribute('data-pinned','true');
+ await comparison.getByRole('button',{name:'Offer',exact:true}).click();await expect(slider).toHaveValue('100');
+ await expect(comparison.locator('.comparison-instrument')).toHaveCSS('animation-name','none');
 });
 
 test('global editorial field responds only to presentation coordinates, respects reduced motion and never intercepts controls',async({page})=>{
