@@ -1038,3 +1038,26 @@ test('normal page navigation has no transition overlay, keeps tools accessible, 
  await expect(page.locator('.page-entrance')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+
+test('comparison pagination preserves evidence fields that first appear after row 100',async({page})=>{
+ await page.goto('/tools/catalog-comparison/');
+ const first='SKU,Name\n'+Array.from({length:100},(_,i)=>'missing'+i+',Old').join('\n')+'\nmatch,Before';
+ const second='SKU,Name\nmatch,After';
+ await page.getByLabel('First file').setInputFiles({name:'first.csv',mimeType:'text/csv',buffer:Buffer.from(first)});
+ await expect(page.getByText(/First file: 101 records/)).toBeVisible();
+ await page.getByLabel('Second file').setInputFiles({name:'second.csv',mimeType:'text/csv',buffer:Buffer.from(second)});
+ await expect(page.getByText(/Second file: 1 records/)).toBeVisible();
+ await page.getByLabel('First identity column').selectOption('SKU');
+ await page.getByLabel('Second identity column').selectOption('SKU');
+ await page.getByRole('checkbox',{name:'Name',exact:true}).check();
+ await page.getByRole('button',{name:'Run analysis',exact:true}).click();
+ await expect(page.getByText(/101 differences/)).toBeVisible();
+ await page.getByRole('button',{name:'Next',exact:true}).click();
+ const report=page.getByRole('region',{name:'Tool results'});
+ await expect(report.getByRole('columnheader',{name:'before',exact:true})).toBeVisible();
+ await expect(report.getByRole('cell',{name:'Before',exact:true})).toBeVisible();
+ await expect(report.getByRole('cell',{name:'After',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Previous',exact:true}).click();
+ await expect(report.getByRole('cell',{name:'missing0',exact:true})).toBeVisible();
+});
