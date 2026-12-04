@@ -24,11 +24,11 @@ const previews:Record<PublicToolId,Preview>={
 export default function ToolPreview({id,index,inline=false}:{id:PublicToolId;index:number;inline?:boolean}){
  const p=previews[id],meta=toolPresentation[id];
  return <aside className={inline?"inline-preview":"index-preview"} aria-label="Selected tool example" data-tone={meta.tone}>
- <div className="preview-top"><span>FIELD GUIDE / {String(index+1).padStart(2,'0')}</span><span className="preview-live"><i/>SYNTHETIC</span></div>
+ <div className="preview-top"><span>TOOL EXAMPLE / {String(index+1).padStart(2,'0')}</span><span className="preview-live"><i/>SYNTHETIC</span></div>
  <div key={id} className="preview-body" data-kind={p.kind}>
  <div className="preview-title"><span aria-hidden="true">{meta.symbol}</span><h2>{content[id].title}</h2></div>
  <div className="preview-flow"><span>{p.input}</span><b aria-hidden="true">↓</b><strong>{p.output}</strong></div>
- <div className="preview-art"><div className="preview-art-top"><span>EXAMPLE RECORDS</span><span>{p.rows.length} ROWS</span></div><table><thead><tr>{p.headers.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{p.rows.map((r,i)=><tr key={i} data-marked={i===p.marked}>{r.map((cell,j)=><td key={j}>{cell}</td>)}</tr>)}</tbody></table><div className="preview-art-bottom"><i/><span>Illustrative only · not a processing result</span></div></div>
- <p>{p.caption}</p></div><Link className="button preview-open" href={'/tools/'+id+'/'}>Open selected tool <span className="arrow-ne">↗</span></Link><small>Free · no account · runs on your device</small>
+ <div className="preview-art"><div className="preview-art-top"><span>Example records</span><span>{p.rows.length} rows</span></div><table><thead><tr>{p.headers.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{p.rows.map((r,i)=><tr key={i} data-marked={i===p.marked}>{r.map((cell,j)=><td key={j}>{cell}</td>)}</tr>)}</tbody></table><div className="preview-art-bottom"><i/><span>Illustrative only · not a processing result</span></div></div>
+ <p>{p.caption}</p></div><Link className="button preview-open" href={'/tools/'+id+'/'}>Open selected tool <span className="arrow-ne">→</span></Link><small>Free · no account · runs on your device</small>
  </aside>
 }

@@ -11,20 +11,16 @@ test('public tools, real uploaded file, all SEO pages and mobile layout',async({
  await page.setViewportSize({width:360,height:780});await page.goto('/tools/duplicate-sku-finder/');await page.getByLabel('First file').setInputFiles({name:'sample.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\n001,One\n001,Two\n1,Three')});await page.getByLabel('First identity column').selectOption('SKU');await page.getByRole('button',{name:'Run analysis'}).click();await expect(page.getByText('1 duplicate or blank groups')).toBeVisible();await expect(page.getByRole('cell',{name:'001',exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  const sitemap=await (await request.get('/sitemap.xml')).text();expect(sitemap).not.toContain('/studio/');expect(sitemap).toContain('/tools/duplicate-sku-finder/');expect((await request.get('/studio/')).headers()['x-robots-tag']).toContain('noindex')
 });
-test('premium scenes, pointer reveal, carousel, scroll reversibility and keyboard',async({page})=>{
+test('task-first homepage removes ornamental scenes, exposes all tools and works with keyboard',async({page})=>{
  const errors:string[]=[],bad:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))bad.push(r.url())});
  await page.setViewportSize({width:1440,height:900});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog changes. Without the guesswork.'})).toBeVisible();
- const surface=page.locator('.reveal-surface');await surface.scrollIntoViewIfNeeded();const box=await surface.boundingBox();expect(box).not.toBeNull();
- await page.mouse.move(box!.x+box!.width*.3,box!.y+box!.height*.4);await page.mouse.move(box!.x+box!.width*.6,box!.y+box!.height*.5,{steps:8});await expect.poll(()=>page.locator('.reveal-canvas').evaluate((c:HTMLCanvasElement)=>c.getContext('2d')!.getImageData(Math.floor(c.width*.58),Math.floor(c.height*.5),1,1).data[3])).toBeGreaterThan(0);
- await expect(page.getByRole('button',{name:'Reveal mapping'})).toHaveCount(0);
- await expect(page.getByRole('button',{name:'Particle prism'})).toHaveCount(0);
- await expect(page.locator('.particle-canvas')).toHaveCount(0);
- await expect(surface.locator('button')).toHaveCount(0);
- await page.screenshot({path:'artifacts/premium-motion/desktop-reveal.png'});
- await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.getByRole('button',{name:/01 Import/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().bottom+window.scrollY-innerHeight*.12));await expect(page.getByRole('button',{name:/05 Review/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.getByRole('button',{name:/01 Import/})).toHaveAttribute('aria-pressed','true');await page.locator('.workflow-chapter').scrollIntoViewIfNeeded();await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.getByRole('button',{name:/03 Compare/})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.workflow-detail')).toHaveText('20.00 → 23.00 USD');await page.waitForTimeout(500);
- await page.getByRole('button',{name:'Nudge SKU data field'}).click();await expect(page.getByRole('button',{name:'Nudge SKU data field'})).toHaveClass(/chip-activated/);await page.screenshot({path:'artifacts/premium-motion/desktop-workflow.png'});
- await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await page.waitForTimeout(900);await page.screenshot({path:'artifacts/premium-motion/desktop-specimen.png'});await page.getByRole('button',{name:'Show baseline'}).click();await expect(page.locator('.specimen-status')).toHaveText('Baseline: 20.00 USD');await page.getByRole('button',{name:'Next instrument'}).scrollIntoViewIfNeeded();await page.getByRole('button',{name:'Next instrument'}).focus();await page.keyboard.press('Enter');await expect(page.locator('.cylinder-controls h3')).toHaveText('Shopify CSV Validator');await page.getByRole('button',{name:'Previous instrument'}).click();await expect(page.locator('.cylinder-controls h3')).toHaveText('CSV Inspector');await page.getByRole('button',{name:'Previous instrument'}).click();await expect(page.locator('.cylinder-controls h3')).toHaveText('Catalog Quality Report');await page.waitForTimeout(800);await page.screenshot({path:'artifacts/premium-motion/desktop-cylinder.png'});
- await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:/01 Import/}).click();await expect(page.locator('.workflow-detail')).toHaveText('Source file → immutable snapshot');expect(await page.locator('.data-plane').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog changes. Without the guesswork.'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);await page.screenshot({path:'artifacts/premium-motion/mobile-home.png',fullPage:true});expect(errors).toEqual([]);expect(bad).toEqual([]);
+ await expect(page.locator('.chapter-nav,.chapter-trace,.cost-comparison,.specimen,.reveal-surface,.particle-canvas,.cylinder-card')).toHaveCount(0);
+ await expect(page.locator('.quick-card')).toHaveCount(4);await expect(page.locator('#instruments .tool-card')).toHaveCount(16);
+ await page.getByRole('link',{name:'Find a tool ↓'}).focus();await page.keyboard.press('Enter');await expect(page).toHaveURL(/#instruments/);
+ await page.getByRole('searchbox').fill('barcode');await expect(page.locator('.directory-result [role=status]')).not.toHaveText('16 of 16 tools');
+ await page.getByRole('button',{name:'Clear filters'}).click();await expect(page.locator('.tool-card')).toHaveCount(16);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:360,height:800});await page.goto('/');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);expect(errors).toEqual([]);expect(bad).toEqual([]);
 });
 test('Shopify current dialect stays diagnostic only; dark and reduced motion work',async({page})=>{
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
@@ -46,7 +42,7 @@ test('analytics policy denies tracking throughout V1.1 and full-document links i
  for(const path of ['/studio/','/tools/shopify-csv-validator/','/tools/csv-inspector/'])expect((await request.get(path)).headers()['content-security-policy']).not.toContain(beacon);
  await page.goto('/');
  await page.evaluate(()=>document.documentElement.setAttribute('data-document-marker','before'));
- await page.getByRole('link',{name:'Open Engineering Studio ↗'}).click();
+ await page.getByRole('link',{name:'Open Engineering Studio'}).click();
  await expect(page.getByRole('heading',{name:'Prepare a catalog update'})).toBeVisible();
  expect(await page.locator('html').getAttribute('data-document-marker')).toBeNull();
 });
@@ -102,15 +98,15 @@ test('craft polish: all sixteen routes, responsive layouts, semantic contrast an
  await page.mouse.move(2,2);
  await page.getByRole('button',{name:'Compare',exact:true}).click();await expect(page.getByRole('status')).toHaveText('5 of 16 tools');
  await page.emulateMedia({reducedMotion:'reduce'});await card.hover();await expect(card).not.toHaveAttribute('data-pointer-glow','true');
- await page.goto('/');await expect(page.locator('.instrument-orbit')).toBeVisible();
+ await page.goto('/');await expect(page.locator('.desk-hero')).toBeVisible();
  expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toBe('none');
- expect(await page.locator('.hero-stage').evaluate(e=>getComputedStyle(e).backgroundImage)).toBe('none');
- expect(await page.locator('.instrument-orbit').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
- expect(await page.locator('.top').evaluate(e=>getComputedStyle(e,'::after').display)).toBe('none');
+ expect(await page.locator('.desk-hero').evaluate(e=>getComputedStyle(e).backgroundImage)).toBe('none');
+ expect(await page.locator('.desk-hero').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');
+ expect(await page.locator('.chapter-trace').count()).toBe(0);
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
 
-test('recording-derived interactions: stable preview, chapter index, control states and document isolation',async({page})=>{
+test('recording-derived interactions: stable preview, useful workflow, control states and document isolation',async({page})=>{
  const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
  await page.setViewportSize({width:1440,height:900});await page.goto('/tools/');
  const referenceRules=[...readFileSync('src/app/reference.css','utf8').matchAll(/\/\* CE-R\d{3} — [^\n]+ \*\/\n([^\n]+)\n/g)].map(m=>m[1]);
@@ -126,10 +122,7 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  await page.getByRole('searchbox').fill('price');await expect(preview.getByRole('heading',{name:'Supplier Price Comparator'})).toBeVisible();
  await expect(preview.locator('[data-kind=price]')).toBeVisible();
  await page.evaluate(()=>document.documentElement.dataset.documentMarker='before');await preview.getByRole('link',{name:/Open selected tool/}).click();await expect(page.getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();expect(await page.locator('html').getAttribute('data-document-marker')).toBeNull();
- await page.goto('/');const chapters=page.getByRole('navigation',{name:'Homepage sections'});await expect(chapters.getByRole('link')).toHaveCount(4);
- await chapters.getByRole('link',{name:/Method/}).click();await expect(chapters.getByRole('link',{name:/Method/})).toHaveAttribute('aria-current','location');
- await page.getByRole('button',{name:/03 Compare/}).click();await expect(page.locator('.workflow-progress i[data-complete=true]')).toHaveCount(3);
- await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-registration')).toContainText('02 / OFFER');
+ await page.goto('/');await expect(page.locator('.workflow-tile')).toHaveCount(3);await expect(page.getByRole('link',{name:/Review & guard/})).toHaveAttribute('href','/studio/#guard');
  await page.goto('/help/');const info=page.getByRole('navigation',{name:'On this page'});await info.getByRole('link').first().click();await expect(page.locator('.info-section:target')).toBeVisible();
  await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});await page.setViewportSize({width:360,height:800});await page.goto('/tools/');
  await expect(page.locator('.index-preview')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
@@ -137,7 +130,7 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
 
-test('second reference pass: gallery, touch quick look, fixed comparison, scroll progress and keyboard carousel',async({page})=>{
+test('second reference pass: gallery, touch quick look, direct Guard path and reduced motion',async({page})=>{
  const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
  await page.setViewportSize({width:1440,height:900});await page.goto('/tools/');
  await page.getByRole('button',{name:'Gallery',exact:true}).click();
@@ -155,16 +148,9 @@ test('second reference pass: gallery, touch quick look, fixed comparison, scroll
  await expect(page.locator('.inline-preview').getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  await page.getByRole('button',{name:'Hide preview for Supplier Price Comparator'}).click();
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
- const comparison=page.locator('.cost-comparison'),slider=comparison.getByRole('slider');
- await comparison.scrollIntoViewIfNeeded();await expect(slider).toHaveValue('50');await slider.focus();await page.keyboard.press('ArrowRight');await expect(slider).toHaveValue('55');await expect(slider).toHaveAttribute('aria-valuetext','55 percent offer visible');
- await comparison.getByRole('button',{name:'Offer',exact:true}).click();await expect(slider).toHaveValue('100');await expect(comparison.getByRole('button',{name:'Offer',exact:true})).toHaveAttribute('aria-pressed','true');
- await comparison.getByRole('button',{name:'Baseline',exact:true}).click();await expect(slider).toHaveValue('0');
- const windowBox=await comparison.locator('.comparison-window').boundingBox();expect(windowBox).not.toBeNull();
- await page.mouse.click(windowBox!.x+windowBox!.width*.75,windowBox!.y+windowBox!.height*.5);await expect(slider).toHaveValue('75');
- await expect(comparison.locator('.cost-delta strong')).toContainText('+3.00');await expect(comparison.locator('.cost-delta b')).toHaveText('+15.00%');
- await page.getByRole('button',{name:'Next instrument'}).focus();await page.keyboard.press('End');await expect(page.locator('.cylinder-controls h3')).toHaveText('Catalog Quality Report');await page.keyboard.press('Home');await expect(page.locator('.cylinder-controls h3')).toHaveText('CSV Inspector');
- await expect(page.locator('.chapter-progress')).toBeVisible();expect(await page.locator('.chapter-nav').evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--chapter-progress')))).toBeGreaterThan(0);
- await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.locator('.comparison-instrument')).toHaveCSS('animation-name','none');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await expect(page.locator('.cost-comparison,.chapter-progress,.cylinder-controls')).toHaveCount(0);
+ await page.getByRole('link',{name:/Review & guard/}).click();await expect(page.locator('#guard')).toBeVisible();await expect(page.getByRole('heading',{name:'2. Catalog Guard'})).toBeVisible();
+ await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.locator('.desk-hero')).toHaveCSS('animation-name','none');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
 
@@ -266,17 +252,16 @@ test('unified discovery: all sixteen checkpoint entries, categories, searchable 
  ];
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.setViewportSize({width:360,height:800});await page.goto('/');
- const ring=page.locator('#instruments');
- await expect(ring.locator('.cylinder-card')).toHaveCount(16);
- await expect(ring.getByLabel('Jump to any tool').locator('option')).toHaveCount(16);
+ const directory=page.locator('#instruments');
+ await expect(directory.locator('.tool-card')).toHaveCount(16);
  for(const [id,title] of cases){
-  await ring.getByLabel('Jump to any tool').selectOption({label:title});
-  await expect(ring.getByRole('heading',{name:title})).toBeVisible();
-  await expect(ring.getByRole('link',{name:/Open selected tool/})).toHaveAttribute('href','/tools/'+id+'/');
-  await expect(ring.getByRole('button',{name:title,exact:true})).toHaveAttribute('aria-pressed','true');
+  await directory.getByRole('searchbox').fill(title);
+  await expect(directory.locator('.tool-card')).toHaveCount(1);
+  await expect(directory.locator('.tool-card')).toHaveAttribute('href','/tools/'+id+'/');
+  await expect(directory.locator('.index-preview').getByRole('heading',{name:title})).toBeVisible();
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
- await ring.getByRole('link',{name:/View all 16 tools/}).click();
+ await directory.getByRole('link',{name:/Open Tools Hub/}).click();
  await expect(page.getByRole('status')).toHaveText('16 of 16 tools');
  for(const [id,title,category] of cases){
   await page.getByRole('button',{name:category,exact:true}).click();
