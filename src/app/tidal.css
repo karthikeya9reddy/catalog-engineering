@@ -1,5 +1,5 @@
 /* Final editorial choreography: shared pigments, original geometry, native scroll. */
-:root{--scroll-track:#e4edf7;--scroll-thumb:#58749b;--scroll-thumb-hover:#233e77;--display-serif:"Catalog Editorial",Georgia,serif}
+:root{--scroll-track:#e4edf7;--scroll-thumb:#58749b;--scroll-thumb-hover:#233e77}
 html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:var(--scroll-track)}
@@ -21,8 +21,8 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 }
 .home-content{--chapter-gap:clamp(76px,8vw,132px)}
 .home-content .quick-start{margin-top:0;padding-block:clamp(28px,4vw,58px)}
-.quick-train-title{font-family:var(--display-serif);font-weight:400;font-size:clamp(40px,5.4vw,82px);line-height:1.03;letter-spacing:-.045em;margin:0 0 24px;max-width:max-content}
-.quick-train-title em{font-style:italic;font-weight:400}
+.quick-train-title{font-family:var(--editorial);font-weight:650;font-size:clamp(40px,5.4vw,82px);line-height:1.03;letter-spacing:-.045em;margin:0 0 24px;max-width:max-content}
+.quick-train-title em{font-style:normal;font-weight:inherit}
 .quick-train-tail{display:flex;align-items:center;justify-content:flex-end;grid-column:1/-1}
 .more-tools{display:inline-flex;align-items:center;justify-content:space-between;gap:25px;padding:13px 16px 13px 22px;border-radius:100px;background:#233e77;color:#fff;font-weight:650;text-decoration:none;box-shadow:0 5px 16px #203e7725;transition:background .25s,transform .3s var(--control-ease)}
 .more-tools>span:last-child{display:grid;place-items:center;border-radius:50%;width:35px;height:35px;background:#ffffff20;transition:transform .35s var(--control-ease)}
@@ -42,8 +42,8 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) .quick-media{aspect-ratio:1.85}
 .quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) .quick-card strong{font-size:clamp(15px,1.5vw,23px)}
 /* Contrasting editorial compositions rather than repeating every headline and card. */
-.home-content .pillar-chapter .chapter-heading h2{font-size:clamp(46px,5.6vw,94px);font-family:var(--display-serif);font-weight:400;letter-spacing:-.045em;line-height:.98}
-.pillar-chapter .chapter-heading h2 em{font-style:italic;font-weight:400}
+.home-content .pillar-chapter .chapter-heading h2{font-size:clamp(46px,5.6vw,94px);font-family:var(--editorial);font-weight:650;letter-spacing:-.045em;line-height:.98}
+.pillar-chapter .chapter-heading h2 em{font-style:normal;font-weight:inherit}
 .pillar-chapter .chapter-heading{margin-bottom:clamp(30px,4vw,65px)}
 .premium-pillars{gap:clamp(14px,2.1vw,32px)}
 .pillar-card{padding:13px;border-radius:18px;border-color:#b8c9df;box-shadow:0 5px 16px #1f3b6a0a}
@@ -51,21 +51,21 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .pillar-card:nth-child(2) .pillar-illustration{background:linear-gradient(135deg,#e6effb,#adc3df)}
 .pillar-card:nth-child(3) .pillar-illustration{background:linear-gradient(150deg,#f7f6ef,#dce8ef)}
 .pillar-card h3{font-size:clamp(23px,2.4vw,37px);font-weight:600;letter-spacing:-.045em}
-.home-content .workflow-chapter .chapter-heading h2{font-size:clamp(45px,5.7vw,96px);line-height:1.02;font-weight:620;letter-spacing:-.06em}
-.workflow-chapter .chapter-heading h2 em{color:var(--accent);font-family:var(--display-serif);font-style:italic;font-weight:400;letter-spacing:-.04em}
+.home-content .workflow-chapter .chapter-heading h2{font-size:clamp(45px,5.7vw,96px);line-height:1.02;font-weight:650;letter-spacing:-.06em}
+.workflow-chapter .chapter-heading h2 em{color:var(--accent);font-family:var(--editorial);font-style:normal;font-weight:inherit;letter-spacing:-.04em}
 .workflow-stage{background-color:#132940;border-color:#7c98b8;border-radius:15px}
 .workflow-index .workflow-item{border-radius:10px}
 .workflow-item strong{font-weight:620}
-.specimen h3{font-family:var(--display-serif);font-weight:400;font-size:clamp(36px,4.4vw,76px);line-height:1.04;letter-spacing:-.045em;max-width:12ch}
-.cost-intro h3{font-weight:580;font-size:clamp(34px,3.8vw,70px);line-height:1.04;letter-spacing:-.05em}
-.cost-intro h3 em{font-family:var(--display-serif);font-style:italic;font-weight:400}
+.specimen h3{font-family:var(--editorial);font-weight:650;font-size:clamp(36px,4.4vw,76px);line-height:1.04;letter-spacing:-.045em;max-width:12ch}
+.cost-intro h3{font-weight:650;font-size:clamp(34px,3.8vw,70px);line-height:1.04;letter-spacing:-.05em}
+.cost-intro h3 em{font-family:var(--editorial);font-style:normal;font-weight:inherit}
 .specimen-stage,.comparison-instrument{border-radius:16px}
-.instrument-gallery .instrument-panel .chapter-heading h2{font-family:var(--display-serif);font-weight:400;font-size:clamp(40px,min(5vw,9svh),86px);letter-spacing:-.04em;line-height:.99}
-.instrument-gallery .chapter-heading h2 em{font-style:italic;font-weight:400}
+.instrument-gallery .instrument-panel .chapter-heading h2{font-family:var(--editorial);font-weight:650;font-size:clamp(40px,min(5vw,9svh),86px);letter-spacing:-.04em;line-height:.99}
+.instrument-gallery .chapter-heading h2 em{font-style:normal;font-weight:inherit}
 .instrument-rail{grid-auto-columns:clamp(300px,27vw,470px);gap:clamp(12px,1.4vw,24px)}
 .instrument-card-copy h3{font-size:clamp(24px,2.3vw,36px);font-weight:600}
-.safety-chapter h2{font-family:var(--display-serif);font-weight:400;font-size:clamp(42px,6vw,92px);letter-spacing:-.035em}
-.safety-chapter h2 em{font-style:italic;color:#d5e5f8;font-weight:400}
+.safety-chapter h2{font-family:var(--editorial);font-weight:650;font-size:clamp(42px,6vw,92px);letter-spacing:-.035em}
+.safety-chapter h2 em{font-style:normal;color:#d5e5f8;font-weight:inherit}
 @media(min-width:1150px){
  .pillar-chapter .chapter-heading h2 br{display:none}
  .pillar-chapter .chapter-heading{display:block}
@@ -119,3 +119,16 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
  .top nav a:not(.button),.top nav .button{font-size:clamp(10px,3vw,12px);padding:6px 3px;min-height:39px;line-height:1.1}
 }
 @media(prefers-reduced-motion:reduce){.top .brand,.top nav a{transition:none!important}}
+
+/* Cursor-origin double color fronts. The ink is clipped to the tile;
+   the label and focus outline stay independently visible and actionable. */
+.top .navigation-dock .nav-tile{position:relative;isolation:isolate;overflow:hidden;--tile-base:#f7faff;--tile-crest:#a2c1e6;--tile-fill:#d7e7f9;transition:none}
+.top .navigation-dock .nav-tile[data-tile=tools]{--tile-base:#e4edf8;--tile-crest:#9fbfe5;--tile-fill:#bad2ee}
+.top .navigation-dock .nav-tile[data-tile=security]{--tile-base:#e8eef1;--tile-crest:#a9c0d9;--tile-fill:#c5d9dd}
+.top .navigation-dock .nav-tile[data-tile=help]{--tile-base:#f4eddf;--tile-crest:#b8cce3;--tile-fill:#ecd2ab}
+.top .navigation-dock .nav-tile[data-wave-ready]{background-color:var(--tile-painted,var(--tile-base));color:#203954}
+.nav-tile-ink{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+.nav-tile-front{position:absolute;inset:0;pointer-events:none;clip-path:circle(0);will-change:clip-path}
+.nav-tile-label{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:inherit;white-space:nowrap;pointer-events:none}
+.top .nav-tile[aria-current=page] .nav-tile-label{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+@media(max-width:600px){.top nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
