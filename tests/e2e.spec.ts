@@ -920,3 +920,41 @@ test('floating navigation dock and themed scrollbar keep every destination acces
  await page.mouse.move(25,450);await page.mouse.wheel(0,600);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(before+590);await expect.poll(()=>glow.evaluate(e=>getComputedStyle(e).transform)).not.toBe(prior);
  await page.emulateMedia({reducedMotion:'reduce'});await expect(glow).toHaveCSS('transform','none');
  });
+
+test('engineered controls share directional fronts, semantic colors, accessible state and editorial type',async({page,request})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/tools/csv-inspector/');
+ const logo=page.locator('.top .logo img');
+ await expect(logo).toBeVisible();await expect(logo).toHaveAttribute('src','/favicon.svg');
+ expect((await request.get('/favicon.svg')).ok()).toBe(true);
+ expect(await page.locator('link[rel="icon"]').getAttribute('href')).toContain('icon.svg');
+ const run=page.getByRole('button',{name:'Run analysis'}),sample=page.getByRole('button',{name:'Load example'});
+ await expect(run).toBeDisabled();
+ const fronts=()=>sample.evaluate(e=>['::before','::after'].map(p=>getComputedStyle(e,p).clipPath));
+ expect((await fronts()).every(p=>p.startsWith('circle(0px'))).toBe(true);
+ const box=(await sample.boundingBox())!;
+ await page.mouse.move(box.x-3,box.y+box.height*.75);await page.mouse.move(box.x+3,box.y+box.height*.75);
+ await expect.poll(()=>sample.evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--control-x')))).toBeLessThan(10);
+ await expect.poll(()=>fronts()).toEqual(expect.arrayContaining([expect.stringContaining('150%')]));
+ await expect.poll(async()=>(await fronts()).every(p=>p.includes('150%'))).toBe(true);
+ expect(await sample.evaluate(e=>getComputedStyle(e,'::after').transitionDelay)).toBe('0.072s');
+ await page.mouse.move(1,1);await expect.poll(async()=>(await fronts()).every(p=>p.startsWith('circle(0px'))).toBe(true);
+ await sample.click();await expect(run).toBeEnabled();
+ await run.click();await expect(page.getByRole('button',{name:'Download report'})).toBeVisible();
+ const controls=await page.locator('main button:not(:disabled)').evaluateAll(es=>es.map(e=>{
+  const s=getComputedStyle(e);return {base:s.getPropertyValue('--control-base').trim(),crest:s.getPropertyValue('--control-crest').trim(),fill:s.getPropertyValue('--control-fill').trim(),ink:s.getPropertyValue('--control-ink').trim(),family:s.fontFamily};
+ }));
+ const lum=(hex:string)=>{const raw=hex==='#fff'?'ffffff':hex.slice(1);return [0,2,4].map(i=>parseInt(raw.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0)};
+ expect(new Set(controls.map(c=>c.base)).size).toBeGreaterThanOrEqual(4);
+ for(const c of controls){expect(c.family).toContain('system-ui');for(const pigment of [c.base,c.crest,c.fill]){const a=lum(pigment),b=lum(c.ink);expect((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toBeGreaterThanOrEqual(4.5)}}
+ await page.emulateMedia({reducedMotion:'reduce'});await sample.hover();
+ expect(await sample.evaluate(e=>getComputedStyle(e,'::before').transitionDuration)).toBe('0s');
+ for(const path of ['/tools/','/studio/','/security/','/help/','/legal/']){
+  await page.goto(path);const title=page.locator('main h1');
+  await expect(title).toHaveCSS('font-weight','720');expect(await title.evaluate(e=>getComputedStyle(e).fontFamily)).toContain('system-ui');
+ }
+ await page.goto('/tools/');await page.keyboard.press('Tab');
+ const filter=page.getByRole('button',{name:'Compare',exact:true});await filter.focus();
+ await expect(filter).toBeFocused();await expect(filter).toHaveCSS('outline-style','solid');
+ await filter.press('Enter');await expect(filter).toHaveAttribute('aria-pressed','true');await expect(page.getByRole('status')).toHaveText('5 of 16 tools');
+});

@@ -2,6 +2,7 @@
 
 import {useEffect,useRef,type ReactNode} from 'react';
 import Link from './DocumentLink';
+import Image from 'next/image';
 
 function Tile({href,kind,children}:{href:string;kind:string;children:ReactNode}){
  return <Link href={href} className={kind==='brand'?'brand nav-tile':'nav-tile'} data-tile={kind}>
@@ -76,7 +77,7 @@ export default function NavigationDock(){
   return()=>cleanups.forEach(cleanup=>cleanup());
  },[]);
  return <header className="top"><div className="navigation-dock" ref={ref}>
-  <Tile href="/" kind="brand"><span className="logo">CE</span> <span className="brand-name">Catalog Engineering</span></Tile>
+  <Tile href="/" kind="brand"><span className="logo"><Image src="/favicon.svg" width={30} height={30} alt="" unoptimized/></span> <span className="brand-name">Catalog Engineering</span></Tile>
   <nav aria-label="Main navigation">
    <Tile href="/tools/" kind="tools">All tools</Tile>
    <Tile href="/security/" kind="security">Security</Tile>

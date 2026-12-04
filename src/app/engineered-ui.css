@@ -1,0 +1,105 @@
+/* Catalog Engineering • shared control and type identity.
+   Two bounded compositor fronts; no animation on inactive controls or scroll. */
+.top .logo{padding:0;overflow:hidden;display:grid;place-items:center}
+.top .logo img{display:block;width:100%;height:100%;object-fit:contain}
+:root{--ce-type:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--ce-control-ease:cubic-bezier(.24,.72,.26,1)}
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a),footer a{
+ --control-base:#244477;--control-crest:#456aa2;--control-fill:#31578e;--control-ink:#fff;--control-line:#244477;
+ --control-x:50%;--control-y:50%;
+ font-family:var(--ce-type);font-weight:650;letter-spacing:-.015em;
+ position:relative;isolation:isolate;overflow:hidden;
+ background:var(--control-base);color:var(--control-ink);border-color:var(--control-line);
+ transition:transform .22s var(--ce-control-ease),box-shadow .22s var(--ce-control-ease),border-color .22s;
+ -webkit-user-select:none;user-select:none;
+}
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):is(:hover,:focus-visible,:active),footer a:is(:hover,:focus-visible,:active){
+ background:var(--control-base);color:var(--control-ink);border-color:var(--control-line);
+}
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::before,
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::after,
+footer a::before,footer a::after{
+ content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+ background:var(--control-crest);clip-path:circle(0 at var(--control-x) var(--control-y));
+ transition:clip-path .38s var(--ce-control-ease);
+}
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::after,footer a::after{
+ background:var(--control-fill);transition-delay:0s;
+}
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):not(:disabled,[aria-disabled=true]):is(:hover,:focus-visible)::before,
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):not(:disabled,[aria-disabled=true]):is(:hover,:focus-visible)::after,
+footer a:is(:hover,:focus-visible)::before,footer a:is(:hover,:focus-visible)::after{
+ clip-path:circle(150% at var(--control-x) var(--control-y));
+}
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):not(:disabled,[aria-disabled=true]):is(:hover,:focus-visible)::after,
+footer a:is(:hover,:focus-visible)::after{transition-delay:.072s}
+main#main-content :is(button,.button){border-radius:8px;min-height:40px}
+main#main-content button.small{min-height:34px}
+main#main-content :is(button.secondary,.button.secondary,summary,.info-index a,.tool-head>a):where(:not([data-control-tone],.view-switch button)),footer a{
+ --control-base:#edf3f8;--control-crest:#c5d9ef;--control-fill:#d6e5f5;--control-ink:#213b5b;--control-line:#bdcde0;
+}
+main#main-content :is(.view-switch button,button[data-control-tone=utility]){
+ --control-base:#eeeaf7;--control-crest:#cdc2e7;--control-fill:#ded5ef;--control-ink:#39355e;--control-line:#c9bddf;
+}
+main#main-content .filter-group button .facet-count{background:#ffffff60;color:inherit}
+main#main-content .filter-group button{
+ --control-base:#e9f2f8;--control-crest:#bbd6ef;--control-fill:#d1e4f6;--control-ink:#233b58;--control-line:#bed1e3;
+}
+main#main-content .filter-group button:nth-child(2){--control-base:#e3edf9;--control-crest:#bbd1eb;--control-fill:#cbdff2;--control-line:#b1c7e0}
+main#main-content .filter-group button:nth-child(3){--control-base:#f5ead8;--control-crest:#ebca97;--control-fill:#f2d9ae;--control-line:#d6c09d}
+main#main-content .filter-group button:nth-child(4){--control-base:#eeeaf7;--control-crest:#cfc3e8;--control-fill:#ded5ef;--control-line:#c9bddf}
+main#main-content :is(.filter-group button,.view-switch button)[aria-pressed=true],main#main-content button[data-control-tone=confirm]{
+ --control-base:#cce7e3;--control-crest:#92cec4;--control-fill:#aedcd3;--control-ink:#16453f;--control-line:#8dbab3;
+}
+main#main-content button[data-control-tone=export]{
+ --control-base:#23645f;--control-crest:#347e75;--control-fill:#286d65;--control-ink:#fff;--control-line:#23645f;
+}
+main#main-content :is(button[data-control-tone=warm],.safety-chapter .button,.hero-stage .button){
+ --control-base:#f6e5c8;--control-crest:#e8bc7d;--control-fill:#f2d6a4;--control-ink:#513b1c;--control-line:#d6b98d;
+}
+main#main-content button[data-control-tone=danger]{
+ --control-base:#f4e1e2;--control-crest:#e8b9c0;--control-fill:#f0ccd0;--control-ink:#74323d;--control-line:#d8a8b0;
+}
+main#main-content button[data-control-tone=sample]{
+ --control-base:#e5e9f9;--control-crest:#c3cee9;--control-fill:#d4def2;--control-ink:#293f70;--control-line:#bac8e1;
+}
+main#main-content :is(.text-link,.tool-head>a),footer a{
+ --control-base:transparent;--control-crest:#bfd6ef;--control-fill:#d8e6f4;--control-ink:#244477;--control-line:transparent;
+ border-radius:6px;padding:4px 7px;text-decoration-thickness:1px;text-underline-offset:4px;
+}
+main#main-content .text-link{display:inline-block}
+main#main-content .view-switch{overflow:visible}
+main#main-content .more-tools{border-radius:100px}
+main#main-content summary{cursor:pointer;border:1px solid var(--control-line);border-radius:8px;padding:12px 14px;line-height:1.4}
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):focus-visible,footer a:focus-visible{
+ outline:2px solid #244477;outline-offset:3px;
+}
+main#main-content button:disabled,main#main-content button:disabled:is(:hover,:focus-visible),main#main-content [aria-disabled=true].button{
+ --control-base:#e0e6ec;--control-ink:#647184;--control-line:#cbd4df;
+ background:var(--control-base);color:var(--control-ink);border-color:var(--control-line);opacity:1;cursor:not-allowed;
+}
+main#main-content input[type=file]::file-selector-button{
+ font-family:var(--ce-type);font-weight:650;letter-spacing:-.015em;
+ background:#dce9f6;color:#213b5b;border:1px solid #b6cce3;border-radius:7px;
+ transition:background-color .25s var(--ce-control-ease),border-color .25s;
+}
+main#main-content input[type=file]:not(:disabled)::file-selector-button:hover{background:#b9d6ee;border-color:#8faecb;cursor:pointer}
+main#main-content input[type=file]:disabled::file-selector-button{background:#e0e6ec;color:#647184;cursor:not-allowed}
+main:has(.page-head) .page-head h1{
+ font-family:var(--ce-type);font-weight:720;font-size:clamp(2.35rem,4.65vw,4.5rem);letter-spacing:-.052em;
+ line-height:1.04;color:#172b44;overflow-wrap:anywhere;
+}
+main:has(.page-head) .page-head .lead{font-family:var(--ce-type);font-size:clamp(1rem,1.45vw,1.2rem);line-height:1.6;letter-spacing:-.012em;color:#455a70}
+main:has(.page-head) :is(.panel,.section,.info-section,.tool-workbench) h2{
+ font-family:var(--ce-type);font-weight:680;letter-spacing:-.038em;line-height:1.16;color:#172b44;
+}
+main:has(.page-head) :is(.panel,.section,.info-section,.tool-workbench) h3{
+ font-family:var(--ce-type);font-weight:650;letter-spacing:-.025em;line-height:1.2;
+}
+main#main-content :is(input:not([type=file]),select,textarea){font-family:var(--ce-type)}
+main#main-content :is(code,pre,kbd){font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+@media(prefers-reduced-motion:reduce){
+ main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a),footer a,
+ main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::before,
+ main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::after,
+ footer a::before,footer a::after,main#main-content input[type=file]::file-selector-button{transition:none!important}
+}

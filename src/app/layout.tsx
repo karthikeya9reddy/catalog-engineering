@@ -20,8 +20,10 @@ import './signature.css';
 import './editorial-motion.css';
 import './tidal.css';
 import './tool-train.css';
+import './engineered-ui.css';
+import EngineeredControls from '../components/motion/EngineeredControls';
 import EditorialField from '../components/motion/EditorialField';
 import MotionDirector from '../components/motion/MotionDirector';
 import {siteUrl} from './seo';
 export const metadata:Metadata={metadataBase:new URL(siteUrl),verification:process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?{google:process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION}:undefined,title:{default:'Catalog Engineering | Prepare catalog changes',template:'%s | Catalog Engineering'},description:'Free local catalog engineering and review tools.'};
-export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><body><EditorialField/><a className="skip-link" href="#main-content">Skip to main content</a><MotionDirector/><NavigationDock/><main id="main-content">{children}</main><footer><span>Catalog Engineering · V1 development build</span><div><Link href="/security/">Privacy &amp; security</Link> · <Link href="/legal/">Legal</Link> · <Link href="/help/">Help</Link></div></footer></body></html>}
+export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><body><EditorialField/><a className="skip-link" href="#main-content">Skip to main content</a><MotionDirector/><EngineeredControls/><NavigationDock/><main id="main-content">{children}</main><footer><span>Catalog Engineering · V1 development build</span><div><Link href="/security/">Privacy &amp; security</Link> · <Link href="/legal/">Legal</Link> · <Link href="/help/">Help</Link></div></footer></body></html>}
