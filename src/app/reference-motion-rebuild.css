@@ -41,25 +41,25 @@
 .story-capabilities .pillar-illustration[data-artwork] .pillar-mark{right:4%;bottom:3%;z-index:2;min-width:48px;height:48px;font-size:30px;transform:rotate(-6deg);padding:5px}
 .home-page[data-editorial-motion=active] .pillar-card:not(:is(:hover,:focus-visible)) .capability-art :is(.capability-back-sheet,.capability-sheet,.capability-chip-stack,.capability-result){transition:none}
 @media(prefers-reduced-motion:reduce){.capability-art *{transition:none!important;--assembly:1;--open:0}}
-/* Compact connected reference header: approx 60% of the reference capture.
+/* Compact connected reference header: approx 75% of the reference capture.
    Keep the existing pointer-origin two-front + label animation controller. */
-.top .navigation-dock{display:grid;grid-template-columns:1.65fr repeat(3,1fr);width:min(100%,320px);gap:0;padding:0;border:1px solid #242421;border-radius:2px;background:#242421;box-shadow:none}
+.top .navigation-dock{display:grid;grid-template-columns:1.65fr repeat(3,1fr);width:min(100%,400px);gap:0;padding:0;border:1px solid #242421;border-radius:2px;background:#242421;box-shadow:none}
 .top .navigation-dock{display:flex}
 .top .navigation-dock .brand{flex:1.65 1 0}
 .top .navigation-dock nav{display:flex;flex:3 1 0;min-width:0;width:auto;gap:0}
 .top .navigation-dock nav .nav-tile{flex:1 1 0}
-.top .navigation-dock .nav-tile,.top .navigation-dock nav a.nav-tile:not(.button){border-radius:0;min-height:38px;min-width:0;padding:5px 3px;font:600 11px/1.1 var(--ce-type);gap:4px;border:0;border-right:1px solid #242421;box-shadow:none}
+.top .navigation-dock .nav-tile,.top .navigation-dock nav a.nav-tile:not(.button){border-radius:0;min-height:48px;min-width:0;padding:6px 4px;font:600 13.75px/1.1 var(--ce-type);gap:5px;border:0;border-right:1px solid #242421;box-shadow:none}
 .top .navigation-dock .nav-tile:last-child{border-right:0}
 .top .navigation-dock .nav-tile-label{white-space:normal;text-align:center}
-.top .navigation-dock .brand-name{font-size:10px;max-width:74px;white-space:normal;line-height:1.05;text-align:left}
-.top .navigation-dock .logo{width:20px;height:20px;border-radius:1px;flex:none}
+.top .navigation-dock .brand-name{font-size:12.5px;max-width:93px;white-space:normal;line-height:1.05;text-align:left}
+.top .navigation-dock .logo{width:25px;height:25px;border-radius:1px;flex:none}
 .top .navigation-dock .nav-tile[data-tile=brand]{--tile-base:#f7f5ef;--tile-crest:#b9a8fb;--tile-fill:#a9df9c}
 .top .navigation-dock .nav-tile[data-tile=tools]{--tile-base:#e4ee73;--tile-crest:#a9df9c;--tile-fill:#c4b7fa}
 .top .navigation-dock .nav-tile[data-tile=security]{--tile-base:#a9df9c;--tile-crest:#c4b7fa;--tile-fill:#f5c148}
 .top .navigation-dock .nav-tile[data-tile=help]{--tile-base:#c4b7fa;--tile-crest:#a9df9c;--tile-fill:#f5c148}
 .top .navigation-dock .nav-tile:is([data-wave-ready],:not([data-wave-ready])){color:#22221d}
 .top .navigation-dock .nav-tile:focus-visible{outline:2px solid #1c1c18;outline-offset:-3px}
-@media(max-width:360px){.top .navigation-dock .nav-tile,.top .navigation-dock nav a.nav-tile:not(.button){font-size:10px}.top .navigation-dock .brand-name{font-size:9px}.top .navigation-dock .logo{width:17px;height:17px}}
+@media(max-width:420px){.top .navigation-dock .nav-tile,.top .navigation-dock nav a.nav-tile:not(.button){font-size:clamp(10px,3.1vw,13px);padding:5px 3px;gap:3px}.top .navigation-dock .brand-name{font-size:clamp(9px,2.7vw,11.5px)}.top .navigation-dock .logo{width:clamp(17px,5.5vw,23px);height:clamp(17px,5.5vw,23px)}}
 /* All ordinary actions, including compact buttons, use the same material and
    two-stage pointer-origin reveal. Preserve native input and disabled semantics. */
 main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):not(:disabled,[aria-disabled=true]),footer a{
@@ -83,5 +83,17 @@ main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=w
 main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=utility],main#main-content .filter-group button:not(:disabled)[aria-pressed=false]{--control-base:#afd0ff;--control-crest:#c4b7fa;--control-fill:#a9df9c;--control-ink:#22221d}
 main#main-content :is(.story-light-action,.story-demonstrations .text-link,.story-train-band .more-tools):not([aria-disabled=true]){--control-base:#e4ee73;--control-ink:#22221d;--control-crest:#c4b7fa;--control-fill:#a9df9c}
 footer a{--control-base:transparent;--control-ink:#e4ee73;--control-crest:#45462b;--control-fill:#393b25}
-@media(pointer:coarse){.top .navigation-dock .nav-tile,.top .navigation-dock nav a.nav-tile:not(.button){min-height:44px}}
+@media(pointer:coarse){.top .navigation-dock .nav-tile,.top .navigation-dock nav a.nav-tile:not(.button){min-height:48px}}
 @media(prefers-reduced-motion:reduce){main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::before,main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::after,footer a::before,footer a::after{transition:none!important}}
+
+/* Continue the same three-frame film after docking. Only the inner film moves;
+   the five outer cards retain their exact landing position and reverse-scroll geometry. */
+@media(prefers-reduced-motion:no-preference){
+ .story-transfer-stage[data-transfer=docked] .story-timeline .story-stamp-film{
+  animation:story-stamp-film 5.25s cubic-bezier(.25,.75,.25,1) var(--stamp-delay,0s) infinite;
+  animation-play-state:paused;
+ }
+ .story-transfer-stage[data-transfer=docked] .story-timeline[data-story-visible=true] .story-stamp-film{
+  animation-play-state:running;
+ }
+}
