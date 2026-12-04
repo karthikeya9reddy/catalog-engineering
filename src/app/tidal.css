@@ -30,7 +30,6 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 @media(prefers-reduced-motion:no-preference){
  body:has(.signature-hero) .signature-art{animation:opening-material 6.52s linear}
  body:has(.signature-hero) .signature-type{animation:opening-type 6.52s linear}
- .signature-art::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 30%,#83b8fa12 43%,#c6e0ff38 50%,#9abff918 56%,transparent 70%);opacity:0;animation:opening-reflection 6.52s cubic-bezier(.34,.06,.26,1)}
  body:has(.signature-hero) .navigation-dock{animation:opening-dock 6.52s linear}
  body:has(.signature-hero) .field-glow{animation:opening-glow 6.52s linear}
  body:has(.signature-hero) .field-fold{animation:opening-fold 6.52s linear}
@@ -38,26 +37,19 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
  body:has(.signature-hero) footer{animation:opening-detail 6.52s cubic-bezier(.24,.64,.25,1)}
  .home-content :is(.quick-photo,.pillar-illustration){animation:opening-surface 6.52s cubic-bezier(.24,.64,.25,1)}
  @keyframes opening-type{
-  0%{scale:.955;animation-timing-function:cubic-bezier(.22,.6,.25,1)}
-  52%{scale:1.007;animation-timing-function:cubic-bezier(.36,0,.3,1)}
-  75%{scale:.998;animation-timing-function:cubic-bezier(.36,0,.3,1)}
-  100%{scale:1}
+  0%{scale:.915;translate:0 .06em;animation-timing-function:cubic-bezier(.2,.55,.25,1)}
+  52%{scale:1.006;translate:0 -.009em;animation-timing-function:cubic-bezier(.36,0,.3,1)}
+  75%{scale:.998;translate:0 .002em;animation-timing-function:cubic-bezier(.36,0,.3,1)}
+  100%{scale:1;translate:0 0}
  }
  @keyframes opening-material{
-  0%{scale:1.145;translate:0 1.5%;opacity:.79;animation-timing-function:cubic-bezier(.2,.58,.27,1)}
-  52%{scale:1.034;translate:0 -.35%;opacity:1;animation-timing-function:cubic-bezier(.32,0,.28,1)}
-  78%{scale:1.006;translate:0 .08%;animation-timing-function:cubic-bezier(.25,.35,.2,1)}
+  0%{scale:1.205;translate:-1.4% -1.6%;opacity:.86;animation-timing-function:cubic-bezier(.2,.52,.27,1)}
+  52%{scale:1.045;translate:.25% .35%;opacity:1;animation-timing-function:cubic-bezier(.32,0,.28,1)}
+  78%{scale:1.008;translate:-.05% -.08%;animation-timing-function:cubic-bezier(.25,.35,.2,1)}
   100%{scale:1;translate:0 0;opacity:1}
  }
- @keyframes opening-reflection{
-  0%{transform:translate3d(-95%,0,0);opacity:0}
-  23%{opacity:.35}
-  50%{opacity:.82}
-  78%{opacity:.3}
-  100%{transform:translate3d(95%,0,0);opacity:0}
- }
  @keyframes opening-dock{0%{translate:0 3px;opacity:.84;animation-timing-function:cubic-bezier(.2,.6,.25,1)}40%{translate:0 0;opacity:1}100%{translate:0 0;opacity:1}}
- @keyframes opening-glow{0%{scale:1.12;opacity:.38;animation-timing-function:cubic-bezier(.22,.58,.25,1)}52%{scale:1.04;opacity:.95;animation-timing-function:cubic-bezier(.3,0,.3,1)}100%{scale:1;opacity:.78}}
+ @keyframes opening-glow{0%{scale:1.12;opacity:.38;animation-timing-function:cubic-bezier(.22,.58,.25,1)}52%{scale:1.04;opacity:.72;animation-timing-function:cubic-bezier(.3,0,.3,1)}100%{scale:1;opacity:.78}}
  @keyframes opening-fold{0%{scale:1.10;opacity:.5;animation-timing-function:cubic-bezier(.22,.58,.25,1)}56%{scale:1.025;opacity:.94;animation-timing-function:cubic-bezier(.3,0,.28,1)}100%{scale:1;opacity:1}}
  @keyframes opening-detail{0%{opacity:.8}60%{opacity:.96}100%{opacity:1}}
  @keyframes opening-surface{0%{opacity:.8;scale:1.04}60%{opacity:.96;scale:1.008}100%{opacity:1;scale:1}}

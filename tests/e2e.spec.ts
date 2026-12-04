@@ -639,7 +639,7 @@ test('the homepage settles together for at least five seconds without delaying i
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'All tools',exact:true}).click();
  await expect(page).toHaveURL(/\/tools\/$/);
 });
-test('the cinematic signature is one coherent wave with a restrained light sweep and a static endpoint',async({page})=>{
+test('the cinematic signature is a coherent matte camera dolly with no shine and a static endpoint',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const state=await page.locator('.signature-hero').evaluate(hero=>{
   const letters=[...hero.querySelectorAll<HTMLElement>('.signature-primary .signature-letter')];
@@ -651,18 +651,19 @@ test('the cinematic signature is one coherent wave with a restrained light sweep
   const duration=Math.max(...tracks.map(a=>{const t=a.effect!.getTiming();return Number(t.duration)+Number(t.delay)}));
   for(const a of tracks){a.pause();a.currentTime=2000}
   const readability=letters.every(e=>Number(getComputedStyle(e).opacity)>=.95);
-  const scaleAligned=getComputedStyle(type[0]).scale===getComputedStyle(type[1]).scale;
+  const scaleAligned=getComputedStyle(type[0]).scale===getComputedStyle(type[1]).scale&&getComputedStyle(type[0]).translate===getComputedStyle(type[1]).translate;
   for(const a of tracks)a.finish();
   const art=hero.querySelector('.signature-primary .signature-art')!;
-  return {lifts,tilts,names,duration,readability,scaleAligned,settled:letters.every(e=>getComputedStyle(e).transform==='none'&&getComputedStyle(e).opacity==='1'),reflection:getComputedStyle(art,'::after').opacity};
+  return {lifts,tilts,names,duration,readability,scaleAligned,settled:letters.every(e=>getComputedStyle(e).transform==='none'&&getComputedStyle(e).opacity==='1'),reflection:getComputedStyle(art,'::after').content};
  });
  expect(state.lifts.slice(0,7).every(y=>y<0)).toBe(true);
  expect(state.lifts.slice(7).every(y=>y>0)).toBe(true);
  expect(Math.max(...state.tilts)).toBeLessThan(9);
- expect(state.names).toContain('opening-reflection');
+ expect(state.names).not.toContain('opening-reflection');
+ expect(state.names).toContain('opening-material');expect(state.names).toContain('opening-type');
  expect(state.duration).toBeGreaterThanOrEqual(6000);
  expect(state.readability&&state.scaleAligned&&state.settled).toBe(true);
- expect(state.reflection).toBe('0');
+ expect(state.reflection).toBe('none');
 });
 test('signature hero touch has a static fallback and does not trap scrolling',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
