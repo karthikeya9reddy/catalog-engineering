@@ -17,10 +17,20 @@ const shortcuts:[PublicToolId,string,string][]=[
  ['supplier-price-comparator','Compare supplier prices','compare']
 ];
 const pillars=[
- ['Tools Hub','A better view of every file.','Inspect, validate, clean and compare CSV and XLSX files with sixteen focused instruments.','/tools/','inspect','16'],
- ['Engineering Studio','Make sense of supplier offers.','Reconcile offers against your baseline, understand changes and compare proposed costs without losing the original data.','/studio/','workflow-compare','±'],
- ['Catalog Guard','Keep the final decision yours.','Review identity, policy and export blockers before approving the exact run for generic staging.','/studio/','workflow-review','✓']
+ ['Tools Hub','A better view of every file.','Inspect, validate, clean and compare CSV and XLSX files with sixteen focused instruments.','/tools/','16'],
+ ['Engineering Studio','Make sense of supplier offers.','Reconcile offers against your baseline, understand changes and compare proposed costs without losing the original data.','/studio/','±'],
+ ['Catalog Guard','Keep the final decision yours.','Review identity, policy and export blockers before approving the exact run for generic staging.','/studio/','✓']
 ];
+function CapabilityArtwork({kind}:{kind:number}){
+ const rows=kind===0?[['A-1001','CSV','✓'],['A-1002','XLSX','✓'],['A-1003','CSV','!']]:kind===1?[['A-1001','$20.00','$23.00'],['A-1002','$12.00','$11.40'],['A-1003','$8.00','$8.00']]:[['Identity','SKU','✓'],['Policy','Cost','!'],['Review','Staging','✓']];
+ const labels=[['Inspect','Validate','Clean'],['Baseline','Supplier','Delta'],['Identity','Policy','Review']][kind];
+ return <div className="capability-art" data-kind={kind}>
+  <div className="capability-orbit"/><div className="capability-back-sheet"/>
+  <div className="capability-sheet"><div className="capability-sheet-head"><span>{['Catalog.csv','Supplier offers','Review queue'][kind]}</span><span>•••</span></div><div className="capability-columns"><span>{kind===2?'Check':'SKU'}</span><span>{kind===1?'Current':'Field'}</span><span>{kind===1?'Proposed':'Status'}</span></div>{rows.map((row,i)=><div className="capability-row" key={row[0]} data-row={i}>{row.map((v,j)=><span key={j}>{v}</span>)}</div>)}<div className="capability-scan"/></div>
+  <div className="capability-chip-stack">{labels.map((label,i)=><span key={label}><b>{'0'+(i+1)}</b>{label}</span>)}</div>
+  <div className="capability-result"><span>{['File checks','Cost change','Policy review'][kind]}</span><strong>{['CSV / XLSX','+ $3.00','2 / 3'][kind]}</strong><div className="capability-bars">{[36,62,48,82,65].map((v,i)=><span key={i} style={{height:v+'%'}}/>)}</div></div>
+ </div>;
+}
 export default function Home(){return <div className="home-page">
  <SignatureHero/>
  <EditorialMotion/>
@@ -29,8 +39,8 @@ export default function Home(){return <div className="home-page">
  <StoryIntro/>
  <section className="pillar-chapter story-chapter story-capabilities" id="pillars">
   <StoryHeading number="02" title="The toolkit" note="Three connected capabilities" heading={<>Make every update<br/><em>explainable.</em></>}><p>One tool for a quick check. A connected studio for the complex work. Choose how far you need to go, and keep the evidence at every step.</p></StoryHeading>
-  <div className="premium-pillars">{pillars.map(([title,heading,desc,href,photo,mark],i)=><Link className="pillar-card" href={href} key={title}>
-   <div className={'pillar-illustration pillar-art-'+i} data-photo={photo} aria-hidden="true">{Array.from({length:6},(_,j)=><i key={j}/>)}<span className="pillar-mark">{mark}</span></div>
+  <div className="premium-pillars">{pillars.map(([title,heading,desc,href,mark],i)=><Link className="pillar-card" href={href} key={title}>
+   <div className={'pillar-illustration pillar-art-'+i} data-artwork={i} aria-hidden="true">{Array.from({length:6},(_,j)=><i key={j}/>)}<CapabilityArtwork kind={i}/><span className="pillar-mark">{mark}</span></div>
    <div className="pillar-copy"><span className="pillar-index">0{i+1} / {title}</span><h3>{heading}</h3><p>{desc}</p><span className="pillar-action">{title} <b aria-hidden="true">↗</b></span></div>
   </Link>)}</div></section>
  <section className="story-train-band"><div className="story-train-label"><ChapterMarker number="03" title="Start with a task" note="Four popular instruments"/></div>

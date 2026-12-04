@@ -12,10 +12,11 @@ function Stamp({ids,tone}:{ids:readonly PublicToolId[];tone:string}){
 export function StoryIntro(){
  return <section className="story-chapter story-purpose" id="about" aria-labelledby="about-heading">
   <ChapterMarker number="01" title="The idea" note="What Catalog Engineering does"/>
-  <div className="story-manifest" data-story-reveal>
+  <div className="story-transfer-stage"><div className="story-manifest" data-story-reveal>
    <h2 id="about-heading">Catalog Engineering <Stamp ids={['csv-inspector','missing-data-detector','csv-cleaner']} tone="violet"/> brings product data into focus <Stamp ids={['schema-drift-comparator','xlsx-to-csv','variant-checker']} tone="blue"/>. Find duplicates <span className="story-punctuation"><Stamp ids={['duplicate-sku-finder','product-identity-inspector','barcode-validator']} tone="lemon"/>,</span> compare costs <Stamp ids={['supplier-price-comparator','catalog-comparison','cost-change-risk-scanner']} tone="coral"/> and review changes <Stamp ids={['shopify-csv-validator','catalog-quality-report','variant-relationship-inspector']} tone="mint"/> before you export.</h2>
    <p>Free, browser-based tools for product catalogs and supplier files. No account, no catalog upload endpoint.</p>
   </div>
+  <div className="story-timeline" aria-hidden="true"><div className="story-timeline-toolbar"><span>▶ &nbsp; CATALOG / WORKFLOW</span><span>00:05 &nbsp; / &nbsp; 00:05</span></div><div className="story-timeline-ruler">{['00','01','02','03','04','05'].map(t=><span key={t}>{t}</span>)}</div><div className="story-timeline-slots"><span className="story-timeline-slot"><Stamp ids={['csv-inspector','missing-data-detector','csv-cleaner']} tone="violet"/></span><span className="story-timeline-slot"><Stamp ids={['schema-drift-comparator','xlsx-to-csv','variant-checker']} tone="blue"/></span><span className="story-timeline-slot"><Stamp ids={['duplicate-sku-finder','product-identity-inspector','barcode-validator']} tone="lemon"/></span><span className="story-timeline-slot"><Stamp ids={['supplier-price-comparator','catalog-comparison','cost-change-risk-scanner']} tone="coral"/></span><span className="story-timeline-slot"><Stamp ids={['shopify-csv-validator','catalog-quality-report','variant-relationship-inspector']} tone="mint"/></span></div></div></div>
   <div className="story-purpose-foot"><span>16 focused tools · One Engineering Studio</span><Link className="button story-light-action" href="/help/">Learn how it works <span aria-hidden="true">↗</span></Link></div>
  </section>
 }

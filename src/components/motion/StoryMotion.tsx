@@ -1,12 +1,61 @@
 'use client';
 import {useEffect} from 'react';
 
+
+// The original inline stamps travel to the timeline; document scrolling stays native.
+// Measurements are cached between resizes, and each frame writes transforms only.
+function installTransfer(root:Element){
+ const stage=root.querySelector<HTMLElement>('.story-transfer-stage');
+ const manifest=stage?.querySelector<HTMLElement>('.story-manifest');
+ const timeline=stage?.querySelector<HTMLElement>('.story-timeline');
+ if(!stage||!manifest||!timeline)return ()=>{};
+ const sources=[...manifest.querySelectorAll<HTMLElement>('.story-stamp')];
+ const targets=[...timeline.querySelectorAll<HTMLElement>('.story-timeline-slot .story-stamp')];
+ if(sources.length!==5||targets.length!==5)return ()=>{};
+ const media=matchMedia('(prefers-reduced-motion: reduce)');
+ const clones=sources.map(source=>{const node=source.cloneNode(true) as HTMLElement;node.classList.add('story-flight');node.setAttribute('aria-hidden','true');stage.append(node);return node});
+ let frame=0,start=0,end=1,active=false,disposed=false;
+ let geometry:Array<{x:number;y:number;dx:number;dy:number;sx:number;sy:number}>=[];
+ const draw=()=>{
+  frame=0;if(!active)return;
+  const p=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,end-start)));
+  const state=p<=0?'inline':p>=1?'docked':'travel';
+  if(stage.dataset.transfer!==state)stage.dataset.transfer=state;
+  if(state!=='travel')return;
+  clones.forEach((node,i)=>{const g=geometry[i];if(!g)return;
+   const q=Math.max(0,Math.min(1,(p-i*.035)/.86));const u=q*q*(3-2*q);
+   const x=g.x+g.dx*u,y=g.y+g.dy*u-Math.sin(Math.PI*u)*(14+i*7);
+   node.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+(1+(g.sx-1)*u)+','+(1+(g.sy-1)*u)+')';
+  });
+ };
+ const queue=()=>{if(active&&!frame)frame=requestAnimationFrame(draw)};
+ const measure=()=>{
+  if(disposed)return;
+  active=!media.matches;
+  if(!active){delete stage.dataset.transfer;return}
+  const base=stage.getBoundingClientRect(),from=manifest.getBoundingClientRect(),to=timeline.getBoundingClientRect();
+  start=scrollY+from.top+from.height*.5-innerHeight*.5;
+  end=Math.max(start+100,scrollY+to.top+to.height*.5-innerHeight*.5);
+  geometry=sources.map((source,i)=>{
+   const a=source.getBoundingClientRect(),b=targets[i].getBoundingClientRect(),w=source.offsetWidth||1,h=source.offsetHeight||1;
+   const node=clones[i];node.style.width=w+'px';node.style.height=h+'px';node.style.fontSize=getComputedStyle(source).fontSize;
+   return {x:a.left-base.left+(a.width-w)/2,y:a.top-base.top+(a.height-h)/2,dx:b.left-a.left-(a.width-w)/2,dy:b.top-a.top-(a.height-h)/2,sx:b.width/w,sy:b.height/h};
+  });
+  draw();
+ };
+ const ro=new ResizeObserver(measure);ro.observe(stage);ro.observe(manifest);ro.observe(timeline);
+ window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure,{passive:true});
+ media.addEventListener('change',measure);document.fonts.ready.then(()=>{if(!disposed)measure()});measure();
+ return ()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);delete stage.dataset.transfer;clones.forEach(node=>node.remove())};
+}
+
 /** Viewport-scoped motion, only on decorative inline emblems and text.
  * No frame loop, scroll handler, masks over text, or layout changes. */
 export default function StoryMotion(){
  useEffect(()=>{
   const root=document.querySelector('.home-page');if(!root)return;
   const media=matchMedia('(prefers-reduced-motion: reduce)');
+  const stopTransfer=installTransfer(root);
   const nodes=[...root.querySelectorAll<HTMLElement>('[data-story-reveal]')];
   const io=new IntersectionObserver(entries=>{
    for(const entry of entries){
@@ -18,7 +67,7 @@ export default function StoryMotion(){
   nodes.forEach(node=>io.observe(node));
   const reset=()=>{nodes.forEach(node=>{delete node.dataset.storyVisible;io.unobserve(node);io.observe(node)})};
   media.addEventListener('change',reset);
-  return()=>{io.disconnect();media.removeEventListener('change',reset);nodes.forEach(node=>delete node.dataset.storyVisible)};
+  return()=>{stopTransfer();io.disconnect();media.removeEventListener('change',reset);nodes.forEach(node=>delete node.dataset.storyVisible)};
  },[]);
  return null;
 }
