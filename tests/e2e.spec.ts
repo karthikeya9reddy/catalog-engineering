@@ -907,7 +907,8 @@ test('floating navigation dock and themed scrollbar keep every destination acces
  expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThan(13000);
  await expect(page.locator('.workflow-chapter')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await page.locator('.workflow-row').nth(1).evaluate(e=>scrollTo(0,scrollY+e.getBoundingClientRect().top-innerHeight*.4));
- const glow=page.locator('.field-glow');await page.waitForTimeout(350);const prior=await glow.evaluate(e=>getComputedStyle(e).transform);const before=await page.evaluate(()=>scrollY);
+ // The shared parent is the actual native scroll compositor; its child texture is intentionally static.
+ const glow=page.locator('.field-motion');await page.waitForTimeout(350);const prior=await glow.evaluate(e=>getComputedStyle(e).transform);const before=await page.evaluate(()=>scrollY);
  await page.mouse.move(25,450);await page.mouse.wheel(0,600);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(before+590);await expect.poll(()=>glow.evaluate(e=>getComputedStyle(e).transform)).not.toBe(prior);
  await page.emulateMedia({reducedMotion:'reduce'});await expect(glow).toHaveCSS('transform','none');
  });
