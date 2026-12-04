@@ -620,7 +620,7 @@ test('signature liquid hero moves with inertia, retracts, shares type alignment,
  await expect(hero).toHaveAttribute('data-liquid','closed');
  await expect(hero.locator('h1 .signature-letter')).toHaveCount(18);
  const letters=hero.locator('h1 .signature-letter');
- await expect(letters.first()).toHaveCSS('animation-name','none');
+ await expect(letters.first()).toHaveCSS('animation-name','letter-settle');
  await page.mouse.move(850,360);await expect.poll(async()=>Number(await hero.getAttribute('data-radius'))).toBeGreaterThan(260);
  const first=await hero.getAttribute('data-center');const d=await hero.locator('.liquid-rim-light').getAttribute('d');
  await page.mouse.move(1130,490);await expect.poll(()=>hero.getAttribute('data-center')).not.toBe(first);
@@ -635,21 +635,88 @@ test('signature liquid hero moves with inertia, retracts, shares type alignment,
  await expect(hero.locator('h1 span').first()).toHaveCSS('animation-name','none');
  await expect(hero.locator('h1 .signature-letter').first()).toHaveCSS('animation-name','none');
 });
-test('homepage is immediately legible, aligned, and interactive without an intro',async({page})=>{
+test('signature title settles with damped rebounds and perfectly aligned liquid typography',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/');
+ const result=await page.locator('.signature-hero').evaluate(hero=>{
+  const primary=[...hero.querySelectorAll('.signature-primary .signature-letter')];
+  const secondary=[...hero.querySelectorAll('.signature-secondary .signature-letter')];
+  const glyphs=[...primary,...secondary];
+  const animations=glyphs.map(e=>e.getAnimations()[0]);
+  const delays=primary.map(e=>parseFloat(getComputedStyle(e).animationDelay));
+  const duration=Number(animations[0].effect!.getTiming().duration);
+  for(const animation of animations)animation.pause();
+  const samples=[0,.51,.7,.85,1].map(progress=>{
+   animations.forEach((animation,i)=>{
+    const delay=Number(animation.effect!.getTiming().delay);
+    animation.currentTime=delay+duration*progress;
+   });
+   const states=glyphs.map(e=>{
+    const css=getComputedStyle(e),matrix=new DOMMatrix(css.transform==='none'?undefined:css.transform);
+    return {transform:css.transform,y:matrix.m42,identity:matrix.isIdentity,opacity:Number(css.opacity)};
+   });
+   const aligned=primary.every((_,i)=>states[i].transform===states[i+primary.length].transform&&states[i].opacity===states[i+primary.length].opacity);
+   return {aligned,y:states[0].y,opacity:states[0].opacity,settled:states.every(state=>state.identity&&state.opacity===1)};
+  });
+  animations.forEach(animation=>animation.finish());
+  return {delays,duration,samples};
+ });
+ expect(result.delays[3]).toBeLessThan(result.delays[0]);
+ expect(result.delays[12]).toBeGreaterThan(result.delays[3]);
+ expect(result.duration+Math.max(...result.delays)*1000).toBeGreaterThanOrEqual(5000);
+ expect(result.samples.every(sample=>sample.aligned)).toBe(true);
+ expect(result.samples[0].opacity).toBe(0);
+ expect(result.samples[0].y*result.samples[1].y).toBeLessThan(0);
+ expect(result.samples[1].y*result.samples[2].y).toBeLessThan(0);
+ expect(Math.abs(result.samples[2].y)).toBeLessThan(Math.abs(result.samples[1].y));
+ expect(Math.abs(result.samples[3].y)).toBeLessThan(Math.abs(result.samples[2].y));
+ expect(result.samples[4].settled).toBe(true);
+});
+test('the homepage settles together for at least five seconds without delaying interaction',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const motion=await page.evaluate(()=>{
+  const selectors=['.signature-primary .signature-art','.signature-primary .signature-type','.navigation-dock'];
+  return selectors.map(selector=>{const e=document.querySelector(selector)!,a=e.getAnimations().find(a=>(a as CSSAnimation).animationName.startsWith('opening-'))!;return {selector,duration:a.effect!.getTiming().duration,running:a.playState==='running'}});
+ });
+ expect(motion.every(a=>Number(a.duration)>=5000&&a.running)).toBe(true);
+ expect(new Set(motion.map(a=>a.duration)).size).toBe(1);
  const hero=page.locator('.signature-hero');
  await expect(hero).toHaveAttribute('data-mode','pointer');
- const initial=await hero.evaluate(h=>{
-  const a=[...h.querySelectorAll('.signature-primary .signature-letter')],b=[...h.querySelectorAll('.signature-secondary .signature-letter')];
-  return {readable:a.every(e=>getComputedStyle(e).opacity==='1'&&getComputedStyle(e).animationName==='none'),aligned:a.every((e,i)=>{const x=e.getBoundingClientRect(),y=b[i].getBoundingClientRect();return Math.abs(x.x-y.x)<.2&&Math.abs(x.y-y.y)<.2}),intro:h.getAnimations({subtree:true}).some(x=>/opening-|letter-settle|signature-register/.test((x as CSSAnimation).animationName||'')),reflection:getComputedStyle(h.querySelector('.signature-primary .signature-art')!,'::after').content}
- });
- expect(initial).toMatchObject({readable:true,aligned:true,intro:false,reflection:'none'});
  await page.mouse.move(600,300);await page.mouse.move(800,350,{steps:5});
  await expect.poll(async()=>Number(await hero.getAttribute('data-radius'))).toBeGreaterThan(150);
- const before=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,180);
+ const before=await page.evaluate(()=>scrollY);
+ await page.mouse.wheel(0,180);
  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(before+175);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ expect(await page.evaluate(()=>document.getAnimations().filter(a=>(a as CSSAnimation).animationName?.startsWith('opening-')||(a as CSSAnimation).animationName==='letter-settle').length)).toBe(0);
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'All tools',exact:true}).click();
  await expect(page).toHaveURL(/\/tools\/$/);
+});
+test('the cinematic signature is a coherent matte camera dolly with no shine and a static endpoint',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const state=await page.locator('.signature-hero').evaluate(hero=>{
+  const letters=[...hero.querySelectorAll<HTMLElement>('.signature-primary .signature-letter')];
+  const lifts=letters.map(e=>parseFloat(e.style.getPropertyValue('--letter-lift')));
+  const tilts=letters.map(e=>Math.abs(parseFloat(e.style.getPropertyValue('--letter-turn'))));
+  const type=[...hero.querySelectorAll('.signature-type')];
+  const tracks=hero.getAnimations({subtree:true}).filter(a=>(a as CSSAnimation).animationName?.startsWith('opening-')||(a as CSSAnimation).animationName==='letter-settle');
+  const names=tracks.map(a=>(a as CSSAnimation).animationName);
+  const duration=Math.max(...tracks.map(a=>{const t=a.effect!.getTiming();return Number(t.duration)+Number(t.delay)}));
+  for(const a of tracks){a.pause();a.currentTime=2000}
+  const readability=letters.every(e=>Number(getComputedStyle(e).opacity)>=.95);
+  const scaleAligned=getComputedStyle(type[0]).scale===getComputedStyle(type[1]).scale&&getComputedStyle(type[0]).translate===getComputedStyle(type[1]).translate;
+  for(const a of tracks)a.finish();
+  const art=hero.querySelector('.signature-primary .signature-art')!;
+  return {lifts,tilts,names,duration,readability,scaleAligned,settled:letters.every(e=>getComputedStyle(e).transform==='none'&&getComputedStyle(e).opacity==='1'),reflection:getComputedStyle(art,'::after').content};
+ });
+ expect(state.lifts.slice(0,7).every(y=>y<0)).toBe(true);
+ expect(state.lifts.slice(7).every(y=>y>0)).toBe(true);
+ expect(Math.max(...state.tilts)).toBeLessThan(9);
+ expect(state.names).not.toContain('opening-reflection');
+ expect(state.names).toContain('opening-material');expect(state.names).toContain('opening-type');
+ expect(state.duration).toBeGreaterThanOrEqual(6000);
+ expect(state.readability&&state.scaleAligned&&state.settled).toBe(true);
+ expect(state.reflection).toBe('none');
 });
 test('signature hero touch has a static fallback and does not trap scrolling',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -1027,7 +1094,7 @@ test('illustrated tool worlds have sixteen unique symbols and responsive hover m
 
 test('normal page navigation has no transition overlay, keeps tools accessible, and produces no runtime errors',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- for(const route of ['/','/tools/','/tools/csv-inspector/','/studio/','/security/','/help/','/legal/']){
+ for(const route of ['/tools/','/tools/csv-inspector/','/studio/','/security/','/help/','/legal/']){
   await page.goto(route);await expect(page.locator('.page-entrance,#route-liquid-mask')).toHaveCount(0);
   await expect(page.locator('main')).toBeVisible();
   expect(await page.evaluate(()=>document.getAnimations().some(a=>/opening-|route-liquid|letter-settle|signature-register/.test((a as CSSAnimation).animationName||'')))).toBe(false);
@@ -1069,6 +1136,8 @@ test('diamond motion budget: responsive liquid, settled idle DOM, offscreen trai
  await page.goto('/');const hero=page.locator('.signature-hero');
  await expect(hero).toHaveAttribute('data-mode','pointer');
  await page.evaluate(()=>document.fonts.ready.then(()=>undefined));
+ // Separate steady-state pointer pacing from the intentional one-time cinematic opening.
+ await hero.evaluate(h=>{for(const a of h.getAnimations({subtree:true}))if(/opening-|letter-settle/.test((a as CSSAnimation).animationName||''))a.finish()});
  const trace=await page.evaluate(async()=>{
   const hero=document.querySelector('.signature-hero')!;
   const rect=hero.getBoundingClientRect();
@@ -1113,4 +1182,17 @@ test('diamond motion budget: responsive liquid, settled idle DOM, offscreen trai
  await expect(hero).toHaveAttribute('data-mode','reduced');
  await expect(rail).toHaveCSS('transform','none');
  expect(errors).toEqual([]);
+});
+
+
+test('cinematic opening finishes and releases temporary compositor hints on the homepage only',async({page})=>{
+ await page.goto('/');const hero=page.locator('.signature-hero'),art=hero.locator('.signature-primary .signature-art');
+ await expect(hero).toHaveAttribute('data-opening','true');await expect(art).toHaveCSS('animation-duration','6.52s');
+ await expect(hero).not.toHaveAttribute('data-opening','true',{timeout:10000});
+ await expect(art).toHaveCSS('will-change','auto');
+ await page.goto('/tools/');await expect(page.locator('.page-entrance,.signature-hero')).toHaveCount(0);
+ expect(await page.evaluate(()=>document.getAnimations().some(a=>/opening-|letter-settle/.test((a as CSSAnimation).animationName||'')))).toBe(false);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ await expect(hero).not.toHaveAttribute('data-opening','true');
+ await expect(art).toHaveCSS('animation-name','none');
 });
