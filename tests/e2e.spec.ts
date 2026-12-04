@@ -696,7 +696,7 @@ test('editorial motion uses local photographs, preserves geometry, and reverses 
  await expect(shortcuts).toHaveAttribute('data-flight','active');
  await expect(shortcuts.locator('.quick-flight-stage')).toHaveCSS('position','relative');
  const sweep=()=>grid.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
- const seek=async(fraction:number)=>shortcuts.evaluate((e,f)=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!,grid=stage.querySelector<HTMLElement>('.quick-grid')!;const center=stage.getBoundingClientRect().top+scrollY+grid.offsetTop+grid.offsetHeight/2;const start=Math.max(0,stage.getBoundingClientRect().top+scrollY-innerHeight),end=center-Math.max(innerHeight*.15,(document.querySelector<HTMLElement>('.top')?.offsetHeight??72)+(grid.querySelector<HTMLElement>('.quick-train-tail')?.offsetHeight??64)/2+12);scrollTo(0,start+(end-start)*f)},fraction);
+ const seek=async(fraction:number)=>shortcuts.evaluate((e,f)=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!,grid=stage.querySelector<HTMLElement>('.quick-grid')!;const center=stage.getBoundingClientRect().top+scrollY+grid.offsetTop+grid.offsetHeight/2;const start=Math.max(0,stage.getBoundingClientRect().top+scrollY+grid.offsetTop+grid.querySelector<HTMLElement>('.quick-flight')!.offsetTop-innerHeight+Math.max(72,Math.min(160,grid.querySelector<HTMLElement>('.quick-flight')!.offsetHeight*.46))),end=center-Math.max(innerHeight*.15,(document.querySelector<HTMLElement>('.top')?.offsetHeight??72)+(grid.querySelector<HTMLElement>('.quick-train-tail')?.offsetHeight??64)/2+12);scrollTo(0,start+(end-start)*f)},fraction);
  const titleX=()=>heading.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
  await seek(.05);await expect.poll(sweep).toBeGreaterThan(350);
  const firstX=await titleX();
@@ -727,11 +727,48 @@ test('editorial motion uses local photographs, preserves geometry, and reverses 
  await expect(art.first().locator('i').first()).toHaveCSS('transition-duration','0s');
 });
 
+test('the tool train and heading hold their entry positions until the leading card becomes visible',async({page})=>{
+ for(const [width,height] of [[1024,768],[1440,900],[1920,1080]]){
+  await page.setViewportSize({width,height});await page.goto('/');
+  const section=page.locator('.quick-start'),stage=section.locator('.quick-flight-stage'),first=section.locator('.quick-flight').first();
+  await expect(section).toHaveAttribute('data-flight','active');
+  const snapshot=()=>section.evaluate(e=>{
+   const rail=e.querySelector('.quick-grid')!,title=e.querySelector('.quick-train-title')!,lead=rail.querySelector('.quick-flight')!;
+   const m=(el:Element)=>new DOMMatrixReadOnly(getComputedStyle(el).transform),r=lead.getBoundingClientRect(),h=title.getBoundingClientRect();
+   return {y:scrollY,x:m(rail).m41,heading:m(title).m41,cardTop:r.top,cardBottom:r.bottom,cardLeft:r.left,cardRight:r.right,headingTop:h.top,headingBottom:h.bottom};
+  });
+  const initial=await snapshot();
+  // Use rendered card geometry rather than the implementation's trigger equation.
+  const approach=Math.max(0,initial.cardTop-height-16);
+  await page.evaluate(y=>scrollTo(0,y),approach);await page.waitForTimeout(420);
+  const before=await snapshot();
+  expect(before.x).toBeCloseTo(initial.x,0);expect(before.heading).toBeCloseTo(initial.heading,0);
+  expect(before.cardTop).toBeGreaterThan(height-2);
+  const firstReveal=Math.max(0,initial.cardTop-height+26);
+  await page.evaluate(y=>scrollTo(0,y),firstReveal);await page.waitForTimeout(420);
+  const revealed=await snapshot();
+  expect(revealed.cardTop).toBeLessThan(height);expect(revealed.cardRight).toBeGreaterThan(width*.45);
+  expect(revealed.x).toBeGreaterThan(initial.x-width*.12);
+  expect(revealed.heading).toBeLessThan(width*.06);
+  const stageTop=(await stage.boundingBox())!.y;
+  await page.mouse.move(width*.5,height*.60);await page.mouse.wheel(0,170);
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(revealed.y+165);
+  await page.mouse.wheel(0,170);
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(revealed.y+335);
+  await expect.poll(async()=> (await snapshot()).x).toBeLessThan(revealed.x-80);
+  const moving=await snapshot();
+  expect(moving.heading).toBeGreaterThan(revealed.heading+20);
+  expect(moving.cardRight).toBeGreaterThan(0);
+  expect(Math.abs((await stage.boundingBox())!.y-stageTop+340)).toBeLessThan(3);
+  await page.evaluate(()=>scrollTo(0,0));await expect.poll(async()=> (await snapshot()).x).toBeCloseTo(initial.x,0);
+ }
+});
+
 test('tool train title and cards share progress with a curving spatial path',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const section=page.locator('.quick-start'),grid=section.locator('.quick-grid'),title=section.locator('.quick-train-title');
  await expect(section).toHaveAttribute('data-flight','active');
- const bounds=await section.evaluate(e=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!,grid=stage.querySelector<HTMLElement>('.quick-grid')!;const center=stage.getBoundingClientRect().top+scrollY+grid.offsetTop+grid.offsetHeight/2;return {start:Math.max(0,stage.getBoundingClientRect().top+scrollY-innerHeight),end:center-Math.max(innerHeight*.15,(document.querySelector<HTMLElement>('.top')?.offsetHeight??72)+(grid.querySelector<HTMLElement>('.quick-train-tail')?.offsetHeight??64)/2+12)}});
+ const bounds=await section.evaluate(e=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!,grid=stage.querySelector<HTMLElement>('.quick-grid')!;const center=stage.getBoundingClientRect().top+scrollY+grid.offsetTop+grid.offsetHeight/2;return {start:Math.max(0,stage.getBoundingClientRect().top+scrollY+grid.offsetTop+grid.querySelector<HTMLElement>('.quick-flight')!.offsetTop-innerHeight+Math.max(72,Math.min(160,grid.querySelector<HTMLElement>('.quick-flight')!.offsetHeight*.46))),end:center-Math.max(innerHeight*.15,(document.querySelector<HTMLElement>('.top')?.offsetHeight??72)+(grid.querySelector<HTMLElement>('.quick-train-tail')?.offsetHeight??64)/2+12)}});
  const measure=()=>section.evaluate(e=>{
   const matrix=(el:Element)=>new DOMMatrixReadOnly(getComputedStyle(el).transform);
   const heading=e.querySelector('.quick-train-title')!,rect=heading.getBoundingClientRect(),rail=e.querySelector('.quick-grid')!;
@@ -759,7 +796,7 @@ test('tool train moves horizontally while the page advances vertically across de
   await page.setViewportSize({width,height});await page.goto('/');
   const section=page.locator('.quick-start'),grid=section.locator('.quick-grid'),stage=section.locator('.quick-flight-stage'),last=section.locator('.quick-flight').last(),tail=section.getByRole('link',{name:'More tools'});
   await expect(section).toHaveAttribute('data-flight','active');await expect(stage).toHaveCSS('position','relative');
-  const bounds=await section.evaluate(e=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!,g=stage.querySelector<HTMLElement>('.quick-grid')!;const center=stage.getBoundingClientRect().top+scrollY+g.offsetTop+g.offsetHeight/2;return {start:Math.max(0,stage.getBoundingClientRect().top+scrollY-innerHeight),end:center-Math.max(innerHeight*.15,(document.querySelector<HTMLElement>('.top')?.offsetHeight??72)+(g.querySelector<HTMLElement>('.quick-train-tail')?.offsetHeight??64)/2+12),extra:(e as HTMLElement).offsetHeight-stage.offsetHeight}});
+  const bounds=await section.evaluate(e=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!,g=stage.querySelector<HTMLElement>('.quick-grid')!;const center=stage.getBoundingClientRect().top+scrollY+g.offsetTop+g.offsetHeight/2;return {start:Math.max(0,stage.getBoundingClientRect().top+scrollY+g.offsetTop+g.querySelector<HTMLElement>('.quick-flight')!.offsetTop-innerHeight+Math.max(72,Math.min(160,g.querySelector<HTMLElement>('.quick-flight')!.offsetHeight*.46))),end:center-Math.max(innerHeight*.15,(document.querySelector<HTMLElement>('.top')?.offsetHeight??72)+(g.querySelector<HTMLElement>('.quick-train-tail')?.offsetHeight??64)/2+12),extra:(e as HTMLElement).offsetHeight-stage.offsetHeight}});
   expect(bounds.extra).toBeLessThanOrEqual(2);
   const x=()=>grid.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
   await page.evaluate(y=>scrollTo(0,y),bounds.start+40);await expect.poll(x).toBeGreaterThan(width*.25);

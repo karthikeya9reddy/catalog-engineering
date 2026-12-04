@@ -14,7 +14,7 @@ function installQuickTrain(section:HTMLElement,stage:HTMLElement,grid:HTMLElemen
  const focused=()=>stage.matches(':has(:focus-visible)');
  const paint=()=>{
   if(phase===painted)return;painted=phase;
-  const p=lerp(phase,ease(phase),.24),x=lerp(entry,exit,p);
+  const p=lerp(phase,ease(phase),.12),x=lerp(entry,exit,p);
   grid.style.transform=`translate3d(${x.toFixed(2)}px,0,0)`;
   // Counterflow: the heading enters from the left while the train travels left.
   // Both follow precisely the same normalized scroll progress.
@@ -51,15 +51,16 @@ function installQuickTrain(section:HTMLElement,stage:HTMLElement,grid:HTMLElemen
  };
  const measure=()=>{
   if(focused())return;
-  const finalCard=cards.at(-1);if(!finalCard)return;
+  const firstCard=cards[0],finalCard=cards.at(-1);if(!firstCard||!finalCard)return;
   const top=stage.getBoundingClientRect().top+scrollY;
   viewport=innerHeight;
-  // Tie travel to the real card row crossing the viewport, not a sticky
-  // track. Start as the section enters the viewport, so the lateral travel
-  // can use the full natural passage. Finish with the trailing link above
-  // the row center but safely below the navigation dock.
+  // Begin only after the leading card actually enters the viewport. Starting
+  // at the section top consumes progress while its row is still offscreen.
+  // The visible lead-in gives most of the card an opportunity to enter
+  // before horizontal motion spends its readable time on-screen.
   const center=top+grid.offsetTop+grid.offsetHeight/2;
-  start=Math.max(0,top-viewport);
+  const leadingTop=top+grid.offsetTop+firstCard.offsetTop;
+  start=Math.max(0,leadingTop-viewport+clamp(firstCard.offsetHeight*.46,72,160));
   const dock=document.querySelector<HTMLElement>('.top');
   end=Math.max(start+1,center-Math.max(viewport*.15,(dock?.offsetHeight??72)+(tail?.offsetHeight??64)/2+12));
   finish=end+Math.min(90,viewport*.1);
