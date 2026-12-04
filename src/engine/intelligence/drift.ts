@@ -26,3 +26,11 @@ export function compareSchema(previous:Descriptor,current:Descriptor,mapped:stri
 }
 export function reviseDescriptor(current:Descriptor,columns:string[]){if(columns.some(c=>!current.headers.includes(c)))fail('MAPPING','Remap required fields explicitly');return {...current,revision:current.revision+1}}
 export function schemaColumns(t:Table,columns:string[]){return columns.map(c=>col(t,c))}
+export function validateDescriptor(v:unknown):Descriptor{
+ if(!v||typeof v!=='object'||Array.isArray(v))fail('SCHEMA','Invalid descriptor');const o=v as Record<string,unknown>,expected=['schemaVersion','supplierId','revision','headers','sheet','currency','unit','sampleSize','totalRows','types'];
+ if(Object.keys(o).length!==expected.length||expected.some(k=>!Object.hasOwn(o,k))||o.schemaVersion!==1||typeof o.supplierId!=='string'||!o.supplierId.trim()||o.supplierId.length>100||typeof o.unit!=='string'||!o.unit.trim()||o.unit.length>100||typeof o.sheet!=='string'||typeof o.currency!=='string'||!Number.isSafeInteger(o.revision)||Number(o.revision)<1||!Array.isArray(o.headers)||o.headers.length>100||o.headers.some(h=>typeof h!=='string'||!h.trim())||new Set(o.headers).size!==o.headers.length||!Number.isSafeInteger(o.sampleSize)||Number(o.sampleSize)<0||Number(o.sampleSize)>200||!Number.isSafeInteger(o.totalRows)||Number(o.totalRows)<Number(o.sampleSize)||Number(o.totalRows)>50000||!o.types||typeof o.types!=='object'||Array.isArray(o.types))fail('SCHEMA','Invalid descriptor');
+ currency(o.currency);const types=o.types as Record<string,unknown>;
+ if(Object.keys(types).length!==o.headers.length||o.headers.some(h=>!Object.hasOwn(types,h)||!Array.isArray(types[h])||(types[h] as number[]).length!==4||(types[h] as number[]).some(n=>!Number.isSafeInteger(n)||n<0)||(types[h] as number[]).reduce((a,b)=>a+b,0)!==o.sampleSize))fail('SCHEMA','Invalid sampled counts');
+ if(new TextEncoder().encode(JSON.stringify(o)).length>1048576)fail('SCHEMA','Descriptor exceeds 1 MiB');
+ return o as Descriptor;
+}

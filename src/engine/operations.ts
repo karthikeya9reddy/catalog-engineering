@@ -4,7 +4,7 @@ import {diagnoseShopify} from './shopify';
 import {col,currency,csv,decimal,digest,duplicates,fail,gtin,money,qty,unique,variants,unsafeCell,type Table} from './data';
 export type Mapping={sku:string;gtin:string;cost:string;quantity:string;trusted:boolean};
 export type Source={id:string;table:Table;mapping:Mapping;crosswalk?:Record<string,string>};
-export type StudioInput={baseline:Source;suppliers:Source[];currency:string;thresholdBps:number;absoluteDelta?:string;multiplier:string;offset:string;choices:Record<string,string>;exclusions:Record<string,string>;decisionRevision?:number;decisionReasons?:Record<string,string>;intelligence?:{suite:Suite}};
+export type StudioInput={baseline:Source;suppliers:Source[];currency:string;thresholdBps:number;absoluteDelta?:string;multiplier:string;offset:string;choices:Record<string,string>;exclusions:Record<string,string>;decisionRevision?:number;decisionReasons?:Record<string,string>;intelligence?:{suite:Suite;driftBlock?:string}};
 type Offer={id:string;source:string;row:number;sku:string;cost:string;quantity:number|null};
 export type Review={key:string;sku:string;before:string;after:string|null;offers:Offer[];selected:string|null;status:'unchanged'|'ready'|'conflict'|'blocked';quantity:number|null;row:number};
 export type Issue={code:string;message:string;source:string;row:number;severity:'BLOCK'|'WARN'};
@@ -33,6 +33,7 @@ export async function runStudio(input:StudioInput){
  if(!offer){row.status='conflict';issue('CONFLICT','Select a supplier offer or keep baseline',baseline.id,b.row);return row}
  row.selected=offer.id;row.quantity=offer.quantity;try{const before=BigInt(b.cost),after=transform(BigInt(offer.cost),multiplier,offset);row.after=after.toString();if(after>before&&(before===0n||(after-before)*10000n>before*BigInt(thresholdBps))){row.status='blocked';issue('MAX_INCREASE','Proposed cost exceeds increase policy',baseline.id,b.row)}else if(absoluteDelta&&((after>before?after-before:before-after)>BigInt(absoluteDelta))){row.status='blocked';issue('MAX_ABSOLUTE_DELTA','Proposed cost exceeds absolute delta policy',baseline.id,b.row)}else row.status=after===before?'unchanged':'ready';if(unsafeCell(row.sku))fail('FORMULA','Formula-like identifier cannot be exported')}catch(e){row.status='blocked';issue('RULE',e instanceof Error?e.message:'Invalid rule',baseline.id,b.row)}return row});
  const counts={total:reviews.length,ready:reviews.filter(r=>r.status==='ready').length,unchanged:reviews.filter(r=>r.status==='unchanged').length,conflict:reviews.filter(r=>r.status==='conflict').length,blocked:reviews.filter(r=>r.status==='blocked').length};
+ if(input.intelligence?.driftBlock)issue('SCHEMA_DRIFT',input.intelligence.driftBlock,baseline.id,1);
  const lineage=input.intelligence?fieldLineage(input,reviews):undefined;
  if(lineage)for(const error of lineage.errors)issue('LINEAGE',error.message,baseline.id,error.row);
  const policies=input.intelligence&&lineage?evaluateSuite(validateSuite(input.intelligence.suite),input,reviews,issues,lineage.records):undefined;

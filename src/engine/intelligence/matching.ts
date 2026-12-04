@@ -1,4 +1,4 @@
-import {col,fail,gtin,type Table} from '../data';
+import {col,fail,type Table} from '../data';
 import {runStudio,type Source,type StudioInput} from '../operations';
 
 export type TextMapping={title:string;brand?:string;model?:string;option?:string};
@@ -6,7 +6,7 @@ export type Candidate={key:string;sku:string;gtin:string;title:string;brand:stri
 export type Budget={visits:number;scores:number};
 const order=(a:string,b:string)=>a<b?-1:a>b?1:0;
 export function tokens(s:string){const all=[...new Set(s.normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean))].sort(order);return {values:[...new Set(all.slice(0,32).map(s=>s.slice(0,128)))],truncated:all.length>32||all.some(x=>x.length>128)}}
-const norm=(s:string)=>tokens(s).values.join(' ');
+const norm=(s:string)=>s.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');
 const contradiction=(a:Candidate,b:Candidate)=>!!(a.gtin&&b.gtin&&a.gtin!==b.gtin);
 export class CandidateIndex{
  private postings=new Map<string,Candidate[]>();
