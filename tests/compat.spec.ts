@@ -7,8 +7,15 @@ test('normal navigation, real CSV processing and no third-party requests in each
  await page.goto('/');
  await expect(page.getByRole('heading',{name:'Catalog Engineering',level:1,exact:true})).toBeVisible();
  await expect(page.locator('.page-entrance')).toHaveCount(0);
+ const hero=page.locator('.signature-hero');
+ await expect(hero).toHaveAttribute('data-mode','pointer');
  await page.mouse.move(640,320);
- await expect.poll(async()=>Number(await page.locator('.signature-hero').getAttribute('data-radius'))).toBeGreaterThan(100);
+ await page.mouse.move(700,360,{steps:8});
+ await expect.poll(async()=>Number(await hero.getAttribute('data-radius'))).toBeGreaterThan(100);
+ await expect(hero).toHaveAttribute('data-liquid','open');
+ const center=await hero.getAttribute('data-center');
+ await page.mouse.move(850,430,{steps:8});
+ await expect.poll(()=>hero.getAttribute('data-center')).not.toBe(center);
  await page.goto('/tools/csv-inspector/');
  await page.locator('input[type=file]').first().setInputFiles({name:'test.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title\n001,Widget\n002,Another')});
  const analyze=page.getByRole('button',{name:'Run analysis',exact:true});

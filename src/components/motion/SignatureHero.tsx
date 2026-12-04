@@ -67,12 +67,14 @@ export default function SignatureHero(){
   };
   const onScroll=()=>{if(!visible&&travel===1)return;if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;scroll();if(!inside&&!coarse.matches&&state.radius.value>.65){target=0;schedule()}})};
   const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;if(!visible){stop();inside=false;target=0;if(!coarse.matches&&!reduced.matches){state.radius.value=0;paint()}}else if(coarse.matches||reduced.matches)measure();else scroll()});
-  const sizeObserver=new ResizeObserver(measure);
-  el.addEventListener('pointermove',move,{passive:true});el.addEventListener('pointerleave',leave,{passive:true});el.addEventListener('pointerdown',tap,{passive:true});
+  // Ignore the mandatory initial ResizeObserver notification when geometry is unchanged.
+  // It must not cancel the first pointer event after hydration.
+  const sizeObserver=new ResizeObserver(()=>{const rect=el.getBoundingClientRect();if(Math.abs(rect.width-width)>.1||Math.abs(rect.height-height)>.1)measure()});
+  el.addEventListener('pointerenter',move,{passive:true});el.addEventListener('pointermove',move,{passive:true});el.addEventListener('pointerleave',leave,{passive:true});el.addEventListener('pointerdown',tap,{passive:true});
   window.addEventListener('scroll',onScroll,{passive:true});reduced.addEventListener('change',measure);coarse.addEventListener('change',measure);
   const visibility=()=>{if(document.hidden){stop();inside=false;touchUntil=0;target=0}else if(visible)measure()};
   document.addEventListener('visibilitychange',visibility);observer.observe(el);sizeObserver.observe(el);measure();
-  return()=>{stop();cancelAnimationFrame(scrollFrame);observer.disconnect();sizeObserver.disconnect();el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointerdown',tap);window.removeEventListener('scroll',onScroll);reduced.removeEventListener('change',measure);coarse.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility)};
+  return()=>{stop();cancelAnimationFrame(scrollFrame);observer.disconnect();sizeObserver.disconnect();el.removeEventListener('pointerenter',move);el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointerdown',tap);window.removeEventListener('scroll',onScroll);reduced.removeEventListener('change',measure);coarse.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility)};
  },[]);
  return <section className="signature-hero" ref={root} aria-labelledby="home-title">
   <div className="signature-layer signature-primary"><div className="signature-art signature-wave" aria-hidden="true"/><Title/></div>
