@@ -13,7 +13,7 @@ test('public tools, real uploaded file, all SEO pages and mobile layout',async({
 });
 test('premium scenes, pointer reveal, carousel, scroll reversibility and keyboard',async({page})=>{
  const errors:string[]=[],bad:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))bad.push(r.url())});
- await page.setViewportSize({width:1440,height:900});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog Engineering'})).toBeVisible();
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog Engineering',level:1,exact:true})).toBeVisible();
  const surface=page.locator('.signature-hero');const box=await surface.boundingBox();expect(box).not.toBeNull();
  await page.mouse.move(box!.x+box!.width*.3,box!.y+box!.height*.4);await page.mouse.move(box!.x+box!.width*.6,box!.y+box!.height*.5,{steps:8});await expect.poll(async()=>Number(await surface.getAttribute('data-radius'))).toBeGreaterThan(100);await expect(surface.locator('.liquid-rim-light')).toHaveAttribute('d',/^M.*C.*Z$/);
  await expect(page.getByRole('button',{name:'Reveal mapping'})).toHaveCount(0);
@@ -24,7 +24,7 @@ test('premium scenes, pointer reveal, carousel, scroll reversibility and keyboar
  await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Import');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().bottom+window.scrollY-innerHeight*.12));await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Review');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Import');await page.locator('.workflow-chapter').scrollIntoViewIfNeeded();await page.locator('.workflow-stage').focus();await page.locator('.workflow-stage').press('Home');await page.locator('.workflow-stage').press('ArrowRight');await page.locator('.workflow-stage').press('ArrowRight');await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Compare');await expect(page.locator('.workflow-detail')).toHaveText('20.00 → 23.00 USD');await page.waitForTimeout(500);
  await expect(page.locator('.workflow-chapter button')).toHaveCount(0);await expect(page.locator('.workflow-chapter').getByRole('link',{name:'Open Studio'})).toHaveAttribute('href','/studio/');await page.screenshot({path:'artifacts/premium-motion/desktop-workflow.png'});
  await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await page.waitForTimeout(900);await page.screenshot({path:'artifacts/premium-motion/desktop-specimen.png'});await page.getByRole('button',{name:'Show baseline'}).click();await expect(page.locator('.specimen-status')).toHaveText('Baseline: 20.00 USD');const instrumentRail=page.locator('.instrument-rail');await instrumentRail.scrollIntoViewIfNeeded();await instrumentRail.focus();await page.keyboard.press('End');await expect(instrumentRail.getByRole('link',{name:'Catalog Quality Report',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(instrumentRail.getByRole('link',{name:'CSV Inspector',exact:true})).toBeFocused();await page.screenshot({path:'artifacts/premium-motion/desktop-instruments.png'});
- await page.emulateMedia({reducedMotion:'reduce'});await page.locator('.workflow-stage').press('Home');await expect(page.locator('.workflow-detail')).toHaveText('Source file → immutable snapshot');expect(await page.locator('.workflow-row[data-current=true] .workflow-label').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog Engineering'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);await page.screenshot({path:'artifacts/premium-motion/mobile-home.png',fullPage:true});expect(errors).toEqual([]);expect(bad).toEqual([]);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.locator('.workflow-stage').press('Home');await expect(page.locator('.workflow-detail')).toHaveText('Source file → immutable snapshot');expect(await page.locator('.workflow-row[data-current=true] .workflow-label').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog Engineering',level:1,exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);await page.screenshot({path:'artifacts/premium-motion/mobile-home.png',fullPage:true});expect(errors).toEqual([]);expect(bad).toEqual([]);
 });
 test('Shopify current dialect stays diagnostic only; dark and reduced motion work',async({page})=>{
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
@@ -36,7 +36,7 @@ test('Shopify current dialect stays diagnostic only; dark and reduced motion wor
  await expect(page.getByRole('cell',{name:'Duplicate variant tuple'})).toBeVisible();
  await page.goto('/studio/');
  await expect(page.getByText(/Shopify.*disabled/i).first()).toBeVisible();
- await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog Engineering'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog Engineering',level:1,exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
  await page.screenshot({path:'artifacts/premium-motion/mobile-dark.png',fullPage:true});
 });
 
@@ -615,7 +615,7 @@ test('natural workflow index responds to both hover and scroll, flips photograph
 test('signature liquid hero moves with inertia, retracts, shares type alignment, and supports reduced motion',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const hero=page.locator('.signature-hero'),secondary=hero.locator('.signature-secondary');
- await expect(hero.getByRole('heading',{name:'Catalog Engineering'})).toHaveCount(1);
+ await expect(hero.getByRole('heading',{name:'Catalog Engineering',level:1,exact:true})).toHaveCount(1);
  await expect(hero.locator('a,button')).toHaveCount(0);
  await expect(hero).toHaveAttribute('data-liquid','closed');
  await expect(hero.locator('h1 .signature-letter')).toHaveCount(18);
@@ -902,7 +902,9 @@ test('floating navigation dock and themed scrollbar keep every destination acces
  await expect(page.locator('.workflow-chapter')).toHaveAttribute('data-reel','active');
  for(const selector of ['.quick-flight-stage','.workflow-stage','.specimen','.cost-comparison'])await expect(page.locator(selector)).not.toHaveCSS('position','sticky');
  await expect(page.locator('.instrument-panel')).toHaveCSS('position','sticky');
- expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThan(9000);
+ // The approved editorial feature rows and new timeline extend the page; bound the added sequence itself.
+ expect((await page.locator('.story-transfer-stage').boundingBox())!.height).toBeLessThan(1500);
+ expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThan(13000);
  await expect(page.locator('.workflow-chapter')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await page.locator('.workflow-row').nth(1).evaluate(e=>scrollTo(0,scrollY+e.getBoundingClientRect().top-innerHeight*.4));
  const glow=page.locator('.field-glow');await page.waitForTimeout(350);const prior=await glow.evaluate(e=>getComputedStyle(e).transform);const before=await page.evaluate(()=>scrollY);
@@ -992,4 +994,34 @@ test('homepage demonstrations need no visible interaction instructions and prese
  await expect(page.locator('#instrument-instructions')).toHaveClass('visually-hidden');
  await expect(page.getByText('Sample data only.',{exact:true})).toBeVisible();
  await expect(page.locator('.instrument-rail .instrument-card')).toHaveCount(16);
+});
+
+test('reference timeline transfers all five stamps in both scroll directions and capability scenes are live',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ await page.evaluate(()=>document.fonts.ready.then(()=>undefined));
+ const stage=page.locator('.story-transfer-stage'),manifest=stage.locator('.story-manifest'),timeline=stage.locator('.story-timeline');
+ await expect(stage.locator('.story-flight')).toHaveCount(5);
+ const limits=await stage.evaluate(e=>{const a=e.querySelector('.story-manifest')!.getBoundingClientRect(),b=e.querySelector('.story-timeline')!.getBoundingClientRect();const start=scrollY+a.top+a.height/2-innerHeight/2+32;return {start,end:Math.max(start+100,scrollY+b.top+b.height/2-innerHeight/2)}});
+ const go=async(y:number)=>{await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y)};
+ await go(limits.start-60);await expect(stage).toHaveAttribute('data-transfer','inline');
+ await expect(manifest.locator('.story-stamp').first()).not.toHaveCSS('opacity','0');
+ await go((limits.start+limits.end)/2);await expect(stage).toHaveAttribute('data-transfer','travel');
+ await expect(stage.locator('.story-flight').first()).toBeVisible();
+ const first=await stage.locator('.story-flight').first().evaluate(e=>getComputedStyle(e).transform);
+ await go(limits.start+(limits.end-limits.start)*.75);await expect.poll(()=>stage.locator('.story-flight').first().evaluate(e=>getComputedStyle(e).transform)).not.toBe(first);
+ await go(limits.end+60);await expect(stage).toHaveAttribute('data-transfer','docked');
+ await expect(timeline.locator('.story-stamp').first()).toHaveCSS('opacity','1');
+ await page.screenshot({path:'artifacts/premium-motion/story-timeline.png'});
+ await go(limits.start-60);await expect(stage).toHaveAttribute('data-transfer','inline');
+ const art=page.locator('.pillar-illustration[data-artwork]');
+ await expect(art).toHaveCount(3);
+ for(const panel of await art.all()){await expect(panel).toHaveCSS('background-image','none');await expect(panel.locator('.capability-row')).toHaveCount(3)}
+ const panel=art.first();await panel.scrollIntoViewIfNeeded();
+ const target=panel.locator('.capability-sheet');
+ const before=await target.evaluate(e=>getComputedStyle(e).transform);
+ await panel.hover();await expect.poll(()=>target.evaluate(e=>getComputedStyle(e).transform)).not.toBe(before);
+ await page.screenshot({path:'artifacts/premium-motion/capability-art.png'});
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(stage).not.toHaveAttribute('data-transfer',/./);
+ await expect(stage.locator('.story-flight').first()).toBeHidden();
+ for(const width of [360,768,1920]){await page.setViewportSize({width,height:850});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)}
 });
