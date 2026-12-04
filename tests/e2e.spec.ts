@@ -1093,20 +1093,33 @@ test('illustrated tool worlds have sixteen unique symbols and responsive hover m
 });
 
 
-test('every interior document gets the original material entrance without blocking input or reduced motion',async({page})=>{
+test('interior documents reveal their actual content through the liquid aperture, not a crossfade',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
  for(const path of ['/tools/','/tools/csv-inspector/','/studio/','/security/','/help/','/legal/']){
   await page.goto(path,{waitUntil:'domcontentloaded'});
-  const entrance=page.locator('.page-entrance');
+  const entrance=page.locator('.page-entrance'),wave=entrance.locator('.page-entrance-wave'),hole=entrance.locator('.route-liquid-aperture');
   await expect(entrance).toHaveAttribute('aria-hidden','true');
   await expect(entrance).toHaveCSS('pointer-events','none');
-  await expect(entrance).toHaveCSS('animation-name','route-entrance-out');
-  await expect(entrance.locator('.page-entrance-wave')).toHaveCSS('background-image',/hero\/wave\.webp/);
-  await expect(entrance.locator('.page-entrance-catalog')).toHaveCSS('background-image',/hero\/catalog\.webp/);
-  await expect(entrance.locator('.page-entrance-catalog')).toHaveCSS('animation-name','opening-material, route-entrance-liquid');
+  await expect(wave).toHaveCSS('background-image',/hero\/wave\.webp/);
+  await expect(wave).toHaveCSS('mask-image',/route-liquid-mask/);
+  await expect(wave).toHaveCSS('opacity','1');
+  await expect(hole).toHaveCSS('animation-name','route-liquid-expand');
+  await expect(entrance.locator('.page-entrance-catalog')).toHaveCount(0);
   await expect(entrance).toHaveCSS('visibility','hidden',{timeout:4500});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
  }
+ // Freeze the reveal at a known midpoint; the underlying page must be visible
+ // at the center while the corner is still physically covered by opaque silk.
+ await page.goto('/tools/',{waitUntil:'domcontentloaded'});
+ const entrance=page.locator('.page-entrance');
+ await entrance.evaluate(e=>{for(const a of document.getAnimations()){if(a.effect?.getTiming().duration===1450){a.pause();a.currentTime=625}else a.pause()} (e as HTMLElement).style.visibility='visible'});
+ const grab=async(x:number,y:number)=>{const image=await page.screenshot({clip:{x,y,width:5,height:5}});return page.evaluate(async b64=>{const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));const canvas=new OffscreenCanvas(5,5);const ctx=canvas.getContext('2d')!;ctx.drawImage(bitmap,0,0);return Array.from(ctx.getImageData(0,0,5,5).data)},image.toString('base64'))};
+ const center=await grab(718,448),corner=await grab(15,15);
+ await entrance.evaluate(e=>(e as HTMLElement).style.setProperty('visibility','hidden','important'));
+ const centerOpen=await grab(718,448),cornerOpen=await grab(15,15);
+ const mean=(a:number[],b:number[])=>a.reduce((sum,v,i)=>sum+Math.abs(v-b[i]),0)/a.length;
+ expect(mean(center,centerOpen)).toBeLessThan(3);
+ expect(mean(corner,cornerOpen)).toBeGreaterThan(12);
  await page.goto('/');await expect(page.locator('.page-entrance')).toHaveCSS('display','none');
  await expect(page.locator('.signature-primary .signature-art')).toHaveCSS('animation-name','opening-material');
  await page.emulateMedia({reducedMotion:'reduce'});
