@@ -13,7 +13,9 @@ export type Issue={code:string;message:string;source:string;row:number;severity:
 export function transform(cost:bigint,multiplier:string,offset:string){if(!/^\d{1,9}\/\d{1,9}$/.test(multiplier)||!/^[-+]?\d{1,13}$/.test(offset))fail('RULE','Use an integer fraction and minor-unit offset');const [a,b]=multiplier.split('/').map(BigInt);if(!b)fail('RULE','Denominator must be positive');const n=cost*a+BigInt(offset)*b;if(n<0n)fail('RULE','Negative proposed cost');const rounded=(2n*n+b)/(2n*b);if(rounded>1000000000000n)fail('RULE','Proposed cost exceeds limit');return rounded}
 function checkMapped(t:Table,m:Mapping){const names=[m.sku,m.gtin,m.cost,m.quantity].filter(Boolean);if(new Set(names).size!==names.length)fail('MAPPING','Map each field to a different column');if(!m.cost||(!m.sku&&!m.gtin))fail('MAPPING','Cost and at least one identity column required');names.forEach(n=>col(t,n));}
 function cell(t:Table,r:string[],row:number,name:string,identity=false){if(!name)return '';const i=col(t,name);if(identity&&t.numeric?.[row]?.includes(i))fail('NUMERIC_ID','Numeric XLSX identity cannot preserve leading zeros');return r[i]}
+const studioInputFields=new Set(['baseline','suppliers','currency','thresholdBps','absoluteDelta','multiplier','offset','choices','exclusions','decisionRevision','decisionReasons','intelligence']);
 export async function runStudio(input:StudioInput){
+ if(Object.keys(input).some(k=>!studioInputFields.has(k)))fail('PROTECTED_FIELD','Unsupported Studio field; only proposed cost is permitted');
  const {baseline,suppliers,thresholdBps,multiplier,offset,choices,exclusions,absoluteDelta}=input;currency(input.currency);
  if(!Number.isInteger(thresholdBps)||thresholdBps<0||thresholdBps>100000)fail('POLICY','Threshold must be 0 to 100000 basis points');transform(0n,multiplier,'0');if(absoluteDelta!==undefined&&absoluteDelta!==''&&!/^\d{1,13}$/.test(absoluteDelta))fail('POLICY','Absolute delta needs nonnegative integer minor units');if(!suppliers.length||suppliers.length>5||new Set([baseline.id,...suppliers.map(s=>s.id)]).size!==suppliers.length+1)fail('SOURCES','Use one baseline and up to five unique suppliers');
  if([baseline,...suppliers].some(s=>s.table.rows.length>50000)||[baseline,...suppliers].reduce((n,s)=>n+s.table.rows.length,0)>100000)fail('ROW_LIMIT','Studio limit is 100,000 cumulative rows');
@@ -39,9 +41,10 @@ export async function runStudio(input:StudioInput){
  if(input.intelligence&&(t.headers.includes('Handle')||t.headers.includes('URL handle'))){const v=inspectVariants(t);for(const d of v.issues)if(d.severity==='BLOCK')issue('VARIANT_RELATIONSHIP',String(d.code),baseline.id,Number(d.row));}
  if(input.intelligence?.schemaRevisions)for(const [id,raw] of Object.entries(input.intelligence.schemaRevisions)){const d=validateDescriptor(raw),s=[baseline,...suppliers].find(s=>s.id===id);if(!s||d.currency!==input.currency||d.sheet!==(s.table.sheet??'')||JSON.stringify(d.headers)!==JSON.stringify(s.table.headers))issue('SCHEMA_DRIFT','Confirmed schema revision no longer matches current source',id,1);}
  if(input.intelligence?.driftBlock)issue('SCHEMA_DRIFT',input.intelligence.driftBlock,baseline.id,1);
- const lineage=input.intelligence?fieldLineage(input,reviews):undefined;
+ const suite=input.intelligence?validateSuite(input.intelligence.suite):undefined;
+ const lineage=suite?fieldLineage(input,reviews):undefined;
  if(lineage)for(const error of lineage.errors)issue('LINEAGE',error.message,baseline.id,error.row);
- const policies=input.intelligence&&lineage?evaluateSuite(validateSuite(input.intelligence.suite),input,reviews,issues,lineage.records):undefined;
+ const policies=suite&&lineage?evaluateSuite(suite,input,reviews,issues,lineage.records):undefined;
  if(policies)for(const p of policies)if(p.status!=='PASS'&&p.severity!=='INFO')issue('CUSTOM_'+p.kind,p.ruleId+': '+p.status+' — '+p.remedy,baseline.id,1,p.severity);
  const runDigest=await digest({version:1,input:{...input,baseline:{...baseline,table:{hash:baseline.table.hash}},suppliers:suppliers.map(s=>({...s,table:{hash:s.table.hash}}))},reviews,issues});
  return {schemaVersion:1,digest:runDigest,counts,issues,reviews,...(lineage&&policies?{intelligence:{schemaVersion:1,lineage,policies:policies.map(p=>({...p,runDigest}))}}:{}),rules:{maxIncreaseBps:thresholdBps,maxAbsoluteDelta: absoluteDelta||null,multiplier,offset,currency:input.currency,protectedFields:'All except proposed cost'},canExport:counts.ready>0&&!issues.some(i=>i.severity==='BLOCK')};

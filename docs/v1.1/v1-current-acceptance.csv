@@ -1,0 +1,143 @@
+acceptance_id,blueprint,expected_behavior,status,test_path,evidence
+BP01-A01,BP01,BOM and quoted comma/newline preserve cells,PASS,tests/acceptance-v1.test.ts,BOM plus quoted comma/newline and escaped quote exact fixture.
+BP01-A02,BP01,ragged/duplicate header blocks,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP01-A03,BP01,XLSX formula and bomb reject,PASS,tests/acceptance-v1.test.ts,Real formula XLSX and mutated ZIP directory declaration >100 MiB rejected.
+BP01-A04,BP01,leading-zero text survives,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP01-A05,BP01,cancellation at limit,PARTIAL,tests/e2e.spec.ts,7.5MiB hostile/cancel scenario <1 second; not exactly max 20MiB/50k Studio boundary.
+BP02-A01,BP02,00123 stays string,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP02-A02,BP02,12.30 USD -> 1230,PASS,tests/acceptance-v1.test.ts,"12.30=>1230, comma/exponent/blank/negative rejected, zero valid in money and qty."
+BP02-A03,BP02,1e3 and ambiguous comma fail,PASS,tests/acceptance-v1.test.ts,"12.30=>1230, comma/exponent/blank/negative rejected, zero valid in money and qty."
+BP02-A04,BP02,zero vs blank distinct,PASS,tests/acceptance-v1.test.ts,"12.30=>1230, comma/exponent/blank/negative rejected, zero valid in money and qty."
+BP02-A05,BP02,negative cost/stock fail,PASS,tests/acceptance-v1.test.ts,"12.30=>1230, comma/exponent/blank/negative rejected, zero valid in money and qty."
+BP03-A01,BP03,Required field missing blocks,PASS,tests/acceptance-v1.test.ts,"Missing cost/identity, duplicate destination, stale headers and duplicate profile mapping/source IDs rejected."
+BP03-A02,BP03,duplicate destination blocks,PASS,tests/acceptance-v1.test.ts,"Missing cost/identity, duplicate destination, stale headers and duplicate profile mapping/source IDs rejected."
+BP03-A03,BP03,persisted mapping revalidates,PASS,tests/acceptance-v1.test.ts,"Missing cost/identity, duplicate destination, stale headers and duplicate profile mapping/source IDs rejected."
+BP03-A04,BP03,explicit remap produces new revision,PASS,tests/e2e.spec.ts,"Schema profile revision 7 to 8, confirms new review, reimport reports UNCHANGED."
+BP04-A01,BP04,Unique trusted SKU matches,PASS,tests/acceptance-v1.test.ts,"Trusted SKU-only, GTIN-only and duplicate merchant identity cases."
+BP04-A02,BP04,unique valid GTIN matches,PASS,tests/acceptance-v1.test.ts,"Trusted SKU-only, GTIN-only and duplicate merchant identity cases."
+BP04-A03,BP04,contradiction blocks,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP04-A04,BP04,duplicate candidate ambiguous,PASS,tests/acceptance-v1.test.ts,"Trusted SKU-only, GTIN-only and duplicate merchant identity cases."
+BP04-A05,BP04,untrusted SKU alone unmatched,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP05-A01,BP05,Two suppliers with different costs require selection,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP05-A02,BP05,no stock summing,PASS,tests/acceptance-v1.test.ts,"Distinct quantity [2,5], selected quantity 5, keep/absent variant unchanged."
+BP05-A03,BP05,missing row does not delete,PASS,tests/acceptance-v1.test.ts,"Distinct quantity [2,5], selected quantity 5, keep/absent variant unchanged."
+BP05-A04,BP05,keep baseline yields no change,PASS,tests/acceptance-v1.test.ts,"Distinct quantity [2,5], selected quantity 5, keep/absent variant unchanged."
+BP05-A05,BP05,new input invalidates selection,PASS,tests/e2e.spec.ts,Mapping and baseline reimport clear verified crosswalk/approval; stale threshold blocks.
+BP06-A01,BP06,10.01 * 3/2 -> 15.02 half away,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP06-A02,BP06,offset deterministic,PASS,tests/acceptance-v1.test.ts,Exact 1230 * 3/2 - 10 = 1835 and repeat deterministic.
+BP06-A03,BP06,negative rejects,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP06-A04,BP06,unapproved field and executable expression reject,PASS,tests/acceptance-v1.test.ts,"Executable multiplier/offset rejected; undeclared proposed price, barcode, option and inventory fields rejected at Studio ingress."
+BP07-A01,BP07,Stable order and counts,PASS,tests/acceptance-v1.test.ts,"Exact issue order, coordinates, counts and BLOCK cannot be waived via exclusion or acknowledged staging."
+BP07-A02,BP07,exact row/source,PASS,tests/acceptance-v1.test.ts,"Exact issue order, coordinates, counts and BLOCK cannot be waived via exclusion or acknowledged staging."
+BP07-A03,BP07,BLOCK not dismissible,PASS,tests/acceptance-v1.test.ts,"Exact issue order, coordinates, counts and BLOCK cannot be waived via exclusion or acknowledged staging."
+BP07-A04,BP07,malformed input yields no partial clean export,PASS,tests/acceptance-v1.test.ts,"Exact issue order, coordinates, counts and BLOCK cannot be waived via exclusion or acknowledged staging."
+BP08-A01,BP08,Different size variants remain separate,PASS,tests/acceptance-v1.test.ts,Three distinct canonical handle/option tuples; original table unchanged.
+BP08-A02,BP08,same tuple duplicate blocks,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP08-A03,BP08,default variant supported only verified layout,PASS,tests/acceptance-v1.test.ts,Verified default-title layout only; missing option blocked; explicit keep retains exact baseline row and cost with no selected supplier.
+BP08-A04,BP08,option edit rejected,PASS,tests/acceptance-v1.test.ts,"Executable multiplier/offset rejected; undeclared proposed price, barcode, option and inventory fields rejected at Studio ingress."
+BP09-A01,BP09,No-op yields empty diff,PASS,tests/acceptance-v1.test.ts,"No-op no staging, absent source unchanged, changed digest and reconciled counts."
+BP09-A02,BP09,changed cost exact,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP09-A03,BP09,missing offer unchanged,PASS,tests/acceptance-v1.test.ts,"No-op no staging, absent source unchanged, changed digest and reconciled counts."
+BP09-A04,BP09,altered run/rule changes digest,PASS,tests/acceptance-v1.test.ts,"No-op no staging, absent source unchanged, changed digest and reconciled counts."
+BP09-A05,BP09,counts reconcile,PASS,tests/acceptance-v1.test.ts,"No-op no staging, absent source unchanged, changed digest and reconciled counts."
+BP10-A01,BP10,15% exact threshold passes,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP10-A02,BP10,15.01% fails,PASS,tests/acceptance-v1.test.ts,100 to 115.01 blocked with exact threshold.
+BP10-A03,BP10,zero-to-positive with percentage rule blocks,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP10-A04,BP10,mandatory test cannot be removed,PASS,tests/v11-guard.test.ts,Custom suite cannot waive mandatory cost thresholds or conflicts.
+BP11-A01,BP11,Every changed cost resolves to exact source row and rule,PARTIAL,tests/v11-guard.test.ts,Exact source/typed/custom refs and stale evidence directly tested in optional Intelligence mode; old basic mode lacks extended lineage.
+BP11-A02,BP11,keep baseline links baseline,PASS,tests/acceptance-v1.test.ts,Verified default-title layout only; missing option blocked; explicit keep retains exact baseline row and cost with no selected supplier.
+BP11-A03,BP11,missing provenance blocks,PARTIAL,tests/v11-guard.test.ts,Exact source/typed/custom refs and stale evidence directly tested in optional Intelligence mode; old basic mode lacks extended lineage.
+BP11-A04,BP11,identical offers retained,PARTIAL,tests/v11-guard.test.ts,Exact source/typed/custom refs and stale evidence directly tested in optional Intelligence mode; old basic mode lacks extended lineage.
+BP12-A01,BP12,Attempted barcode/option/price changes block,PASS,tests/acceptance-v1.test.ts,"Executable multiplier/offset rejected; undeclared proposed price, barcode, option and inventory fields rejected at Studio ingress."
+BP12-A02,BP12,only cost allowed,PASS,tests/acceptance-v1.test.ts,Golden six-column generic staging and protected price excluded.
+BP12-A03,BP12,merchant can further restrict but not weaken mandatory rules,PASS,tests/v11-guard.test.ts,Custom suite cannot waive mandatory cost thresholds or conflicts.
+BP13-A01,BP13,Header reorder/rename detected,PASS,tests/v11-diagnostics.test.ts,"Reorder/rename, supplier/unit mismatch, explicit remap validation; unmarked semantics limitation."
+BP13-A02,BP13,supplier mismatch blocks,PASS,tests/v11-diagnostics.test.ts,"Reorder/rename, supplier/unit mismatch, explicit remap validation; unmarked semantics limitation."
+BP13-A03,BP13,explicit remap required,PASS,tests/v11-diagnostics.test.ts,"Reorder/rename, supplier/unit mismatch, explicit remap validation; unmarked semantics limitation."
+BP13-A04,BP13,no promise to detect unmarked unit change,PASS,tests/v11-diagnostics.test.ts,"Reorder/rename, supplier/unit mismatch, explicit remap validation; unmarked semantics limitation."
+BP14-A01,BP14,Export/import round trip,PASS,tests/acceptance-v1.test.ts,Portable typed config round trip; raw rows/approval/duplicate IDs and mappings rejected.
+BP14-A02,BP14,unknown version rejected,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP14-A03,BP14,changed supplier requires confirmation,PASS,tests/e2e.spec.ts,Restored profile supplier replacement prompts fresh explicit confirmation; trusted namespace reset.
+BP14-A04,BP14,quota handled,PASS,tests/e2e.spec.ts,Synthetic IndexedDB quota denial leaves unsaved analysis and staging usable.
+BP14-A05,BP14,delete removes local profile,PASS,tests/e2e.spec.ts,"Two saved projects isolated, deletion preserves other project; direct idempotent re-delete not asserted."
+BP15-A01,BP15,Blocked run cannot release,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP15-A02,BP15,warning ack needed,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP15-A03,BP15,changed revision invalidates approval,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP15-A04,BP15,formula input rejected,PASS,tests/acceptance-v1.test.ts,Formula-like matching identifier blocked from staging.
+BP15-A05,BP15,staging clearly NOT FOR SHOPIFY,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP16-A01,BP16,Blocked report labeled diagnostic,PASS,tests/e2e.spec.ts,"Actual 100k cumulative rows; <=100 mounted, Next via keyboard; blocked diagnostic download schemaVersion=1 and reconciled counts."
+BP16-A02,BP16,counts match diff,PASS,tests/e2e.spec.ts,"Actual 100k cumulative rows; <=100 mounted, Next via keyboard; blocked diagnostic download schemaVersion=1 and reconciled counts."
+BP16-A03,BP16,sanitize rendered data,PASS,tests/e2e.spec.ts,Hostile text is escaped and local network interception across tested workflows.
+BP16-A04,BP16,no remote requests,PASS,tests/e2e.spec.ts,Hostile text is escaped and local network interception across tested workflows.
+BP16-A05,BP16,report schema version present,PASS,tests/e2e.spec.ts,"Actual 100k cumulative rows; <=100 mounted, Next via keyboard; blocked diagnostic download schemaVersion=1 and reconciled counts."
+BP17-A01,BP17,All public tools usable signed out,PASS,tests/e2e.spec.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP17-A02,BP17,actionable error and retry,PASS,tests/e2e.spec.ts,"Legacy tool malformed CSV exact error then correct file via retry; keyboard run at 360px; public smoke, not full accessibility audit."
+BP17-A03,BP17,keyboard and 360px,PASS,tests/e2e.spec.ts,360px original tools and keyboard/reduced motion smoke.
+BP17-A04,BP17,no file data network,PASS,tests/e2e.spec.ts,Hostile text is escaped and local network interception across tested workflows.
+BP18-A01,BP18,All three pillars accessible in a fresh browser without signup or checkout.,PASS,tests/e2e.spec.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP18-A02,BP18,Switch/reset cancels active worker and invalidates previous approval.,PASS,tests/e2e.spec.ts,"Worker cancellation <1 second, no stale output; clear both tabs invalidates approvals."
+BP18-A03,BP18,User can export profile/report without identity or network service.,PASS,tests/e2e.spec.ts,Report/history/settings backup and restore without account; invalid schema leaves prior records intact.
+BP18-A04,BP18,Project settings do not bleed between projects; shared-device warning shown.,PASS,tests/e2e.spec.ts,"Two saved projects isolated, deletion preserves other project; direct idempotent re-delete not asserted."
+BP18-A05,BP18,Delete one project is idempotent and removes its saved settings without deleting unrelated projects.,PARTIAL,tests/e2e.spec.ts,Project A deletion preserves B; repeat delete of same ID not independently exercised.
+BP19-A01,BP19,All ten tool URLs unique metadata,PASS,tests/e2e.spec.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP19-A02,BP19,sitemap excludes private routes,PASS,tests/e2e.spec.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP19-A03,BP19,no fake metrics,PARTIAL,src/app/page.tsx; src/app/tools/page.tsx; src/components,"Reviewed source copy and scanned for customer count, rating, growth and revenue claims; examples explicitly synthetic. Not exhaustive content audit."
+BP19-A04,BP19,public accessibility smoke,PASS,tests/e2e.spec.ts,"Legacy tool malformed CSV exact error then correct file via retry; keyboard run at 360px; public smoke, not full accessibility audit."
+BP20-A01,BP20,Stale revision ignored,PASS,tests/e2e.spec.ts,Mapping and baseline reimport clear verified crosswalk/approval; stale threshold blocks.
+BP20-A02,BP20,cancel UI <=1s target,PASS,tests/e2e.spec.ts,"Worker cancellation <1 second, no stale output; clear both tabs invalidates approvals."
+BP20-A03,BP20,failure leaves no approved export,PASS,tests/e2e.spec.ts,"Stale threshold/policy blocks export, no stale approved release."
+BP20-A04,BP20,processing no network,PASS,tests/e2e.spec.ts,Hostile text is escaped and local network interception across tested workflows.
+BP20-A05,BP20,caps enforced,PARTIAL,tests/v11-safety.test.ts; tests/acceptance-v1.test.ts,Cumulative byte/cell and XLSX caps tested; every limit not separately exercised.
+BP21-A01,BP21,Exact permitted diff,BLOCKED,,Shopify import adapter OFF; no authorized test-store proof
+BP21-A02,BP21,fail closed on unsupported,BLOCKED,,Shopify import adapter OFF; no authorized test-store proof
+BP21-A03,BP21,15MB boundary,BLOCKED,,Shopify import adapter OFF; no authorized test-store proof
+BP21-A04,BP21,before/after test-store IDs unchanged,BLOCKED,,Shopify import adapter OFF; no authorized test-store proof
+BP21-A05,BP21,no actual writes by app,BLOCKED,,Shopify import adapter OFF; no authorized test-store proof
+BP22-A01,BP22,"Backup/restore reproduces settings, not raw rows or approvals.",PASS,tests/e2e.spec.ts,Report/history/settings backup and restore without account; invalid schema leaves prior records intact.
+BP22-A02,BP22,Malformed or unsupported backup fails without corrupting existing profiles.,PASS,tests/e2e.spec.ts,Report/history/settings backup and restore without account; invalid schema leaves prior records intact.
+BP22-A03,BP22,Clear-all deletes app-owned persisted data and resets open app tabs; repeat safe.,PASS,tests/e2e.spec.ts,"Two-tab clear including held DB, retry and no off-origin request; downloaded copies are disclosed in UI."
+BP22-A04,BP22,Storage denied/quota failure permits unsaved processing and portable export.,PASS,tests/e2e.spec.ts,Synthetic IndexedDB quota denial leaves unsaved analysis and staging usable.
+BP22-A05,BP22,"Network inspection confirms no backup, restore or clear action sends file data or metadata; UI discloses downloaded files remain.",PASS,tests/e2e.spec.ts,"Two-tab clear including held DB, retry and no off-origin request; downloaded copies are disclosed in UI."
+BP23-A01,BP23,End-to-end synthetic demo and real-file Studio flow without login.,PASS,tests/e2e.spec.ts,"Actual CSV file and synthetic Studio, accountless."
+BP23-A02,BP23,edit invalidates export.,PASS,tests/e2e.spec.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP23-A03,BP23,keyboard review.,PASS,tests/e2e.spec.ts,"Actual 100k cumulative rows; <=100 mounted, Next via keyboard; blocked diagnostic download schemaVersion=1 and reconciled counts."
+BP23-A04,BP23,100k rows not all rendered.,PASS,tests/e2e.spec.ts,"Actual 100k cumulative rows; <=100 mounted, Next via keyboard; blocked diagnostic download schemaVersion=1 and reconciled counts."
+BP23-A05,BP23,no misleading progress.,PASS,src/components/Studio.tsx; tests/e2e.spec.ts,"Processing status shown during real worker operation, no fake percentage; cancellation scenario observed."
+BP24-A01,BP24,Adversarial fixtures pass.,PARTIAL,tests/acceptance-v1.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,"Independent synthetic hostile archive, formula strings, malformed suite, stale worker tests passed; independent review pending."
+BP24-A02,BP24,"static production build exposes no auth, billing, upload or remote storage endpoints; no private data network.",PARTIAL,scripts/check-export.py; tests/e2e.spec.ts,"Static routes/headers validated, browser network checks; independent security reviewer pending."
+BP24-A03,BP24,restore verified.,PASS,tests/e2e.spec.ts,Actual baseline artifact same-origin V1→V1.1→V1 saved profile restored; no raw files or approval.
+BP24-A04,BP24,export flag off when gate unavailable.,PASS,tests/e2e.spec.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+BP24-A05,BP24,founder approval logged.,BLOCKED,,No V1.1 deployment approval
+T01-A01,T01,Quoted newline counts one record,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T01-A02,T01,missing header blocks,PASS,tests/acceptance-v1.test.ts,Empty header and ragged exact expected message.
+T01-A03,T01,report lists exact diagnostic,PASS,tests/acceptance-v1.test.ts,Empty header and ragged exact expected message.
+T02-A01,T02,Supported golden passes static checks,PASS,tests/shopify-diagnostic.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T02-A02,T02,missing dependency flags,PASS,tests/shopify-diagnostic.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T02-A03,T02,unknown dialect reports unsupported,PASS,tests/shopify-diagnostic.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T03-A01,T03,001 vs 1 distinct,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T03-A02,T03,repeated SKU groups all rows,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T03-A03,T03,no auto-delete,PASS,tests/acceptance-v1.test.ts,Duplicate report has no export/deletion; source unmodified.
+T04-A01,T04,Known 4006381333931 passes,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T04-A02,T04,last digit altered fails,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T04-A03,T04,no authenticity claim,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T05-A01,T05,Only selected cells changed,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T05-A02,T05,identifiers unchanged,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T05-A03,T05,no dedup or silent deletion,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T05-A04,T05,dangerous export rejected,PASS,tests/acceptance-v1.test.ts,Formula-like cleaned CSV rejects export.
+T06-A01,T06,Text leading zeros preserved,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T06-A02,T06,sheet selection required,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T06-A03,T06,formulas block,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T06-A04,T06,no silent type loss,PASS,tests/acceptance-v1.test.ts,Numeric XLSX cells cannot be silently exported as text.
+T07-A01,T07,Added/removed/changed counts exact,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T07-A02,T07,duplicate key blocks,PASS,tests/acceptance-v1.test.ts,Duplicate comparison key rejected.
+T07-A03,T07,removed means missing in input not deletion instruction,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T08-A01,T08,20->23 = +15%,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T08-A02,T08,zero baseline percentage NA,PASS,tests/acceptance-v1.test.ts,Zero price baseline percent N/A.
+T08-A03,T08,no conversion,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T08-A04,T08,report only,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T09-A01,T09,0 not missing,PASS,tests/acceptance-v1.test.ts,"Zero not missing, blank and missing separate coordinates; exact count."
+T09-A02,T09,blank and missing distinguished,PASS,tests/acceptance-v1.test.ts,"Zero not missing, blank and missing separate coordinates; exact count."
+T09-A03,T09,report counts correct,PASS,tests/acceptance-v1.test.ts,"Zero not missing, blank and missing separate coordinates; exact count."
+T10-A01,T10,Two handles with same size not duplicate,PASS,tests/acceptance-v1.test.ts,Three distinct canonical handle/option tuples; original table unchanged.
+T10-A02,T10,repeated tuple within handle blocks,PASS,tests/engine.test.ts,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
+T10-A03,T10,no mutation,PASS,tests/acceptance-v1.test.ts,Three distinct canonical handle/option tuples; original table unchanged.
