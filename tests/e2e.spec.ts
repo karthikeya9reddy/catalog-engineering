@@ -302,10 +302,10 @@ test('paper ink identity: desktop color preference parity, original covers and n
   await expect(page.locator('.signature-wave')).toBeVisible();
   const appearance=await page.evaluate(()=>{
    const root=getComputedStyle(document.documentElement),hero=getComputedStyle(document.querySelector('.signature-hero')!),title=getComputedStyle(document.querySelector('h1')!);
-   return {page:root.getPropertyValue('--bg').trim(),navy:hero.backgroundColor,heading:title.fontFamily,scheme:root.colorScheme,font:document.fonts.check('650 72px system-ui'),width:document.documentElement.scrollWidth};
+   return {page:root.getPropertyValue('--bg').trim(),navy:hero.backgroundColor,heading:title.fontFamily,scheme:root.colorScheme,font:document.fonts.check('650 72px Catalog Grotesk'),width:document.documentElement.scrollWidth};
   });
   expect(appearance.font).toBe(true);
-  expect(appearance.heading).toContain('system-ui');
+  expect(appearance.heading).toContain('Catalog Grotesk');
   expect(appearance.navy).toBe('rgb(19, 41, 76)');
   expect(appearance.width).toBeLessThanOrEqual(1920);
   appearances.push(appearance);
@@ -557,10 +557,10 @@ test('shared field uses a compositor timeline with a reversible finite fallback'
 test('paper palette is exact and the composited tidal background moves reversibly',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const colors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return ['paper','black','breezy','gold','blue'].map(k=>s.getPropertyValue('--palette-'+k).trim())});
- expect(colors).toEqual(['#e5ded0','#2d2d2d','#a2afaf','#d7a667','#233e77']);
+ expect(colors).toEqual(['#f7f5ef','#20201d','#b8e1bd','#e4ee73','#514381']);
  await expect(page.locator('.tidal-surface [data-fold]')).toHaveCount(1);
  const field=page.locator('.editorial-field'),tide=page.locator('.field-fold');
- await expect(field).toHaveCSS('background-color','rgb(238, 244, 251)');
+ await expect(field).toHaveCSS('background-color','rgb(247, 245, 239)');
  await expect(tide).toHaveCount(1);
  const read=()=>field.evaluate(e=>(e as HTMLElement).style.getPropertyValue('--field-progress'));
  await expect.poll(read).toBe('0.0000');
@@ -580,7 +580,7 @@ test('paper palette is exact and the composited tidal background moves reversibl
  expect(await fold.evaluate(e=>getComputedStyle(e).backgroundImage)).toBe(initialFold);
  await page.goto('/tools/');await expect(page.locator('.tool-cover')).toHaveCount(16);await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);
  await expect(page.locator('.top .button')).toHaveCount(0);
- await expect(page.locator('.top .logo')).toHaveCSS('background-color','rgb(36, 68, 119)');
+ await expect(page.locator('.top .logo')).toHaveCSS('background-color','rgb(36, 36, 33)');
  expect(new Set(await page.locator('.directory-cards .tool-cover').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor))).size).toBe(5);
  await page.goto('/studio/');await expect(field).toHaveCount(1);
  await expect(field).toHaveAttribute('data-field-driver','native');
@@ -850,8 +850,8 @@ test('floating navigation dock and themed scrollbar keep every destination acces
  await expect(dock.getByRole('link',{name:'Open Studio'})).toHaveCount(0);
  const faces=await page.locator('.quick-train-title,.chapter-heading h2,.chapter-heading h2 em,.specimen h3,.cost-intro h3,.cost-intro h3 em').evaluateAll(es=>es.map(e=>({family:getComputedStyle(e).fontFamily,style:getComputedStyle(e).fontStyle})));
  expect(faces.length).toBeGreaterThan(5);
- expect(faces.every(f=>f.family.startsWith('system-ui')&&f.style==='normal')).toBe(true);
- await expect(page.locator('html')).toHaveCSS('scrollbar-color','rgb(88, 116, 155) rgb(228, 237, 247)');
+ expect(faces.every(f=>f.family.includes('Catalog Grotesk')&&f.style==='normal')).toBe(true);
+ await expect(page.locator('html')).toHaveCSS('scrollbar-color','rgb(128, 126, 114) rgb(240, 238, 230)');
  // All three color states must remain distinguishable and readable.
  const pigments=await dock.locator('.nav-tile').evaluateAll(tiles=>tiles.map(tile=>{
   const css=getComputedStyle(tile);
@@ -861,7 +861,7 @@ test('floating navigation dock and themed scrollbar keep every destination acces
  expect(new Set(pigments.map(p=>p[0])).size).toBe(4);
  for(const palette of pigments){
   expect(new Set(palette).size).toBe(3);
-  for(const color of palette)expect((luminance(color)+.05)/(luminance('#203954')+.05)).toBeGreaterThanOrEqual(4.5);
+  for(const color of palette)expect((luminance(color)+.05)/(luminance('#22221f')+.05)).toBeGreaterThanOrEqual(4.5);
  }
  const first=nav.getByRole('link',{name:'All tools',exact:true});
  const color=await first.evaluate(e=>getComputedStyle(e).backgroundColor);
@@ -935,12 +935,12 @@ test('engineered controls share directional fronts, semantic colors, accessible 
  }));
  const lum=(hex:string)=>{const raw=hex==='#fff'?'ffffff':hex.slice(1);return [0,2,4].map(i=>parseInt(raw.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0)};
  expect(new Set(controls.map(c=>c.base)).size).toBeGreaterThanOrEqual(4);
- for(const c of controls){expect(c.family).toContain('system-ui');for(const pigment of [c.base,c.crest,c.fill]){const a=lum(pigment),b=lum(c.ink);expect((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toBeGreaterThanOrEqual(4.5)}}
+ for(const c of controls){expect(c.family).toContain('Catalog Grotesk');for(const pigment of [c.base,c.crest,c.fill]){const a=lum(pigment),b=lum(c.ink);expect((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toBeGreaterThanOrEqual(4.5)}}
  await page.emulateMedia({reducedMotion:'reduce'});await sample.hover();
  expect(await sample.evaluate(e=>getComputedStyle(e,'::before').transitionDuration)).toBe('0s');
  for(const path of ['/tools/','/studio/','/security/','/help/','/legal/']){
   await page.goto(path);const title=page.locator('main h1');
-  await expect(title).toHaveCSS('font-weight','720');expect(await title.evaluate(e=>getComputedStyle(e).fontFamily)).toContain('system-ui');
+  await expect(title).toHaveCSS('font-weight','400');expect(await title.evaluate(e=>getComputedStyle(e).fontFamily)).toContain('Catalog Grotesk');
  }
  await page.goto('/tools/');await page.keyboard.press('Tab');
  const filter=page.getByRole('button',{name:'Compare',exact:true});await filter.focus();
@@ -952,15 +952,21 @@ test('editorial story chapters explain the product, animate inline art and keep 
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const markers=page.locator('.home-content .story-marker b');
  await expect(markers).toHaveText(['01','02','03','04','05','06']);
+ await expect(page.locator('.story-purpose')).toHaveCSS('background-color','rgb(247, 245, 239)');
+ await expect(page.locator('.story-capabilities')).toHaveCSS('background-color','rgb(32, 32, 29)');
+ await expect(page.locator('.story-train-band')).toHaveCSS('background-color','rgb(238, 239, 186)');
+ await expect(page.locator('.story-demonstrations')).toHaveCSS('background-color','rgb(36, 36, 33)');
+ expect(await page.locator('.home-content').evaluate(e=>Array.from(e.children).map(x=>x.className.match(/story-(?:purpose|capabilities|train-band|method|demonstrations|gallery-label)|instrument-gallery/)?.[0]))).toEqual(['story-purpose','story-capabilities','story-train-band','story-method','story-demonstrations','story-gallery-label','instrument-gallery']);
  expect(await page.locator('.home-content').evaluate(el=>el.lastElementChild?.id)).toBe('instruments');
  await expect(page.locator('#instruments .instrument-rail a')).toHaveCount(16);
  const manifesto=page.locator('.story-manifest');
- await expect(manifesto.getByRole('heading')).toContainText('Know your files.');
- await expect(manifesto.locator('.story-stamp-frame')).toHaveCount(9);
+ await expect(manifesto.getByRole('heading')).toContainText('brings product data into focus');
+ await expect(manifesto.locator('.story-stamp-frame')).toHaveCount(15);
  await manifesto.scrollIntoViewIfNeeded();
  await expect(manifesto).toHaveAttribute('data-story-visible','true');
  const film=manifesto.locator('.story-stamp-film').first();
  await expect(film).toHaveCSS('animation-name','story-stamp-film');
+ const initial=await film.evaluate(e=>getComputedStyle(e).transform);await expect.poll(()=>film.evaluate(e=>getComputedStyle(e).transform)).not.toBe(initial);
  await manifesto.locator('.story-stamp').first().hover();
  await expect(film).toHaveCSS('animation-name','story-stamp-hover-film');
  await expect(page.locator('.story-process-ledger article h3')).toHaveText(['Import','Match','Compare','Guard','Review']);

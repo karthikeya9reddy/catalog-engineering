@@ -1,7 +1,7 @@
 'use client';
 import {useEffect} from 'react';
 
-/** Finite, viewport-scoped motion, only on decorative inline emblems and text.
+/** Viewport-scoped motion, only on decorative inline emblems and text.
  * No frame loop, scroll handler, masks over text, or layout changes. */
 export default function StoryMotion(){
  useEffect(()=>{
