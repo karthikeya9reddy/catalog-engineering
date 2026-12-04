@@ -503,32 +503,55 @@ test('instrument artwork has task-specific motion in all three card contexts',as
  await expect(checkpoint.locator('.diagram-object')).toHaveCSS('transition-duration','0s');
 });
 
-test('paper palette is exact and the tidal background morphs reversibly',async({page})=>{
+test('paper palette is exact and the composited tidal background moves reversibly',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const colors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return ['paper','black','breezy','gold','blue'].map(k=>s.getPropertyValue('--palette-'+k).trim())});
  expect(colors).toEqual(['#e5ded0','#2d2d2d','#a2afaf','#d7a667','#233e77']);
- await expect(page.locator('.tidal-surface [data-fold]')).toHaveCount(6);
- const field=page.locator('.editorial-field'),tide=page.locator('.field-tide');
+ await expect(page.locator('.tidal-surface [data-fold]')).toHaveCount(1);
+ const field=page.locator('.editorial-field'),tide=page.locator('.field-fold');
  await expect(field).toHaveCSS('background-color','rgb(238, 244, 251)');
  await expect(tide).toHaveCount(1);
  const read=()=>field.evaluate(e=>(e as HTMLElement).style.getPropertyValue('--field-progress'));
  await expect.poll(read).toBe('0.0000');
- const fold=field.locator('[data-fold]').first();const initialFold=await fold.getAttribute('d');
+ const fold=field.locator('[data-fold]').first();const initialFold=await fold.evaluate(e=>getComputedStyle(e).backgroundImage);
+ const layers=field.locator('.field-fold');await expect(layers).toHaveCount(1);
+ const transform=()=>layers.first().evaluate(e=>getComputedStyle(e).transform);
+ const initialTransform=await transform();
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
  await expect.poll(read).toBe('1.0000');
- await expect.poll(()=>fold.getAttribute('d')).not.toBe(initialFold);
+ await expect.poll(transform).not.toBe(initialTransform);
+ expect(await fold.evaluate(e=>getComputedStyle(e).backgroundImage)).toBe(initialFold);
  await page.evaluate(()=>window.scrollTo(0,0));await expect.poll(read).toBe('0.0000');
- await expect.poll(()=>fold.getAttribute('d')).toBe(initialFold);
+ await expect.poll(transform).toBe(initialTransform);
+ expect(await fold.evaluate(e=>getComputedStyle(e).backgroundImage)).toBe(initialFold);
  await page.goto('/tools/');await expect(page.locator('.tool-glyph')).toHaveCount(17);
  await expect(page.locator('.top .button')).toHaveCount(0);
  await expect(page.locator('.top .logo')).toHaveCSS('background-color','rgb(36, 68, 119)');
  await page.getByRole('button',{name:'Gallery',exact:true}).click();
  expect(new Set(await page.locator('.directory-cards .tool-cover').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor))).size).toBe(5);
  await page.goto('/studio/');await expect(field).toHaveCount(1);
- await page.emulateMedia({reducedMotion:'reduce'});await expect(tide).toHaveCSS('transition-duration','0s');
- await expect(tide).toHaveCSS('transform','none');
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(tide.first()).toHaveCSS('transition-duration','0s');
+ await expect(layers.first()).toHaveCSS('transform','none');
 });
 
+test('workflow artwork assembles in five distinct states and becomes idle after settlement',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const stage=page.locator('.workflow-stage');
+ await stage.evaluate(e=>window.scrollTo({top:scrollY+e.getBoundingClientRect().top-120,behavior:'instant'}));
+ const names=['Import','Match','Compare','Guard','Review'];
+ for(const [i,name] of names.entries()){
+  await page.getByRole('button',{name:new RegExp('0'+(i+1)+' '+name)}).click();
+  const front=stage.locator('.tunnel-panel[data-front=true]');
+  await expect(front.locator('.tunnel-content')).toHaveText(name);
+  await expect(front.locator('.art-part').first()).toHaveCSS('animation-name','workflow-assemble');
+  await expect.poll(()=>front.locator('.art-part').evaluateAll(es=>es.every(e=>e.getAnimations().every(a=>a.playState==='finished')))).toBe(true);
+  await expect.poll(()=>stage.locator('.build-cursor').evaluateAll(es=>es.every(e=>getComputedStyle(e).opacity==='0'))).toBe(true);
+  expect(await stage.locator('.tunnel-panel[data-near=true]').count()).toBeLessThanOrEqual(3);
+ }
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.getByRole('button',{name:/01 Import/}).click();
+ await expect(stage.locator('.tunnel-panel.current .art-part').first()).toHaveCSS('animation-name','none');
+});
 test('signature liquid hero moves with inertia, retracts, shares type alignment, and supports reduced motion',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const hero=page.locator('.signature-hero'),secondary=hero.locator('.signature-secondary');

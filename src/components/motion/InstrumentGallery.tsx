@@ -20,14 +20,14 @@ export default function InstrumentGallery(){
   const el=rail.current,track=stage.current,surface=panel.current;if(!el||!track||!surface)return;
   const mq=matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=(n:number,hi:number)=>Math.max(0,Math.min(hi,n));
-  let frame=0,enabled=false,travel=0,top=0,applied=el.scrollLeft;
-  const maximum=()=>Math.max(0,el.scrollWidth-el.clientWidth);
-  const start=()=>window.scrollY+track.getBoundingClientRect().top-top;
+  let frame=0,enabled=false,travel=0,top=0,applied=el.scrollLeft,startY=0,maxScroll=0;
+  const maximum=()=>maxScroll;
+  const start=()=>startY;
   const draw=()=>{
    frame=0;
-   if(enabled){const x=clamp((window.scrollY-start())/travel,1)*maximum();el.scrollLeft=x;applied=el.scrollLeft}
+   if(enabled){const x=clamp((window.scrollY-start())/travel,1)*maximum();if(Math.abs(x-applied)>.5){el.scrollLeft=x;applied=el.scrollLeft}}
   };
-  const queue=()=>{if(!frame)frame=requestAnimationFrame(draw)};
+  const queue=()=>{if(enabled&&!frame&&Math.abs(clamp((window.scrollY-start())/travel,1)*maximum()-applied)>.5)frame=requestAnimationFrame(draw)};
   const move=(left:number)=>{
    const x=clamp(left,maximum());
    if(enabled&&maximum()){
@@ -51,12 +51,13 @@ export default function InstrumentGallery(){
     if(css.position==='sticky'||css.position==='fixed')inset=Math.max(inset,(parseFloat(css.top)||0)+nav.offsetHeight+12);
    }
    // The browser can clamp scrollLeft during responsive reflow; do not treat that as user input.
-   applied=el.scrollLeft;
+   applied=el.scrollLeft;maxScroll=Math.max(0,el.scrollWidth-el.clientWidth);
    const height=surface.offsetHeight,available=window.innerHeight-inset-12;
    enabled=!mq.matches&&maximum()>0&&height<=available;
    if(enabled){
     top=Math.round(inset+Math.max(0,(available-height)/2));
     travel=Math.ceil(maximum()*.72);
+    startY=window.scrollY+track.getBoundingClientRect().top-top;
     track.style.setProperty('--pin-top',top+'px');
     track.style.setProperty('--pin-height',height+travel+'px');
     track.dataset.pinned='true';
@@ -72,7 +73,7 @@ export default function InstrumentGallery(){
     if(y>=-2&&y<=travel+2){move(el.scrollLeft);return;}
    }
   };
-  const resize=new ResizeObserver(measure);resize.observe(surface);resize.observe(el);
+  const resize=new ResizeObserver(measure);resize.observe(surface);resize.observe(el);resize.observe(document.body);
   for(const nav of document.querySelectorAll<HTMLElement>('.top,.chapter-nav'))resize.observe(nav);
   window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure,{passive:true});
   el.addEventListener('scroll',railScroll,{passive:true});mq.addEventListener('change',measure);measure();
