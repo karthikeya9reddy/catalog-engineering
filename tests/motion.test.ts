@@ -7,3 +7,17 @@ describe('bounded cinematic math',()=>{
 });
 
  describe('tool train path',()=>{it('is a reversible S curve with neutral endpoints and bounded tangent tilt',()=>{const a=trainCurve(.25,80,1440),b=trainCurve(.75,80,1440);expect(a.y).toBeGreaterThan(50);expect(b.y).toBeLessThan(-50);expect(a.y).toBeCloseTo(-b.y,8);expect(trainCurve(0,80,1440)).toEqual({y:0,angle:0});expect(trainCurve(1,80,1440)).toEqual({y:0,angle:0});expect(Math.abs(trainCurve(.5,80,900).angle)).toBeLessThanOrEqual(11);expect(trainCurve(.001,80,1440).y).toBeLessThan(.01)})});
+
+describe('unified tool train timeline',()=>{
+ it('keeps endpoints outside opposite edges and follows a continuous reversible diagonal',async()=>{
+  const {trainPose,trainWindow}=await import('../src/components/motion/ToolTrainMotion');
+  const g={top:900,height:990,viewport:900,width:1440,railLeft:46,railHeight:390,headingLeft:46,headingWidth:735,headingHeight:80,firstLeft:0,lastRight:1576,tailHeight:65,centers:[180,586,992,1398],tailCenter:1680};
+  const {start,end}=trainWindow(g),a=trainPose(g,start),b=trainPose(g,end);
+  expect(g.railLeft+a.x).toBeGreaterThan(g.width);
+  expect(g.headingLeft+a.titleX+g.headingWidth).toBeLessThan(0);
+  expect(g.railLeft+b.x+g.lastRight).toBeLessThan(0);
+  expect(trainPose(g,start-200)).toEqual(a);expect(trainPose(g,end+200)).toEqual(b);
+  let prior=a;
+  for(let i=1;i<=20;i++){const scroll=start+(end-start)*i/20,pose=trainPose(g,scroll);expect(pose.x).toBeLessThan(prior.x);expect(pose.titleX).toBeGreaterThan(prior.titleX);expect(pose.y+g.top-scroll).toBeLessThan(prior.y+g.top-(scroll-(end-start)/20));expect(trainPose(g,scroll)).toEqual(pose);prior=pose}
+ });
+});

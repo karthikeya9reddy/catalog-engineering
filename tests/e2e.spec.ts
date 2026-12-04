@@ -697,13 +697,12 @@ test('editorial motion uses local photographs, preserves geometry, and reverses 
  await expect(shortcuts).toHaveAttribute('data-flight','active');
  await expect(shortcuts.locator('.quick-flight-stage')).toHaveCSS('position','relative');
  const sweep=()=>grid.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
- const seek=async(fraction:number)=>shortcuts.evaluate((e,f)=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!,grid=stage.querySelector<HTMLElement>('.quick-grid')!;const center=stage.getBoundingClientRect().top+scrollY+grid.offsetTop+grid.offsetHeight/2;const start=Math.max(0,stage.getBoundingClientRect().top+scrollY+grid.offsetTop+grid.querySelector<HTMLElement>('.quick-flight')!.offsetTop-innerHeight+Math.max(72,Math.min(160,grid.querySelector<HTMLElement>('.quick-flight')!.offsetHeight*.46))),end=center-Math.max(innerHeight*.15,(document.querySelector<HTMLElement>('.top')?.offsetHeight??72)+(grid.querySelector<HTMLElement>('.quick-train-tail')?.offsetHeight??64)/2+12);scrollTo(0,start+(end-start)*f)},fraction);
+ const seek=async(fraction:number)=>shortcuts.evaluate((e,f)=>{const s=e.querySelector<HTMLElement>('.quick-flight-stage')!,top=s.getBoundingClientRect().top+scrollY;const start=top-innerHeight*.72,end=top+s.offsetHeight-innerHeight*.33;scrollTo(0,start+(end-start)*f)},fraction);
  const titleX=()=>heading.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
  await seek(.05);await expect.poll(sweep).toBeGreaterThan(350);
  const firstX=await titleX();
  await seek(.55);await expect.poll(sweep).toBeLessThan(400);
  await expect.poll(titleX).toBeGreaterThan(firstX+100);
- await expect.poll(()=>quick.first().evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--flight')))).toBeLessThan(.5);
  await seek(1);await expect.poll(sweep).toBeLessThan(-1000);
  const tail=shortcuts.getByRole('link',{name:'More tools'});
  await expect.poll(async()=>{const r=await tail.boundingBox();return !!r&&r.x>=0&&r.x+r.width<=1440}).toBe(true);
@@ -728,95 +727,64 @@ test('editorial motion uses local photographs, preserves geometry, and reverses 
  await expect(art.first().locator('i').first()).toHaveCSS('transition-duration','0s');
 });
 
-test('the tool train and heading hold their entry positions until the leading card becomes visible',async({page})=>{
+test('the rebuilt tool train enters from opposite edges and sweeps diagonally across a moving page',async({page})=>{
  for(const [width,height] of [[1024,768],[1440,900],[1920,1080]]){
   await page.setViewportSize({width,height});await page.goto('/');
-  const section=page.locator('.quick-start'),stage=section.locator('.quick-flight-stage'),first=section.locator('.quick-flight').first();
-  await expect(section).toHaveAttribute('data-flight','active');
-  const snapshot=()=>section.evaluate(e=>{
-   const rail=e.querySelector('.quick-grid')!,title=e.querySelector('.quick-train-title')!,lead=rail.querySelector('.quick-flight')!;
-   const m=(el:Element)=>new DOMMatrixReadOnly(getComputedStyle(el).transform),r=lead.getBoundingClientRect(),h=title.getBoundingClientRect();
-   return {y:scrollY,x:m(rail).m41,heading:m(title).m41,cardTop:r.top,cardBottom:r.bottom,cardLeft:r.left,cardRight:r.right,headingTop:h.top,headingBottom:h.bottom};
-  });
-  const initial=await snapshot();
-  // Use rendered card geometry rather than the implementation's trigger equation.
-  const approach=Math.max(0,initial.cardTop-height-16);
-  await page.evaluate(y=>scrollTo(0,y),approach);await page.waitForTimeout(420);
-  const before=await snapshot();
-  expect(before.x).toBeCloseTo(initial.x,0);expect(before.heading).toBeCloseTo(initial.heading,0);
-  expect(before.cardTop).toBeGreaterThan(height-2);
-  const firstReveal=Math.max(0,initial.cardTop-height+26);
-  await page.evaluate(y=>scrollTo(0,y),firstReveal);await page.waitForTimeout(420);
-  const revealed=await snapshot();
-  expect(revealed.cardTop).toBeLessThan(height);expect(revealed.cardRight).toBeGreaterThan(width*.45);
-  expect(revealed.x).toBeGreaterThan(initial.x-width*.12);
-  expect(revealed.heading).toBeLessThan(width*.06);
-  const stageTop=(await stage.boundingBox())!.y;
-  await page.mouse.move(width*.5,height*.60);await page.mouse.wheel(0,170);
-  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(revealed.y+165);
-  await page.mouse.wheel(0,170);
-  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(revealed.y+335);
-  await expect.poll(async()=> (await snapshot()).x).toBeLessThan(revealed.x-80);
-  const moving=await snapshot();
-  expect(moving.heading).toBeGreaterThan(revealed.heading+20);
-  expect(moving.cardRight).toBeGreaterThan(0);
-  expect(Math.abs((await stage.boundingBox())!.y-stageTop+340)).toBeLessThan(3);
-  await page.evaluate(()=>scrollTo(0,0));await expect.poll(async()=> (await snapshot()).x).toBeCloseTo(initial.x,0);
- }
-});
-
-test('tool train title and cards share progress with a curving spatial path',async({page})=>{
- await page.setViewportSize({width:1440,height:900});await page.goto('/');
- const section=page.locator('.quick-start'),grid=section.locator('.quick-grid'),title=section.locator('.quick-train-title');
- await expect(section).toHaveAttribute('data-flight','active');
- const bounds=await section.evaluate(e=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!,grid=stage.querySelector<HTMLElement>('.quick-grid')!;const center=stage.getBoundingClientRect().top+scrollY+grid.offsetTop+grid.offsetHeight/2;return {start:Math.max(0,stage.getBoundingClientRect().top+scrollY+grid.offsetTop+grid.querySelector<HTMLElement>('.quick-flight')!.offsetTop-innerHeight+Math.max(72,Math.min(160,grid.querySelector<HTMLElement>('.quick-flight')!.offsetHeight*.46))),end:center-Math.max(innerHeight*.15,(document.querySelector<HTMLElement>('.top')?.offsetHeight??72)+(grid.querySelector<HTMLElement>('.quick-train-tail')?.offsetHeight??64)/2+12)}});
- const measure=()=>section.evaluate(e=>{
-  const matrix=(el:Element)=>new DOMMatrixReadOnly(getComputedStyle(el).transform);
-  const heading=e.querySelector('.quick-train-title')!,rect=heading.getBoundingClientRect(),rail=e.querySelector('.quick-grid')!;
-  return {headingX:matrix(heading).m41,gridX:matrix(rail).m41,left:rect.left,right:rect.right,curves:[...e.querySelectorAll('.quick-flight')].map(card=>{const r=card.getBoundingClientRect(),m=matrix(card);return {y:m.m42,angle:Math.atan2(m.b,m.a)*180/Math.PI,visible:r.right>0&&r.left<innerWidth}})};
- });
- const states:Awaited<ReturnType<typeof measure>>[]=[];
- for(const fraction of [0,.2,.35,.5,.65,.8,1]){
-  await page.evaluate(y=>scrollTo(0,y),bounds.start+(bounds.end-bounds.start)*fraction);await page.waitForTimeout(680);
-  states.push(await measure());expect(states.at(-1)!.left).toBeGreaterThanOrEqual(0);expect(states.at(-1)!.right).toBeLessThanOrEqual(1440);
- }
- const first=states[0],last=states.at(-1)!;
- expect(last.headingX-first.headingX).toBeGreaterThan(300);
- for(const state of states.slice(1,-1)){
-  const titleProgress=(state.headingX-first.headingX)/(last.headingX-first.headingX),gridProgress=(state.gridX-first.gridX)/(last.gridX-first.gridX);
-  expect(Math.abs(titleProgress-gridProgress)).toBeLessThan(.015);
- }
- const curves=states.flatMap(s=>s.curves.filter(c=>c.visible));
- expect(Math.max(...curves.map(c=>c.y))).toBeGreaterThan(25);expect(Math.min(...curves.map(c=>c.y))).toBeLessThan(-25);
- expect(Math.max(...curves.map(c=>Math.abs(c.angle)))).toBeGreaterThan(5);
- await expect(grid).not.toHaveCSS('transform','none');await expect(title).toBeVisible();
-});
-
-test('tool train moves horizontally while the page advances vertically across desktop sizes',async({page})=>{
- for(const [width,height] of [[1024,768],[1440,900],[1920,1080]]){
-  await page.setViewportSize({width,height});await page.goto('/');
-  const section=page.locator('.quick-start'),grid=section.locator('.quick-grid'),stage=section.locator('.quick-flight-stage'),last=section.locator('.quick-flight').last(),tail=section.getByRole('link',{name:'More tools'});
+  const section=page.locator('.quick-start'),stage=section.locator('.quick-flight-stage');
   await expect(section).toHaveAttribute('data-flight','active');await expect(stage).toHaveCSS('position','relative');
-  const bounds=await section.evaluate(e=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!,g=stage.querySelector<HTMLElement>('.quick-grid')!;const center=stage.getBoundingClientRect().top+scrollY+g.offsetTop+g.offsetHeight/2;return {start:Math.max(0,stage.getBoundingClientRect().top+scrollY+g.offsetTop+g.querySelector<HTMLElement>('.quick-flight')!.offsetTop-innerHeight+Math.max(72,Math.min(160,g.querySelector<HTMLElement>('.quick-flight')!.offsetHeight*.46))),end:center-Math.max(innerHeight*.15,(document.querySelector<HTMLElement>('.top')?.offsetHeight??72)+(g.querySelector<HTMLElement>('.quick-train-tail')?.offsetHeight??64)/2+12),extra:(e as HTMLElement).offsetHeight-stage.offsetHeight}});
+  await expect(stage).toHaveCSS('overflow-y','visible');
+  const bounds=await section.evaluate(e=>{const s=e.querySelector<HTMLElement>('.quick-flight-stage')!,top=s.getBoundingClientRect().top+scrollY;return {start:top-innerHeight*.72,end:top+s.offsetHeight-innerHeight*.33,extra:(e as HTMLElement).offsetHeight-s.offsetHeight}});
   expect(bounds.extra).toBeLessThanOrEqual(2);
-  const x=()=>grid.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
-  await page.evaluate(y=>scrollTo(0,y),bounds.start+40);await expect.poll(x).toBeGreaterThan(width*.25);
-  await page.evaluate(y=>scrollTo(0,y),bounds.start+(bounds.end-bounds.start)*.35);await page.waitForTimeout(550);
-  const beforeX=await x(),beforeTop=(await stage.boundingBox())!.y,beforeScroll=await page.evaluate(()=>scrollY);
-  const next=page.locator('.pillar-chapter'),nextTop=(await next.boundingBox())!.y;
-  await page.mouse.move(width*.5,height*.65);await page.mouse.wheel(0,170);
-  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(beforeScroll+165);
-  await expect.poll(x).toBeLessThan(beforeX-100);
-  expect(Math.abs((await stage.boundingBox())!.y-beforeTop+170)).toBeLessThan(3);
+  const snapshot=()=>section.evaluate(e=>{
+   const rail=e.querySelector('.quick-grid')!,title=e.querySelector('.quick-train-title')!,s=e.querySelector('.quick-flight-stage')!,tail=e.querySelector('.more-tools')!;
+   const box=(el:Element)=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}};
+   const m=(el:Element)=>new DOMMatrixReadOnly(getComputedStyle(el).transform);
+   return {scroll:scrollY,stageTop:s.getBoundingClientRect().top,head:box(title),rail:box(rail),titleX:m(title).m41,gridX:m(rail).m41,tail:box(tail),cards:[...rail.querySelectorAll('.quick-flight')].map(el=>({...box(el),y:m(el).m42,angle:Math.atan2(m(el).b,m(el).a)*180/Math.PI}))};
+  });
+  const at=async(f:number)=>{await page.evaluate(y=>scrollTo(0,y),bounds.start+(bounds.end-bounds.start)*f);await page.waitForTimeout(115);return snapshot()};
+  const initial=await at(0);
+  expect(initial.head.right).toBeLessThanOrEqual(1);expect(initial.cards[0].left).toBeGreaterThanOrEqual(width-1);
+  const before=await at(-.08);expect(before.gridX).toBeCloseTo(initial.gridX,0);expect(before.titleX).toBeCloseTo(initial.titleX,0);
+  const states:Awaited<ReturnType<typeof snapshot>>[]=[];
+  for(let i=0;i<=20;i++)states.push(await at(i/20));
+  const last=states.at(-1)!;
+  expect(last.cards.at(-1)!.right).toBeLessThanOrEqual(0);
+  expect(last.tail.left).toBeGreaterThanOrEqual(0);expect(last.tail.right).toBeLessThanOrEqual(width);
+  expect(last.tail.top).toBeGreaterThan(0);expect(last.tail.bottom).toBeLessThan(height);
+  for(let i=1;i<states.length;i++){
+   const a=states[i-1],b=states[i];
+   expect(b.gridX).toBeLessThan(a.gridX);expect(b.titleX).toBeGreaterThan(a.titleX-.02);
+   expect(b.rail.top).toBeLessThan(a.rail.top);expect(b.head.top).toBeLessThan(a.head.top);
+   expect(Math.abs((a.stageTop-b.stageTop)-(b.scroll-a.scroll))).toBeLessThan(2);
+   expect((a.gridX-b.gridX)/(b.scroll-a.scroll)).toBeLessThan(3);
+  }
+  expect(states.some(s=>s.head.left>=0&&s.head.right<=width&&s.head.top>=72&&s.head.bottom<=height)).toBe(true);
+  // None of the four links may skip its visible passage.
+  for(let i=0;i<4;i++)expect(states.some(s=>{const c=s.cards[i];return c.left>=-2&&c.right<=width+2&&c.top>=0&&c.bottom<=height+2}),'card '+i+' at '+width).toBe(true);
+  const curves=states.flatMap(s=>s.cards.filter(c=>c.right>0&&c.left<width&&c.top<height&&c.bottom>0));
+  expect(Math.max(...curves.map(c=>c.y))).toBeGreaterThan(25);expect(Math.min(...curves.map(c=>c.y))).toBeLessThan(-25);
+  expect(Math.max(...curves.map(c=>Math.abs(c.angle)))).toBeGreaterThan(5);
+  if(width===1440){
+   await at(.80);
+   const hit=await section.evaluate(e=>{
+    const stage=e.querySelector('.quick-flight-stage')!.getBoundingClientRect(),card=e.querySelectorAll('.quick-flight')[3],r=card.getBoundingClientRect();
+    const x=(r.left+r.right)/2,y=Math.max(stage.bottom+3,r.top+4);
+    return y<r.bottom&&card.contains(document.elementFromPoint(x,y));
+   });
+   expect(hit).toBe(true);
+  }
+  const a=await at(.35),next=page.locator('.pillar-chapter'),nextTop=(await next.boundingBox())!.y;
+  await page.mouse.move(width*.55,height*.65);await page.mouse.wheel(0,170);
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThanOrEqual(a.scroll+165);
+  await expect.poll(async()=> (await snapshot()).gridX).toBeLessThan(a.gridX-100);
+  const b=await snapshot();
+  expect(Math.abs((a.stageTop-b.stageTop)-170)).toBeLessThan(3);
   expect(Math.abs((await next.boundingBox())!.y-nextTop+170)).toBeLessThan(3);
-  await page.waitForTimeout(500);
-  expect((beforeX-await x())/170).toBeLessThan(3);
-  await page.evaluate(y=>scrollTo(0,y),bounds.end);
-  await expect.poll(async()=>{const r=await last.boundingBox();return r?r.x+r.width:Infinity}).toBeLessThanOrEqual(0);
-  await expect.poll(async()=>{const r=await tail.boundingBox();return !!r&&r.x>=0&&r.x+r.width<=width&&r.y>=0&&r.y+r.height<=height}).toBe(true);
-  await page.waitForTimeout(650);const end=await x();await page.waitForTimeout(220);expect(await x()).toBe(end);
-  await page.evaluate(y=>scrollTo(0,y),bounds.end+160);await expect.poll(x).toBe(end);
-  await page.evaluate(y=>scrollTo(0,y),bounds.start+40);await expect.poll(x).toBeGreaterThan(width*.25);
+  expect(b.rail.top).toBeLessThan(a.rail.top-50);
+  expect(b.titleX).toBeGreaterThan(a.titleX+30);
+  await page.mouse.wheel(0,-170);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeCloseTo(a.scroll,0);
+  await expect.poll(async()=> (await snapshot()).gridX).toBeCloseTo(a.gridX,0);
+  const same=await snapshot();await page.waitForTimeout(240);expect((await snapshot()).gridX).toBe(same.gridX);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  }
 });

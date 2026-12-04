@@ -64,19 +64,7 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .more-tools>span:last-child{display:grid;place-items:center;border-radius:50%;width:35px;height:35px;background:#ffffff20;transition:transform .35s var(--control-ease)}
 .more-tools:is(:hover,:focus-visible){color:#fff;background:#142940;text-decoration:none;transform:translateY(-3px)}
 .more-tools:is(:hover,:focus-visible)>span:last-child{transform:rotate(12deg)}
-.quick-start[data-flight=active]{--stage-height:min(710px,calc(100svh - var(--header-size)));height:auto;padding:0;margin-inline:calc(-1 * var(--page-edge))}
-.quick-start[data-flight=active] .quick-flight-stage{position:relative;top:auto;height:var(--stage-height);grid-template-columns:minmax(0,1fr);grid-template-rows:min-content minmax(0,1fr);align-content:center;align-items:center;padding-block:clamp(20px,4svh,48px);gap:clamp(12px,2svh,25px)}
-.quick-start[data-flight=active] .quick-train-title{transform:translate3d(var(--heading-x,0px),0,0);margin:0;will-change:transform;white-space:nowrap}
-.quick-start[data-flight=active] .quick-grid{position:relative;width:max-content;grid-template-columns:repeat(4,clamp(235px,min(25vw,40svh),420px)) clamp(184px,17vw,260px);gap:clamp(28px,3.2vw,52px);padding:12px 0 20px}
-.quick-start[data-flight=active] .quick-train-tail{grid-column:auto;justify-content:center;will-change:transform}
-.quick-start[data-flight=active] .quick-grid .quick-card{padding:8px;border:1px solid #bdcce0!important;border-radius:11px;grid-template-rows:auto minmax(62px,auto);box-shadow:0 10px 22px #1b34501a}
-.quick-start[data-flight=active] .quick-media{aspect-ratio:1.28}
 .quick-grid .quick-card strong{font-weight:620;letter-spacing:-.035em;line-height:1.12}
-.quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) .quick-train-title{transform:none!important}
-.quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) .quick-grid{width:100%;grid-template-columns:repeat(4,minmax(0,1fr));padding:0}
-.quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) .quick-train-tail{grid-column:1/-1;justify-content:flex-end;transform:none!important}
-.quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) .quick-media{aspect-ratio:1.85}
-.quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) .quick-card strong{font-size:clamp(15px,1.5vw,23px)}
 /* Contrasting editorial compositions rather than repeating every headline and card. */
 .home-content .pillar-chapter .chapter-heading h2{font-size:clamp(46px,5.6vw,94px);font-family:var(--editorial);font-weight:650;letter-spacing:-.045em;line-height:.98}
 .pillar-chapter .chapter-heading h2 em{font-style:normal;font-weight:inherit}
@@ -124,7 +112,6 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
  .more-tools,.more-tools span{transition:none!important;transform:none!important}
 }
 
-@media(min-width:900px) and (max-height:750px){.quick-start[data-flight=active] .quick-train-title{font-size:clamp(38px,7svh,62px)} .quick-start[data-flight=active] .quick-grid .quick-card strong{font-size:clamp(17px,2.8svh,24px)}}
 
 /* A compact floating dock, differentiated by material and interaction color.
    The full-width sticky wrapper is invisible, so it never masks the wave. */
