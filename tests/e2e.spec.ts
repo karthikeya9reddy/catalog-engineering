@@ -553,6 +553,43 @@ test('signature liquid hero moves with inertia, retracts, shares type alignment,
  await expect(hero.locator('h1 span').first()).toHaveCSS('animation-name','none');
  await expect(hero.locator('h1 .signature-letter').first()).toHaveCSS('animation-name','none');
 });
+test('signature title settles with damped rebounds and perfectly aligned liquid typography',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/');
+ const result=await page.locator('.signature-hero').evaluate(hero=>{
+  const primary=[...hero.querySelectorAll('.signature-primary .signature-letter')];
+  const secondary=[...hero.querySelectorAll('.signature-secondary .signature-letter')];
+  const glyphs=[...primary,...secondary];
+  const animations=glyphs.map(e=>e.getAnimations()[0]);
+  const delays=primary.map(e=>parseFloat(getComputedStyle(e).animationDelay));
+  const duration=Number(animations[0].effect!.getTiming().duration);
+  for(const animation of animations)animation.pause();
+  const samples=[0,.51,.7,.85,1].map(progress=>{
+   animations.forEach((animation,i)=>{
+    const delay=Number(animation.effect!.getTiming().delay);
+    animation.currentTime=delay+duration*progress;
+   });
+   const states=glyphs.map(e=>{
+    const css=getComputedStyle(e),matrix=new DOMMatrix(css.transform==='none'?undefined:css.transform);
+    return {transform:css.transform,y:matrix.m42,identity:matrix.isIdentity,opacity:Number(css.opacity)};
+   });
+   const aligned=primary.every((_,i)=>states[i].transform===states[i+primary.length].transform&&states[i].opacity===states[i+primary.length].opacity);
+   return {aligned,y:states[0].y,opacity:states[0].opacity,settled:states.every(state=>state.identity&&state.opacity===1)};
+  });
+  animations.forEach(animation=>animation.finish());
+  return {delays,duration,samples};
+ });
+ expect(result.delays[3]).toBeLessThan(result.delays[0]);
+ expect(result.delays[12]).toBeGreaterThan(result.delays[3]);
+ expect(result.duration).toBeGreaterThanOrEqual(1500);
+ expect(result.samples.every(sample=>sample.aligned)).toBe(true);
+ expect(result.samples[0].opacity).toBe(0);
+ expect(result.samples[0].y*result.samples[1].y).toBeLessThan(0);
+ expect(result.samples[1].y*result.samples[2].y).toBeLessThan(0);
+ expect(Math.abs(result.samples[2].y)).toBeLessThan(Math.abs(result.samples[1].y));
+ expect(Math.abs(result.samples[3].y)).toBeLessThan(Math.abs(result.samples[2].y));
+ expect(result.samples[4].settled).toBe(true);
+});
 test('signature hero touch has a static fallback and does not trap scrolling',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
  const p=await context.newPage();await p.goto('/');const hero=p.locator('.signature-hero');

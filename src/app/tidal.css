@@ -12,11 +12,15 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .tidal-surface .field-tide{opacity:.58}
 .top{background:#142940f5}
 .signature-type .signature-word{animation:none}
-.signature-letter{display:inline-block;font:inherit;transform-origin:50% 85%;animation:letter-settle 1.12s cubic-bezier(.2,.76,.25,1) var(--letter-delay,0ms) both}
+/* The title assembles from the center outward, then absorbs the remaining
+   momentum through diminishing rebounds. Transform only: no layout shifts. */
+.signature-letter{display:inline-block;font:inherit;transform-origin:50% 77%;animation:letter-settle 1.68s linear var(--letter-delay,0ms) both}
 @keyframes letter-settle{
- 0%{opacity:0;transform:translate3d(var(--letter-drift),var(--letter-lift),0) rotate(var(--letter-turn)) scale(.76)}
- 30%{opacity:1}
- 72%{transform:translate3d(0,-.045em,0) rotate(0deg) scale(1.015)}
+ 0%{opacity:0;transform:translate3d(var(--letter-drift),var(--letter-lift),0) rotate(var(--letter-turn)) scale(.82);animation-timing-function:cubic-bezier(.18,.65,.25,1)}
+ 20%{opacity:1}
+ 51%{opacity:1;transform:translate3d(0,calc(var(--letter-lift)*-.135),0) rotate(calc(var(--letter-turn)*-.17)) scale(1.035);animation-timing-function:cubic-bezier(.35,0,.3,1)}
+ 70%{transform:translate3d(0,calc(var(--letter-lift)*.052),0) rotate(calc(var(--letter-turn)*.055)) scale(.988);animation-timing-function:cubic-bezier(.33,0,.25,1)}
+ 85%{transform:translate3d(0,calc(var(--letter-lift)*-.015),0) rotate(calc(var(--letter-turn)*-.016)) scale(1.003);animation-timing-function:cubic-bezier(.2,.7,.2,1)}
  100%{opacity:1;transform:none}
 }
 .home-content{--chapter-gap:clamp(76px,8vw,132px);padding-bottom:clamp(80px,7vw,120px)}
