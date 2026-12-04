@@ -1015,6 +1015,24 @@ test('reference timeline transfers all five stamps in both scroll directions and
  await go(limits.start+(limits.end-limits.start)*.75);await expect.poll(()=>stage.locator('.story-flight').first().evaluate(e=>getComputedStyle(e).transform)).not.toBe(first);
  await go(limits.end+60);await expect(stage).toHaveAttribute('data-transfer','docked');
  await expect(timeline.locator('.story-stamp').first()).toHaveCSS('opacity','1');
+ await expect(timeline).toHaveAttribute('data-story-visible','true');
+ const dockedFilms=timeline.locator('.story-stamp-film');
+ await expect(dockedFilms).toHaveCount(5);
+ const sampleFilms=()=>dockedFilms.evaluateAll(es=>es.map(e=>getComputedStyle(e).transform));
+ for(const film of await dockedFilms.all()){
+  await expect(film).toHaveCSS('animation-name','story-stamp-film');
+  await expect(film).toHaveCSS('animation-play-state','running');
+  await expect(film).toHaveCSS('animation-iteration-count','infinite');
+ }
+ const landedBoxes=await timeline.locator('.story-timeline-slot .story-stamp').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));
+ const initialFilms=await sampleFilms();
+ await expect.poll(async()=>{const now=await sampleFilms();return now.some((v,i)=>v!==initialFilms[i])}).toBe(true);
+ expect(await timeline.locator('.story-timeline-slot .story-stamp').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}))).toEqual(landedBoxes);
+ await go(limits.end+1200);
+ await expect(timeline).not.toHaveAttribute('data-story-visible','true');
+ await expect(dockedFilms.first()).toHaveCSS('animation-play-state','paused');
+ await go(limits.end+60);
+ await expect(dockedFilms.first()).toHaveCSS('animation-play-state','running');
  await page.screenshot({path:'artifacts/premium-motion/story-timeline.png'});
  await go(limits.start-60);await expect(stage).toHaveAttribute('data-transfer','inline');
  const art=page.locator('.pillar-illustration[data-artwork]');
@@ -1027,5 +1045,25 @@ test('reference timeline transfers all five stamps in both scroll directions and
  await page.screenshot({path:'artifacts/premium-motion/capability-art.png'});
  await page.emulateMedia({reducedMotion:'reduce'});await expect(stage).not.toHaveAttribute('data-transfer',/./);
  await expect(stage.locator('.story-flight').first()).toBeHidden();
+ await expect(dockedFilms.first()).toHaveCSS('animation-name','none');
  for(const width of [360,768,1920]){await page.setViewportSize({width,height:850});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)}
+});
+
+
+test('75 percent navigation dock scales proportionately without clipping',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const dock=page.locator('.navigation-dock'),tiles=dock.locator('.nav-tile');
+ await expect(tiles).toHaveCount(4);
+ const d=await dock.boundingBox();expect(d!.width).toBeCloseTo(400,0);
+ const tileBoxes=await tiles.evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right,height:r.height,scroll:e.scrollWidth,width:e.clientWidth}}));
+ for(const box of tileBoxes)expect(box.height).toBeGreaterThanOrEqual(48);
+ expect(tileBoxes.every((b,i)=>i===0||Math.abs(b.x-tileBoxes[i-1].right)<2)).toBe(true);
+ await expect(dock.locator('.logo')).toHaveCSS('width','25px');
+ for(const width of [320,360,390,768,1920]){
+  await page.setViewportSize({width,height:850});
+  const boxes=await tiles.evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),label=e.querySelector('.nav-tile-label')!.getBoundingClientRect();return {left:r.left,right:r.right,labelLeft:label.left,labelRight:label.right}}));
+  expect(boxes.every(b=>b.left>=0&&b.right<=width&&b.labelLeft>=b.left-1&&b.labelRight<=b.right+1)).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+ }
 });
