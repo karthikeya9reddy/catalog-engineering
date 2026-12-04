@@ -503,19 +503,22 @@ test('instrument artwork has task-specific motion in all three card contexts',as
  await expect(checkpoint.locator('.diagram-object')).toHaveCSS('transition-duration','0s');
 });
 
-test('paper palette is exact and the engraved background moves reversibly without a wash',async({page})=>{
+test('paper palette is exact and the tidal background morphs reversibly',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const colors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return ['paper','black','breezy','gold','blue'].map(k=>s.getPropertyValue('--palette-'+k).trim())});
  expect(colors).toEqual(['#e5ded0','#2d2d2d','#a2afaf','#d7a667','#233e77']);
- await expect(page.locator('.field-wash,.field-ribbon,.field-grain')).toHaveCount(0);
+ await expect(page.locator('.tidal-surface [data-fold]')).toHaveCount(6);
  const field=page.locator('.editorial-field'),tide=page.locator('.field-tide');
  await expect(field).toHaveCSS('background-color','rgb(238, 244, 251)');
  await expect(tide).toHaveCount(1);
  const read=()=>field.evaluate(e=>(e as HTMLElement).style.getPropertyValue('--field-progress'));
  await expect.poll(read).toBe('0.0000');
+ const fold=field.locator('[data-fold]').first();const initialFold=await fold.getAttribute('d');
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
  await expect.poll(read).toBe('1.0000');
+ await expect.poll(()=>fold.getAttribute('d')).not.toBe(initialFold);
  await page.evaluate(()=>window.scrollTo(0,0));await expect.poll(read).toBe('0.0000');
+ await expect.poll(()=>fold.getAttribute('d')).toBe(initialFold);
  await page.goto('/tools/');await expect(page.locator('.tool-glyph')).toHaveCount(17);
  await expect(page.locator('.top .button')).toHaveCSS('background-color','rgb(35, 62, 119)');
  await page.getByRole('button',{name:'Gallery',exact:true}).click();
@@ -531,18 +534,23 @@ test('signature liquid hero moves with inertia, retracts, shares type alignment,
  await expect(hero.getByRole('heading',{name:'Catalog Engineering'})).toHaveCount(1);
  await expect(hero.locator('a,button')).toHaveCount(0);
  await expect(hero).toHaveAttribute('data-liquid','closed');
+ await expect(hero.locator('h1 .signature-letter')).toHaveCount(18);
+ const letters=hero.locator('h1 .signature-letter');
+ await expect(letters.first()).toHaveCSS('animation-name','letter-settle');
+ expect(await letters.first().evaluate(e=>getComputedStyle(e).animationDelay)).not.toBe(await letters.last().evaluate(e=>getComputedStyle(e).animationDelay));
  await page.mouse.move(850,360);await expect.poll(async()=>Number(await hero.getAttribute('data-radius'))).toBeGreaterThan(260);
  const first=await hero.getAttribute('data-center');const d=await hero.locator('.liquid-rim-light').getAttribute('d');
  await page.mouse.move(1130,490);await expect.poll(()=>hero.getAttribute('data-center')).not.toBe(first);
  await expect.poll(()=>hero.locator('.liquid-rim-light').getAttribute('d')).not.toBe(d);
  expect(await secondary.evaluate(e=>getComputedStyle(e).clipPath)).toContain('path(');
- await page.mouse.move(10,20);await expect.poll(async()=>Number(await hero.getAttribute('data-radius')),{timeout:5000}).toBeLessThan(1);
+ await page.locator('.navigation-dock').hover();await expect.poll(async()=>Number(await hero.getAttribute('data-radius')),{timeout:5000}).toBeLessThan(1);
  await page.evaluate(()=>scrollTo(0,450));await expect.poll(()=>hero.evaluate(e=>Number((e as HTMLElement).style.getPropertyValue('--hero-travel')))).toBeGreaterThan(.4);
  await page.evaluate(()=>scrollTo(0,0));await expect.poll(()=>hero.evaluate(e=>Number((e as HTMLElement).style.getPropertyValue('--hero-travel')))).toBe(0);
  await page.emulateMedia({reducedMotion:'reduce'});await expect(hero).toHaveAttribute('data-mode','reduced');await expect(hero).toHaveAttribute('data-liquid','open');
  const staticPath=await secondary.evaluate(e=>getComputedStyle(e).clipPath);
  await page.mouse.move(400,330);await page.waitForTimeout(300);expect(await secondary.evaluate(e=>getComputedStyle(e).clipPath)).toBe(staticPath);
  await expect(hero.locator('h1 span').first()).toHaveCSS('animation-name','none');
+ await expect(hero.locator('h1 .signature-letter').first()).toHaveCSS('animation-name','none');
 });
 test('signature hero touch has a static fallback and does not trap scrolling',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -570,18 +578,23 @@ test('editorial motion uses local photographs, preserves geometry, and reverses 
  await page.evaluate(()=>scrollTo(0,400));await expect.poll(progress).toBeGreaterThan(.2);
  await page.evaluate(()=>scrollTo(0,0));await expect.poll(progress).toBeLessThan(.01);
  const shortcuts=page.locator('.quick-start'),grid=shortcuts.locator('.quick-grid');
- await expect(shortcuts.locator('h2,.quick-start-head,.text-link')).toHaveCount(0);
+ const heading=shortcuts.getByRole('heading',{name:'Find your next tool.'});
+ await expect(heading).toHaveCount(1);
+ await expect(shortcuts.getByRole('link',{name:'More tools'})).toHaveAttribute('href','/tools/');
  await expect(shortcuts).toHaveAttribute('data-flight','active');
  await expect(shortcuts.locator('.quick-flight-stage')).toHaveCSS('position','sticky');
  const sweep=()=>grid.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
  const seek=async(fraction:number)=>shortcuts.evaluate((e,f)=>{const start=e.getBoundingClientRect().top+scrollY-innerHeight*.83;const end=e.getBoundingClientRect().bottom+scrollY-innerHeight*.48;scrollTo(0,start+(end-start)*f)},fraction);
- await seek(.2);await expect.poll(sweep).toBeGreaterThan(400);
- await seek(.475);await expect.poll(async()=>Math.abs(await sweep())).toBeLessThan(60);
- const bounds=await quick.evaluateAll(es=>es.map(e=>({left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right})));
- expect(bounds.every(r=>r.left>=0&&r.right<=1440)).toBe(true);
- await expect.poll(()=>quick.first().evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--flight')))).toBeLessThan(.05);
- await seek(.8);await expect.poll(sweep).toBeLessThan(-400);
- await seek(.2);await expect.poll(sweep).toBeGreaterThan(400);
+ const titleX=()=>heading.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
+ await seek(.15);await expect.poll(sweep).toBeGreaterThan(600);
+ const firstX=await titleX();
+ await seek(.55);await expect.poll(sweep).toBeLessThan(400);
+ await expect.poll(titleX).toBeGreaterThan(firstX+100);
+ await expect.poll(()=>quick.first().evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--flight')))).toBeLessThan(.5);
+ await seek(.93);await expect.poll(sweep).toBeLessThan(-300);
+ const tail=shortcuts.getByRole('link',{name:'More tools'});
+ await expect.poll(async()=>{const r=await tail.boundingBox();return !!r&&r.x>=0&&r.x+r.width<=1440}).toBe(true);
+ await seek(.15);await expect.poll(sweep).toBeGreaterThan(600);
  await page.keyboard.press('Tab');await quick.last().getByRole('link').focus();
  await expect(grid).toHaveCSS('transform','none');
  await expect(quick.last().getByRole('link')).toBeFocused();
@@ -595,4 +608,19 @@ test('editorial motion uses local photographs, preserves geometry, and reverses 
  await expect(grid).toHaveCSS('transform','none');
  await expect(quick.first()).toHaveCSS('transform','none');
  await expect(art.first().locator('i').first()).toHaveCSS('transition-duration','0s');
+});
+
+test('floating navigation dock and themed scrollbar keep every destination accessible',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const dock=page.locator('.navigation-dock'),nav=dock.getByRole('navigation');
+ await expect(dock).toBeVisible();await expect(nav.getByRole('link')).toHaveCount(4);
+ await expect(page.locator('html')).toHaveCSS('scrollbar-color','rgb(88, 116, 155) rgb(228, 237, 247)');
+ const first=nav.getByRole('link',{name:'All tools',exact:true});
+ const color=await first.evaluate(e=>getComputedStyle(e).backgroundColor);await first.hover();
+ await expect.poll(()=>first.evaluate(e=>getComputedStyle(e).backgroundColor)).not.toBe(color);
+ await page.evaluate(()=>scrollTo(0,2500));await expect(dock).toBeInViewport();
+ await first.click();await expect(page).toHaveURL(/\/tools\/$/);
+ await page.setViewportSize({width:360,height:640});await page.goto('/');
+ const boxes=await dock.getByRole('link').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.left,r.right,r.top,r.bottom]}));
+ expect(boxes.every(([l,r,t,b])=>l>=0&&r<=360&&t>=0&&b<=106)).toBe(true);
 });

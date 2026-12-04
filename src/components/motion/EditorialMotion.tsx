@@ -21,16 +21,17 @@ export default function EditorialMotion(){
    const cards=[...home.querySelectorAll<HTMLElement>('.quick-flight')];
    if(shortcuts&&grid&&desktop){
     shortcuts.dataset.flight='active';
-    // A continuous horizontal passage across the viewport, not a small entrance.
-    // Each card also follows its own arc, so the photo sequence feels independently suspended.
-    const flight=gsap.timeline({scrollTrigger:{trigger:shortcuts,start:'top 83%',end:'bottom 48%',scrub:.22,invalidateOnRefresh:true}});
-    flight.fromTo(grid,{'--sweep':'62vw'},{'--sweep':'-62vw',duration:1,ease:'none'},0);
+    const heading=shortcuts.querySelector<HTMLElement>('.quick-train-title');
+    // A native-scroll train. Its tail stops within the stage, so the directory link
+    // is available as the next destination rather than disappearing offscreen.
+    const flight=gsap.timeline({scrollTrigger:{trigger:shortcuts,start:'top 83%',end:'bottom 48%',scrub:.32,invalidateOnRefresh:true}});
+    flight.fromTo(grid,{'--sweep':()=>innerWidth*.91+'px'},{'--sweep':()=>-Math.max(0,grid.scrollWidth-shortcuts.clientWidth*.69)+'px',duration:1,ease:'none'},0);
+    if(heading)flight.fromTo(heading,{'--heading-x':'-34vw'},{'--heading-x':'11vw',duration:1,ease:'none'},0);
     cards.forEach((card,i)=>{
      const sign=i%2===0?1:-1;
-     const delay=i*.025;
-     flight.fromTo(card,{'--flight':1,'--flight-x':(i*22)+'px','--flight-y':(sign*(64+i*12))+'px','--flight-angle':(sign*(5+i*.8))+'deg'},
-      {'--flight':0,'--flight-x':'0px','--flight-y':(sign*12)+'px','--flight-angle':'0deg',duration:.42,ease:'power2.out'},delay);
-     flight.to(card,{'--flight':1,'--flight-x':(-i*18)+'px','--flight-y':(-sign*(65+i*10))+'px','--flight-angle':(-sign*(4+i*.7))+'deg',duration:.42,ease:'power1.inOut'},.5+delay);
+     flight.fromTo(card,{'--flight':1,'--flight-x':'0px','--flight-y':(sign*55)+'px','--flight-angle':(sign*6)+'deg'},
+      {'--flight':0,'--flight-y':(sign*9)+'px','--flight-angle':(sign*1.5)+'deg',duration:.46,ease:'sine.inOut'},i*.035);
+     flight.to(card,{'--flight':.7,'--flight-y':(-sign*38)+'px','--flight-angle':(-sign*4)+'deg',duration:.42,ease:'sine.inOut'},.48+i*.025);
     });
    }else{
     // Two-column and short-screen layouts remain in ordinary vertical flow.

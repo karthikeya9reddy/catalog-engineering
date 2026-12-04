@@ -4,7 +4,7 @@ import {clamp,ease} from './geometry';
 import {createLiquid,liquidPath,settledLiquid,stepLiquid} from './liquid-geometry';
 
 function Title({decorative=false}:{decorative?:boolean}){
- const words=<><span className="signature-word" data-word="Catalog">Catalog</span>{' '}<span className="signature-word" data-word="Engineering">Engineering</span></>;
+ const words=['Catalog','Engineering'].map((word,line)=><span key={word} className="signature-word" data-word={word}>{[...word].map((letter,i)=><b key={i} className="signature-letter" style={{'--letter-delay':(line*85+i*37)+'ms','--letter-lift':((i%3-1)*.42+.25)+'em','--letter-turn':((i%5-2)*9)+'deg','--letter-drift':((i%4-1.5)*.12)+'em'} as React.CSSProperties}>{letter}</b>)}</span>);
  return decorative?<div className="signature-type" aria-hidden="true">{words}</div>:<h1 id="home-title" className="signature-type" aria-label="Catalog Engineering">{words}</h1>;
 }
 export default function SignatureHero(){

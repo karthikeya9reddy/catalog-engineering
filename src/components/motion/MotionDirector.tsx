@@ -32,7 +32,7 @@ export default function MotionDirector(){
     run(el,[{scale:'1'},{scale:'.97',offset:.23},{scale:'1.012',offset:.68},{scale:'1'}],360);
    }
   };
-  const selectors='.page-head,.chapter-label,.chapter-heading,.quick-card,.pillar-card,.tool-card,.directory-controls,.workflow-item,.specimen>div:first-child,.safety-chapter,.info-section,.tool-workbench,.workspace .panel,.tool-workbench+.section';
+  const selectors='.page-head,.chapter-label,.chapter-heading,.pillar-card,.tool-card,.directory-controls,.workflow-item,.specimen>div:first-child,.safety-chapter,.info-section,.tool-workbench,.workspace .panel,.tool-workbench+.section';
   const seen=new WeakSet<Element>();
   const entryObserver=new IntersectionObserver(entries=>{
    let i=0;
