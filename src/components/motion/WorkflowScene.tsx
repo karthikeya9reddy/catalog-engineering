@@ -61,7 +61,7 @@ export default function WorkflowScene(){
  function hit(e:Event){const target=e.currentTarget as HTMLElement;const i=tokens.indexOf(target),s=springs[i];if(!s||mq.matches)return;s.dirty=true;s.vx=(i%2?1:-1)*17;s.vy=-13;s.vs=(i%2?1:-1)*8;request()}
  function hover(e:PointerEvent){if(e.pointerType==='mouse')hit(e)}
  function reset(){cancelAnimationFrame(frame);frame=0;prev=0;paintedP=NaN;front=-1;for(const spring of springs)Object.assign(spring,{x:0,y:0,vx:0,vy:0,spin:0,vs:0,dirty:false});for(const n of [...nodes,...tokens]){n.style.removeProperty('transform');n.style.removeProperty('opacity');n.style.removeProperty('z-index');n.style.removeProperty('--page-shade');delete n.dataset.front;delete n.dataset.near}measure()}
- drive.current=(n:number)=>{paused=true;needsRead=false;selected=n;goal=n/4;setActive(n);request()};
+ drive.current=(n:number)=>{paused=true;needsRead=false;previous=sceneProgress(geometryTop-window.scrollY,geometryHeight,innerHeight);selected=n;goal=n/4;setActive(n);request()};
  const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)measure();else{cancelAnimationFrame(frame);frame=0;prev=0}},{rootMargin:'25px'});
  const resize=new ResizeObserver(measure);resize.observe(el);resize.observe(document.body);
  io.observe(el);window.addEventListener('scroll',read,{passive:true});window.addEventListener('resize',measure,{passive:true});mq.addEventListener('change',reset);document.addEventListener('visibilitychange',reset);

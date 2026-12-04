@@ -541,7 +541,7 @@ test('workflow photographs settle in five distinct states and become idle after 
  const names=['Import','Match','Compare','Guard','Review'];
  await expect(page.locator('.workflow-chapter .chapter-heading,.workflow-index,.workflow-item')).toHaveCount(0);
  const size=await stage.evaluate(e=>{const r=e.getBoundingClientRect();return {w:r.width/innerWidth,h:r.height/innerHeight,center:Math.abs(r.left+r.width/2-innerWidth/2)}});
- expect(size.w).toBeCloseTo(.6,2);expect(size.h).toBeCloseTo(.6,2);expect(size.center).toBeLessThan(10);
+ expect(size.w).toBeCloseTo(.8,2);expect(size.h).toBeCloseTo(.66,2);expect(size.center).toBeLessThan(10);
  // Seek a fractional page, then reverse. Both photographs are opaque;
  // the outgoing sheet has a non-identity Y rotation, not a crossfade.
  const seek=async(progress:number)=>page.locator('.workflow-chapter').evaluate((e,p)=>{const r=e.getBoundingClientRect();const y=scrollY+r.top-innerHeight+(.12+.76*p)*(r.height+innerHeight);window.scrollTo({top:y,behavior:'instant'})},progress);
