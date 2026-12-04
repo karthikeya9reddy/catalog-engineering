@@ -26,6 +26,7 @@ export default function WorkflowScene(){
   const mm=gsap.matchMedia();
   mm.add({animate:'(prefers-reduced-motion: no-preference)',still:'(prefers-reduced-motion: reduce)'},ctx=>{
    const animated=!!ctx.conditions?.animate;let centers:number[]=[],frame=0,current=-1,visible=false;
+   let pointerX=NaN,pointerY=NaN;
    if(animated)el.dataset.reel='active';
    const select=(n:number,direction=1,instant=false)=>{
     if(n===current)return;
@@ -46,13 +47,26 @@ export default function WorkflowScene(){
    };
    function update(){frame=0;if(!centers.length||!animated||!visible)return;const line=window.scrollY+innerHeight*.48;let nearest=0;for(let i=1;i<centers.length;i++)if(Math.abs(centers[i]-line)<Math.abs(centers[nearest]-line))nearest=i;select(nearest,nearest>=current?1:-1,current<0)}
    const queue=()=>{if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(update)};
+   // Select on real fine-pointer movement, never on a stationary cursor's synthetic
+   // enter events while the document scrolls. Scrolling always retains control.
+   const hover=(event:PointerEvent)=>{
+    if(!animated||!visible||event.pointerType!=='mouse'||document.hidden)return;
+    if(event.clientX===pointerX&&event.clientY===pointerY)return;
+    pointerX=event.clientX;pointerY=event.clientY;
+    if(!(event.target instanceof Element)||!event.target.closest('.workflow-label'))return;
+    const row=event.target.closest<HTMLElement>('.workflow-row');
+    if(!row||!art.contains(row))return;
+    const n=rows.indexOf(row);if(n<0)return;
+    cancelAnimationFrame(frame);frame=0;select(n,n>=current?1:-1);
+   };
+   const leave=()=>{pointerX=pointerY=NaN;queue()};
    const measure=()=>{centers=rows.map(row=>{const r=row.getBoundingClientRect();return r.top+scrollY+r.height/2});queue()};
    const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){measure();queue()}else{cancelAnimationFrame(frame);frame=0}},{rootMargin:'100px'});
    const resize=new ResizeObserver(measure);resize.observe(art);resize.observe(document.body);
    drive.current=n=>{select(n,n>=current?1:-1,true);if(centers[n]!==undefined)window.scrollTo({top:centers[n]-innerHeight*.48,behavior:'instant'})};
    select(selected.current,1,true);io.observe(art);measure();
-   if(animated)window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure,{passive:true});
-   return()=>{cancelAnimationFrame(frame);io.disconnect();resize.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);gsap.killTweensOf(pairs.flat());gsap.set(pairs.flat(),{clearProps:'transform,opacity,visibility'});delete el.dataset.reel;drive.current=()=>{}};
+   if(animated){window.addEventListener('scroll',queue,{passive:true});art.addEventListener('pointermove',hover,{passive:true});art.addEventListener('pointerleave',leave,{passive:true})}window.addEventListener('resize',measure,{passive:true});
+   return()=>{cancelAnimationFrame(frame);io.disconnect();resize.disconnect();window.removeEventListener('scroll',queue);art.removeEventListener('pointermove',hover);art.removeEventListener('pointerleave',leave);window.removeEventListener('resize',measure);gsap.killTweensOf(pairs.flat());gsap.set(pairs.flat(),{clearProps:'transform,opacity,visibility'});delete el.dataset.reel;drive.current=()=>{}};
   },el);
   return()=>mm.revert();
  },[]);
@@ -63,7 +77,7 @@ export default function WorkflowScene(){
   }}><div className="workflow-reel" aria-hidden="true">{steps.map((step,i)=><div className="workflow-row" key={step.name} data-stage={i} data-current={i===active}>
    <span className="workflow-label">{step.name}</span>
    {step.photos.map((photo,side)=><div className={'workflow-band workflow-band-'+side} key={photo}><div className="workflow-tile"><Image className="workflow-photo" src={photo} alt="" width={360} height={250} loading="lazy" decoding="async"/></div></div>)}
-  </div>)}</div><span className="visually-hidden" id="workflow-keyboard-help">Scroll to explore the five sample stages. Use arrow keys, Home and End to select a stage.</span><p className="workflow-detail visually-hidden" aria-live="polite">{steps[active].detail}</p></div></div>
+  </div>)}</div><span className="visually-hidden" id="workflow-keyboard-help">Scroll or move your pointer over a word to explore the five sample stages. Use arrow keys, Home and End to select a stage.</span><p className="workflow-detail visually-hidden" aria-live="polite">{steps[active].detail}</p></div></div>
   <div className="workflow-actions"><div className="workflow-fields" aria-label="Illustrative data field objects">{['SKU','GTIN','COST'].map(s=><button className="momentum-chip" key={s} type="button" onClick={e=>e.currentTarget.classList.toggle('chip-activated')} aria-label={'Nudge '+s+' data field'}>{s}<span aria-hidden="true">↗</span></button>)}</div><Link className="button workflow-studio-link" href="/studio/">Open Studio <span className="arrow-ne">↗</span></Link></div>
  </section>
 }

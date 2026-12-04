@@ -6,7 +6,8 @@ import {publicToolContent,publicToolIds,toolPresentation,publicToolCount} from '
 
 type Drag={id:number;x:number;left:number;moved:boolean};
 
-/** Native horizontal rail; vertical page scrolling is never redirected. */
+/** Native document scroll drives the sticky gallery. No wheel interception or scroll lock.
+ * The unenhanced rail remains natively scrollable, including with reduced motion. */
 export default function InstrumentGallery(){
  const rail=useRef<HTMLDivElement>(null);
  const stage=useRef<HTMLDivElement>(null);
@@ -16,16 +17,70 @@ export default function InstrumentGallery(){
  const seek=useRef<(left:number)=>void>(()=>{});
  const reveal=useRef<(link:HTMLElement)=>void>(()=>{});
  useEffect(()=>{
-  const el=rail.current;if(!el)return;
-  const maximum=()=>Math.max(0,el.scrollWidth-el.clientWidth);
-  const move=(left:number)=>{el.scrollLeft=Math.max(0,Math.min(maximum(),left))};
+  const el=rail.current,track=stage.current,surface=panel.current;if(!el||!track||!surface)return;
+  const mq=matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp=(n:number,hi:number)=>Math.max(0,Math.min(hi,n));
+  let frame=0,enabled=false,travel=0,top=0,applied=el.scrollLeft,startY=0,maxScroll=0;
+  const maximum=()=>maxScroll;
+  const start=()=>startY;
+  const draw=()=>{
+   frame=0;
+   if(enabled){const x=clamp((window.scrollY-start())/travel,1)*maximum();if(Math.abs(x-applied)>.5){applied=Math.round(x);el.scrollLeft=applied}}
+  };
+  const queue=()=>{if(enabled&&!frame&&Math.abs(clamp((window.scrollY-start())/travel,1)*maximum()-applied)>.5)frame=requestAnimationFrame(draw)};
+  const move=(left:number)=>{
+   const x=clamp(left,maximum());
+   if(enabled&&maximum()){
+    window.scrollTo({top:start()+x/maximum()*travel,behavior:'instant'});
+   }
+   applied=Math.round(x);el.scrollLeft=applied;
+   if(enabled)queue();
+  };
   seek.current=move;
   reveal.current=link=>{
-   const base=el.getBoundingClientRect(),rect=link.getBoundingClientRect();
-   if(rect.left<base.left+5)move(el.scrollLeft+rect.left-base.left-5);
-   else if(rect.right>base.right-5)move(el.scrollLeft+rect.right-base.right+5);
+   const base=el.getBoundingClientRect(),rect=link.getBoundingClientRect(),x=rect.left-base.left+el.scrollLeft;
+   const current=enabled?applied:el.scrollLeft;
+   if(x<current+5)move(x-5);
+   else if(x+rect.width>current+el.clientWidth-5)move(x+rect.width-el.clientWidth+5);
   };
-  return()=>{seek.current=()=>{};reveal.current=()=>{}};
+  const measure=()=>{
+   // Reserve actual sticky header and chapter navigation heights, not device assumptions.
+   let inset=12;
+   for(const nav of document.querySelectorAll<HTMLElement>('.top,.chapter-nav')){
+    const css=getComputedStyle(nav);
+    if(css.position==='sticky'||css.position==='fixed')inset=Math.max(inset,(parseFloat(css.top)||0)+nav.offsetHeight+12);
+   }
+   // The browser can clamp scrollLeft during responsive reflow; do not treat that as user input.
+   applied=el.scrollLeft;maxScroll=Math.max(0,el.scrollWidth-el.clientWidth);
+   const height=surface.offsetHeight,available=window.innerHeight-inset-12;
+   enabled=!mq.matches&&maximum()>0&&height<=available;
+   if(enabled){
+    top=Math.round(inset+Math.max(0,(available-height)/2));
+    // Preserve every checkpoint while reducing the vertical travel to a compact proportion.
+    travel=Math.ceil(Math.min(maximum()*.38,innerHeight*2.15));
+    startY=window.scrollY+track.getBoundingClientRect().top-top;
+    const pinTop=top+'px',pinHeight=height+travel+'px';
+    if(track.style.getPropertyValue('--pin-top')!==pinTop)track.style.setProperty('--pin-top',pinTop);
+    if(track.style.getPropertyValue('--pin-height')!==pinHeight)track.style.setProperty('--pin-height',pinHeight);
+    if(track.dataset.pinned!=='true')track.dataset.pinned='true';
+   }else{
+    delete track.dataset.pinned;track.style.removeProperty('--pin-top');track.style.removeProperty('--pin-height');
+    cancelAnimationFrame(frame);frame=0;
+   }
+   queue();
+  };
+  // Native horizontal trackpad/swipe and browser focus scrolls can still seek the same timeline.
+  const railScroll=()=>{
+   if(enabled&&Math.abs(el.scrollLeft-applied)>2){
+    const y=window.scrollY-start();
+    if(y>=-2&&y<=travel+2){move(el.scrollLeft);return;}
+   }
+  };
+  const resize=new ResizeObserver(measure);resize.observe(surface);resize.observe(el);resize.observe(document.body);
+  for(const nav of document.querySelectorAll<HTMLElement>('.top,.chapter-nav'))resize.observe(nav);
+  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure,{passive:true});
+  el.addEventListener('scroll',railScroll,{passive:true});mq.addEventListener('change',measure);measure();
+  return()=>{cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);el.removeEventListener('scroll',railScroll);mq.removeEventListener('change',measure);delete track.dataset.pinned;track.style.removeProperty('--pin-top');track.style.removeProperty('--pin-height');seek.current=()=>{};reveal.current=()=>{}};
  },[]);
  return <section className="distribution-chapter instrument-gallery" id="instruments" aria-labelledby="distribution-title">
 

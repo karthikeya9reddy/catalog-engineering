@@ -32,7 +32,7 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .more-tools>span:last-child{display:grid;place-items:center;border-radius:50%;width:35px;height:35px;background:#ffffff20;transition:transform .35s var(--control-ease)}
 .more-tools:is(:hover,:focus-visible){color:#fff;background:#142940;text-decoration:none;transform:translateY(-3px)}
 .more-tools:is(:hover,:focus-visible)>span:last-child{transform:rotate(12deg)}
-.quick-start[data-flight=active]{--stage-height:min(710px,calc(100svh - var(--header-size)));height:calc(var(--stage-height) + clamp(680px,116svh,1300px));padding:0;margin-inline:calc(-1 * var(--page-edge))}
+.quick-start[data-flight=active]{--stage-height:min(710px,calc(100svh - var(--header-size)));height:calc(var(--stage-height) + clamp(340px,52svh,620px));padding:0;margin-inline:calc(-1 * var(--page-edge))}
 .quick-start[data-flight=active] .quick-flight-stage{height:var(--stage-height);grid-template-columns:minmax(0,1fr);grid-template-rows:min-content minmax(0,1fr);align-content:center;align-items:center;padding-block:clamp(20px,4svh,48px);gap:clamp(12px,2svh,25px)}
 .quick-start[data-flight=active] .quick-train-title{transform:translate3d(var(--heading-x,0px),0,0);margin:0;will-change:transform;white-space:nowrap}
 .quick-start[data-flight=active] .quick-grid{width:max-content;grid-template-columns:repeat(4,clamp(235px,min(25vw,40svh),420px)) clamp(184px,17vw,260px);gap:clamp(14px,1.7vw,28px);padding:12px 0 20px}
@@ -144,7 +144,7 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 @media(prefers-reduced-motion:reduce){.tidal-surface .field-fold{transform:none!important;will-change:auto}}
 
 /* Natural-flow editorial index. The real rows scroll at native speed. */
-.home-content .workflow-chapter{position:relative;margin-inline:calc(-1 * var(--page-edge));overflow-anchor:none;background:#f5f8fc;padding-block:clamp(36px,5vw,78px)}
+.home-content .workflow-chapter{position:relative;margin-inline:calc(-1 * var(--page-edge));overflow-anchor:none;background:transparent;padding-block:clamp(36px,5vw,78px)}
 .workflow-chapter .workflow-layout{width:100%;max-width:none;display:block;position:relative;height:auto}
 .workflow-chapter .workflow-stage{background:none;border:0;border-radius:0;box-shadow:none;perspective:none;display:block;overflow:clip;min-height:0;height:auto;color:var(--text);position:relative}
 .workflow-chapter .workflow-stage::before{display:none}
