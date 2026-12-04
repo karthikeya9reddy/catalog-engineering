@@ -947,3 +947,32 @@ test('engineered controls share directional fronts, semantic colors, accessible 
  await expect(filter).toBeFocused();await expect(filter).toHaveCSS('outline-style','solid');
  await filter.press('Enter');await expect(filter).toHaveAttribute('aria-pressed','true');await expect(page.getByRole('status')).toHaveText('5 of 16 tools');
 });
+
+test('editorial story chapters explain the product, animate inline art and keep the instrument gallery last',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const markers=page.locator('.home-content .story-marker b');
+ await expect(markers).toHaveText(['01','02','03','04','05','06','07']);
+ expect(await page.locator('.home-content').evaluate(el=>el.lastElementChild?.id)).toBe('instruments');
+ await expect(page.locator('#instruments .instrument-rail a')).toHaveCount(16);
+ const manifesto=page.locator('.story-manifest');
+ await expect(manifesto.getByRole('heading')).toContainText('Know your files.');
+ await expect(manifesto.locator('.story-stamp-frame')).toHaveCount(9);
+ await manifesto.scrollIntoViewIfNeeded();
+ await expect(manifesto).toHaveAttribute('data-story-visible','true');
+ const film=manifesto.locator('.story-stamp-film').first();
+ await expect(film).toHaveCSS('animation-name','story-stamp-film');
+ await manifesto.locator('.story-stamp').first().hover();
+ await expect(film).toHaveCSS('animation-name','story-stamp-hover-film');
+ await expect(page.locator('.story-process-ledger article h3')).toHaveText(['Import','Match','Compare','Guard','Review']);
+ const questions=page.locator('.story-questions details');await expect(questions).toHaveCount(6);
+ await questions.nth(1).locator('summary').focus();await page.keyboard.press('Enter');
+ await expect(questions.nth(1)).toHaveAttribute('open','');
+ await expect(questions.nth(1).getByRole('link')).toHaveAttribute('href','/security/');
+ await page.keyboard.press('Enter');await expect(questions.nth(1)).not.toHaveAttribute('open','');
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(film).toHaveCSS('animation-name','none');
+ for(const width of [360,768,1920]){
+  await page.setViewportSize({width,height:850});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  const band=await page.locator('.story-purpose').boundingBox();expect(band!.x).toBeLessThanOrEqual(1);expect(band!.width).toBeGreaterThan(width-20);
+ }
+});

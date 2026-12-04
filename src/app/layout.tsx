@@ -21,6 +21,7 @@ import './editorial-motion.css';
 import './tidal.css';
 import './tool-train.css';
 import './engineered-ui.css';
+import './story-chapters.css';
 import EngineeredControls from '../components/motion/EngineeredControls';
 import EditorialField from '../components/motion/EditorialField';
 import MotionDirector from '../components/motion/MotionDirector';
