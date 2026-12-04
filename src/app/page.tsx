@@ -5,7 +5,7 @@ import SchemaComparison from '../components/motion/SchemaComparison';
 import SpecimenFlip from '../components/motion/SpecimenFlip';
 import EditorialMotion from '../components/motion/EditorialMotion';
 import InstrumentGallery from '../components/motion/InstrumentGallery';
-import {publicToolCount,toolPresentation,type PublicToolId} from '../components/tool-presentation';
+import {toolPresentation,type PublicToolId} from '../components/tool-presentation';
 import {ToolGlyph} from '../components/ToolCover';
 export const metadata={alternates:{canonical:'/'}};
 const shortcuts:[PublicToolId,string,string][]=[
@@ -19,7 +19,7 @@ export default function Home(){return <div className="home-page">
  <SignatureHero/>
  <EditorialMotion/>
  <div className="home-content">
- <section className="quick-start" aria-labelledby="quick-start-title"><div className="quick-start-head"><h2 id="quick-start-title">Start with<br/><em>a tool.</em></h2><Link className="text-link" href="/tools/">See all {publicToolCount} tools →</Link></div><div className="quick-grid">{shortcuts.map(([id,title,art])=><div className="quick-flight" key={id}><Link className="quick-card" data-tone={toolPresentation[id].tone} href={'/tools/'+id+'/'}><div className="quick-media" data-art={art}><div className="quick-photo" aria-hidden="true"/><ToolGlyph id={id}/></div><span className="quick-title"><strong>{title}</strong></span><span className="quick-arrow" aria-hidden="true"><b className="arrow-ne">↗</b></span></Link></div>)}</div></section>
+ <section className="quick-start" aria-label="Popular catalog tools"><div className="quick-flight-stage"><div className="quick-grid">{shortcuts.map(([id,title,art])=><div className="quick-flight" key={id}><Link className="quick-card" data-tone={toolPresentation[id].tone} href={'/tools/'+id+'/'}><div className="quick-media" data-art={art}><div className="quick-photo" aria-hidden="true"/><ToolGlyph id={id}/></div><span className="quick-title"><strong>{title}</strong></span><span className="quick-arrow" aria-hidden="true"><b className="arrow-ne">↗</b></span></Link></div>)}</div></div></section>
 
  <section className="pillar-chapter" id="pillars"><div className="chapter-heading"><h2>Make every update<br/><em>explainable.</em></h2></div><div className="premium-pillars">{pillars.map(([t,d,h],i)=><Link className="pillar-card" href={h} key={t}><div className={'pillar-illustration pillar-art-'+i} aria-hidden="true">{Array.from({length:6},(_,j)=><i key={j}/>)}</div><div className="pillar-copy"><h3>{t}</h3><span className="arrow-ne" aria-hidden="true">↗</span></div><p>{d}</p></Link>)}</div></section>
  <WorkflowScene/><SpecimenFlip/><SchemaComparison/><InstrumentGallery/>
