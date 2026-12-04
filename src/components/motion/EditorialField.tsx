@@ -1,43 +1,51 @@
 'use client';
 import {useEffect,useRef} from 'react';
 import {clamp} from './geometry';
+import {fieldPose,fieldFrames} from './field-motion';
 
-// The original SVG source artwork is retained in docs/design/tides. The
-// transparent WebP versions are rasterized once at build/design time.
-
-/** The three original folds are combined as one cached compositor texture. Never mutate
- * filtered SVG geometry during scroll; stop scheduling when settled. */
+/** Both original translucent images are painted into one shared surface.
+ * A native scroll timeline drives its compositor transform; older engines
+ * get finite, refresh-rate-independent motion without intercepting the wheel. */
 export default function EditorialField(){
  const field=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const el=field.current;if(!el)return;
+  const motion=el.querySelector<HTMLElement>('.field-motion')!;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const fine=matchMedia('(hover: hover) and (pointer: fine)');
-  const surface=el.querySelector<HTMLElement>('.field-fold')!;
-  const glow=el.querySelector<HTMLElement>('.field-glow')!;
   const enabled=()=>!reduced.matches&&!document.hidden;
-  let frame=0,x=0,y=0,paintedX=NaN,paintedY=NaN,phase=0,target=0,paintedPhase=NaN,last=0,extent=1,paintedProgress=NaN;
-  const readTarget=()=>{target=clamp(window.scrollY/extent)};
+  let frame=0,x=0,y=0,paintedX=NaN,paintedY=NaN,phase=0,target=0,last=0,extent=1,paintedProgress=NaN;
+  let width=0,height=0,native:Animation|undefined;
+  function startTimeline(){
+   native?.cancel();native=undefined;
+   if(typeof ScrollTimeline==='function'&&enabled()){
+    try{native=motion.animate(fieldFrames(width,height),{timeline:new ScrollTimeline({source:document.scrollingElement??document.documentElement,axis:'block'}),duration:'auto',easing:'linear',fill:'both'})}
+    catch{native=undefined}
+   }
+   el!.dataset.fieldDriver=native?'native':'fallback';
+   if(native)motion.style.removeProperty('transform');
+  }
   function draw(now:number){
    frame=0;if(!enabled())return;
-   const dt=last?Math.min(50,now-last):16.67;last=now;
-   phase+=(target-phase)*(1-Math.exp(-dt/75));
-   if(Math.abs(target-phase)<.0002)phase=target;
    if(x!==paintedX){el!.style.setProperty('--field-x',x.toFixed(1)+'px');paintedX=x}
    if(y!==paintedY){el!.style.setProperty('--field-y',y.toFixed(1)+'px');paintedY=y}
    if(target!==paintedProgress){el!.style.setProperty('--field-progress',target.toFixed(4));paintedProgress=target}
-   if(phase!==paintedPhase){
-    const angle=phase*Math.PI*3.2;
-    const dx=Math.sin(angle)*76,dy=(Math.cos(angle)-1)*55,tilt=Math.sin(angle)*2.1;
-    glow.style.transform=`translate3d(${(-dx*.8).toFixed(1)}px,${(dy*.8).toFixed(1)}px,0) scale(1.12)`;
-    surface.style.transform=`translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0) rotate(${tilt.toFixed(3)}deg) scale(1.09)`;
-    paintedPhase=phase;
-   }
+   if(native)return;
+   const dt=last?Math.min(50,now-last):16.67;last=now;
+   phase+=(target-phase)*(1-Math.exp(-dt/75));
+   if(Math.abs(target-phase)<.0002)phase=target;
+   motion.style.transform=fieldPose(phase,width,height);
    if(phase!==target)queue();else last=0;
   }
   function queue(){if(enabled()&&!frame)frame=requestAnimationFrame(draw)}
-  function scroll(){readTarget();queue()}
-  function measure(){extent=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);scroll()}
+  function scroll(){target=clamp(window.scrollY/extent);queue()}
+  function measure(){
+   if(!enabled())return;
+   extent=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+   const w=innerWidth,h=innerHeight;
+   if(w!==width||h!==height){width=w;height=h;startTimeline()}
+   scroll();
+  }
   function pointer(e:PointerEvent){
    if(!enabled()||!fine.matches||e.pointerType!=='mouse')return;
    x=clamp(e.clientX/Math.max(1,innerWidth)*2-1,-1,1)*22;
@@ -45,9 +53,10 @@ export default function EditorialField(){
   }
   function leave(){x=0;y=0;queue()}
   function reset(){
-   cancelAnimationFrame(frame);frame=0;last=0;x=0;y=0;phase=0;paintedX=paintedY=paintedPhase=paintedProgress=NaN;
+   cancelAnimationFrame(frame);frame=0;last=0;x=0;y=0;phase=0;paintedX=paintedY=paintedProgress=NaN;
+   native?.cancel();native=undefined;delete el!.dataset.fieldDriver;width=height=0;
    for(const name of ['--field-x','--field-y','--field-progress'])el!.style.removeProperty(name);
-   surface.style.removeProperty('transform');glow.style.removeProperty('transform');
+   motion.style.removeProperty('transform');
    if(enabled())measure();
   }
   const resize=new ResizeObserver(measure);resize.observe(document.body);
@@ -55,12 +64,14 @@ export default function EditorialField(){
   window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',measure,{passive:true});
   document.addEventListener('visibilitychange',reset);reduced.addEventListener('change',reset);fine.addEventListener('change',reset);
   reset();
-  return()=>{cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener('pointermove',pointer);document.documentElement.removeEventListener('pointerleave',leave);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',measure);document.removeEventListener('visibilitychange',reset);reduced.removeEventListener('change',reset);fine.removeEventListener('change',reset)};
+  return()=>{cancelAnimationFrame(frame);native?.cancel();resize.disconnect();window.removeEventListener('pointermove',pointer);document.documentElement.removeEventListener('pointerleave',leave);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',measure);document.removeEventListener('visibilitychange',reset);reduced.removeEventListener('change',reset);fine.removeEventListener('change',reset)};
  },[]);
  return <div className="editorial-field" ref={field} aria-hidden="true">
-  <div className="field-glow"/>
-  <div className="field-drift tidal-surface">
-   <div className="field-fold" data-fold="tide" style={{backgroundImage:"url('/editorial/tide-field.webp')"}}/>
+  <div className="field-motion">
+   <div className="field-glow"/>
+   <div className="field-drift tidal-surface">
+    <div className="field-fold" data-fold="tide" style={{backgroundImage:"url('/editorial/tide-field.webp')"}}/>
+   </div>
   </div>
  </div>
 }

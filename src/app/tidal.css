@@ -8,7 +8,10 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .instrument-rail{scrollbar-color:var(--scroll-thumb) var(--scroll-track)}
 .editorial-field{background-color:var(--bg);background-image:radial-gradient(ellipse at 18% 6%,#fff 0%,#ffffff80 24%,transparent 62%),radial-gradient(ellipse at 90% 88%,#efd19b82 0%,transparent 58%),linear-gradient(125deg,#eff6ff,#c6ddf4 48%,#d9e9f5 76%,#f8ebd3)}
 .editorial-field::before{display:none}
-.editorial-field .tidal-surface{opacity:1;transform:translate3d(calc(var(--field-x,0px)*.55),calc(var(--field-y,0px)*.55),0);transition:transform .38s cubic-bezier(.22,1,.36,1)}
+.editorial-field .tidal-surface{opacity:1;transform:none;transition:none}
+/* One shared raster; independent opening scale/opacity tracks remain on the original children. */
+.field-motion{position:absolute;inset:0;pointer-events:none;transform:none;translate:calc(var(--field-x,0px)*.55) calc(var(--field-y,0px)*.55);transition:translate .38s cubic-bezier(.22,1,.36,1);will-change:transform}
+@media(prefers-reduced-motion:reduce){.field-motion{transform:none!important;translate:none!important;transition:none!important;will-change:auto}}
 .tidal-surface .field-tide{opacity:.58}
 .top{background:#142940f5}
 .signature-type .signature-word{animation:none}
@@ -159,7 +162,7 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 @media(max-width:600px){.top nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* A single cached wave texture moves over the colored editorial field. */
-.tidal-surface .field-fold{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat;transform:scale(1.09);transform-origin:center;will-change:transform}
+.tidal-surface .field-fold{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat;transform:scale(1.09);transform-origin:center;will-change:auto}
 @media(prefers-reduced-motion:reduce){.tidal-surface .field-fold{transform:none!important;will-change:auto}}
 
 /* Natural-flow editorial index. The real rows scroll at native speed. */
@@ -184,5 +187,10 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .home-page[data-editorial-motion=active] .quick-card:not(:is(:hover,:focus-visible)) .quick-photo,.home-page[data-editorial-motion=active] .pillar-card:not(:is(:hover,:focus-visible)) .pillar-illustration i{transition-property:background,box-shadow}
 
 /* Soft light is rasterized once, then translated; no animated gradient or blur. */
-.editorial-field .field-glow{position:absolute;inset:-14%;pointer-events:none;opacity:.78;background:url('/editorial/field-glow.webp') center/100% 100% no-repeat;transform:scale(1.12);will-change:transform}
+.editorial-field .field-glow{position:absolute;inset:-14%;pointer-events:none;opacity:.78;background:url('/editorial/field-glow.webp') center/100% 100% no-repeat;transform:scale(1.12);will-change:auto}
 @media(prefers-reduced-motion:reduce){.editorial-field .field-glow{transform:none!important;will-change:auto}}
+
+/* Browsing chrome and editorial animation surfaces should not accidentally
+   select text during dragging. Keep tool instructions, fields and outputs
+   natively copyable, including keyboard selections. */
+.home-page,.navigation-dock,.tool-directory .tool-card,.directory-controls button,.page-head h1{user-select:none;-webkit-user-select:none}

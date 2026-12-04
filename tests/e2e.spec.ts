@@ -504,6 +504,43 @@ test('instrument artwork has task-specific motion in all three card contexts',as
  await expect(checkpoint.locator('.diagram-object')).toHaveCSS('transition-duration','0s');
 });
 
+test('editorial browsing avoids accidental selections without blocking tool data',async({page})=>{
+ await page.goto('/');
+ await expect(page.locator('.signature-type').first()).toHaveCSS('user-select','none');
+ await expect(page.locator('.quick-card').first()).toHaveCSS('user-select','none');
+ await expect(page.locator('.navigation-dock')).toHaveCSS('user-select','none');
+ await page.goto('/tools/csv-inspector/');
+ const fields=page.locator('input,textarea,select');
+ expect(await fields.count()).toBeGreaterThan(0);
+ expect(await fields.evaluateAll(es=>es.every(e=>getComputedStyle(e).userSelect!=='none'))).toBe(true);
+ await expect(page.locator('main')).not.toHaveCSS('user-select','none');
+});
+
+test('shared field uses a compositor timeline with a reversible finite fallback',async({page,browser})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const field=page.locator('.editorial-field'),motion=field.locator('.field-motion');
+ await expect(field).toHaveAttribute('data-field-driver','native');
+ await expect.poll(()=>motion.evaluate(e=>getComputedStyle(e).transform)).toMatch(/^matrix/);
+ const initial=await motion.evaluate(e=>getComputedStyle(e).transform);
+ await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight*.4));
+ await expect.poll(()=>motion.evaluate(e=>getComputedStyle(e).transform)).not.toBe(initial);
+ expect(await motion.evaluate(e=>(e as HTMLElement).style.transform)).toBe('');
+ await page.evaluate(()=>scrollTo(0,0));
+ await expect.poll(()=>motion.evaluate(e=>getComputedStyle(e).transform)).toBe(initial);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect.poll(()=>motion.evaluate(e=>{const t=getComputedStyle(e).transform;return (t==='none'||new DOMMatrixReadOnly(t).isIdentity)&&e.getAnimations().length===0})).toBe(true);
+ const older=await browser.newContext({viewport:{width:390,height:844}});
+ await older.addInitScript(()=>Object.defineProperty(window,'ScrollTimeline',{value:undefined,configurable:true}));
+ const p=await older.newPage();await p.goto('/');
+ const fallback=p.locator('.editorial-field');await expect(fallback).toHaveAttribute('data-field-driver','fallback');
+ const surface=fallback.locator('.field-motion');await expect.poll(()=>surface.evaluate(e=>(e as HTMLElement).style.transform)).not.toBe('');
+ const rest=await surface.evaluate(e=>getComputedStyle(e).transform);
+ await p.evaluate(()=>scrollTo(0,1000));
+ await expect.poll(()=>surface.evaluate(e=>getComputedStyle(e).transform)).not.toBe(rest);
+ await p.evaluate(()=>scrollTo(0,0));await expect.poll(()=>surface.evaluate(e=>getComputedStyle(e).transform)).toBe(rest);
+ await older.close();
+});
+
 test('paper palette is exact and the composited tidal background moves reversibly',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const colors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return ['paper','black','breezy','gold','blue'].map(k=>s.getPropertyValue('--palette-'+k).trim())});
@@ -516,11 +553,14 @@ test('paper palette is exact and the composited tidal background moves reversibl
  await expect.poll(read).toBe('0.0000');
  const fold=field.locator('[data-fold]').first();const initialFold=await fold.evaluate(e=>getComputedStyle(e).backgroundImage);
  const layers=field.locator('.field-fold');await expect(layers).toHaveCount(1);
- const transform=()=>layers.first().evaluate(e=>getComputedStyle(e).transform);
+ const moving=field.locator('.field-motion');await expect(moving).toHaveCount(1);
+ const transform=()=>moving.evaluate(e=>getComputedStyle(e).transform);
+ const localFold=await layers.first().evaluate(e=>getComputedStyle(e).transform);
  const initialTransform=await transform();
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
  await expect.poll(read).toBe('1.0000');
  await expect.poll(transform).not.toBe(initialTransform);
+ expect(await layers.first().evaluate(e=>getComputedStyle(e).transform)).toBe(localFold);
  expect(await fold.evaluate(e=>getComputedStyle(e).backgroundImage)).toBe(initialFold);
  await page.evaluate(()=>window.scrollTo(0,0));await expect.poll(read).toBe('0.0000');
  await expect.poll(transform).toBe(initialTransform);
@@ -531,8 +571,10 @@ test('paper palette is exact and the composited tidal background moves reversibl
  await page.getByRole('button',{name:'Gallery',exact:true}).click();
  expect(new Set(await page.locator('.directory-cards .tool-cover').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor))).size).toBe(5);
  await page.goto('/studio/');await expect(field).toHaveCount(1);
+ await expect(field).toHaveAttribute('data-field-driver','native');
  await page.emulateMedia({reducedMotion:'reduce'});await expect(tide.first()).toHaveCSS('transition-duration','0s');
  await expect(layers.first()).toHaveCSS('transform','none');
+ await expect.poll(()=>moving.evaluate(e=>{const t=getComputedStyle(e).transform;return {identity:t==='none'||new DOMMatrixReadOnly(t).isIdentity,animations:e.getAnimations().map(a=>({state:a.playState,timeline:a.timeline?.constructor.name})),driver:e.parentElement?.getAttribute('data-field-driver')}})).toMatchObject({identity:true,animations:[]});
 });
 
 test('natural workflow index responds to both hover and scroll, flips photographs, reverses and settles',async({page})=>{
