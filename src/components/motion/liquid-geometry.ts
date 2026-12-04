@@ -15,7 +15,7 @@ export function createLiquid(x=0,y=0):LiquidState{return {x:spring(x),y:spring(y
 export function stepLiquid(s:LiquidState,x:number,y:number,radius:number,dt:number){
  const elapsed=clamp(dt,0,.05),steps=Math.max(1,Math.ceil(elapsed*120)),h=elapsed/steps;
  for(let i=0;i<steps;i++){
-  advance(s.x,x,132,23,h);advance(s.y,y,132,23,h);advance(s.radius,radius,radius>0?105:125,20,h);
+  advance(s.x,x,180,27,h);advance(s.y,y,180,27,h);advance(s.radius,radius,radius>0?145:165,23,h);
   s.radius.value=Math.max(0,s.radius.value);
   const magnitude=Math.hypot(s.x.velocity,s.y.velocity),speed=clamp(magnitude/1700);
   s.vx+=(s.x.velocity/1700-s.vx)*Math.min(1,h*8);s.vy+=(s.y.velocity/1700-s.vy)*Math.min(1,h*8);

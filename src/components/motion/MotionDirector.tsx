@@ -31,7 +31,7 @@ export default function MotionDirector(){
     run(el,[{scale:'1'},{scale:'.97',offset:.23},{scale:'1.012',offset:.68},{scale:'1'}],360);
    }
   };
-  const selectors='.page-head,.chapter-label,.chapter-heading,.pillar-card,.tool-card,.directory-controls,.workflow-item,.specimen>div:first-child,.safety-chapter,.info-section,.tool-workbench,.workspace .panel,.tool-workbench+.section';
+  const selectors='.chapter-label,.chapter-heading,.pillar-card,.tool-card,.directory-controls,.workflow-item,.specimen>div:first-child,.safety-chapter,.info-section,.tool-workbench,.workspace .panel,.tool-workbench+.section';
   const seen=new WeakSet<Element>();
   const entryObserver=new IntersectionObserver(entries=>{
    let i=0;
@@ -49,13 +49,21 @@ export default function MotionDirector(){
     run(el,[{opacity:chapter ? .82 : .92,translate:chapter?'0 24px':card?'0 9px':'0 16px'},{opacity:1,translate:'0 0'}],card?520:chapter?780:720,Math.min(i++*36,144));
    }
   },{threshold:.08});
-  main?.querySelectorAll(selectors).forEach(el=>entryObserver.observe(el));
+  main?.querySelectorAll(selectors).forEach(el=>{
+   // No initial page-load entrance; only animate items encountered later during scrolling.
+   const bounds=el.getBoundingClientRect();
+   if(bounds.top<innerHeight&&bounds.bottom>0){seen.add(el);if(el.matches('.chapter-label'))el.setAttribute('data-entered','true')}
+   else entryObserver.observe(el);
+  });
   const mutations=new MutationObserver(records=>{
    const found=new Set<Element>();
-   for(const record of records)for(const n of record.addedNodes){
+   for(const record of records){
+    for(const n of record.removedNodes)if(n instanceof HTMLElement){if(n.matches('.tool-card'))entryObserver.unobserve(n);n.querySelectorAll('.tool-card').forEach(el=>entryObserver.unobserve(el))}
+    for(const n of record.addedNodes){
     if(!(n instanceof HTMLElement))continue;
     if(n.matches('.metric,.table-wrap,.tool-card'))found.add(n);
     n.querySelectorAll('.metric,.table-wrap,.tool-card').forEach(el=>found.add(el));
+    }
    }
    let i=0;
    for(const el of found){
@@ -66,15 +74,20 @@ export default function MotionDirector(){
   });
   if(main)mutations.observe(main,{childList:true,subtree:true});
   // Fine pointer parallax belongs to the decorative card face, never the link itself.
-  let tiltFrame=0,tiltTarget:HTMLElement|null=null,tiltX=0,tiltY=0;
+  let tiltFrame=0,tiltTarget:HTMLElement|null=null,clientX=0,clientY=0;
   const tiltClear=()=>{cancelAnimationFrame(tiltFrame);tiltFrame=0;if(tiltTarget){tiltTarget.style.removeProperty('--face-x');tiltTarget.style.removeProperty('--face-y');tiltTarget=null}};
   const tiltMove=(e:PointerEvent)=>{
    if(!permitted()||e.pointerType!=='mouse'||!(e.target instanceof Element))return;
    const card=e.target.closest('.pillar-card');const face=card?.querySelector<HTMLElement>('.pillar-illustration');
    if(!card||!face){tiltClear();return}
    if(tiltTarget!==face){tiltClear();tiltTarget=face}
-   const rect=card.getBoundingClientRect();tiltX=Math.max(-1,Math.min(1,(e.clientX-rect.left)/rect.width*2-1));tiltY=Math.max(-1,Math.min(1,(e.clientY-rect.top)/rect.height*2-1));
-   if(!tiltFrame)tiltFrame=requestAnimationFrame(()=>{tiltFrame=0;tiltTarget?.style.setProperty('--face-x',String(tiltX));tiltTarget?.style.setProperty('--face-y',String(tiltY))});
+   clientX=e.clientX;clientY=e.clientY;
+   if(!tiltFrame)tiltFrame=requestAnimationFrame(()=>{
+    tiltFrame=0;if(!tiltTarget||!permitted())return;
+    const rect=card.getBoundingClientRect();if(!rect.width||!rect.height)return;
+    const x=Math.max(-1,Math.min(1,(clientX-rect.left)/rect.width*2-1)),y=Math.max(-1,Math.min(1,(clientY-rect.top)/rect.height*2-1));
+    tiltTarget.style.setProperty('--face-x',String(x));tiltTarget.style.setProperty('--face-y',String(y));
+   });
   };
   const tiltLeave=(e:PointerEvent)=>{if(e.target instanceof Element&&e.target.closest('.pillar-card')&&!((e.relatedTarget instanceof Element)&&e.relatedTarget.closest('.pillar-card')===e.target.closest('.pillar-card')))tiltClear()};
   main?.addEventListener('pointermove',tiltMove,{passive:true});main?.addEventListener('pointerout',tiltLeave,{passive:true});

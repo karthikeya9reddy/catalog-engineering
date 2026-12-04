@@ -1,0 +1,27 @@
+import {test,expect} from '@playwright/test';
+test('normal navigation, real CSV processing and no third-party requests in each browser',async({page})=>{
+ const errors:string[]=[],offOrigin:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:4173/'))offOrigin.push(r.url())});
+ await page.setViewportSize({width:1280,height:800});
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:'Catalog Engineering',level:1,exact:true})).toBeVisible();
+ await expect(page.locator('.page-entrance')).toHaveCount(0);
+ await page.mouse.move(640,320);
+ await expect.poll(async()=>Number(await page.locator('.signature-hero').getAttribute('data-radius'))).toBeGreaterThan(100);
+ await page.goto('/tools/csv-inspector/');
+ await page.locator('input[type=file]').first().setInputFiles({name:'test.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title\n001,Widget\n002,Another')});
+ const analyze=page.locator('button').filter({hasText:/^Analyze$/});
+ await expect(analyze).toBeEnabled({timeout:15000});await analyze.click();
+ await expect(page.getByText('2 records · 2 columns',{exact:false}).first()).toBeVisible({timeout:15000});
+ expect(errors).toEqual([]);expect(offOrigin).toEqual([]);
+});
+test('mobile reduced motion, sixteen tools and keyboard navigation',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:360,height:780});
+ await page.goto('/tools/');
+ await expect(page.locator('.tool-card')).toHaveCount(16);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await expect(page.locator('.page-entrance')).toHaveCount(0);
+ await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Security',exact:true}).focus();
+ await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/security\/$/);
+});

@@ -30,4 +30,30 @@ assert all('/studio/' not in url for url in urls)
 assert 'Sitemap: ' in (root/'robots.txt').read_text()
 assert 'frame-ancestors' in (root/'_headers').read_text()
 assert len(list((root/'tools').glob('*/index.html')))==16
-print('Static output checked: 21 canonical URLs, sixteen tools, internal links, sitemap, Studio noindex, headers.')
+# Check every exported route and local asset, not only indexed pages.
+from urllib.parse import unquote
+from collections import Counter
+class Assets(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.refs=[]; self.ids=[]; self.intro=False
+    def handle_starttag(self, tag, attrs):
+        a=dict(attrs)
+        if a.get('id'): self.ids.append(a['id'])
+        if 'page-entrance' in a.get('class','').split() or a.get('id')=='route-liquid-mask': self.intro=True
+        for key in ('href','src'):
+            if tag in ('a','script','link','img') and a.get(key,'').startswith('/') and not a[key].startswith('//'):
+                self.refs.append(a[key])
+pages=list(root.rglob('*.html'))
+for file in pages:
+    parser=Assets(); parser.feed(file.read_text())
+    assert not parser.intro, ('Obsolete entrance markup',file)
+    assert not [k for k,v in Counter(parser.ids).items() if v>1], ('Duplicate element ID',file)
+    for href in parser.refs:
+        path=unquote(urlparse(href).path)
+        if not path: continue
+        target=root/path.lstrip('/')
+        assert target.is_file() or (target/'index.html').is_file(), (file,href)
+headers=(root/'_headers').read_text()
+for directive in ('nosniff','frame-ancestors','object-src','form-action','Cross-Origin-Resource-Policy','X-DNS-Prefetch-Control'):
+    assert directive in headers,directive
+print(f'Static output checked: {len(pages)} HTML files, canonical URLs, 16 tools, all local asset/link references, unique IDs, no intro markup, Studio noindex, security headers.')

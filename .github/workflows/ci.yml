@@ -1,8 +1,14 @@
 name: Validate
 on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 18
     env:
       NEXT_TELEMETRY_DISABLED: 1
     steps:
@@ -12,6 +18,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -19,3 +26,5 @@ jobs:
       - run: python3 scripts/check-export.py
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+      - run: npx playwright install --with-deps firefox webkit
+      - run: npx playwright test --config playwright.compat.config.ts
