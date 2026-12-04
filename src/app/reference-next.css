@@ -123,7 +123,7 @@
 @media(max-width:760px){
  .directory-toolbar{gap:8px}.facet-count{font-size:9px;min-width:17px;height:18px}.view-switch{width:100%}.view-switch button{flex:1}.tool-entry>.tool-card{border-radius:4px 4px 0 0!important}.quick-look{display:flex}.tool-directory[data-view=gallery] .directory-cards{grid-template-columns:1fr;gap:13px}.tool-directory[data-view=gallery] .tool-card{min-height:0}.tool-directory[data-view=gallery] .tool-card p{min-height:0}.tool-cover{height:160px}.cost-comparison{grid-template-columns:1fr;gap:18px;padding:24px 0}.comparison-window{min-height:190px}.comparison-instrument{padding:12px}.comparison-range-label{font-size:12px}.comparison-range-label>span{font-size:11px}.compare-face span,.compare-face small{font-size:9px}.tool-ordinal{top:6px;font-size:8px}.tool-entry>.tool-card h3{padding-right:31px}
 }
-@media(prefers-color-scheme:dark){.view-switch button[aria-pressed=true],.comparison-stops button[aria-pressed=true]{background:#233e53;color:#f8f3e5}.filter-group button[aria-pressed=true] .facet-count{color:#172733;background:#ffffff70}}
+
 @media(prefers-reduced-motion:reduce){.tool-directory[data-view=gallery] .tool-entry,.inline-tool-preview,.tool-card:is(:hover,:focus-visible) .cover-accent-line{animation:none!important}.tool-cover svg,.cylinder-position i{transition:none!important}.tool-card:is(:hover,:focus-visible) .tool-cover svg{transform:none}.cost-comparison .comparison-instrument{animation:none!important}}
 
 .tool-directory[data-view=gallery] .quick-look{display:flex}
