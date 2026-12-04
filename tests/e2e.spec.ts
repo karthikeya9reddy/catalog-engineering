@@ -21,10 +21,10 @@ test('premium scenes, pointer reveal, carousel, scroll reversibility and keyboar
  await expect(page.locator('.particle-canvas')).toHaveCount(0);
  await expect(surface.locator('button')).toHaveCount(0);
  await page.screenshot({path:'artifacts/premium-motion/desktop-reveal.png'});
- await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.locator('.tunnel-panel.current .tunnel-content')).toHaveText('Import');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().bottom+window.scrollY-innerHeight*.12));await expect(page.locator('.tunnel-panel.current .tunnel-content')).toHaveText('Review');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.locator('.tunnel-panel.current .tunnel-content')).toHaveText('Import');await page.locator('.workflow-chapter').scrollIntoViewIfNeeded();await page.locator('.workflow-stage').focus();await page.locator('.workflow-stage').press('Home');await page.locator('.workflow-stage').press('ArrowRight');await page.locator('.workflow-stage').press('ArrowRight');await expect(page.locator('.tunnel-panel.current .tunnel-content')).toHaveText('Compare');await expect(page.locator('.workflow-detail')).toHaveText('20.00 → 23.00 USD');await page.waitForTimeout(500);
+ await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Import');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().bottom+window.scrollY-innerHeight*.12));await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Review');await page.locator('.workflow-chapter').evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-innerHeight*.83));await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Import');await page.locator('.workflow-chapter').scrollIntoViewIfNeeded();await page.locator('.workflow-stage').focus();await page.locator('.workflow-stage').press('Home');await page.locator('.workflow-stage').press('ArrowRight');await page.locator('.workflow-stage').press('ArrowRight');await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Compare');await expect(page.locator('.workflow-detail')).toHaveText('20.00 → 23.00 USD');await page.waitForTimeout(500);
  await page.getByRole('button',{name:'Nudge SKU data field'}).click();await expect(page.getByRole('button',{name:'Nudge SKU data field'})).toHaveClass(/chip-activated/);await page.screenshot({path:'artifacts/premium-motion/desktop-workflow.png'});
  await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await page.waitForTimeout(900);await page.screenshot({path:'artifacts/premium-motion/desktop-specimen.png'});await page.getByRole('button',{name:'Show baseline'}).click();await expect(page.locator('.specimen-status')).toHaveText('Baseline: 20.00 USD');const instrumentRail=page.locator('.instrument-rail');await instrumentRail.scrollIntoViewIfNeeded();await instrumentRail.focus();await page.keyboard.press('End');await expect(instrumentRail.getByRole('link',{name:'Catalog Quality Report',exact:true})).toBeFocused();await page.keyboard.press('Home');await expect(instrumentRail.getByRole('link',{name:'CSV Inspector',exact:true})).toBeFocused();await page.screenshot({path:'artifacts/premium-motion/desktop-instruments.png'});
- await page.emulateMedia({reducedMotion:'reduce'});await page.locator('.workflow-stage').press('Home');await expect(page.locator('.workflow-detail')).toHaveText('Source file → immutable snapshot');expect(await page.locator('.tunnel-panel.current .tunnel-content').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog Engineering'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);await page.screenshot({path:'artifacts/premium-motion/mobile-home.png',fullPage:true});expect(errors).toEqual([]);expect(bad).toEqual([]);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.locator('.workflow-stage').press('Home');await expect(page.locator('.workflow-detail')).toHaveText('Source file → immutable snapshot');expect(await page.locator('.workflow-row[data-current=true] .workflow-label').evaluate(e=>getComputedStyle(e).animationName)).toBe('none');await page.setViewportSize({width:360,height:800});await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog Engineering'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);await page.screenshot({path:'artifacts/premium-motion/mobile-home.png',fullPage:true});expect(errors).toEqual([]);expect(bad).toEqual([]);
 });
 test('Shopify current dialect stays diagnostic only; dark and reduced motion work',async({page})=>{
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
@@ -128,7 +128,7 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  await page.evaluate(()=>document.documentElement.dataset.documentMarker='before');await preview.getByRole('link',{name:/Open selected tool/}).click();await expect(page.getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();expect(await page.locator('html').getAttribute('data-document-marker')).toBeNull();
  await page.goto('/');await expect(page.getByRole('navigation',{name:'Homepage sections'})).toHaveCount(0);
  await page.locator('.workflow-chapter').scrollIntoViewIfNeeded();
- await page.locator('.workflow-stage').focus();await page.locator('.workflow-stage').press('Home');await page.locator('.workflow-stage').press('ArrowRight');await page.locator('.workflow-stage').press('ArrowRight');await expect(page.locator('.tunnel-panel.current .tunnel-content')).toHaveText('Compare');await expect(page.locator('.workflow-progress')).toHaveCount(0);await expect(page.locator('.tunnel-panel .tunnel-content')).toHaveCount(5);await expect(page.locator('.tunnel-panel[data-front=true] .tunnel-content')).toHaveText('Compare');await expect(page.locator('.tunnel-panel[data-front=true] .tunnel-content')).toHaveCSS('visibility','visible');expect(await page.locator('.tunnel-panel[data-front=false] .tunnel-content').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).visibility==='hidden'))).toBe(true);
+ await page.locator('.workflow-stage').focus();await page.locator('.workflow-stage').press('Home');await page.locator('.workflow-stage').press('ArrowRight');await page.locator('.workflow-stage').press('ArrowRight');await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Compare');await expect(page.locator('.workflow-progress')).toHaveCount(0);await expect(page.locator('.workflow-row .workflow-label')).toHaveCount(5);await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Compare');await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveCSS('visibility','visible');await expect.poll(()=>page.locator('.workflow-row:not([data-current=true]) .workflow-band').evaluateAll(nodes=>nodes.every(n=>Number(getComputedStyle(n).opacity)<.03))).toBe(true);
  await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen')).toHaveAttribute('data-flipped','true');await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await expect(page.locator('.specimen-registration')).toHaveCount(0);
  await page.goto('/help/');const info=page.getByRole('navigation',{name:'On this page'});await info.getByRole('link').first().click();await expect(page.locator('.info-section:target')).toBeVisible();
  await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});await page.setViewportSize({width:360,height:800});await page.goto('/tools/');
@@ -460,11 +460,11 @@ test('crafted instruments share artwork, alternate demonstrations, and preserve 
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  await expect(page.locator('.quick-grid .tool-glyph')).toHaveCount(4);
  await expect(page.locator('.quick-grid .tool-glyph svg')).toHaveCount(4);
- await expect(page.locator('.tunnel-panel .workflow-photo')).toHaveCount(5);
- expect(new Set(await page.locator('.workflow-photo').evaluateAll(es=>es.map(e=>e.getAttribute('src')))).size).toBe(5);
+ await expect(page.locator('.workflow-row .workflow-photo')).toHaveCount(40);
+ expect(new Set(await page.locator('.workflow-photo').evaluateAll(es=>es.map(e=>e.getAttribute('src')))).size).toBeGreaterThanOrEqual(29);
  await page.locator('.workflow-stage').focus();await page.locator('.workflow-stage').press('Home');await page.locator('.workflow-stage').press('ArrowRight');await page.locator('.workflow-stage').press('ArrowRight');
- await expect(page.locator('.tunnel-panel[data-front=true] .tunnel-content')).toHaveText('Compare');
- expect(await page.locator('.tunnel-panel[data-front=false] .tunnel-content').evaluateAll(es=>es.every(e=>getComputedStyle(e).visibility==='hidden'))).toBe(true);
+ await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Compare');
+ await expect.poll(()=>page.locator('.workflow-row:not([data-current=true]) .workflow-band').evaluateAll(nodes=>nodes.every(n=>Number(getComputedStyle(n).opacity)<.03))).toBe(true);
  const alternates=await page.evaluate(()=>{
   const rect=(s:string)=>document.querySelector(s)!.getBoundingClientRect();
   return rect('.specimen-stage').left>rect('.specimen h3').left&&rect('.comparison-instrument').left<rect('.cost-intro').left;
@@ -534,41 +534,31 @@ test('paper palette is exact and the composited tidal background moves reversibl
  await expect(layers.first()).toHaveCSS('transform','none');
 });
 
-test('workflow photographs settle in five distinct states and become idle after settlement',async({page})=>{
+test('workflow filmstrip follows native scroll, ripples, reverses, and settles',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
- const stage=page.locator('.workflow-stage');
- await stage.evaluate(e=>window.scrollTo({top:scrollY+e.getBoundingClientRect().top-120,behavior:'instant'}));
- const names=['Import','Match','Compare','Guard','Review'];
- await expect(page.locator('.workflow-chapter .chapter-heading,.workflow-index,.workflow-item')).toHaveCount(0);
- const size=await stage.evaluate(e=>{const r=e.getBoundingClientRect();return {w:r.width/innerWidth,h:r.height/innerHeight,center:Math.abs(r.left+r.width/2-innerWidth/2)}});
- expect(size.w).toBeCloseTo(.8,2);expect(size.h).toBeCloseTo(.66,2);expect(size.center).toBeLessThan(10);
- // Seek a fractional page, then reverse. Both photographs are opaque;
- // the outgoing sheet has a non-identity Y rotation, not a crossfade.
- const seek=async(progress:number)=>page.locator('.workflow-chapter').evaluate((e,p)=>{const r=e.getBoundingClientRect();const y=scrollY+r.top-innerHeight+(.12+.76*p)*(r.height+innerHeight);window.scrollTo({top:y,behavior:'instant'})},progress);
- await seek(.30);
- const turning=stage.locator('.tunnel-panel[data-near=true]').first();
- await expect.poll(()=>turning.evaluate(e=>{const t=getComputedStyle(e).transform;return t!=='none'&&t!=='matrix(1, 0, 0, 1, 0, 0)'&&getComputedStyle(e).opacity==='1'})).toBe(true);
- await expect(stage.locator('.tunnel-panel[data-near=true]')).toHaveCount(2);
- await seek(.05);
- await expect.poll(()=>stage.locator('.tunnel-panel[data-stage="0"]').evaluate(e=>getComputedStyle(e).transform)).not.toBe('none');
- await stage.focus();
- for(const [i,name] of names.entries()){
+ const stage=page.locator('.workflow-stage'),section=page.locator('.workflow-chapter'),rows=stage.locator('.workflow-row');
+ await expect(section).toHaveAttribute('data-reel','active');
+ await expect(rows).toHaveCount(5);
+ await expect(stage.locator('.workflow-photo')).toHaveCount(40);
+ const seek=async(progress:number)=>section.evaluate((e,p)=>{const r=e.getBoundingClientRect();const start=scrollY+r.top-innerHeight*.08,end=scrollY+r.bottom-innerHeight*.92;window.scrollTo({top:start+(end-start)*p,behavior:'instant'})},progress);
+ await seek(.25);await expect(rows.nth(1)).toHaveAttribute('data-current','true');
+ await expect.poll(()=>rows.nth(1).locator('.workflow-band').first().evaluate(e=>Number(getComputedStyle(e).opacity))).toBeGreaterThan(.95);
+ const bounds=await stage.evaluate(e=>{const r=e.getBoundingClientRect();return {w:r.width/innerWidth,h:r.height/innerHeight,center:Math.abs(r.left+r.width/2-innerWidth/2)}});
+ expect(bounds.w).toBeGreaterThan(.98);expect(bounds.h).toBeCloseTo(.84,2);expect(bounds.center).toBeLessThan(10);
+ await seek(.375);
+ await expect.poll(()=>rows.nth(1).locator('.workflow-band').first().evaluate(e=>Number(getComputedStyle(e).opacity))).toBeLessThan(.8);
+ await expect.poll(()=>rows.nth(2).locator('.workflow-band').first().evaluate(e=>Number(getComputedStyle(e).opacity))).toBeGreaterThan(.25);
+ expect(new Set(await rows.nth(1).locator('.workflow-tile').evaluateAll(es=>es.map(e=>getComputedStyle(e).transform))).size).toBeGreaterThan(2);
+ await seek(.25);await expect(rows.nth(1)).toHaveAttribute('data-current','true');
+ await expect.poll(()=>rows.nth(1).locator('.workflow-band').first().evaluate(e=>Number(getComputedStyle(e).opacity))).toBeGreaterThan(.95);
+ await stage.focus();for(const [i,name] of ['Import','Match','Compare','Guard','Review'].entries()){
   await stage.press(i===0?'Home':'ArrowRight');
-  const front=stage.locator('.tunnel-panel[data-front=true]');
-  await expect(front.locator('.tunnel-content')).toHaveText(name);
-  await expect(front.locator('.workflow-photo')).toHaveCSS('animation-name','workflow-photo-settle');
-  await expect.poll(()=>front.locator('.workflow-photo').evaluate(e=>e instanceof HTMLImageElement&&e.complete&&e.naturalWidth>=640)).toBe(true);
-  await expect.poll(()=>front.locator('.workflow-photo').evaluateAll(es=>es.every(e=>e.getAnimations().every(a=>a.playState==='finished')))).toBe(true);
-  await expect.poll(()=>stage.locator('.build-cursor').evaluateAll(es=>es.every(e=>getComputedStyle(e).opacity==='0'))).toBe(true);
-  expect(await stage.locator('.tunnel-panel[data-near=true]').count()).toBeLessThanOrEqual(2);
-  expect(await stage.locator('.tunnel-lines').count()).toBe(0);
-  await expect.poll(()=>front.locator('.workflow-photo').evaluate(e=>{const r=e.getBoundingClientRect(),stage=e.closest('.workflow-stage')!.getBoundingClientRect();return Math.abs(r.width-stage.width)<3&&Math.abs(r.height-stage.height)<3})).toBe(true);
+  await expect(stage.locator('[data-current=true] .workflow-label')).toHaveText(name);
+  await expect.poll(()=>rows.nth(i).locator('.workflow-photo').evaluateAll(es=>es.every(e=>e instanceof HTMLImageElement&&e.complete&&e.naturalWidth>0))).toBe(true);
  }
- await page.emulateMedia({reducedMotion:'reduce'});
- await page.locator('.workflow-stage').press('Home');
- await expect(stage.locator('.tunnel-panel.current .workflow-photo')).toHaveCSS('animation-name','none');
- await page.setViewportSize({width:360,height:800});await page.goto('/');
- expect(await stage.evaluate(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.width>innerWidth*.85})).toBe(true);
+ await page.waitForTimeout(600);const settled=await rows.nth(4).locator('.workflow-tile').first().evaluate(e=>e.getAttribute('style'));await page.waitForTimeout(250);expect(await rows.nth(4).locator('.workflow-tile').first().evaluate(e=>e.getAttribute('style'))).toBe(settled);
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(section).not.toHaveAttribute('data-reel','active');await stage.press('Home');await expect(rows.nth(0)).toHaveAttribute('data-current','true');await expect(rows.nth(0).locator('.workflow-tile').first()).toHaveCSS('transform','none');
+ await page.setViewportSize({width:360,height:800});await page.goto('/');expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 test('signature liquid hero moves with inertia, retracts, shares type alignment, and supports reduced motion',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');

@@ -143,51 +143,34 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .tidal-surface .field-fold{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat;transform:scale(1.09);transform-origin:center;will-change:transform}
 @media(prefers-reduced-motion:reduce){.tidal-surface .field-fold{transform:none!important;will-change:auto}}
 
-/* Photographic method cards: original local assets, finite compositor-only settlement. */
-.workflow-stage{background:radial-gradient(ellipse at 52% 48%,#294963,#122a41 78%);contain:paint}
-.workflow-stage .tunnel-lines{opacity:.46;transition:none}
-.workflow-stage .tunnel-panel{display:block;padding:0;isolation:isolate;box-shadow:0 1px 0 #ffffff30 inset,5px 8px 0 #0b172c66,0 12px 22px #06172845;backface-visibility:hidden;background:#20384f;overflow:hidden}
-.tunnel-panel[data-near=false]{visibility:hidden}
-.tunnel-panel[data-near=true]{will-change:transform,opacity}
-.workflow-stage .workflow-plane-art{position:absolute;inset:0;display:block;padding:0;border:0;height:100%;overflow:hidden;opacity:1;z-index:0}
-.workflow-stage .workflow-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 48%;transform-origin:center}
-.workflow-stage .workflow-plane-art::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#07182ded 0%,#07182da8 22%,#07182d14 64%,transparent 85%);pointer-events:none}
-.workflow-stage .workflow-plane-edge{z-index:2;border-color:#f4f8ff35}
-.workflow-stage .tunnel-content{position:absolute;z-index:3;bottom:clamp(21px,2.4vw,38px);left:clamp(22px,2.7vw,44px);right:18px;display:block;color:#fff;pointer-events:none}
-.workflow-stage .tunnel-content::before{display:none}
-.workflow-stage .tunnel-content b{font-size:clamp(30px,3.7vw,64px);font-weight:680;color:#fff;text-shadow:0 2px 9px #0513259c;letter-spacing:-.055em}
-.workflow-stage .tunnel-panel[data-front=true] .workflow-photo{animation:workflow-photo-settle .78s cubic-bezier(.18,.78,.22,1) both}
-.workflow-stage .tunnel-panel[data-front=true] .tunnel-content b{animation:workflow-caption-settle .5s cubic-bezier(.18,.78,.22,1) .07s both}
-@keyframes workflow-photo-settle{from{transform:scale(1.045)}to{transform:none}}
-@keyframes workflow-caption-settle{from{transform:translate3d(0,10px,0);opacity:0}to{transform:none;opacity:1}}
-@media(max-width:600px){.workflow-stage .tunnel-content{left:20px;bottom:20px}.workflow-stage .tunnel-content b{font-size:32px}.workflow-stage .workflow-photo{object-position:center}}
-@media(prefers-reduced-motion:reduce){.tunnel-panel.current{visibility:visible}.tunnel-panel[data-near=true]{will-change:auto}.workflow-stage .workflow-photo,.workflow-stage .tunnel-content b{animation:none!important;transform:none!important;opacity:1!important}}
-
-/* Full-frame workflow photographs, with a single visible photograph at rest.
-   No tunnel, inset canvas or decorative perspective layers. */
-.workflow-stage{background:var(--surface);border:1px solid #b8c9df;perspective:none;isolation:isolate}
-.workflow-stage::before{display:none}
-.workflow-stage .tunnel-planes{position:absolute;inset:0;width:100%;height:100%;transform:none;transform-style:flat}
-.workflow-stage .tunnel-panel,.workflow-stage .tunnel-panel.current{inset:0;border:0;border-radius:inherit;background:transparent;box-shadow:none;padding:0}
-.workflow-stage .tunnel-panel:not(.current):not([data-near=true]){visibility:hidden}
-.workflow-stage .tunnel-panel[data-near=true]{will-change:opacity}
-.workflow-stage .workflow-plane-art::after{background:linear-gradient(0deg,#07182db8, #07182d22 30%,transparent 55%)}
-.workflow-stage .motion-chips{left:auto;right:clamp(12px,2vw,28px);bottom:clamp(18px,2vw,30px);gap:6px}
-.workflow-stage .momentum-chip{background:#f5f8f0ed;color:#172c48;border-color:#d6e0eb;box-shadow:none}
-.workflow-stage .momentum-chip span{color:inherit}
-.workflow-stage .momentum-chip.chip-activated{background:#bed6ec;color:#152b47}
-@media(max-width:600px){.workflow-stage .motion-chips{top:12px;bottom:auto;right:12px;gap:4px}.workflow-stage .momentum-chip{padding:8px 10px}}
-
-/* Centered workflow photograph — 80% of the desktop viewport, no adjacent list. */
-.workflow-chapter .workflow-layout{width:80vw;max-width:100%;margin-inline:auto;grid-template-columns:minmax(0,1fr);gap:12px}
-.workflow-chapter .workflow-stage{height:66svh;min-height:320px;max-height:none;border-radius:15px}
-.workflow-studio-link{justify-self:end;gap:32px}
-.workflow-stage:focus-visible{outline:3px solid #244477;outline-offset:5px}
-@media(max-width:899px){.workflow-chapter .workflow-layout{width:100%}.workflow-chapter .workflow-stage{height:clamp(300px,55svh,520px);min-height:0}}
-
-/* A bound photograph turns like a book page over its next opaque sheet. */
-.workflow-stage .tunnel-planes{perspective:1800px;perspective-origin:28% 50%;transform-style:preserve-3d}
-.workflow-stage .tunnel-panel{transform-origin:0 50%;backface-visibility:hidden}
-.workflow-stage .tunnel-panel[data-near=true]{will-change:transform}
-.workflow-stage .tunnel-panel::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,#06122500 24%,#06122530 72%,#061225b0 100%);opacity:var(--page-shade,0)}
-@media(prefers-reduced-motion:reduce){.workflow-stage .tunnel-panel[data-near=true]{will-change:auto}.workflow-stage .tunnel-panel::after{opacity:0}}
+/* Scroll-linked editorial filmstrip. A single sticky viewport, native scrolling,
+   no page-turn card, no progress rail, no background box or scroll hijacking. */
+.home-content .workflow-chapter{position:relative;margin-inline:calc(-1 * var(--page-edge));overflow-anchor:none}
+.workflow-chapter .workflow-layout{width:100%;max-width:none;display:block;position:relative}
+.workflow-chapter[data-reel=active] .workflow-layout{height:calc(84svh + clamp(700px,145svh,1600px))}
+.workflow-chapter .workflow-stage{background:none;border:0;border-radius:0;box-shadow:none;perspective:none;contain:paint;isolation:isolate;display:block;overflow:clip;min-height:0;height:auto;color:var(--text)}
+.workflow-chapter .workflow-stage::before{display:none}
+.workflow-chapter[data-reel=active] .workflow-stage{position:sticky;top:8svh;height:84svh}
+.workflow-reel{width:100%;position:relative;display:grid;gap:24px;padding-block:24px}
+.workflow-row{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,25vw,400px) minmax(0,1fr);align-items:center;position:relative;min-width:0}
+.workflow-label{grid-column:2;grid-row:1;font-size:clamp(30px,5.2vw,90px);line-height:1.03;font-weight:580;letter-spacing:-.065em;text-align:center;white-space:nowrap;color:var(--accent);z-index:2}
+.workflow-band{display:flex;align-items:center;gap:clamp(6px,1vw,16px);min-width:0;grid-row:1}
+.workflow-band-0{grid-column:1;justify-content:flex-end}
+.workflow-band-1{grid-column:3;justify-content:flex-start}
+.workflow-tile{flex:0 0 auto;height:clamp(88px,12.5svh,156px);width:clamp(78px,9vw,168px);overflow:hidden;border-radius:7px;background:#bed1e3;border:1px solid #526f8929}
+.workflow-tile[data-shape="1"]{width:clamp(60px,6vw,110px)}
+.workflow-tile[data-shape="2"]{width:clamp(98px,12vw,220px)}
+.workflow-tile .workflow-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.workflow-chapter[data-reel=active] .workflow-reel{height:100%;display:block;padding:0}
+.workflow-chapter[data-reel=active] .workflow-row{position:absolute;inset-inline:0;top:50%;height:0;min-height:0;grid-template-rows:0}
+.workflow-chapter[data-reel=active] .workflow-label,.workflow-chapter[data-reel=active] .workflow-band{align-self:center;transform-origin:center}
+.workflow-chapter[data-reel=active] .workflow-row:not([data-current=true]) .workflow-label{color:var(--text)}
+.workflow-chapter[data-reel=active] .workflow-row[data-current=true] .workflow-label{color:var(--accent)}
+.workflow-chapter .workflow-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:var(--content-max);padding:0 var(--page-edge);margin:16px auto 0}
+.workflow-chapter .workflow-fields{display:flex;gap:6px}
+.workflow-fields .momentum-chip{background:#f1f7f9;color:#172c48;border-color:#bccce0;box-shadow:none}
+.workflow-fields .momentum-chip.chip-activated{background:#bbd6ee}
+.workflow-fields .momentum-chip span{color:inherit}
+.workflow-stage:focus-visible{outline:3px solid #244477;outline-offset:-3px}
+@media(max-width:700px){.workflow-chapter[data-reel=active] .workflow-layout{height:calc(76svh + 105svh)}.workflow-chapter[data-reel=active] .workflow-stage{height:76svh;top:12svh}.workflow-row{grid-template-columns:minmax(0,1fr) minmax(130px,42vw) minmax(0,1fr)}.workflow-label{font-size:clamp(28px,7vw,48px)}.workflow-tile{width:84px;height:94px}.workflow-tile[data-shape="1"]{width:64px}.workflow-tile[data-shape="2"]{width:110px}.workflow-chapter .workflow-actions{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.workflow-chapter .workflow-stage{padding-block:24px}.workflow-label{opacity:1;color:var(--text);font-size:clamp(26px,4vw,54px)}.workflow-row[data-current=true] .workflow-label{color:var(--accent)}.workflow-tile{height:clamp(70px,9svh,110px)}}
