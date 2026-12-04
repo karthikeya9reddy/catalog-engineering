@@ -41,6 +41,7 @@ export default function EditorialField(){
   return()=>{cancelAnimationFrame(frame);window.removeEventListener('pointermove',pointer);document.documentElement.removeEventListener('pointerleave',leave);window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);document.removeEventListener('visibilitychange',reset);reduced.removeEventListener('change',reset);fine.removeEventListener('change',reset)};
  },[]);
  return <div className="editorial-field" ref={field} aria-hidden="true">
+  <span className="field-wash"/><span className="field-ribbon"/><span className="field-grain"/>
   <svg className="field-drift" viewBox="0 0 1600 1000" preserveAspectRatio="none" focusable="false">
    <g className="field-contour" fill="none" strokeWidth="1">
     {Array.from({length:8},(_,i)=><path key={'left'+i} d={`M-120 ${160+i*36} C ${135+i*25} ${115+i*25}, ${245+i*18} ${440+i*26}, ${40+i*14} 1080`}/>)}
