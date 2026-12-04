@@ -455,3 +455,50 @@ test('responsive composition fits desktop aspect ratios, short screens and portr
   await expect(page.locator('main h1')).toBeVisible();
  }
 });
+
+test('crafted instruments share artwork, alternate demonstrations, and preserve motion accessibility',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ await expect(page.locator('.quick-grid .tool-glyph')).toHaveCount(4);
+ await expect(page.locator('.quick-grid .tool-glyph svg')).toHaveCount(4);
+ await expect(page.locator('.tunnel-panel .workflow-drawing')).toHaveCount(5);
+ expect(new Set(await page.locator('.workflow-drawing').evaluateAll(es=>es.map(e=>e.innerHTML))).size).toBe(5);
+ await page.getByRole('button',{name:/03 Compare/}).click();
+ await expect(page.locator('.tunnel-panel[data-front=true] .tunnel-content')).toHaveText('Compare');
+ expect(await page.locator('.tunnel-panel[data-front=false] .tunnel-content').evaluateAll(es=>es.every(e=>getComputedStyle(e).visibility==='hidden'))).toBe(true);
+ const alternates=await page.evaluate(()=>{
+  const rect=(s:string)=>document.querySelector(s)!.getBoundingClientRect();
+  return rect('.specimen-stage').left>rect('.specimen h3').left&&rect('.comparison-instrument').left<rect('.cost-intro').left;
+ });expect(alternates).toBe(true);
+ const diagram=await page.locator('.quick-grid [data-glyph=csv-inspector] svg').evaluate(e=>e.innerHTML);
+ expect(await page.locator('.instrument-rail [data-cover=csv-inspector] svg').evaluate(e=>e.innerHTML)).toBe(diagram);
+ await page.goto('/tools/');
+ await expect(page.locator('.directory-cards .tool-glyph')).toHaveCount(16);
+ expect(await page.locator('.directory-cards [data-glyph=csv-inspector] svg').evaluate(e=>e.innerHTML)).toBe(diagram);
+ await page.getByRole('button',{name:'Gallery',exact:true}).click();
+ await expect(page.locator('.directory-cards .tool-cover')).toHaveCount(16);
+ expect(await page.locator('.directory-cards [data-cover=csv-inspector] svg').evaluate(e=>e.innerHTML)).toBe(diagram);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:360,height:800});await page.goto('/');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ expect(await page.locator('.quick-card').first().evaluate(e=>getComputedStyle(e).transitionDuration)).toBe('0s');
+ const mobile=await page.evaluate(()=>document.querySelector('.comparison-instrument')!.getBoundingClientRect().top>document.querySelector('.cost-intro')!.getBoundingClientRect().top);expect(mobile).toBe(true);
+});
+
+test('instrument artwork has task-specific motion in all three card contexts',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/tools/');
+ const index=page.locator('.directory-cards .tool-card').filter({hasText:'Barcode Validator'});
+ await index.hover();
+ await expect(index.locator('.diagram-scan')).toHaveCSS('animation-name','instrument-scan');
+ expect(new Set(await page.locator('.directory-cards .diagram-object').evaluateAll(es=>es.map(e=>e.innerHTML))).size).toBe(16);
+ await page.getByRole('button',{name:'Gallery',exact:true}).click();
+ const gallery=page.locator('.directory-cards .tool-card').filter({hasText:'Supplier Price Comparator'});
+ await gallery.hover();
+ await expect(gallery.locator('.diagram-bar').first()).toHaveCSS('animation-name','instrument-grow');
+ await page.goto('/');
+ const checkpoint=page.locator('.instrument-card').filter({hasText:'CSV Inspector'});
+ await checkpoint.focus();
+ await expect(checkpoint.locator('.diagram-paper')).toBeVisible();
+ expect(await checkpoint.locator('.instrument-card-arrow').evaluate(e=>getComputedStyle(e,'::before').content)).not.toBe('none');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(checkpoint.locator('.diagram-object')).toHaveCSS('transition-duration','0s');
+});

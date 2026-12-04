@@ -1,0 +1,11 @@
+/** Original, stage-specific synthetic illustrations: no merchant records or third-party assets. */
+export default function WorkflowArtwork({stage}:{stage:number}){
+ const artwork=[
+  <g key="import"><rect className="art-drop" x="26" y="24" width="184" height="134" rx="8"/><path d="M26 51h184M83 51v107M148 51v107M26 87h184M26 123h184"/><rect className="art-emphasis" x="86" y="90" width="59" height="30" rx="3"/><path className="art-signal" d="M39 38h23m9 0h25m9 0h26m9 0h28M40 69h26m29 0h38m29 0h29M40 103h23m97 0h34M40 139h26m29 0h38m29 0h30"/></g>,
+  <g key="match"><rect className="art-drop" x="15" y="25" width="79" height="132" rx="8"/><rect className="art-drop" x="146" y="25" width="79" height="132" rx="8"/>{[49,89,129].map((y,i)=><g key={y}><rect x="26" y={y-10} width="57" height="20" rx="4"/><rect x="157" y={y-10} width="57" height="20" rx="4"/><path className={i===1?'art-signal':'art-muted'} d={'M94 '+y+'C118 '+y+' 122 '+y+' 146 '+y}/><circle className="art-emphasis" cx="120" cy={y} r="5"/></g>)}</g>,
+  <g key="compare"><path d="M23 151h195M23 24v127M23 110h195M23 69h195" className="art-muted"/>{[56,106,156].map((x,i)=><g key={x}><rect className="art-drop" x={x} y={105-i*17} width="20" height={46+i*17} rx="3"/><rect className="art-emphasis" x={x+24} y={88-i*25} width="20" height={63+i*25} rx="3"/></g>)}<path className="art-signal" d="M52 65 98 49 148 55 199 24m-15 1 15-1-4 14"/></g>,
+  <g key="guard"><path className="art-drop" d="m120 19 66 25v42c0 37-32 60-66 80-34-20-66-43-66-80V44z"/><path className="art-signal" d="m91 91 19 19 40-44" strokeWidth="5"/><path d="M15 59h26M15 91h26M15 123h26m158-64h26m-26 32h26m-26 32h26" className="art-muted"/><circle className="art-emphasis" cx="120" cy="91" r="45" fillOpacity=".12"/></g>,
+  <g key="review"><rect className="art-drop" x="44" y="15" width="152" height="151" rx="8"/>{[47,91,135].map(y=><g key={y}><rect x="62" y={y-12} width="25" height="25" rx="4"/><path d={'m68 '+y+' 5 5 10-11'} className="art-signal"/><path d={'M103 '+(y-5)+'h71m-71 11h48'} className="art-muted"/></g>)}</g>
+ ];
+ return <svg className="workflow-drawing" viewBox="0 0 240 180" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{artwork[stage]}</svg>
+}

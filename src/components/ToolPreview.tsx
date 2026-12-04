@@ -1,4 +1,5 @@
 import Link from './DocumentLink';
+import {ToolGlyph} from './ToolCover';
 import {publicToolContent as content,toolPresentation,type PublicToolId} from './tool-presentation';
 
 type Preview={headers:string[];rows:string[][];marked:number;caption:string;kind:string};
@@ -26,7 +27,7 @@ export default function ToolPreview({id,inline=false}:{id:PublicToolId;inline?:b
  return <aside className={inline?"inline-preview":"index-preview"} aria-label="Selected tool example" data-tone={meta.tone}>
 
  <div key={id} className="preview-body" data-kind={p.kind}>
- <div className="preview-title"><span aria-hidden="true">{meta.symbol}</span><h2>{content[id].title}</h2></div>
+ <div className="preview-title"><ToolGlyph id={id}/><h2>{content[id].title}</h2></div>
 
  <div className="preview-art"><div className="preview-art-top">Sample data</div><table><thead><tr>{p.headers.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{p.rows.map((r,i)=><tr key={i} data-marked={i===p.marked}>{r.map((cell,j)=><td key={j}>{cell}</td>)}</tr>)}</tbody></table></div>
  <p>{p.caption}</p></div><Link className="button preview-open" href={'/tools/'+id+'/'}>Open selected tool <span className="arrow-ne">↗</span></Link>

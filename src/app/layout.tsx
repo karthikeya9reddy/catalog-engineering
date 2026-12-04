@@ -13,6 +13,7 @@ import './scroll-scenes.css';
 import './quiet-motion.css';
 import './editorial-restraint.css';
 import './graphite.css';
+import './instrument-craft.css';
 import EditorialField from '../components/motion/EditorialField';
 import MotionDirector from '../components/motion/MotionDirector';
 import {siteUrl} from './seo';
