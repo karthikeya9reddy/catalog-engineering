@@ -10,7 +10,8 @@ export default function EditorialField(){
  const field=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   const el=field.current;if(!el)return;
-  const motion=el.querySelector<HTMLElement>('.field-motion');if(!motion)return;
+  const surface=el.querySelector<HTMLElement>('.field-motion');if(!surface)return;
+  const motion:HTMLElement=surface;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const fine=matchMedia('(hover: hover) and (pointer: fine)');
   const enabled=()=>!reduced.matches&&!document.hidden;
