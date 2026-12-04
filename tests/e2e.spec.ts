@@ -1061,3 +1061,56 @@ test('comparison pagination preserves evidence fields that first appear after ro
  await page.getByRole('button',{name:'Previous',exact:true}).click();
  await expect(report.getByRole('cell',{name:'missing0',exact:true})).toBeVisible();
 });
+
+
+test('diamond motion budget: responsive liquid, settled idle DOM, offscreen train and frame pacing',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/');const hero=page.locator('.signature-hero');
+ await expect(hero).toHaveAttribute('data-mode','pointer');
+ await page.evaluate(()=>document.fonts.ready.then(()=>undefined));
+ const trace=await page.evaluate(async()=>{
+  const hero=document.querySelector('.signature-hero')!;
+  const rect=hero.getBoundingClientRect();
+  const intervals:number[]=[];let last=0;
+  for(let i=0;i<100;i++){
+   const time=await new Promise<number>(resolve=>requestAnimationFrame(resolve));
+   if(last)intervals.push(time-last);last=time;
+   hero.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:rect.left+rect.width*(.25+.5*i/99),clientY:rect.top+rect.height*(.48+.09*Math.sin(i/12)),bubbles:true}));
+  }
+  intervals.sort((a,b)=>a-b);
+  return {samples:intervals.length,medianMs:intervals[Math.floor(intervals.length*.5)],p95Ms:intervals[Math.floor(intervals.length*.95)],maxMs:intervals.at(-1)!};
+ });
+ console.log('DIAMOND_FRAME_PACING '+JSON.stringify(trace));
+ expect(trace.samples).toBe(99);
+ // Broad CI regression guard, not a universal 60fps promise. The runner is shared.
+ expect(trace.p95Ms).toBeLessThan(80);
+ await expect.poll(async()=>Number(await hero.getAttribute('data-radius'))).toBeGreaterThan(200);
+ await page.mouse.move(700,350);await page.locator('.navigation-dock').hover();
+ await expect.poll(async()=>Number(await hero.getAttribute('data-radius')),{timeout:5000}).toBeLessThan(1);
+ const idle=await hero.evaluate(async e=>{
+  let writes=0;const observer=new MutationObserver(records=>{writes+=records.length});
+  observer.observe(e,{attributes:true,subtree:true,attributeFilter:['style','d','data-radius','data-center','data-liquid']});
+  await new Promise(resolve=>setTimeout(resolve,350));observer.disconnect();return writes;
+ });
+ expect(idle).toBe(0);
+ const train=page.locator('.quick-flight-stage');await expect(train).toHaveAttribute('data-train-visible','false');
+ const rail=train.locator('.quick-grid');
+ const before=await rail.evaluate(e=>e.getAttribute('style'));
+ await page.evaluate(()=>scrollTo(0,120));
+ await expect.poll(()=>hero.evaluate(e=>Number((e as HTMLElement).style.getPropertyValue('--title-progress')))).toBeGreaterThan(0);
+ expect(await rail.evaluate(e=>e.getAttribute('style'))).toBe(before);
+ const y=await train.evaluate(e=>e.getBoundingClientRect().top+scrollY-innerHeight*.4);
+ await page.evaluate(y=>scrollTo(0,y),y);
+ await expect(train).toHaveAttribute('data-train-visible','true');
+ await expect(rail).toHaveCSS('will-change','transform');
+ await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+ await expect(train).toHaveAttribute('data-train-visible','false');
+ const end=await rail.evaluate(e=>e.getAttribute('style'));
+ await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight-150));
+ expect(await rail.evaluate(e=>e.getAttribute('style'))).toBe(end);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(hero).toHaveAttribute('data-mode','reduced');
+ await expect(rail).toHaveCSS('transform','none');
+ expect(errors).toEqual([]);
+});

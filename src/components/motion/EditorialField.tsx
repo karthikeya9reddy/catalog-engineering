@@ -44,7 +44,7 @@ export default function EditorialField(){
    if(!enabled())return;
    extent=Math.max(1,document.documentElement.scrollHeight-innerHeight);
    const w=innerWidth,h=innerHeight;
-   if(w!==width||h!==height){width=w;height=h;startTimeline()}
+   if(w!==width||h!==height){width=w;height=h;startTimeline();initial=true;lastTransform=''}
    scroll();
   }
   function pointer(e:PointerEvent){
