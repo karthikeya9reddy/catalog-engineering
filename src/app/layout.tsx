@@ -14,7 +14,7 @@ import './quiet-motion.css';
 import './editorial-restraint.css';
 import './graphite.css';
 import './instrument-craft.css';
-import './minimal-palette.css';
+import './paper-ink.css';
 import EditorialField from '../components/motion/EditorialField';
 import MotionDirector from '../components/motion/MotionDirector';
 import {siteUrl} from './seo';

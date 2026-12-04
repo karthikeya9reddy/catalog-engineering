@@ -296,7 +296,7 @@ test('unified discovery: all sixteen checkpoint entries, categories, searchable 
  await expect(page.locator('.intelligence-directory')).toHaveCount(0);
 });
 
-test('minimal palette identity: desktop color preference parity, original covers and native type',async({page})=>{
+test('paper ink identity: desktop color preference parity, original covers and native type',async({page})=>{
  await page.setViewportSize({width:1920,height:1080});
  const appearances=[];
  for(const colorScheme of ['light','dark'] as const){
@@ -311,7 +311,7 @@ test('minimal palette identity: desktop color preference parity, original covers
   });
   expect(appearance.font).toBe(true);
   expect(appearance.heading).toContain('system-ui');
-  expect(appearance.navy).toBe('rgb(73, 77, 95)');
+  expect(appearance.navy).toBe('rgb(35, 62, 119)');
   expect(appearance.width).toBeLessThanOrEqual(1920);
   appearances.push(appearance);
   await page.screenshot({path:'artifacts/premium-motion/editorial-'+colorScheme+'.png'});
@@ -503,23 +503,24 @@ test('instrument artwork has task-specific motion in all three card contexts',as
  await expect(checkpoint.locator('.diagram-object')).toHaveCSS('transition-duration','0s');
 });
 
-test('reference palette coordinates across the site and the color field responds reversibly to scrolling',async({page})=>{
+test('paper palette is exact and the engraved background moves reversibly without a wash',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
- const colors=await page.evaluate(()=>{
-  const s=getComputedStyle(document.documentElement);
-  return ['cyan','mist','lavender','violet','slate'].map(k=>s.getPropertyValue('--palette-'+k).trim());
- });
- expect(colors).toEqual(['#a0d2eb','#e5eaf5','#d0bdf4','#8458b3','#494d5f']);
- const wash=page.locator('.field-wash'),ribbon=page.locator('.field-ribbon');
- await expect(wash).toHaveCount(1);await expect(ribbon).toHaveCount(1);
- await expect.poll(async()=>Number(await ribbon.evaluate(e=>getComputedStyle(e).opacity))).toBeLessThan(.25);
+ const colors=await page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return ['paper','black','breezy','gold','blue'].map(k=>s.getPropertyValue('--palette-'+k).trim())});
+ expect(colors).toEqual(['#e5ded0','#2d2d2d','#a2afaf','#d7a667','#233e77']);
+ await expect(page.locator('.field-wash,.field-ribbon,.field-grain')).toHaveCount(0);
+ const field=page.locator('.editorial-field'),tide=page.locator('.field-tide');
+ await expect(field).toHaveCSS('background-color','rgb(244, 240, 232)');
+ await expect(tide).toHaveCount(1);
+ const read=()=>field.evaluate(e=>(e as HTMLElement).style.getPropertyValue('--field-progress'));
+ await expect.poll(read).toBe('0.0000');
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
- await expect.poll(async()=>Number(await ribbon.evaluate(e=>getComputedStyle(e).opacity))).toBeGreaterThan(.75);
- await page.evaluate(()=>window.scrollTo(0,0));
- await expect.poll(async()=>Number(await ribbon.evaluate(e=>getComputedStyle(e).opacity))).toBeLessThan(.25);
+ await expect.poll(read).toBe('1.0000');
+ await page.evaluate(()=>window.scrollTo(0,0));await expect.poll(read).toBe('0.0000');
  await page.goto('/tools/');await expect(page.locator('.tool-glyph')).toHaveCount(17);
- await expect(page.locator('.top .button')).toHaveCSS('background-color','rgb(132, 88, 179)');
- await page.goto('/studio/');await expect(page.locator('.field-wash')).toHaveCount(1);
- await page.emulateMedia({reducedMotion:'reduce'});await expect(wash).toHaveCSS('transition-duration','0s');
- await expect(ribbon).toHaveCSS('transform','none');
+ await expect(page.locator('.top .button')).toHaveCSS('background-color','rgb(35, 62, 119)');
+ await page.getByRole('button',{name:'Gallery',exact:true}).click();
+ expect(new Set(await page.locator('.directory-cards .tool-cover').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor))).size).toBe(5);
+ await page.goto('/studio/');await expect(field).toHaveCount(1);
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(tide).toHaveCSS('transition-duration','0s');
+ await expect(tide).toHaveCSS('transform','none');
 });

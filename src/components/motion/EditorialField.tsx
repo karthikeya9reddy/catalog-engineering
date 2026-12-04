@@ -41,20 +41,18 @@ export default function EditorialField(){
   return()=>{cancelAnimationFrame(frame);window.removeEventListener('pointermove',pointer);document.documentElement.removeEventListener('pointerleave',leave);window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);document.removeEventListener('visibilitychange',reset);reduced.removeEventListener('change',reset);fine.removeEventListener('change',reset)};
  },[]);
  return <div className="editorial-field" ref={field} aria-hidden="true">
-  <span className="field-wash"/><span className="field-ribbon"/><span className="field-grain"/>
   <svg className="field-drift" viewBox="0 0 1600 1000" preserveAspectRatio="none" focusable="false">
    <g className="field-contour" fill="none" strokeWidth="1">
-    {Array.from({length:8},(_,i)=><path key={'left'+i} d={`M-120 ${160+i*36} C ${135+i*25} ${115+i*25}, ${245+i*18} ${440+i*26}, ${40+i*14} 1080`}/>)}
-    {Array.from({length:8},(_,i)=><path key={'right'+i} d={`M1720 ${-60+i*38} C ${1420-i*23} ${15+i*25}, ${1275-i*15} ${460+i*23}, ${1550-i*12} 1080`}/>)}
+    {Array.from({length:6},(_,i)=><path key={i} d={`M-110 ${790+i*16} C ${5+i*12} ${750+i*16}, ${60+i*8} ${820+i*16}, 60 ${880+i*18} S -10 990,-85 1090`}/>)}
+    {Array.from({length:6},(_,i)=><path key={'r'+i} d={`M1680 ${-65+i*12} C ${1570-i*10} ${-35+i*13}, ${1520-i*6} ${120+i*16}, 1570 ${205+i*19} S 1655 340,1700 355`}/>)}
    </g>
-   <g className="field-brass" fill="none" strokeWidth="1">
-    <ellipse cx="56" cy="590" rx="166" ry="280" transform="rotate(-23 56 590)"/>
-    <ellipse cx="1544" cy="272" rx="174" ry="286" transform="rotate(-23 1544 272)"/>
-    <path d="M0 590H235 M56 315V865 M1365 272H1600 M1544 -14V558" strokeDasharray="3 9"/>
-    <path d="M74 88v16m-8-8h16 M1510 842v16m-8-8h16 M212 740v12m-6-6h12 M1390 165v12m-6-6h12"/>
+   <g className="field-tide" fill="none" strokeWidth=".9">
+    {Array.from({length:4},(_,i)=><path key={i} d={`M-90 ${660+i*18} Q ${100+i*12} ${705+i*12}, 53 ${870+i*20} T -90 1090`}/>)}
+    {Array.from({length:4},(_,i)=><path key={'r'+i} d={`M1680 ${-10+i*14} Q ${1505-i*9} ${50+i*12}, 1545 ${205+i*18} T 1680 399`}/>)}
    </g>
-   <g className="field-node">
-    <circle cx="56" cy="590" r="3"/><circle cx="1544" cy="272" r="3"/><circle cx="212" cy="746" r="2"/><circle cx="1390" cy="171" r="2"/>
+   <g className="field-gold" fill="none" strokeWidth="1">
+    <path d="M-90 735 Q 115 750,48 905 T -95 1090"/>
+    <path d="M1700 -20 Q 1490 40,1539 210 T 1700 380"/>
    </g>
   </svg>
  </div>
