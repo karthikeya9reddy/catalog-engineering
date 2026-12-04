@@ -28,15 +28,14 @@ body:has(.signature-hero) .top{background:#14263deF}
 .signature-secondary .signature-word::before,.signature-secondary .signature-word::after{-webkit-text-stroke-color:#233e77}
 .signature-word::before,.signature-word::after{clip-path:none}
 @keyframes signature-register{from{translate:0 .42em;clip-path:inset(0 -5% 100% -5%);opacity:0}to{translate:0 0;clip-path:inset(-15% -5% -240% -5%);opacity:1}}
-/* Four original linked cards travel through a viewport-sized, reversible scroll scene.
-   The static grid is the default; only eligible motion-enabled screens acquire a sticky stage. */
+/* Four linked cards travel laterally during ordinary, reversible document scrolling. */
 .home-content .quick-start{margin-top:clamp(24px,4vw,64px);padding-bottom:clamp(14px,3vw,48px)}
 .quick-flight-stage{min-width:0}
 .quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(13px,1.8vw,28px);align-items:center;overflow:visible;--sweep:0px}
 .quick-flight{min-width:0;--flight:0;--flight-x:0px;--flight-y:0px;--flight-angle:0deg;transform:translate3d(var(--flight-x),var(--flight-y),0) rotate(var(--flight-angle));transform-origin:center}
 .quick-flight:focus-within{transform:none}
-.quick-start[data-flight="active"]{--stage-height:clamp(440px,70svh,710px);height:calc(var(--stage-height) + clamp(440px,78svh,860px));margin-inline:calc(-1 * var(--page-edge));padding-bottom:0}
-.quick-start[data-flight="active"] .quick-flight-stage{position:sticky;top:var(--header-size);height:var(--stage-height);display:grid;align-items:center;overflow:clip;padding-inline:var(--page-edge)}
+.quick-start[data-flight="active"]{margin-inline:calc(-1 * var(--page-edge));padding-bottom:0}
+.quick-start[data-flight="active"] .quick-flight-stage{position:relative;display:grid;align-items:center;overflow:clip;padding-inline:var(--page-edge)}
 .quick-start[data-flight="active"] .quick-grid{transform:translate3d(var(--sweep),0,0);will-change:transform}
 .quick-start[data-flight="active"] .quick-flight{will-change:transform}
 .quick-start[data-flight="active"] .quick-flight:nth-child(even){margin-top:0}

@@ -14,11 +14,11 @@ function installQuickTrain(section:HTMLElement,stage:HTMLElement,grid:HTMLElemen
  const focused=()=>stage.matches(':has(:focus-visible)');
  const paint=()=>{
   if(phase===painted)return;painted=phase;
-  const p=ease(phase),x=lerp(entry,exit,p);
+  const p=lerp(phase,ease(phase),.24),x=lerp(entry,exit,p);
   grid.style.transform=`translate3d(${x.toFixed(2)}px,0,0)`;
-  // The heading shares the train's exact eased progression, staying inside
-  // the stage from right alignment through the center to the left.
-  const titleWave=trainCurve(1-p,10,width);
+  // Counterflow: the heading enters from the left while the train travels left.
+  // Both follow precisely the same normalized scroll progress.
+  const titleWave=trainCurve(p,10,width);
   heading.style.transform=`translate3d(${lerp(titleFrom,titleTo,p).toFixed(2)}px,${titleWave.y.toFixed(2)}px,0)`;
   cards.forEach((card,i)=>{
    const u=(gridLeft+x+centers[i])/width;
@@ -55,11 +55,13 @@ function installQuickTrain(section:HTMLElement,stage:HTMLElement,grid:HTMLElemen
   const top=stage.getBoundingClientRect().top+scrollY;
   viewport=innerHeight;
   // Tie travel to the real card row crossing the viewport, not a sticky
-  // track. It begins just beneath the viewport and finishes with the
-  // trailing link comfortably inside the upper quarter.
+  // track. Start as the section enters the viewport, so the lateral travel
+  // can use the full natural passage. Finish with the trailing link above
+  // the row center but safely below the navigation dock.
   const center=top+grid.offsetTop+grid.offsetHeight/2;
-  start=center-viewport-grid.offsetHeight*.3;
-  end=Math.max(start+1,center-viewport*.28);
+  start=Math.max(0,top-viewport);
+  const dock=document.querySelector<HTMLElement>('.top');
+  end=Math.max(start+1,center-Math.max(viewport*.15,(dock?.offsetHeight??72)+(tail?.offsetHeight??64)/2+12));
   finish=end+Math.min(90,viewport*.1);
   width=section.clientWidth;gridLeft=grid.offsetLeft;
   centers=cards.map(card=>card.offsetLeft+card.offsetWidth/2);
@@ -67,12 +69,12 @@ function installQuickTrain(section:HTMLElement,stage:HTMLElement,grid:HTMLElemen
   const css=getComputedStyle(stage);
   const remaining=stage.clientHeight-heading.offsetHeight-grid.offsetHeight-(parseFloat(css.paddingTop)||0)-(parseFloat(css.paddingBottom)||0)-(parseFloat(css.rowGap)||0);
   amplitude=clamp(remaining*.42,18,92);
-  entry=width*.91;
+  entry=width*.40;
   // offsetLeft/Width are untransformed, unlike bounding rects; the last card
   // is neutral at phase 1. Its right edge clears the left clip by 8px.
   exit=-(grid.offsetLeft+finalCard.offsetLeft+finalCard.offsetWidth+8);
   // Heading's measured width prevents clipping on desktop and short layouts.
-  titleFrom=Math.max(0,width-heading.offsetLeft-heading.offsetWidth-gridLeft);titleTo=0;
+  titleFrom=0;titleTo=Math.max(0,width-heading.offsetLeft-heading.offsetWidth-gridLeft);
   measured=true;updateGoal();stop();phase=goal;painted=NaN;paint();
  };
  const resume=()=>{if(!focused())measure()};

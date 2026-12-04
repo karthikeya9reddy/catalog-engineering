@@ -14,15 +14,39 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .signature-type .signature-word{animation:none}
 /* The title assembles from the center outward, then absorbs the remaining
    momentum through diminishing rebounds. Transform only: no layout shifts. */
-.signature-letter{display:inline-block;font:inherit;transform-origin:50% 77%;animation:letter-settle 1.68s linear var(--letter-delay,0ms) both}
+.signature-letter{display:inline-block;font:inherit;transform-origin:50% 77%;animation:letter-settle 4.8s linear var(--letter-delay,0ms) both}
 @keyframes letter-settle{
  0%{opacity:0;transform:translate3d(var(--letter-drift),var(--letter-lift),0) rotate(var(--letter-turn)) scale(.82);animation-timing-function:cubic-bezier(.18,.65,.25,1)}
- 20%{opacity:1}
- 51%{opacity:1;transform:translate3d(0,calc(var(--letter-lift)*-.135),0) rotate(calc(var(--letter-turn)*-.17)) scale(1.035);animation-timing-function:cubic-bezier(.35,0,.3,1)}
- 70%{transform:translate3d(0,calc(var(--letter-lift)*.052),0) rotate(calc(var(--letter-turn)*.055)) scale(.988);animation-timing-function:cubic-bezier(.33,0,.25,1)}
- 85%{transform:translate3d(0,calc(var(--letter-lift)*-.015),0) rotate(calc(var(--letter-turn)*-.016)) scale(1.003);animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+ 16%{opacity:.95}
+ 51%{opacity:1;transform:translate3d(0,calc(var(--letter-lift)*-.19),0) rotate(calc(var(--letter-turn)*-.21)) scale(1.045);animation-timing-function:cubic-bezier(.35,0,.3,1)}
+ 70%{transform:translate3d(0,calc(var(--letter-lift)*.075),0) rotate(calc(var(--letter-turn)*.075)) scale(.988);animation-timing-function:cubic-bezier(.33,0,.25,1)}
+ 85%{transform:translate3d(0,calc(var(--letter-lift)*-.022),0) rotate(calc(var(--letter-turn)*-.016)) scale(1.003);animation-timing-function:cubic-bezier(.2,.7,.2,1)}
  100%{opacity:1;transform:none}
 }
+
+/* A one-shot opening: material pulls into register with the letters, the
+   dock descends into place, and the other chapters acquire their final tone.
+   Independent scale/translate/opacity never alter layout or scroll transforms. */
+@media(prefers-reduced-motion:no-preference){
+ body:has(.signature-hero) .signature-art{animation:opening-material 5.8s cubic-bezier(.22,.68,.25,1)}
+ body:has(.signature-hero) .navigation-dock{animation:opening-dock 5.8s cubic-bezier(.2,.75,.25,1)}
+ body:has(.signature-hero) .field-glow{animation:opening-glow 5.8s cubic-bezier(.28,.62,.34,1)}
+ body:has(.signature-hero) .field-fold{animation:opening-fold 5.8s cubic-bezier(.22,.65,.25,1)}
+ .home-content :is(.quick-train-title,.chapter-heading,.specimen h3,.cost-intro h3),
+ body:has(.signature-hero) footer{animation:opening-detail 5.8s ease-out}
+ @keyframes opening-material{
+  0%{scale:1.19;translate:0 2%;opacity:.65}
+  31%{scale:1.075;translate:0 -.8%;opacity:1}
+  60%{scale:1.025;translate:0 .2%;opacity:1}
+  82%{scale:1.006;translate:0 -.1%}
+  100%{scale:1;translate:0 0;opacity:1}
+ }
+ @keyframes opening-dock{0%{translate:0 5px;opacity:.8}23%{translate:0 -.5px;opacity:.95}48%{translate:0 0;opacity:1}100%{translate:0 0;opacity:1}}
+ @keyframes opening-glow{0%{scale:1.10;opacity:.28}48%{scale:1.035;opacity:.92}100%{scale:1;opacity:.78}}
+ @keyframes opening-fold{0%{scale:1.09;opacity:.48}55%{scale:1.025;opacity:.93}100%{scale:1;opacity:1}}
+ @keyframes opening-detail{0%{opacity:.76}58%{opacity:.91}100%{opacity:1}}
+}
+
 .home-content{--chapter-gap:clamp(76px,8vw,132px);padding-bottom:clamp(80px,7vw,120px)}
 .home-content .quick-start{margin-top:0;padding-block:clamp(28px,4vw,58px)}
 .quick-train-title{font-family:var(--editorial);font-weight:650;font-size:clamp(40px,5.4vw,82px);line-height:1.03;letter-spacing:-.045em;margin:0 0 24px;max-width:max-content}

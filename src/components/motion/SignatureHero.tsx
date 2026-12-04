@@ -9,12 +9,12 @@ function Title({decorative=false}:{decorative?:boolean}){
   // use the same immutable parameters so the liquid edge never splits a glyph.
   const distance=i-(word.length-1)/2;
   const direction=(i+line)%2===0?1:-1;
-  const delay=100+line*150+Math.round(Math.abs(distance)*78);
+  const delay=160+line*350+Math.round(Math.abs(distance)*125);
   return <b key={i} className="signature-letter" style={{
    '--letter-delay':delay+'ms',
-   '--letter-lift':direction*(.62+Math.abs(distance)*.045)+'em',
-   '--letter-turn':direction*(10+Math.abs(distance)*1.3)+'deg',
-   '--letter-drift':distance*.047+'em',
+   '--letter-lift':direction*(.82+Math.abs(distance)*.055)+'em',
+   '--letter-turn':direction*(12+Math.abs(distance)*1.6)+'deg',
+   '--letter-drift':distance*.065+'em',
   } as React.CSSProperties}>{letter}</b>
  })}</span>);
  return decorative?<div className="signature-type" aria-hidden="true">{words}</div>:<h1 id="home-title" className="signature-type" aria-label="Catalog Engineering">{words}</h1>;
