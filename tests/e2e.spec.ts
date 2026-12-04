@@ -426,8 +426,8 @@ test('global editorial field responds only to presentation coordinates, respects
  await page.locator('#instruments').scrollIntoViewIfNeeded();
  await expect.poll(async()=> (await read()).progress).not.toBe(start.progress);
  expect(await field.evaluate(e=>getComputedStyle(e).pointerEvents)).toBe('none');
- await page.locator('#release').scrollIntoViewIfNeeded();
- await expect(page.locator('#release .chapter-label')).toHaveAttribute('data-entered','true');
+ await expect(page.locator('.safety-chapter')).toHaveCount(0);
+ await expect(page.locator('footer').getByRole('link',{name:'Privacy & security'})).toBeVisible();
  for(const route of ['/tools/','/studio/','/security/','/help/','/tools/csv-inspector/']){
   await page.goto(route);await expect(field).toHaveCount(1);await expect(page.locator('main h1')).toBeVisible();
  }
@@ -616,10 +616,21 @@ test('floating navigation dock and themed scrollbar keep every destination acces
  const dock=page.locator('.navigation-dock'),nav=dock.getByRole('navigation');
  await expect(dock).toBeVisible();await expect(nav.getByRole('link')).toHaveCount(3);
  await expect(dock.getByRole('link',{name:'Open Studio'})).toHaveCount(0);
- const faces=await page.locator('.quick-train-title,.chapter-heading h2,.chapter-heading h2 em,.specimen h3,.cost-intro h3,.cost-intro h3 em,.safety-chapter h2,.safety-chapter h2 em').evaluateAll(es=>es.map(e=>({family:getComputedStyle(e).fontFamily,style:getComputedStyle(e).fontStyle})));
+ const faces=await page.locator('.quick-train-title,.chapter-heading h2,.chapter-heading h2 em,.specimen h3,.cost-intro h3,.cost-intro h3 em').evaluateAll(es=>es.map(e=>({family:getComputedStyle(e).fontFamily,style:getComputedStyle(e).fontStyle})));
  expect(faces.length).toBeGreaterThan(5);
  expect(faces.every(f=>f.family.startsWith('system-ui')&&f.style==='normal')).toBe(true);
  await expect(page.locator('html')).toHaveCSS('scrollbar-color','rgb(88, 116, 155) rgb(228, 237, 247)');
+ // All three color states must remain distinguishable and readable.
+ const pigments=await dock.locator('.nav-tile').evaluateAll(tiles=>tiles.map(tile=>{
+  const css=getComputedStyle(tile);
+  return ['--tile-base','--tile-crest','--tile-fill'].map(key=>css.getPropertyValue(key).trim());
+ }));
+ const luminance=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
+ expect(new Set(pigments.map(p=>p[0])).size).toBe(4);
+ for(const palette of pigments){
+  expect(new Set(palette).size).toBe(3);
+  for(const color of palette)expect((luminance(color)+.05)/(luminance('#203954')+.05)).toBeGreaterThanOrEqual(4.5);
+ }
  const first=nav.getByRole('link',{name:'All tools',exact:true});
  const color=await first.evaluate(e=>getComputedStyle(e).backgroundColor);
  const box=(await first.boundingBox())!;

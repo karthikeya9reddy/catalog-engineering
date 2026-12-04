@@ -59,9 +59,9 @@ export default function EditorialField(){
   <svg className="field-drift tidal-surface" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
    <defs>
     <filter id="tidal-soften" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
-    <linearGradient id="tidal-blue" x1="0" y1="0" x2=".4" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#7c9fc7" stopOpacity=".18"/><stop offset=".42" stopColor="#f9fcff" stopOpacity=".95"/><stop offset="1" stopColor="#a8c3df" stopOpacity=".04"/></linearGradient>
-    <linearGradient id="tidal-pearl" x1="0" y1="0" x2=".5" y2="1"><stop stopColor="#ffffff" stopOpacity=".95"/><stop offset=".48" stopColor="#c9dcef" stopOpacity=".64"/><stop offset="1" stopColor="#fafcff" stopOpacity="0"/></linearGradient>
-    <linearGradient id="tidal-gold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#d7a667" stopOpacity="0"/><stop offset=".46" stopColor="#d7a667" stopOpacity=".18"/><stop offset=".72" stopColor="#fffaf1" stopOpacity=".48"/><stop offset="1" stopColor="#d7a667" stopOpacity="0"/></linearGradient>
+    <linearGradient id="tidal-blue" x1="0" y1="0" x2=".4" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#719cd0" stopOpacity=".32"/><stop offset=".42" stopColor="#f9fcff" stopOpacity=".95"/><stop offset="1" stopColor="#a8c9eb" stopOpacity=".15"/></linearGradient>
+    <linearGradient id="tidal-pearl" x1="0" y1="0" x2=".5" y2="1"><stop stopColor="#ffffff" stopOpacity=".95"/><stop offset=".48" stopColor="#afcfe9" stopOpacity=".78"/><stop offset="1" stopColor="#fafcff" stopOpacity="0"/></linearGradient>
+    <linearGradient id="tidal-gold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#d7a667" stopOpacity="0"/><stop offset=".46" stopColor="#dfb16f" stopOpacity=".32"/><stop offset=".72" stopColor="#fff2d9" stopOpacity=".65"/><stop offset="1" stopColor="#d7a667" stopOpacity="0"/></linearGradient>
    </defs>
    <g filter="url(#tidal-soften)">
    <path data-fold="0" fill="url(#tidal-blue)" d="M-100 210 C400 50 500 390 830 210 S1330 0 1700 140 L1700 385 Q1000 450 -100 385Z"/>
