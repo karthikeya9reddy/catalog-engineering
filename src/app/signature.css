@@ -82,3 +82,17 @@ main:has(.signature-hero){width:100%;max-width:none;padding-inline:0}
 
 /* Do not rasterize the hidden reveal or its edge during ordinary scrolling. */
 .signature-hero[data-liquid=closed] .signature-secondary,.signature-hero[data-liquid=closed] .signature-edge{visibility:hidden}
+
+/* Cache the original opening artwork at compositor resolution. The animation
+   tracks themselves are intentionally unchanged, including both type copies. */
+@media(prefers-reduced-motion:no-preference){
+ .signature-hero[data-opening=true] .signature-art,
+ .signature-hero[data-opening=true] .signature-type{will-change:transform,opacity}
+}
+
+/* Directory gallery art has a stable explicit height and no scroll timeline. */
+.tool-directory[data-view=gallery] .tool-card .tool-cover{content-visibility:auto}
+
+/* Opaque hero covers the entire field at rest. Keep the opening track
+   running but skip the invisible field until the first scroll. */
+body:has(.signature-hero[data-opening=true][data-field-covered=true]) .editorial-field{visibility:hidden}

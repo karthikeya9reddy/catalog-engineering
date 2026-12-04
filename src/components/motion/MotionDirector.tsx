@@ -9,7 +9,6 @@ export default function MotionDirector(){
  useEffect(()=>{
   const mq=matchMedia('(prefers-reduced-motion: reduce)');
   const animations=new Map<Element,Animation>();
-  const visiblePanels=new Set<HTMLElement>();
   const main=document.querySelector('main');
   const permitted=()=>!mq.matches&&!document.hidden;
   const easing='cubic-bezier(.22,1,.36,1)';
@@ -66,25 +65,6 @@ export default function MotionDirector(){
    }
   });
   if(main)mutations.observe(main,{childList:true,subtree:true});
-  // Scroll-velocity pinch only on visible illustrations, not on clickable card geometry.
-  const panels=[...document.querySelectorAll<HTMLElement>('.pillar-illustration')];
-  const panelObserver=new IntersectionObserver(entries=>{for(const entry of entries){
-   const el=entry.target as HTMLElement;
-   if(entry.isIntersecting)visiblePanels.add(el);else{visiblePanels.delete(el);el.style.removeProperty('--pinch')}
-  }});
-  panels.forEach(el=>panelObserver.observe(el));
-  let frame=0,previous=window.scrollY,impulse=0,lastTime=0;
-  const scroll=()=>{
-   const next=window.scrollY;
-   impulse=Math.max(-1,Math.min(1,(next-previous)/110));previous=next;
-   if(permitted()&&visiblePanels.size&&!frame)frame=requestAnimationFrame(draw);
-  };
-  function draw(time:number){
-   frame=0;const dt=Math.min(2,(time-lastTime)/16.667||1);lastTime=time;impulse*=Math.pow(.82,dt);
-   for(const panel of visiblePanels)panel.style.setProperty('--pinch',String(Math.abs(impulse)));
-   if(Math.abs(impulse)>.008&&permitted()&&visiblePanels.size)frame=requestAnimationFrame(draw);
-   else{panels.forEach(p=>p.style.removeProperty('--pinch'));lastTime=0}
-  }
   // Fine pointer parallax belongs to the decorative card face, never the link itself.
   let tiltFrame=0,tiltTarget:HTMLElement|null=null,tiltX=0,tiltY=0;
   const tiltClear=()=>{cancelAnimationFrame(tiltFrame);tiltFrame=0;if(tiltTarget){tiltTarget.style.removeProperty('--face-x');tiltTarget.style.removeProperty('--face-y');tiltTarget=null}};
@@ -100,8 +80,6 @@ export default function MotionDirector(){
   main?.addEventListener('pointermove',tiltMove,{passive:true});main?.addEventListener('pointerout',tiltLeave,{passive:true});
   const reset=()=>{tiltClear();
    animations.forEach(a=>a.cancel());animations.clear();
-   cancelAnimationFrame(frame);frame=0;lastTime=0;impulse=0;previous=window.scrollY;
-   panels.forEach(p=>p.style.removeProperty('--pinch'));
   };
   const navLinks=[...document.querySelectorAll<HTMLAnchorElement>('.top nav a')];
   const cleanPath=(p:string)=>p.replace(/\/$/,'');
@@ -109,11 +87,11 @@ export default function MotionDirector(){
    const target=cleanPath(new URL(link.href).pathname),current=cleanPath(path);
    if(current===target||(target==='/tools'&&current.startsWith('/tools/')))link.setAttribute('aria-current','page');
   }
-  window.addEventListener('scroll',scroll,{passive:true});document.addEventListener('visibilitychange',reset);
+  document.addEventListener('visibilitychange',reset);
   document.addEventListener('focusin',focus);document.addEventListener('click',click);mq.addEventListener('change',reset);
   return()=>{
-   reset();main?.removeEventListener('pointermove',tiltMove);main?.removeEventListener('pointerout',tiltLeave);window.removeEventListener('scroll',scroll);document.removeEventListener('visibilitychange',reset);
-   entryObserver.disconnect();panelObserver.disconnect();mutations.disconnect();
+   reset();main?.removeEventListener('pointermove',tiltMove);main?.removeEventListener('pointerout',tiltLeave);document.removeEventListener('visibilitychange',reset);
+   entryObserver.disconnect();mutations.disconnect();
    document.removeEventListener('focusin',focus);document.removeEventListener('click',click);
    mq.removeEventListener('change',reset);
    navLinks.forEach(el=>el.removeAttribute('aria-current'));

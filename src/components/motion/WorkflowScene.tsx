@@ -38,7 +38,7 @@ export default function WorkflowScene(){
      if(snap)gsap.set(photo,vars);else gsap.to(photo,{...vars,duration:.25,ease:'power2.in',overwrite:true});
     });
     if(prior>=0)hide(pairs[prior],instant);
-    for(let i=0;i<pairs.length;i++)if(i!==n&&i!==prior)hide(pairs[i],true);
+    for(let i=0;i<pairs.length;i++)if(i!==n&&i!==prior&&(prior<0||pairs[i].some(photo=>gsap.isTweening(photo))))hide(pairs[i],true);
     pairs[n].forEach((photo,side)=>{
      gsap.killTweensOf(photo);const tilt=side===0?-7:7;
      if(instant)gsap.set(photo,{autoAlpha:1,rotationX:0,rotationZ:tilt,y:0,scale:1});

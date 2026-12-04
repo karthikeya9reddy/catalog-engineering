@@ -36,7 +36,7 @@ export function installToolTrain(stage:HTMLElement,rail:HTMLElement,heading:HTML
  const first=cards[0],last=cards.at(-1);
  if(!tailNode||!first||!last)return ()=>{};
  const tail=tailNode;
- let geometry:TrainScene|undefined,frame=0,measurePending=true,lastScroll=NaN;
+ let geometry:TrainScene|undefined,frame=0,measurePending=true,lastScroll=NaN,lastProgress=NaN;
  const isKeyboard=()=>stage.matches(':has(:focus-visible)');
  const read=():TrainScene=>({
   top:stage.getBoundingClientRect().top+scrollY,height:stage.offsetHeight,viewport:innerHeight,width:stage.clientWidth,
@@ -47,8 +47,11 @@ export function installToolTrain(stage:HTMLElement,rail:HTMLElement,heading:HTML
  const shift=(element:HTMLElement,x:number,y:number,angle=0)=>{element.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${angle.toFixed(3)}deg)`};
  function render(){
   frame=0;if(document.hidden||isKeyboard()){measurePending=true;return}
-  if(measurePending||!geometry){geometry=read();measurePending=false;lastScroll=NaN}
+  if(measurePending||!geometry){geometry=read();measurePending=false;lastScroll=lastProgress=NaN}
   if(scrollY===lastScroll)return;lastScroll=scrollY;
+  const {start,end}=trainWindow(geometry);
+  const progress=clamp((scrollY-start)/(end-start));
+  if(progress===lastProgress)return;lastProgress=progress;
   const pose=trainPose(geometry,scrollY);
   shift(rail,pose.x,pose.y);shift(heading,pose.titleX,pose.titleY);
   cards.forEach((card,i)=>{const {y,angle}=pose.cards[i];shift(card,0,y,angle)});

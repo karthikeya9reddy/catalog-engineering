@@ -25,15 +25,18 @@ export default function SignatureHero(){
   const el=root.current,mask=layer.current,outline=edge.current,highlight=rim.current;
   if(!el||!mask||!outline||!highlight)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),coarse=matchMedia('(hover: none), (pointer: coarse)');
-  let state=createLiquid(),width=0,height=0,tx=0,ty=0,target=0,frame=0,last=0,visible=true,inside=false,touchUntil=0,initialized=false,docTop=0,travel=-1,paintedPath='';
+  let state=createLiquid(),width=0,height=0,tx=0,ty=0,target=0,frame=0,last=0,visible=true,inside=false,touchUntil=0,initialized=false,docTop=0,docLeft=0,travel=-1,paintedPath='',scrollFrame=0,fieldCovered=false;
   const paint=()=>{
    const d=liquidPath(state);if(d===paintedPath)return;paintedPath=d;mask.style.clipPath='path("'+d+'")';outline.setAttribute('d',d);highlight.setAttribute('d',d);
-   el.dataset.radius=state.radius.value.toFixed(1);
-   el.dataset.center=state.x.value.toFixed(1)+','+state.y.value.toFixed(1);
-   el.dataset.liquid=state.radius.value>.65?'open':'closed';
+   const radius=state.radius.value.toFixed(1),center=state.x.value.toFixed(1)+','+state.y.value.toFixed(1),liquid=state.radius.value>.65?'open':'closed';
+   if(el.dataset.radius!==radius)el.dataset.radius=radius;
+   if(el.dataset.center!==center)el.dataset.center=center;
+   if(el.dataset.liquid!==liquid)el.dataset.liquid=liquid;
   };
   const scroll=()=>{
    const p=clamp((window.scrollY-docTop)/Math.max(1,height));
+   const covered=window.scrollY<=docTop&&height>=innerHeight;
+   if(covered!==fieldCovered){fieldCovered=covered;el.dataset.fieldCovered=String(covered)}
    const q=reduced.matches?0:ease(p);
    if(q!==travel){travel=q;el.style.setProperty('--hero-travel',String(q))}
    if(p>.85){inside=false;target=0}
@@ -54,33 +57,35 @@ export default function SignatureHero(){
    else{last=0;if(target===0){state.radius.value=0;paint()}}
   }
   const measure=()=>{
-   const rect=el.getBoundingClientRect();width=rect.width;height=rect.height;docTop=rect.top+window.scrollY;
+   const rect=el.getBoundingClientRect();width=rect.width;height=rect.height;docTop=rect.top+window.scrollY;docLeft=rect.left+window.scrollX;
    stop();inside=false;touchUntil=0;target=0;initialized=false;scroll();
    if(reduced.matches||coarse.matches){staticView();tx=state.x.value;ty=state.y.value;target=state.radius.value;initialized=true}
    else{el.dataset.mode='pointer';state=createLiquid(width*.5,height*.5);paint()}
   };
   const move=(event:PointerEvent)=>{
    if(reduced.matches||event.pointerType==='touch'||!visible)return;
-   const rect=el.getBoundingClientRect();tx=event.clientX-rect.left;ty=event.clientY-rect.top;
+   tx=event.clientX+window.scrollX-docLeft;ty=event.clientY+window.scrollY-docTop;
    if(!initialized||state.radius.value<1){state=createLiquid(tx,ty);initialized=true}
-   inside=true;target=radius();el.dataset.mode='pointer';schedule();
+   inside=true;target=radius();if(el.dataset.mode!=='pointer')el.dataset.mode='pointer';schedule();
   };
   const leave=()=>{if(!inside)return;inside=false;target=0;schedule()};
   const tap=(event:PointerEvent)=>{
    if(event.pointerType!=='touch'||reduced.matches)return;
-   const rect=el.getBoundingClientRect();tx=event.clientX-rect.left;ty=event.clientY-rect.top;
+   tx=event.clientX+window.scrollX-docLeft;ty=event.clientY+window.scrollY-docTop;
    target=radius();touchUntil=performance.now()+1300;el.dataset.mode='touch';schedule();
   };
-  const onScroll=()=>{if(!visible&&travel===1)return;scroll();if(!inside&&!coarse.matches&&state.radius.value>.65){target=0;schedule()}};
+  const onScroll=()=>{if(!visible&&travel===1)return;if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;scroll();if(!inside&&!coarse.matches&&state.radius.value>.65){target=0;schedule()}})};
   const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;if(!visible){stop();inside=false;target=0;if(!coarse.matches&&!reduced.matches){state.radius.value=0;paint()}}else if(coarse.matches||reduced.matches)measure();else scroll()});
   const sizeObserver=new ResizeObserver(measure);
   el.addEventListener('pointermove',move,{passive:true});el.addEventListener('pointerleave',leave,{passive:true});el.addEventListener('pointerdown',tap,{passive:true});
   window.addEventListener('scroll',onScroll,{passive:true});reduced.addEventListener('change',measure);coarse.addEventListener('change',measure);
+  const openingDone=(event:AnimationEvent)=>{if(event.animationName==='opening-type')delete el.dataset.opening};
+  el.addEventListener('animationend',openingDone);
   const visibility=()=>{if(document.hidden){stop();inside=false;target=0}else if(visible)measure()};
   document.addEventListener('visibilitychange',visibility);observer.observe(el);sizeObserver.observe(el);measure();
-  return()=>{stop();observer.disconnect();sizeObserver.disconnect();el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointerdown',tap);window.removeEventListener('scroll',onScroll);reduced.removeEventListener('change',measure);coarse.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility)};
+  return()=>{stop();cancelAnimationFrame(scrollFrame);el.removeEventListener('animationend',openingDone);observer.disconnect();sizeObserver.disconnect();el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointerdown',tap);window.removeEventListener('scroll',onScroll);reduced.removeEventListener('change',measure);coarse.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility)};
  },[]);
- return <section className="signature-hero" ref={root} aria-labelledby="home-title">
+ return <section className="signature-hero" data-opening="true" ref={root} aria-labelledby="home-title">
   <div className="signature-layer signature-primary"><div className="signature-art signature-wave" aria-hidden="true"/><Title/></div>
   <div className="signature-layer signature-secondary" ref={layer} aria-hidden="true"><div className="signature-art signature-catalog"/><Title decorative/></div>
   <svg className="signature-edge" aria-hidden="true" focusable="false"><path ref={edge} d="M0 0Z" className="liquid-rim-shadow"/><path ref={rim} d="M0 0Z" className="liquid-rim-light"/></svg>

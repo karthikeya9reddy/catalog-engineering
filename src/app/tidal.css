@@ -184,5 +184,5 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
 .home-page[data-editorial-motion=active] .quick-card:not(:is(:hover,:focus-visible)) .quick-photo,.home-page[data-editorial-motion=active] .pillar-card:not(:is(:hover,:focus-visible)) .pillar-illustration i{transition-property:background,box-shadow}
 
 /* Soft light is rasterized once, then translated; no animated gradient or blur. */
-.editorial-field .field-glow{position:absolute;inset:-14%;pointer-events:none;opacity:.78;background:radial-gradient(ellipse at 14% 24%,#ffffffdc 0%,transparent 46%),radial-gradient(ellipse at 74% 25%,#84b9f26e 0%,transparent 47%),radial-gradient(ellipse at 88% 83%,#f4c9829c 0%,transparent 43%),radial-gradient(ellipse at 28% 83%,#c3dcf4a8 0%,transparent 55%);transform:scale(1.12);will-change:transform}
+.editorial-field .field-glow{position:absolute;inset:-14%;pointer-events:none;opacity:.78;background:url('/editorial/field-glow.webp') center/100% 100% no-repeat;transform:scale(1.12);will-change:transform}
 @media(prefers-reduced-motion:reduce){.editorial-field .field-glow{transform:none!important;will-change:auto}}
