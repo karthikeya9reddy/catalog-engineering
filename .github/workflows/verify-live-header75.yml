@@ -1,0 +1,51 @@
+name: Verify live header and docked animation
+on:
+  push:
+    branches: [verify-live-header75-3f327048]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check public Cloudflare homepage and served CSS
+        run: |
+          python3 - <<'PY'
+          import re, time
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin
+          from urllib.request import Request, urlopen
+          base = 'https://catalog-engineering.pages.dev/'
+          class Styles(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.links = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'link' and 'stylesheet' in a.get('rel','').split() and a.get('href'):
+                      self.links.append(urljoin(base,a['href']))
+          def fetch(url):
+              with urlopen(Request(url, headers={'Cache-Control':'no-cache','User-Agent':'Catalog-Engineering-Release-Check'}),timeout=15) as response:
+                  assert response.status == 200
+                  return response.read().decode()
+          for attempt in range(12):
+              try:
+                  html = fetch(base+'?release=3f327048&check='+str(attempt))
+                  p = Styles()
+                  p.feed(html)
+                  assert 'story-timeline' in html and 'navigation-dock' in html
+                  assert p.links, 'No stylesheets'
+                  css = '\n'.join(fetch(url) for url in p.links)
+                  assert re.search(r'\.top\s+\.navigation-dock\s*\{[^}]*width:\s*min\(100%,\s*400px\)',css), '400px header rule not yet served'
+                  normalized = css.replace('"','').replace("'",'')
+                  assert re.search(r'\.story-transfer-stage\[data-transfer=docked\]\s+\.story-timeline\[data-story-visible=true\]\s+\.story-stamp-film\s*\{[^}]*animation-play-state:\s*running',normalized), 'Docked film visibility rule missing'
+                  assert re.search(r'\.story-transfer-stage\[data-transfer=docked\]\s+\.story-timeline\s+\.story-stamp-film\s*\{[^}]*animation-play-state:\s*paused',normalized), 'Offscreen pause rule missing'
+                  print('Live HTTP 200; verified 400px header, docked animation and offscreen pause rules.')
+                  break
+              except Exception as exc:
+                  print('Attempt',attempt+1,exc,flush=True)
+                  if attempt == 11:
+                      raise
+                  time.sleep(8)
+          PY
