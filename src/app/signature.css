@@ -79,3 +79,6 @@ main:has(.signature-hero){width:100%;max-width:none;padding-inline:0}
  .signature-type span{animation:none!important}
  .signature-edge path{filter:none}.liquid-rim-shadow{stroke-width:4;opacity:.2}.liquid-rim-light{stroke-width:1.5;opacity:.6}
 }
+
+/* Do not rasterize the hidden reveal or its edge during ordinary scrolling. */
+.signature-hero[data-liquid=closed] .signature-secondary,.signature-hero[data-liquid=closed] .signature-edge{visibility:hidden}

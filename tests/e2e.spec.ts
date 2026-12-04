@@ -547,7 +547,9 @@ test('workflow photographs settle in five distinct states and become idle after 
   await expect.poll(()=>front.locator('.workflow-photo').evaluate(e=>e instanceof HTMLImageElement&&e.complete&&e.naturalWidth>=640)).toBe(true);
   await expect.poll(()=>front.locator('.workflow-photo').evaluateAll(es=>es.every(e=>e.getAnimations().every(a=>a.playState==='finished')))).toBe(true);
   await expect.poll(()=>stage.locator('.build-cursor').evaluateAll(es=>es.every(e=>getComputedStyle(e).opacity==='0'))).toBe(true);
-  expect(await stage.locator('.tunnel-panel[data-near=true]').count()).toBeLessThanOrEqual(3);
+  expect(await stage.locator('.tunnel-panel[data-near=true]').count()).toBeLessThanOrEqual(2);
+  expect(await stage.locator('.tunnel-lines').count()).toBe(0);
+  await expect.poll(()=>front.locator('.workflow-photo').evaluate(e=>{const r=e.getBoundingClientRect(),stage=e.closest('.workflow-stage')!.getBoundingClientRect();return Math.abs(r.width-stage.width)<3&&Math.abs(r.height-stage.height)<3})).toBe(true);
  }
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.getByRole('button',{name:/01 Import/}).click();

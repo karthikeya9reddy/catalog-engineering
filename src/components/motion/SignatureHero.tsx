@@ -25,17 +25,17 @@ export default function SignatureHero(){
   const el=root.current,mask=layer.current,outline=edge.current,highlight=rim.current;
   if(!el||!mask||!outline||!highlight)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),coarse=matchMedia('(hover: none), (pointer: coarse)');
-  let state=createLiquid(),width=0,height=0,tx=0,ty=0,target=0,frame=0,last=0,visible=true,inside=false,touchUntil=0,initialized=false;
+  let state=createLiquid(),width=0,height=0,tx=0,ty=0,target=0,frame=0,last=0,visible=true,inside=false,touchUntil=0,initialized=false,docTop=0,travel=-1,paintedPath='';
   const paint=()=>{
-   const d=liquidPath(state);mask.style.clipPath='path("'+d+'")';outline.setAttribute('d',d);highlight.setAttribute('d',d);
+   const d=liquidPath(state);if(d===paintedPath)return;paintedPath=d;mask.style.clipPath='path("'+d+'")';outline.setAttribute('d',d);highlight.setAttribute('d',d);
    el.dataset.radius=state.radius.value.toFixed(1);
    el.dataset.center=state.x.value.toFixed(1)+','+state.y.value.toFixed(1);
    el.dataset.liquid=state.radius.value>.65?'open':'closed';
   };
   const scroll=()=>{
-   const p=clamp(-el.getBoundingClientRect().top/Math.max(1,height));
+   const p=clamp(window.scrollY-docTop/Math.max(1,height));
    const q=reduced.matches?0:ease(p);
-   el.style.setProperty('--hero-travel',String(q));
+   if(q!==travel){travel=q;el.style.setProperty('--hero-travel',String(q))}
    if(p>.85){inside=false;target=0}
   };
   const radius=()=>Math.min(height*.41,width*.36,440);
@@ -54,7 +54,7 @@ export default function SignatureHero(){
    else{last=0;if(target===0){state.radius.value=0;paint()}}
   }
   const measure=()=>{
-   const rect=el.getBoundingClientRect();width=rect.width;height=rect.height;
+   const rect=el.getBoundingClientRect();width=rect.width;height=rect.height;docTop=rect.top+window.scrollY;
    stop();inside=false;touchUntil=0;target=0;initialized=false;scroll();
    if(reduced.matches||coarse.matches){staticView();tx=state.x.value;ty=state.y.value;target=state.radius.value;initialized=true}
    else{el.dataset.mode='pointer';state=createLiquid(width*.5,height*.5);paint()}
@@ -71,8 +71,8 @@ export default function SignatureHero(){
    const rect=el.getBoundingClientRect();tx=event.clientX-rect.left;ty=event.clientY-rect.top;
    target=radius();touchUntil=performance.now()+1300;el.dataset.mode='touch';schedule();
   };
-  const onScroll=()=>{scroll();if(!inside||el.getBoundingClientRect().bottom<=0){if(!coarse.matches){target=0;schedule()}}};
-  const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;if(!visible){stop();inside=false;target=0;if(!coarse.matches&&!reduced.matches){state.radius.value=0;paint()}}else if(coarse.matches||reduced.matches)measure()});
+  const onScroll=()=>{if(!visible&&travel===1)return;scroll();if(!inside&&!coarse.matches&&state.radius.value>.65){target=0;schedule()}};
+  const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;if(!visible){stop();inside=false;target=0;if(!coarse.matches&&!reduced.matches){state.radius.value=0;paint()}}else if(coarse.matches||reduced.matches)measure();else scroll()});
   const sizeObserver=new ResizeObserver(measure);
   el.addEventListener('pointermove',move,{passive:true});el.addEventListener('pointerleave',leave,{passive:true});el.addEventListener('pointerdown',tap,{passive:true});
   window.addEventListener('scroll',onScroll,{passive:true});reduced.addEventListener('change',measure);coarse.addEventListener('change',measure);

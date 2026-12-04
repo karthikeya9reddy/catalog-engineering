@@ -25,7 +25,7 @@ export default function InstrumentGallery(){
   const start=()=>startY;
   const draw=()=>{
    frame=0;
-   if(enabled){const x=clamp((window.scrollY-start())/travel,1)*maximum();if(Math.abs(x-applied)>.5){el.scrollLeft=x;applied=el.scrollLeft}}
+   if(enabled){const x=clamp((window.scrollY-start())/travel,1)*maximum();if(Math.abs(x-applied)>.5){applied=Math.round(x);el.scrollLeft=applied}}
   };
   const queue=()=>{if(enabled&&!frame&&Math.abs(clamp((window.scrollY-start())/travel,1)*maximum()-applied)>.5)frame=requestAnimationFrame(draw)};
   const move=(left:number)=>{
@@ -33,7 +33,7 @@ export default function InstrumentGallery(){
    if(enabled&&maximum()){
     window.scrollTo({top:start()+x/maximum()*travel,behavior:'instant'});
    }
-   el.scrollLeft=x;applied=el.scrollLeft;
+   applied=Math.round(x);el.scrollLeft=applied;
    if(enabled)queue();
   };
   seek.current=move;
