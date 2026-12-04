@@ -651,16 +651,21 @@ test('editorial motion uses local photographs, preserves geometry, and reverses 
  await expect(shortcuts).toHaveAttribute('data-flight','active');
  await expect(shortcuts.locator('.quick-flight-stage')).toHaveCSS('position','sticky');
  const sweep=()=>grid.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
- const seek=async(fraction:number)=>shortcuts.evaluate((e,f)=>{const start=e.getBoundingClientRect().top+scrollY-innerHeight*.83;const end=e.getBoundingClientRect().bottom+scrollY-innerHeight*.48;scrollTo(0,start+(end-start)*f)},fraction);
+ const seek=async(fraction:number)=>shortcuts.evaluate((e,f)=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!;const top=e.getBoundingClientRect().top+scrollY;const start=top-innerHeight*.83;const release=top+(e as HTMLElement).offsetHeight-stage.offsetHeight-(parseFloat(getComputedStyle(stage).top)||0);const end=release-Math.min(100,innerHeight*.12);scrollTo(0,start+(end-start)*f)},fraction);
  const titleX=()=>heading.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
  await seek(.15);await expect.poll(sweep).toBeGreaterThan(600);
  const firstX=await titleX();
  await seek(.55);await expect.poll(sweep).toBeLessThan(400);
  await expect.poll(titleX).toBeGreaterThan(firstX+100);
  await expect.poll(()=>quick.first().evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--flight')))).toBeLessThan(.5);
- await seek(.93);await expect.poll(sweep).toBeLessThan(-300);
+ await seek(1);await expect.poll(sweep).toBeLessThan(-1000);
  const tail=shortcuts.getByRole('link',{name:'More tools'});
  await expect.poll(async()=>{const r=await tail.boundingBox();return !!r&&r.x>=0&&r.x+r.width<=1440}).toBe(true);
+ await expect.poll(async()=>{const r=await quick.last().boundingBox();return r ? r.x+r.width : Infinity}).toBeLessThanOrEqual(0);
+ // Scroll up and down with the actual wheel, not hover or synthetic progress.
+ await page.mouse.move(10,450);await page.mouse.wheel(0,-380);await expect.poll(sweep).toBeGreaterThan(-1300);
+ await page.mouse.wheel(0,380);await expect.poll(async()=>{const r=await quick.last().boundingBox();return r?r.x+r.width:Infinity}).toBeLessThanOrEqual(0);
+
  await seek(.15);await expect.poll(sweep).toBeGreaterThan(600);
  await page.keyboard.press('Tab');await quick.last().getByRole('link').focus();
  await expect(grid).toHaveCSS('transform','none');
@@ -675,6 +680,25 @@ test('editorial motion uses local photographs, preserves geometry, and reverses 
  await expect(grid).toHaveCSS('transform','none');
  await expect(quick.first()).toHaveCSS('transform','none');
  await expect(art.first().locator('i').first()).toHaveCSS('transition-duration','0s');
+});
+
+test('tool train completes its full leftward glide before sticky release across desktop sizes',async({page})=>{
+ for(const [width,height] of [[1024,768],[1440,900],[1920,1080]]){
+  await page.setViewportSize({width,height});await page.goto('/');
+  const section=page.locator('.quick-start'),grid=section.locator('.quick-grid'),stage=section.locator('.quick-flight-stage'),last=section.locator('.quick-flight').last(),tail=section.getByRole('link',{name:'More tools'});
+  await expect(section).toHaveAttribute('data-flight','active');
+  const bounds=await section.evaluate(e=>{const stage=e.querySelector<HTMLElement>('.quick-flight-stage')!;const top=scrollY+e.getBoundingClientRect().top;const inset=parseFloat(getComputedStyle(stage).top)||0;return {start:top-innerHeight*.83,release:top+(e as HTMLElement).offsetHeight-stage.offsetHeight-inset,inset}});
+  const x=()=>grid.evaluate(e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41);
+  await page.evaluate(y=>scrollTo(0,y),bounds.start+40);await expect.poll(x).toBeGreaterThan(width*.65);
+  await page.evaluate(y=>scrollTo(0,y),bounds.release-10);
+  await expect.poll(async()=>{const r=await last.boundingBox();return r?r.x+r.width:Infinity}).toBeLessThanOrEqual(0);
+  await expect.poll(async()=>{const r=await tail.boundingBox();return !!r&&r.x>=0&&r.x+r.width<=width}).toBe(true);
+  expect(Math.abs((await stage.boundingBox())!.y-bounds.inset)).toBeLessThan(2);
+  await page.waitForTimeout(650);const end=await x();await page.waitForTimeout(220);expect(await x()).toBe(end);
+  await page.evaluate(y=>scrollTo(0,y),bounds.release+160);await expect.poll(x).toBe(end);
+  await page.evaluate(y=>scrollTo(0,y),bounds.start+40);await expect.poll(x).toBeGreaterThan(width*.65);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+ }
 });
 
 test('floating navigation dock and themed scrollbar keep every destination accessible',async({page})=>{
