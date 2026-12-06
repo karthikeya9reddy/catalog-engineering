@@ -23,18 +23,26 @@ try {
       // Every document begins with its own scroll, focus and pointer state.
       const page = await context.newPage();
       try {
-        await page.goto(url, { waitUntil: 'networkidle' });
-        // The scrollbar palette is intentional; compare the underlying page.
-        await page.addStyleTag({ content: ':root{--scroll-track:#f0eee6!important;--scroll-thumb:#807e72!important;--scroll-thumb-hover:#272722!important}' });
-        await page.evaluate(async () => {
-          await document.fonts.ready;
-          const images = [...document.images];
-          for (const image of images) image.loading = 'eager';
-          await Promise.all(images.map(image => image.decode().catch(() => {})));
-          window.scrollTo(0, 0);
-          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        });
-        const options = { fullPage: true, animations: 'disabled', caret: 'hide' };
+        await page.goto(url, { waitUntil: 'networkidle', timeout: 20000 });
+        // With page scripts disabled, never await an in-page frame callback:
+        // Chromium can suppress these and leave evaluation pending indefinitely.
+        // Trigger eager loading synchronously, then let the browser finish requests.
+        let timer;
+        try {
+          await Promise.race([
+            page.evaluate(() => {
+              for (const image of document.images) image.loading = 'eager';
+              window.scrollTo(0, 0);
+            }),
+            new Promise((_, reject) => {
+              timer = setTimeout(() => reject(new Error('Static page preparation timed out: '+url)), 10000);
+            }),
+          ]);
+        } finally {
+          clearTimeout(timer);
+        }
+        await page.waitForLoadState('networkidle', { timeout: 15000 });
+        const options = { fullPage: true, animations: 'disabled', caret: 'hide', timeout: 20000 };
         // A stable pair is required before comparing independent documents.
         let previous = await page.screenshot(options);
         for (let frame = 0; frame < 4; frame++) {
@@ -59,6 +67,7 @@ try {
       }
       assert(identical, `Visual change at ${viewport.width}px: ${path}`);
       checked++;
+      console.log(`Exact visual parity: ${viewport.width}px ${path}`);
     }
     await context.close();
   }
