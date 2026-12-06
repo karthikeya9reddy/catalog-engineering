@@ -2016,24 +2016,39 @@ test('recording follow-through: small wheel bursts complete the transfer, revers
  const enter=Math.min(72,Math.max(16,(limits.end-limits.start)*.18));
  await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),limits.start-20);
  await expect(stage).toHaveAttribute('data-transfer','inline');
+ // All three representations share the original film clock; none restarts at handoff.
+ const filmTimes=()=>stage.locator('.story-stamp-film').evaluateAll(es=>es.map(e=>{
+  const animation=e.getAnimations()[0];return {time:Number(animation?.currentTime),running:animation?.playState==='running'};
+ }));
+ await expect(stage).toHaveAttribute('data-story-visible','true');
+ const checkClocks=(clocks:Awaited<ReturnType<typeof filmTimes>>)=>{
+  expect(clocks).toHaveLength(15);expect(clocks.every(c=>c.running&&Number.isFinite(c.time))).toBe(true);
+  expect(Math.max(...clocks.map(c=>c.time))-Math.min(...clocks.map(c=>c.time))).toBeLessThan(50);
+ };
+ const inlineClocks=await filmTimes();checkClocks(inlineClocks);
  await page.mouse.move(1350,450);await page.mouse.wheel(0,Math.ceil(enter+30));
  await expect(stage).toHaveAttribute('data-transfer','travel');
  const samples=await flight.evaluate(async e=>{
-  const poses:string[]=[],positions:number[]=[];const started=performance.now();
-  do {await new Promise<void>(done=>requestAnimationFrame(()=>{poses.push((e as HTMLElement).style.transform);positions.push(scrollY);done()}));} while(performance.now()-started<650);
-  return {poses,positions,state:e.closest('.story-transfer-stage')?.getAttribute('data-transfer')};
+  const poses:string[]=[],positions:number[]=[],art:string[]=[];const started=performance.now();
+  do {await new Promise<void>(done=>requestAnimationFrame(()=>{poses.push((e as HTMLElement).style.transform);positions.push(scrollY);art.push([...e.closest('.story-transfer-stage')!.querySelectorAll('.story-flight .story-stamp-film')].map(f=>getComputedStyle(f).transform).join('|'));done()}));} while(performance.now()-started<650);
+  return {poses,positions,art,state:e.closest('.story-transfer-stage')?.getAttribute('data-transfer')};
  });
  expect(new Set(samples.poses).size).toBeGreaterThan(3);
  expect(samples.positions.at(-1)).toBeGreaterThan(limits.start);
  // The transfer should remain perceptibly in motion, not finish within a brief scroll burst.
  expect(samples.state).toBe('travel');
+ expect(new Set(samples.art).size).toBeGreaterThan(3);
+ const travelClocks=await filmTimes();checkClocks(travelClocks);expect(travelClocks[0].time).toBeGreaterThan(inlineClocks[0].time);
  expect(samples.poses.at(-1)).not.toBe(samples.poses[Math.floor(samples.poses.length/2)]);
  // It must finish with no additional scroll, not stall at the raw scroll fraction.
  await expect(stage).toHaveAttribute('data-transfer','docked');
  expect(await page.evaluate(()=>scrollY)).toBeLessThan(limits.end);
+ const dockedClocks=await filmTimes();checkClocks(dockedClocks);expect(dockedClocks[0].time).toBeGreaterThan(travelClocks[0].time);
  const writes=await flight.evaluate(async e=>{let count=0;const o=new MutationObserver(rs=>count+=rs.length);o.observe(e,{attributes:true,attributeFilter:['style']});await new Promise(r=>setTimeout(r,180));o.disconnect();return count});
  expect(writes).toBe(0);
- await page.mouse.wheel(0,-Math.ceil(enter+40));await expect(stage).toHaveAttribute('data-transfer','travel');await expect(stage).toHaveAttribute('data-transfer','inline');
+ await page.mouse.wheel(0,-Math.ceil(enter+40));await expect(stage).toHaveAttribute('data-transfer','travel');
+ const reverseClocks=await filmTimes();checkClocks(reverseClocks);expect(reverseClocks[0].time).toBeGreaterThan(dockedClocks[0].time);
+ await expect(stage).toHaveAttribute('data-transfer','inline');const returnedClocks=await filmTimes();checkClocks(returnedClocks);expect(returnedClocks[0].time).toBeGreaterThan(reverseClocks[0].time);
  await page.mouse.wheel(0,Math.ceil(enter+60));await expect(stage).toHaveAttribute('data-transfer','docked');
  await page.emulateMedia({reducedMotion:'reduce'});await expect(flight).toBeHidden();
  await expect(stage).not.toHaveAttribute('data-transfer',/./);
