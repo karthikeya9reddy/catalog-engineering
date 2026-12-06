@@ -1217,7 +1217,14 @@ test('audit: changing Studio identity mapping requires renewed namespace confirm
  await page.getByLabel('SKU / identifier').last().selectOption('GTIN');await expect(verified).not.toBeChecked();
  await page.getByLabel('SKU / identifier').last().selectOption('SKU');await verified.check();
  await page.getByLabel('Baseline CSV/XLSX').setInputFiles({name:'new-baseline.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\n001,5.00')});
- await expect(page.getByText('1 rows · 2 columns')).toBeVisible();await expect(verified).not.toBeChecked();
+ await expect(page.getByText('1 rows · 2 columns')).toBeVisible();await expect(verified).toHaveCount(0);
+ // Replacing a synthetic source clears the entire example. A subsequent real-to-real
+ // replacement must still invalidate the retained real supplier's prior trust.
+ await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();
+ await page.getByLabel('Supplier files').setInputFiles({name:'real-supplier.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\n001,6.00')});
+ await expect(verified).not.toBeChecked();await verified.check();
+ await page.getByLabel('Baseline CSV/XLSX').setInputFiles({name:'replacement-baseline.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\n001,5.00\n002,7.00')});
+ await expect(page.getByText('2 rows · 2 columns')).toBeVisible();await expect(verified).not.toBeChecked();
 });
 
 test('audit: unsupported file extension fails with actionable retry; preview remains bounded',async({page})=>{
