@@ -16,15 +16,17 @@ body:has(.signature-hero) .top{background:#14263deF}
 .home-page{overflow-x:clip}
 /* Scroll echo: both visible words and their clipped counterparts share the same variable. */
 .signature-hero{--title-progress:0}
-.signature-type{transform:translate3d(0,calc(var(--hero-travel)*-5vh),0) scale(calc(1 - var(--hero-travel)*.09))}
-.signature-type .signature-word{position:relative;isolation:isolate;transform:translateY(calc(var(--title-progress)*-8vh)) scaleY(calc(1 + var(--title-progress)*.075))}
-.signature-type .signature-word+ .signature-word{transform:translateY(calc(var(--title-progress)*-5vh)) scaleY(calc(1 + var(--title-progress)*.055))}
+@property --hero-travel{syntax:"<number>";inherits:false;initial-value:0}
+@property --title-progress{syntax:"<number>";inherits:false;initial-value:0}
+.signature-type{transform:translate3d(0,calc(var(--hero-travel-local,0)*-5vh),0) scale(calc(1 - var(--hero-travel-local,0)*.09))}
+.signature-type .signature-word{position:relative;isolation:isolate;transform:translateY(calc(var(--title-progress-local,0)*-8vh)) scaleY(calc(1 + var(--title-progress-local,0)*.075))}
+.signature-type .signature-word+ .signature-word{transform:translateY(calc(var(--title-progress-local,0)*-5vh)) scaleY(calc(1 + var(--title-progress-local,0)*.055))}
 .signature-word::before,.signature-word::after{
  content:attr(data-word);position:absolute;inset:0;z-index:-1;padding:inherit;color:transparent;-webkit-text-stroke:1.4px currentColor;
- -webkit-text-stroke-color:#d0e4f5;opacity:calc(var(--title-progress)*.75);pointer-events:none;
- transform:translateY(calc(var(--title-progress)*1.1em));user-select:none
+ -webkit-text-stroke-color:#d0e4f5;opacity:calc(var(--title-progress-local,0)*.75);pointer-events:none;
+ transform:translateY(calc(var(--title-progress-local,0)*1.1em));user-select:none
 }
-.signature-word::after{transform:translateY(calc(var(--title-progress)*1.9em));opacity:calc(var(--title-progress)*.40)}
+.signature-word::after{transform:translateY(calc(var(--title-progress-local,0)*1.9em));opacity:calc(var(--title-progress-local,0)*.40)}
 .signature-secondary .signature-word::before,.signature-secondary .signature-word::after{-webkit-text-stroke-color:#233e77}
 .signature-word::before,.signature-word::after{clip-path:none}
 /* Four linked cards travel laterally during ordinary, reversible document scrolling. */

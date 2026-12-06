@@ -2,6 +2,7 @@
 import {requestMotionFrame,cancelMotionFrame} from './frame-clock';
 import {useEffect,useRef} from 'react';
 import {clamp,ease} from './geometry';
+import {installHeroScroll} from './hero-scroll';
 import {createLiquid,liquidPath,settledLiquid,stepLiquid} from './liquid-geometry';
 
 function Title({decorative=false}:{decorative?:boolean}){
@@ -26,7 +27,8 @@ export default function SignatureHero(){
   const el=root.current,mask=layer.current,outline=edge.current,highlight=rim.current;
   if(!el||!mask||!outline||!highlight)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),coarse=matchMedia('(hover: none), (pointer: coarse)');
-  let state=createLiquid(),width=0,height=0,tx=0,ty=0,target=0,frame=0,last=0,visible=true,inside=false,touchUntil=0,initialized=false,docTop=0,docLeft=0,travel=-1,titleProgress=-1,paintedPath='',scrollFrame=0,fieldCovered=false;
+  let state=createLiquid(),width=0,height=0,tx=0,ty=0,target=0,frame=0,last=0,visible=true,inside=false,touchUntil=0,initialized=false,docTop=0,docLeft=0,travel=-1,titleProgress=-1,paintedPath='',scrollFrame=0;
+  let disposeScroll:(()=>void)|undefined;let measuredViewport=0;
   const paint=()=>{
    const d=liquidPath(state);if(d!==paintedPath){paintedPath=d;mask.style.clipPath='path("'+d+'")';outline.setAttribute('d',d);highlight.setAttribute('d',d)}
    const radius=state.radius.value.toFixed(1),center=state.x.value.toFixed(1)+','+state.y.value.toFixed(1),liquid=state.radius.value>.65?'open':'closed';
@@ -36,13 +38,11 @@ export default function SignatureHero(){
   };
   const scroll=()=>{
    const p=clamp((window.scrollY-docTop)/Math.max(1,height));
-   const covered=window.scrollY<=docTop&&height>=innerHeight;
-   if(covered!==fieldCovered){fieldCovered=covered;el.dataset.fieldCovered=String(covered)}
    // Use the same native scroll frame for both material and typography; no second GSAP scrub.
    const title=reduced.matches?0:clamp((window.scrollY-docTop)/Math.max(1,height-innerHeight*.2));
-   if(title!==titleProgress){titleProgress=title;el.style.setProperty('--title-progress',String(title))}
+   if(title!==titleProgress){titleProgress=title;el.style.setProperty('--title-progress',String(title));if(!disposeScroll)el.style.setProperty('--title-progress-local',String(title))}
    const q=reduced.matches?0:ease(p);
-   if(q!==travel){travel=q;el.style.setProperty('--hero-travel',String(q))}
+   if(q!==travel){travel=q;el.style.setProperty('--hero-travel',String(q));if(!disposeScroll)el.style.setProperty('--hero-travel-local',String(q))}
    if(p>.85&&!coarse.matches){inside=false;touchUntil=0;target=0}
   };
   const radius=()=>Math.min(height*.41,width*.36,440);
@@ -64,8 +64,12 @@ export default function SignatureHero(){
    else{last=0;if(target===0){state.radius.value=0;paint()}else{state.radius.value=target;state.x.value=tx;state.y.value=ty;paint()}}
   }
   const measure=()=>{
-   const rect=el.getBoundingClientRect();width=rect.width;height=rect.height;docTop=rect.top+window.scrollY;docLeft=rect.left+window.scrollX;
-   stop();inside=false;touchUntil=0;target=0;initialized=false;scroll();
+   const rect=el.getBoundingClientRect();measuredViewport=innerHeight;width=rect.width;height=rect.height;docTop=rect.top+window.scrollY;docLeft=rect.left+window.scrollX;
+   stop();inside=false;touchUntil=0;target=0;initialized=false;
+   disposeScroll?.();disposeScroll=undefined;
+   el.style.removeProperty('--hero-travel-local');el.style.removeProperty('--title-progress-local');
+   if(!reduced.matches)disposeScroll=installHeroScroll(el,docTop,height,innerHeight);
+   el.dataset.heroScroll=disposeScroll?'native':'fallback';travel=titleProgress=-1;scroll();
    if(reduced.matches||coarse.matches){staticView();tx=state.x.value;ty=state.y.value;target=state.radius.value;initialized=true}
    else{el.dataset.mode='pointer';state=createLiquid(width*.5,height*.5);paint()}
   };
@@ -85,7 +89,7 @@ export default function SignatureHero(){
   const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;if(!visible){stop();inside=false;touchUntil=0;target=0;if(!coarse.matches&&!reduced.matches){state=createLiquid(tx,ty);initialized=false;paint()}}else if(coarse.matches||reduced.matches)measure();else scroll()});
   // Ignore the mandatory initial ResizeObserver notification when geometry is unchanged.
   // It must not cancel the first pointer event after hydration.
-  const sizeObserver=new ResizeObserver(()=>{const rect=el.getBoundingClientRect();if(Math.abs(rect.width-width)>.1||Math.abs(rect.height-height)>.1)measure()});
+  const sizeObserver=new ResizeObserver(()=>{const rect=el.getBoundingClientRect();if(Math.abs(rect.width-width)>.1||Math.abs(rect.height-height)>.1||measuredViewport!==innerHeight)measure()});
   el.addEventListener('pointerenter',move,{passive:true});el.addEventListener('pointermove',move,{passive:true});el.addEventListener('pointerleave',leave,{passive:true});el.addEventListener('pointerdown',tap,{passive:true});
   window.addEventListener('scroll',onScroll,{passive:true});reduced.addEventListener('change',measure);coarse.addEventListener('change',measure);
   const visibility=()=>{if(document.hidden){stop();inside=false;touchUntil=0;target=0}else if(visible)measure()};
@@ -96,7 +100,7 @@ export default function SignatureHero(){
   el.addEventListener('animationend',openingDone);el.addEventListener('animationcancel',openingDone);
   reduced.addEventListener('change',openingPreference);openingPreference();
   document.addEventListener('visibilitychange',visibility);observer.observe(el);sizeObserver.observe(el);measure();
-  return()=>{stop();cancelMotionFrame(scrollFrame);el.removeEventListener('animationend',openingDone);el.removeEventListener('animationcancel',openingDone);reduced.removeEventListener('change',openingPreference);observer.disconnect();sizeObserver.disconnect();el.removeEventListener('pointerenter',move);el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointerdown',tap);window.removeEventListener('scroll',onScroll);reduced.removeEventListener('change',measure);coarse.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility)};
+  return()=>{stop();disposeScroll?.();cancelMotionFrame(scrollFrame);el.removeEventListener('animationend',openingDone);el.removeEventListener('animationcancel',openingDone);reduced.removeEventListener('change',openingPreference);observer.disconnect();sizeObserver.disconnect();el.removeEventListener('pointerenter',move);el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointerdown',tap);window.removeEventListener('scroll',onScroll);reduced.removeEventListener('change',measure);coarse.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility)};
  },[]);
  return <section className="signature-hero" data-opening="true" ref={root} aria-labelledby="home-title">
   <div className="signature-layer signature-primary"><div className="signature-art signature-wave" aria-hidden="true"/><Title/></div>

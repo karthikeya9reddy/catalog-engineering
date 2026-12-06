@@ -1,0 +1,5 @@
+# Hero exit frame budget — BP17 / F08 / F13
+
+Scope: hero scroll motion, decorative background visibility and native scrollbar only. No design, asset, markup, navigation, tool behavior, dependencies or opening timing changes. Keep the original scroll curve, echo transforms, native wheel/touch and reversible behavior. Prefer browser scroll timelines with the exact same geometry; retain the existing fallback for older engines. Remove the hidden-to-visible field switch beneath the opaque hero.
+Tests: deterministic transform endpoints/curve, native versus fallback computed geometry, opening/reduced-motion/pointer tests, hero exit timing and main-thread work, full existing CI. A 10 ms display interval requires hardware refresh >=100 Hz; CI's 60 Hz cadence is not a measure of CPU render cost.
+Risk: browser timeline/range/pseudo-element compatibility, compositing text, resize, first-scroll rasterization and dragging. Rollback: preserve prior production commit 2c0397c795b0fe27da3f6e374ef19a0d5d740f36; promote only a tested candidate.

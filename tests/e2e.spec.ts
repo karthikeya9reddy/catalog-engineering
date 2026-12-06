@@ -679,7 +679,7 @@ test('the homepage settles together for at least five seconds without delaying i
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const motion=await page.evaluate(()=>{
   const selectors=['.signature-primary .signature-art','.signature-primary .signature-type','.navigation-dock'];
-  return selectors.map(selector=>{const e=document.querySelector(selector)!,a=e.getAnimations().find(a=>(a as CSSAnimation).animationName.startsWith('opening-'))!;return {selector,duration:a.effect!.getTiming().duration,running:a.playState==='running'}});
+  return selectors.map(selector=>{const e=document.querySelector(selector)!,a=e.getAnimations().find(a=>(a as CSSAnimation).animationName?.startsWith('opening-'))!;return {selector,duration:a.effect!.getTiming().duration,running:a.playState==='running'}});
  });
  expect(motion.every(a=>Number(a.duration)>=5000&&a.running)).toBe(true);
  expect(new Set(motion.map(a=>a.duration)).size).toBe(1);
@@ -1943,4 +1943,64 @@ test('experience rework: motion chapters reveal progressively and reverse with n
  for(const scene of await page.locator('[data-feature-scene]').all())await expect(scene).toHaveCSS('--p','1');
  console.info('EXPERIENCE_SCROLL_PACING '+JSON.stringify(samples));
  await testInfo.attach('progress',{body:JSON.stringify(samples),contentType:'application/json'});
+});
+
+test('hero exit frame budget: native scroll matches fallback geometry and avoids inherited paint writes',async({page,browserName})=>{
+ test.skip(browserName!=='chromium','Native scroll timeline and CDP performance evidence use Chromium');
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const hero=page.locator('.signature-hero');
+ const read=async()=>page.evaluate(()=>{
+  const matrix=(el:Element,pseudo?:string)=>{const s=getComputedStyle(el,pseudo),m=new DOMMatrixReadOnly(s.transform==='none'?undefined:s.transform);return [m.a,m.d,m.e,m.f,Number(s.opacity)]};
+  return [...document.querySelectorAll('.signature-art,.signature-type,.signature-word')].flatMap(el=>el.matches('.signature-word')?[matrix(el),matrix(el,'::before'),matrix(el,'::after')]:[matrix(el)]);
+ });
+ const prepare=async(driver:string)=>{
+  await expect(hero).toHaveAttribute('data-hero-scroll',driver);
+  await page.evaluate(()=>document.fonts.ready.then(()=>undefined));
+  await hero.evaluate(h=>{for(const a of h.getAnimations({subtree:true}))if(/opening-|letter-settle/.test((a as CSSAnimation).animationName||''))a.finish()});
+  await page.mouse.move(700,20);
+ };
+ const sample=async()=>{
+  const results:number[][][]=[];
+  for(const y of [0,113,337,560,712,899,450,0]){
+   await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
+   await expect.poll(()=>page.evaluate(y=>Math.abs(scrollY-y),y)).toBeLessThanOrEqual(1);
+   await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+   results.push(await read());
+  }
+  return results;
+ };
+ const cdp=await page.context().newCDPSession(page);
+ await cdp.send('Performance.enable');
+ const metric=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));
+ const measure=async()=>{
+  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+  await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  const before=await metric();
+  const frames=await page.evaluate(async()=>{
+   const intervals:number[]=[];let last=0;
+   for(let i=0;i<120;i++)await new Promise<void>(done=>requestAnimationFrame(t=>{if(last)intervals.push(t-last);last=t;const step=i<60?i:119-i;scrollTo({top:step*24,behavior:'instant'});done()}));
+   intervals.sort((a,b)=>a-b);return {samples:intervals.length,p95IntervalMs:intervals[Math.floor(intervals.length*.95)],medianIntervalMs:intervals[Math.floor(intervals.length*.5)]};
+  });
+  const after=await metric(),perFrame=(key:string)=>((after[key]??0)-(before[key]??0))*1000/120;
+  return {...frames,mainThreadMsPerFrame:perFrame('TaskDuration'),scriptMsPerFrame:perFrame('ScriptDuration'),styleMsPerFrame:perFrame('RecalcStyleDuration'),layoutMsPerFrame:perFrame('LayoutDuration')};
+ };
+ await prepare('native');
+ const native=await sample(),nativeTiming=await measure();
+ expect(await hero.evaluate(e=>(e as HTMLElement).style.getPropertyValue('--title-progress-local'))).toBe('');
+ // Disable only the new hero effects; all other native drivers stay identical.
+ await page.addInitScript(()=>{const animate=Element.prototype.animate;Element.prototype.animate=function(frames,options){if(typeof options==='object'&&options?.id==='catalog-hero-scroll')throw Error('native hero unavailable');return animate.call(this,frames,options)}});
+ await page.reload();await prepare('fallback');
+ const fallback=await sample(),fallbackTiming=await measure();
+ for(let i=0;i<native.length;i++){
+  expect(native[i]).toHaveLength(fallback[i].length);
+  for(let j=0;j<native[i].length;j++)for(let k=0;k<native[i][j].length;k++){
+   // Translation error is below a subpixel, scale and opacity are equivalent.
+   const tolerance=k===2||k===3?.35:.002;
+   expect(Math.abs(native[i][j][k]-fallback[i][j][k])).toBeLessThan(tolerance);
+  }
+ }
+ console.info('HERO_EXIT_FRAME_COST '+JSON.stringify({native:nativeTiming,fallback:fallbackTiming}));
+ expect(nativeTiming.samples).toBe(119);
+ expect(nativeTiming.p95IntervalMs).toBeLessThan(80);
+ await cdp.detach();
 });

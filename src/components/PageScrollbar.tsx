@@ -10,16 +10,17 @@ export default function PageScrollbar(){
   const bar=rail.current,thumb=handle.current,root=document.documentElement;
   if(!bar||!thumb)return;
   const desktop=matchMedia('(hover:hover) and (pointer:fine) and (forced-colors:none)');
-  let frame=0,lastTop=NaN,lastHeight=NaN;
+  let frame=0,lastTop=NaN,lastHeight=NaN,native:Animation|undefined,nativeTravel=NaN;
+  const stopNative=()=>{native?.cancel();native=undefined;nativeTravel=NaN};
   let range=0,travel=0,grab:number|null=null,activePointer:number|null=null;
   const reflect=()=>{
    frame=0;if(!desktop.matches)return;
    const top=range?Math.min(travel,Math.max(0,window.scrollY/range*travel)):0;
    if(top!==lastTop){thumb.style.transform='translateY('+top+'px)';lastTop=top}
   };
-  const queue=()=>{if(!frame&&desktop.matches)frame=requestMotionFrame(reflect)};
+  const queue=()=>{if(!native&&!frame&&desktop.matches)frame=requestMotionFrame(reflect)};
   const measure=()=>{
-   if(!desktop.matches){root.removeAttribute('data-page-scrollbar');return}
+   if(!desktop.matches){stopNative();root.removeAttribute('data-page-scrollbar');return}
    if(!root.hasAttribute('data-page-scrollbar'))root.setAttribute('data-page-scrollbar','');
    const viewport=bar.clientHeight,total=root.scrollHeight;
    range=Math.max(0,total-viewport);
@@ -27,6 +28,13 @@ export default function PageScrollbar(){
    travel=Math.max(0,viewport-height);
    if(height!==lastHeight){thumb.style.height=height+'px';lastHeight=height}
    if(thumb.hidden!==!range)thumb.hidden=!range;
+   if(typeof ScrollTimeline==='function'&&range&&travel&&nativeTravel!==travel){
+    stopNative();
+    try{
+     native=thumb.animate([{transform:'translateY(0px)'},{transform:'translateY('+travel+'px)'}],{timeline:new ScrollTimeline({source:document.scrollingElement??root,axis:'block'}),duration:'auto',fill:'both',easing:'linear'});
+     nativeTravel=travel;cancelMotionFrame(frame);frame=0;thumb.style.removeProperty('transform');lastTop=NaN;
+    }catch{stopNative()}
+   }else if(!range||!travel)stopNative();
    queue();
   };
   const down=(event:PointerEvent)=>{
@@ -57,7 +65,7 @@ export default function PageScrollbar(){
   thumb.addEventListener('lostpointercapture',end);
   measure();
   return()=>{
-   cancelMotionFrame(frame);resize.disconnect();
+   cancelMotionFrame(frame);stopNative();resize.disconnect();
    desktop.removeEventListener('change',measure);
    window.removeEventListener('resize',measure);
    window.removeEventListener('scroll',queue);

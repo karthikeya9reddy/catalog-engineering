@@ -25,7 +25,7 @@ main:has(.signature-hero){width:100%;max-width:none;padding-inline:0}
  background:#13294c;color:#f4f3ed;--hero-travel:0;touch-action:pan-y pinch-zoom;
 }
 .signature-layer{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none}
-.signature-art{position:absolute;inset:-3%;background-size:cover;background-position:center;transform:translate3d(0,calc(var(--hero-travel)*2.4%),0) scale(calc(1 + var(--hero-travel)*.035));}
+.signature-art{position:absolute;inset:-3%;background-size:cover;background-position:center;transform:translate3d(0,calc(var(--hero-travel-local,0)*2.4%),0) scale(calc(1 + var(--hero-travel-local,0)*.035));}
 .signature-wave{background-color:#13294c;background-image:url('/hero/wave.webp')}
 .signature-catalog{background-color:#e5eaf0;background-image:linear-gradient(#eef3f730,#eef3f730),url('/hero/catalog.webp')}
 .signature-secondary{clip-path:polygon(0 0,0 0,0 0);color:#13243c;z-index:2}
@@ -34,7 +34,7 @@ main:has(.signature-hero){width:100%;max-width:none;padding-inline:0}
  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:780;
  font-size:clamp(38px,min(14.4vw,25svh),245px);line-height:.88;letter-spacing:-.062em;
  text-align:center;white-space:nowrap;font-kerning:normal;
- transform:translate3d(0,calc(var(--hero-travel)*-13vh),0) scale(calc(1 - var(--hero-travel)*.15));
+ transform:translate3d(0,calc(var(--hero-travel-local,0)*-13vh),0) scale(calc(1 - var(--hero-travel-local,0)*.15));
  transform-origin:center;gap:.15em;user-select:none;
 }
 .signature-type span{display:block;padding:0 .07em .13em .015em; margin-bottom:-.13em}
@@ -84,5 +84,4 @@ main:has(.signature-hero){width:100%;max-width:none;padding-inline:0}
 /* Directory gallery art has a stable explicit height and no scroll timeline. */
 .tool-directory[data-view=gallery] .tool-card .tool-cover{content-visibility:auto}
 
-/* Skip painting the decorative field while the opaque hero covers it. */
-body:has(.signature-hero[data-field-covered=true]) .editorial-field{visibility:hidden}
+/* The opaque hero covers the already-composited field; avoid a first-scroll visibility invalidation. */
