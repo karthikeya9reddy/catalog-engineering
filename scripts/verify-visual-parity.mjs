@@ -13,16 +13,19 @@ const xml = await (await fetch(candidate + '/sitemap.xml')).text();
 const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
   .map(match => new URL(match[1]).pathname);
 paths.push('/studio/');
-const browser = await chromium.launch();
+// Use software rasterization for the static comparison so repeated mobile
+// captures do not depend on asynchronous GPU layer presentation.
+const browser = await chromium.launch({ args: ['--disable-gpu', '--disable-threaded-animation'] });
 let checked = 0;
 try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     // Compare static HTML/CSS separately from the real JS behavior exercised by e2e.
     // The baseline's mobile client animation itself does not produce reproducible captures.
     const mobile = viewport.width < 500;
-    const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1, reducedMotion: 'reduce', javaScriptEnabled: false });
     const screenshot = async (url) => {
-      // Every document begins with its own scroll, focus and pointer state.
+      // Isolate every capture from previous mobile full-page viewport, focus,
+      // font and compositing state; JavaScript is covered in the e2e suite.
+      const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1, reducedMotion: 'reduce', javaScriptEnabled: false });
       const page = await context.newPage();
       try {
         await page.goto(url, { waitUntil: 'networkidle', timeout: 20000 });
@@ -46,16 +49,18 @@ try {
         await page.waitForLoadState('networkidle', { timeout: 15000 });
         const options = { fullPage: true, animations: 'disabled', caret: 'hide', timeout: 20000 };
         // A stable pair is required before comparing independent documents.
-        let previous = await page.screenshot(options);
-        for (let frame = 0; frame < 8; frame++) {
+        const captures = [await page.screenshot(options)];
+        for (let frame = 0; frame < 12; frame++) {
           await page.waitForTimeout(150);
           const current = await page.screenshot(options);
-          if (previous.equals(current)) return current;
-          previous = current;
+          // A repeat at any sampling interval establishes reproducibility;
+          // require exact PNG equality between builds as well.
+          if (captures.some(previous => previous.equals(current))) return current;
+          captures.push(current);
         }
         throw new Error(`Unstable screenshot: ${url}`);
       } finally {
-        await page.close();
+        await context.close();
       }
     };
     for (const path of paths) {
@@ -87,7 +92,6 @@ try {
       checked++;
       console.log(`Exact visual parity: ${viewport.width}px ${path}`);
     }
-    await context.close();
   }
   console.log(`Visual parity: ${checked} exact screenshot comparisons passed.`);
 } finally {

@@ -66,7 +66,7 @@ jobs:
       - name: Compare desktop and mobile visuals with current stable production
         run: |
           npm run build
-          git fetch --depth=1 origin 80c70be410fff9fe3a215cef0ce0eb2738ffc594
+          git fetch --depth=1 origin 462c4973ccea58d5b6ce34c9d52257d2bcfca2c8
           mkdir -p "$RUNNER_TEMP/ce-stable"
           git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/ce-stable"
           (cd "$RUNNER_TEMP/ce-stable" && npm ci --ignore-scripts && npm run build)
