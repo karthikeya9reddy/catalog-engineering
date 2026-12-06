@@ -854,7 +854,7 @@ test('floating navigation dock and themed scrollbar keep every destination acces
  const faces=await page.locator('.quick-train-title,.chapter-heading h2,.chapter-heading h2 em,.specimen h3,.cost-intro h3,.cost-intro h3 em').evaluateAll(es=>es.map(e=>({family:getComputedStyle(e).fontFamily,style:getComputedStyle(e).fontStyle})));
  expect(faces.length).toBeGreaterThan(5);
  expect(faces.every(f=>f.family.includes('Catalog Grotesk')&&f.style==='normal')).toBe(true);
- await expect(page.locator('html')).toHaveCSS('scrollbar-color','rgb(128, 126, 114) rgb(240, 238, 230)');
+ await expect(page.locator('html')).toHaveCSS('scrollbar-color','rgb(81, 67, 129) rgb(247, 245, 239)');
  // All three color states must remain distinguishable and readable.
  const pigments=await dock.locator('.nav-tile').evaluateAll(tiles=>tiles.map(tile=>{
   const css=getComputedStyle(tile);

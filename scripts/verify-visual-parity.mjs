@@ -25,7 +25,10 @@ try {
       await page.addStyleTag({ content: ':root{--scroll-track:#f0eee6!important;--scroll-thumb:#807e72!important;--scroll-thumb-hover:#272722!important}' });
       await page.evaluate(async () => {
         await document.fonts.ready;
-        await Promise.all([...document.images].map(image => image.decode().catch(() => {})));
+        const images = [...document.images];
+        // Force lazy imagery below the fold to load before full-page capture.
+        for (const image of images) image.loading = 'eager';
+        await Promise.all(images.map(image => image.decode().catch(() => {})));
       });
       return page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
     };
