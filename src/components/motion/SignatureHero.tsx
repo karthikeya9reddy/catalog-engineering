@@ -37,8 +37,6 @@ export default function SignatureHero(){
    const p=clamp((window.scrollY-docTop)/Math.max(1,height));
    const covered=window.scrollY<=docTop&&height>=innerHeight;
    if(covered!==fieldCovered){fieldCovered=covered;el.dataset.fieldCovered=String(covered)}
-   const past=window.scrollY>=docTop+Math.max(0,height-innerHeight*.5);
-   if(past!==el.hasAttribute('data-scrollbar-past'))el.toggleAttribute('data-scrollbar-past',past);
    // Use the same native scroll frame for both material and typography; no second GSAP scrub.
    const title=reduced.matches?0:clamp((window.scrollY-docTop)/Math.max(1,height-innerHeight*.2));
    if(title!==titleProgress){titleProgress=title;el.style.setProperty('--title-progress',String(title))}

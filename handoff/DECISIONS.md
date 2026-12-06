@@ -48,3 +48,6 @@ Founder explicitly authorized testing and deployment of verified fixes to the ex
 
 ## 2026-12-06 — Thumb-only page scrollbar (BP17)
 Founder requested removal of the pale page scrollbar track, retaining the existing native thumb and scrolling. Scope: transparent root track and buttons, matching canvas over the dark opening; no layout, animation, nested rail or engine redesign. Verify native thumb/track and scroll behavior, lint, unit, browser and export checks. Rollback: revert this commit. Use only experiment for all changes, then promote to main after validation.
+
+## 2026-12-06 — Remove the classic scrollbar gutter (BP17)
+Founder still sees a white strip in Windows Chrome and wants an ordinary bar, not a themed design. Use the browser's own neutral scrollbar in a transparent fixed edge scroller synchronized with the real document; the document still scrolls natively. No custom-drawn thumb, no reserved gutter, no changed page/animation geometry contracts, no new dependencies. Keep native fallback for touch, forced colors and unavailable JS. Verify desktop actual scrollbar pixels versus the unobstructed page, thumb dragging, wheel/keyboard, resizing and cross-browser regressions. Rollback: revert this isolated change.

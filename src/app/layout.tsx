@@ -5,6 +5,7 @@ import NavigationDock from '../components/NavigationDock';
 import EngineeredControls from '../components/motion/EngineeredControls';
 import EditorialField from '../components/motion/EditorialField';
 import MotionDirector from '../components/motion/MotionDirector';
+import PageScrollbar from '../components/PageScrollbar';
 import { siteDescription, siteUrl, verification } from './seo';
 import './style.css';
 import './premium.css';
@@ -45,6 +46,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <EditorialField />
+        <PageScrollbar />
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <MotionDirector />
         <EngineeredControls />

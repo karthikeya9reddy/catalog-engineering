@@ -846,7 +846,7 @@ test('the rebuilt tool train enters from opposite edges and sweeps diagonally ac
  }
 });
 
-test('floating navigation dock and themed scrollbar keep every destination accessible',async({page})=>{
+test('floating navigation dock and plain scrollbar keep every destination accessible',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const dock=page.locator('.navigation-dock'),nav=dock.getByRole('navigation');
  await expect(dock).toBeVisible();await expect(nav.getByRole('link')).toHaveCount(3);
@@ -854,8 +854,8 @@ test('floating navigation dock and themed scrollbar keep every destination acces
  const faces=await page.locator('.quick-train-title,.chapter-heading h2,.chapter-heading h2 em,.specimen h3,.cost-intro h3,.cost-intro h3 em').evaluateAll(es=>es.map(e=>({family:getComputedStyle(e).fontFamily,style:getComputedStyle(e).fontStyle})));
  expect(faces.length).toBeGreaterThan(5);
  expect(faces.every(f=>f.family.includes('Catalog Grotesk')&&f.style==='normal')).toBe(true);
- await expect(page.locator('html')).toHaveCSS('scrollbar-color','auto');
- await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement,'::-webkit-scrollbar-track').backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+ await expect(page.locator('html')).toHaveCSS('scrollbar-width','none');
+ await expect(page.locator('.page-scrollbar')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  // All three color states must remain distinguishable and readable.
  const pigments=await dock.locator('.nav-tile').evaluateAll(tiles=>tiles.map(tile=>{
   const css=getComputedStyle(tile);
@@ -1291,29 +1291,52 @@ test('maintenance release preserves existing static production screenshots', asy
   }
 });
 
-test('native scrollbar keeps its thumb without a painted track or buttons', async ({ page }) => {
+test.describe('classic scrollbar without a gutter',()=>{
+ test.use({launchOptions:{ignoreDefaultArgs:['--hide-scrollbars'],...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage','--single-process','--no-zygote']}:{})}});
+ test('native neutral thumb overlays actual page pixels and remains draggable',async({page})=>{
+  await page.setViewportSize({width:1280,height:800});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
-  const root=page.locator('html');
-  await page.mouse.move(200,200);
-  const palette = await page.evaluate(() => {
-    const el=document.documentElement;
-    return {
-      rest:getComputedStyle(el).getPropertyValue('--scroll-thumb').trim(),
-      track:getComputedStyle(el,'::-webkit-scrollbar-track').backgroundColor,
-      thumb:getComputedStyle(el,'::-webkit-scrollbar-thumb').backgroundColor,
-      border:getComputedStyle(el,'::-webkit-scrollbar-thumb').borderTopWidth,
-      buttons:getComputedStyle(el,'::-webkit-scrollbar-button').display,
-    };
-  });
-  expect(palette).toMatchObject({rest:'#514381',track:'rgba(0, 0, 0, 0)',border:'0px',buttons:'none'});
-  // Chromium may report the hover pseudo styling even when scrollbars are hidden in headless mode.
-  expect(['rgb(81, 67, 129)','rgb(32, 32, 29)']).toContain(palette.thumb);
-  await expect(root).toHaveCSS('background-color','rgb(19, 41, 76)');
-  await page.evaluate(()=>window.scrollTo(0,innerHeight*2));
-  await expect(root).toHaveCSS('background-color','rgb(247, 245, 239)');
-  await page.evaluate(()=>window.scrollTo(0,0));
-  await expect(root).toHaveCSS('background-color','rgb(19, 41, 76)');
-  await page.goto('/tools/');
-  await expect(root).toHaveCSS('background-color','rgb(247, 245, 239)');
+  const rail=page.locator('.page-scrollbar');
+  await expect(rail).toBeVisible();
+  await expect(page.locator('html')).toHaveCSS('scrollbar-width','none');
+  await expect(rail).toHaveCSS('scrollbar-width','thin');
+  await expect(rail).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  expect(await page.evaluate(()=>document.documentElement.clientWidth)).toBe(1280);
+  await expect.poll(()=>rail.evaluate(el=>el.scrollHeight-el.clientHeight)).toBe(await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight));
+  await page.mouse.move(100,100);
+  await page.evaluate(()=>document.fonts.ready);
+  // Compare the painted edge with the same underlying page and the scrollbar
+  // temporarily invisible. The bottom of the track must be pixel-transparent,
+  // and the visible native thumb must actually change pixels near the top.
+  const clip={x:1264,y:0,width:16,height:800};
+  const shown=await page.screenshot({clip});
+  await rail.evaluate(el=>{(el as HTMLElement).style.visibility='hidden'});
+  const bare=await page.screenshot({clip});
+  await rail.evaluate(el=>{(el as HTMLElement).style.removeProperty('visibility')});
+  const pixels=await page.evaluate(async({shown,bare})=>{
+   async function decode(value:string){
+    const image=await createImageBitmap(new Blob([Uint8Array.from(atob(value),c=>c.charCodeAt(0))],{type:'image/png'}));
+    const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+    const ctx=canvas.getContext('2d')!;ctx.drawImage(image,0,0);return ctx.getImageData(0,0,image.width,image.height).data;
+   }
+   const a=await decode(shown),b=await decode(bare);let thumb=0,track=0;
+   for(let i=0;i<a.length;i+=4){const y=Math.floor(i/4/16);const changed=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>5;if(changed){if(y<120)thumb++;if(y>240)track++}}
+   return {thumb,track};
+  },{shown:shown.toString('base64'),bare:bare.toString('base64')});
+  expect(pixels.thumb).toBeGreaterThan(20);
+  expect(pixels.track).toBeLessThan(20);
+  // Drag the actual OS scrollbar thumb, not a simulated UI control.
+  await page.mouse.move(1277,12);await page.mouse.down();await page.mouse.move(1277,170,{steps:8});await page.mouse.up();
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(500);
+  await page.mouse.move(500,300);await page.keyboard.press('Home');
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0);
+  await expect.poll(()=>rail.evaluate(el=>el.scrollTop)).toBe(0);
+  await page.mouse.wheel(0,600);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(400);
+  await expect.poll(()=>rail.evaluate(el=>Math.abs(el.scrollTop-window.scrollY))).toBeLessThanOrEqual(1);
+  await page.goto('/tools/');await expect(rail).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.clientWidth)).toBe(1280);
+  await page.emulateMedia({forcedColors:'active'});
+  await expect(rail).toBeHidden();await expect(page.locator('html')).not.toHaveCSS('scrollbar-width','none');
+ });
 });
