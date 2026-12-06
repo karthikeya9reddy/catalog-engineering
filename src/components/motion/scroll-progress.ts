@@ -1,4 +1,6 @@
 /** Geometry and smoothing are independent of the DOM and refresh rate. */
+// Give the five-stamp transfer enough time to be seen without slowing native scrolling.
+export const STORY_TRANSFER_TIME_MS=400;
 export function scrollProgress(scrollY: number, top: number, viewport: number, enter: number, exit: number) {
  const span = Math.max(1, viewport * (enter - exit));
  return Math.max(0, Math.min(1, (scrollY - top + viewport * enter) / span));

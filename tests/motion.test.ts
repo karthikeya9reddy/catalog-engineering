@@ -24,17 +24,18 @@ describe('unified tool train timeline',()=>{
 
 describe('stamp transfer temporal follow-through',()=>{
  it('reaches the same intermediate pose at 30, 60, 90, 120 and 160 Hz',async()=>{
-  const {settleProgress,storyTransferTarget}=await import('../src/components/motion/scroll-progress');
+  const {settleProgress,storyTransferTarget,STORY_TRANSFER_TIME_MS}=await import('../src/components/motion/scroll-progress');
   expect(storyTransferTarget(1150,1000,1500,0)).toBe(1);
   expect(storyTransferTarget(1040,1000,1500,1)).toBe(1);
   expect(storyTransferTarget(1040,1000,1500,0)).toBe(0);
   expect(storyTransferTarget(1010,1000,1500,1)).toBe(0);
   for(const hz of [30,60,90,120,160]){
    let p=0;
-   for(let i=0;i<hz/2;i++)p=settleProgress(p,1,1000/hz,120);
-   expect(p).toBeCloseTo(1-Math.exp(-500/120),5);
+   for(let i=0;i<hz/2;i++)p=settleProgress(p,1,1000/hz,STORY_TRANSFER_TIME_MS);
+   expect(p).toBeGreaterThan(.65);expect(p).toBeLessThan(.75);
+   expect(p).toBeCloseTo(1-Math.exp(-500/400),5);
    let prior=p;
-   for(let i=0;i<hz;i++){p=settleProgress(p,0,1000/hz,120);expect(p).toBeLessThanOrEqual(prior);expect(p).toBeGreaterThanOrEqual(0);prior=p}
+   for(let i=0;i<hz*3;i++){p=settleProgress(p,0,1000/hz,STORY_TRANSFER_TIME_MS);expect(p).toBeLessThanOrEqual(prior);expect(p).toBeGreaterThanOrEqual(0);prior=p}
    expect(p).toBe(0);
   }
  });

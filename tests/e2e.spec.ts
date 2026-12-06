@@ -2019,12 +2019,15 @@ test('recording follow-through: small wheel bursts complete the transfer, revers
  await page.mouse.move(1350,450);await page.mouse.wheel(0,Math.ceil(enter+30));
  await expect(stage).toHaveAttribute('data-transfer','travel');
  const samples=await flight.evaluate(async e=>{
-  const poses:string[]=[],positions:number[]=[];
-  for(let i=0;i<18;i++)await new Promise<void>(done=>requestAnimationFrame(()=>{poses.push((e as HTMLElement).style.transform);positions.push(scrollY);done()}));
-  return {poses,positions};
+  const poses:string[]=[],positions:number[]=[];const started=performance.now();
+  do {await new Promise<void>(done=>requestAnimationFrame(()=>{poses.push((e as HTMLElement).style.transform);positions.push(scrollY);done()}));} while(performance.now()-started<650);
+  return {poses,positions,state:e.closest('.story-transfer-stage')?.getAttribute('data-transfer')};
  });
  expect(new Set(samples.poses).size).toBeGreaterThan(3);
  expect(samples.positions.at(-1)).toBeGreaterThan(limits.start);
+ // The transfer should remain perceptibly in motion, not finish within a brief scroll burst.
+ expect(samples.state).toBe('travel');
+ expect(samples.poses.at(-1)).not.toBe(samples.poses[Math.floor(samples.poses.length/2)]);
  // It must finish with no additional scroll, not stall at the raw scroll fraction.
  await expect(stage).toHaveAttribute('data-transfer','docked');
  expect(await page.evaluate(()=>scrollY)).toBeLessThan(limits.end);

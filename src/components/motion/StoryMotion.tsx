@@ -1,7 +1,7 @@
 'use client';
 import {requestMotionFrame,cancelMotionFrame} from './frame-clock';
 import {useEffect} from 'react';
-import {settleProgress,storyTransferTarget} from './scroll-progress';
+import {settleProgress,storyTransferTarget,STORY_TRANSFER_TIME_MS} from './scroll-progress';
 
 
 // The original inline stamps travel to the timeline; document scrolling stays native.
@@ -27,7 +27,7 @@ function installTransfer(root:Element){
   // continuously at any refresh rate, including after the last wheel event.
   // An offscreen jump/restoration must not replay an invisible flight.
   const offscreen=stageBottom<=y||stageTop>=y+innerHeight;
-  const p=!Number.isFinite(current)||offscreen?desired:settleProgress(current,desired,last?now-last:16.667,120);
+  const p=!Number.isFinite(current)||offscreen?desired:settleProgress(current,desired,last?now-last:16.667,STORY_TRANSFER_TIME_MS);
   if(current===p){last=0;return}
   current=p;
   const state=p<=0?'inline':p>=1?'docked':'travel';
