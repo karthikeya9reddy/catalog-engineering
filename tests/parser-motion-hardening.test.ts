@@ -52,6 +52,10 @@ describe('XLSX malformed structure and dense memory boundaries',()=>{
   });
   await expect(readXLSX(b,'Sheet1')).rejects.toThrow('TEXT_LIMIT');
  });
+ it('preserves valid XML CDATA cell text rather than silently dropping it',async()=>{
+  const t=await readXLSX(book('<row r="1">'+cell('A1','SKU')+'</row><row r="2">'+cell('A2','<![CDATA[001 & special]]>')+'</row>'),'Sheet1');
+  expect(t.rows).toEqual([['001 & special']]);
+ });
  it('preserves valid sparse data and text identifiers',async()=>{
   const t=await readXLSX(book('<row r="1">'+cell('A1','SKU')+cell('B1','Name')+'</row><row r="2">'+cell('A2','001')+'</row>'),'Sheet1');
   expect(t.rows).toEqual([['001','']]);
