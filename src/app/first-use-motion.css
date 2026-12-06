@@ -43,20 +43,22 @@
 /* One specimen progress drives the visible environment, including the following
    chapters. Dark endpoints remain dark for legibility; the hero is unaffected. */
 body{--price-theme:0}
-@property --price-theme{syntax:"<number>";inherits:true;initial-value:0}
+@property --price-theme{syntax:"<number>";inherits:false;initial-value:0}
+@property --local-price-theme{syntax:"<number>";inherits:true;initial-value:0}
 body[data-price-theme=manual]{transition:--price-theme .85s var(--motion-ease)}
+body[data-price-theme=manual] :is(.story-demonstrations,.story-gallery-label,.instrument-gallery,.nav-tile[data-tile=brand],.nav-tile[data-tile=tools]){transition-property:--local-price-theme;transition-duration:.85s;transition-timing-function:var(--motion-ease)}
 body[data-price-theme=scroll]{transition:none}
-.home-content .story-demonstrations{--price-weight:calc(var(--price-theme)*100%);background:color-mix(in srgb,#242421,#283d30 var(--price-weight));--accent:color-mix(in srgb,#e4ee73,#c9e9b5 var(--price-weight))}
-.story-demonstrations .demo-panel{border-color:color-mix(in srgb,#f7f5ef38,#a9df9c65 calc(var(--price-theme)*100%))}
-.story-demonstrations .story-split h2 em,.story-demonstrations .cost-intro h3 em{color:color-mix(in srgb,#ffb38e,#d9ee9a calc(var(--price-theme)*100%))}
-.story-demonstrations .specimen-stage{min-height:clamp(340px,42svh,500px);background:color-mix(in srgb,#d7d0f2,#b5d8a7 calc(var(--price-theme)*100%));border-color:transparent}
+.home-content .story-demonstrations{--price-weight:calc(var(--local-price-theme,0)*100%);background:color-mix(in srgb,#242421,#283d30 var(--price-weight));--accent:color-mix(in srgb,#e4ee73,#c9e9b5 var(--price-weight))}
+.story-demonstrations .demo-panel{border-color:color-mix(in srgb,#f7f5ef38,#a9df9c65 calc(var(--local-price-theme,0)*100%))}
+.story-demonstrations .story-split h2 em,.story-demonstrations .cost-intro h3 em{color:color-mix(in srgb,#ffb38e,#d9ee9a calc(var(--local-price-theme,0)*100%))}
+.story-demonstrations .specimen-stage{min-height:clamp(340px,42svh,500px);background:color-mix(in srgb,#d7d0f2,#b5d8a7 calc(var(--local-price-theme,0)*100%));border-color:transparent}
 .story-demonstrations .specimen-stage .specimen-scroll{width:min(78%,490px);height:clamp(225px,18vw,298px)}
 .story-demonstrations .specimen-stage .specimen-face strong{font-size:clamp(48px,7vw,85px)}
-.home-content .story-gallery-label,.home-content .instrument-gallery{background:color-mix(in srgb,#f3eee4,#e7eddb calc(var(--price-theme)*100%))}
-body[data-price-theme] .top .navigation-dock .nav-tile[data-tile=brand]{--tile-base:color-mix(in srgb,#f7f5ef,#e7eddb calc(var(--price-theme)*100%))}
-body[data-price-theme] .top .navigation-dock .nav-tile[data-tile=tools]{--tile-base:color-mix(in srgb,#e4ee73,#c9e9b5 calc(var(--price-theme)*100%))}
+.home-content .story-gallery-label,.home-content .instrument-gallery{background:color-mix(in srgb,#f3eee4,#e7eddb calc(var(--local-price-theme,0)*100%))}
+body[data-price-theme] .top .navigation-dock .nav-tile[data-tile=brand]{--tile-base:color-mix(in srgb,#f7f5ef,#e7eddb calc(var(--local-price-theme,0)*100%))}
+body[data-price-theme] .top .navigation-dock .nav-tile[data-tile=tools]{--tile-base:color-mix(in srgb,#e4ee73,#c9e9b5 calc(var(--local-price-theme,0)*100%))}
 @media(max-width:760px){.story-demonstrations .specimen-stage{min-height:300px}.story-demonstrations .specimen-stage .specimen-scroll{width:min(77%,365px);height:190px}}
-@media(prefers-reduced-motion:reduce){body[data-price-theme]{transition:none}}
+@media(prefers-reduced-motion:reduce){body[data-price-theme],body[data-price-theme=manual] :is(.story-demonstrations,.story-gallery-label,.instrument-gallery,.nav-tile[data-tile=brand],.nav-tile[data-tile=tools]){transition:none}}
 
 /* CSS fallback and verbatim original resting surfaces before the first flip.
    A reverse flip still resolves to the identical original color. */

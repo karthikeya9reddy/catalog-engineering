@@ -1,4 +1,5 @@
 'use client';
+import {requestMotionFrame,cancelMotionFrame} from './frame-clock';
 import {useEffect,useRef} from 'react';
 import {clamp} from './geometry';
 import {fieldPose,fieldFrames} from './field-motion';
@@ -39,7 +40,7 @@ export default function EditorialField(){
    const transform=fieldPose(phase,width,height);if(transform!==lastTransform){motion.style.transform=transform;lastTransform=transform}
    if(phase!==target)queue();else last=0;
   }
-  function queue(){if(enabled()&&!frame)frame=requestAnimationFrame(draw)}
+  function queue(){if(enabled()&&!frame)frame=requestMotionFrame(draw)}
   function scroll(){const next=clamp(window.scrollY/extent);if(next===target&&!initial)return;initial=false;target=next;queue()}
   function measure(){
    if(!enabled())return;
@@ -55,7 +56,7 @@ export default function EditorialField(){
   }
   function leave(){if(x===0&&y===0)return;x=0;y=0;queue()}
   function reset(){
-   cancelAnimationFrame(frame);frame=0;last=0;x=0;y=0;phase=0;paintedX=paintedY=paintedProgress=NaN;
+   cancelMotionFrame(frame);frame=0;last=0;x=0;y=0;phase=0;paintedX=paintedY=paintedProgress=NaN;
    native?.cancel();native=undefined;delete el!.dataset.fieldDriver;width=height=0;lastTransform='';initial=true;
    for(const name of ['--field-x','--field-y','--field-progress'])el!.style.removeProperty(name);
    motion.style.removeProperty('transform');
@@ -66,7 +67,7 @@ export default function EditorialField(){
   window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',measure,{passive:true});
   document.addEventListener('visibilitychange',reset);reduced.addEventListener('change',reset);fine.addEventListener('change',reset);
   reset();
-  return()=>{cancelAnimationFrame(frame);native?.cancel();resize.disconnect();window.removeEventListener('pointermove',pointer);document.documentElement.removeEventListener('pointerleave',leave);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',measure);document.removeEventListener('visibilitychange',reset);reduced.removeEventListener('change',reset);fine.removeEventListener('change',reset)};
+  return()=>{cancelMotionFrame(frame);native?.cancel();resize.disconnect();window.removeEventListener('pointermove',pointer);document.documentElement.removeEventListener('pointerleave',leave);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',measure);document.removeEventListener('visibilitychange',reset);reduced.removeEventListener('change',reset);fine.removeEventListener('change',reset)};
  },[]);
  return <div className="editorial-field" ref={field} aria-hidden="true">
   <div className="field-motion">

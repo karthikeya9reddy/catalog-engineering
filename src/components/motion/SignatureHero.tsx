@@ -1,4 +1,5 @@
 'use client';
+import {requestMotionFrame,cancelMotionFrame} from './frame-clock';
 import {useEffect,useRef} from 'react';
 import {clamp,ease} from './geometry';
 import {createLiquid,liquidPath,settledLiquid,stepLiquid} from './liquid-geometry';
@@ -49,8 +50,8 @@ export default function SignatureHero(){
    state=settledLiquid(width*.65,height*.49,Math.min(height*.36,width*.39,430));
    el.dataset.mode=reduced.matches?'reduced':'touch';paint();
   };
-  const stop=()=>{cancelAnimationFrame(frame);frame=0;last=0};
-  const schedule=()=>{if(!frame&&visible&&!document.hidden&&!reduced.matches)frame=requestAnimationFrame(tick)};
+  const stop=()=>{cancelMotionFrame(frame);frame=0;last=0};
+  const schedule=()=>{if(!frame&&visible&&!document.hidden&&!reduced.matches)frame=requestMotionFrame(tick)};
   function tick(now:number){
    frame=0;if(!visible||document.hidden||reduced.matches){last=0;return}
    const dt=last?Math.min(.05,(now-last)/1000):1/60;last=now;
@@ -80,7 +81,7 @@ export default function SignatureHero(){
    tx=event.clientX+window.scrollX-docLeft;ty=event.clientY+window.scrollY-docTop;
    target=radius();touchUntil=performance.now()+1300;el.dataset.mode='touch';schedule();
   };
-  const onScroll=()=>{if(!visible&&travel===1&&titleProgress===1)return;if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;scroll();if(!inside&&!coarse.matches&&state.radius.value>.65){target=0;schedule()}})};
+  const onScroll=()=>{if(!visible&&travel===1&&titleProgress===1)return;if(!scrollFrame)scrollFrame=requestMotionFrame(()=>{scrollFrame=0;scroll();if(!inside&&!coarse.matches&&state.radius.value>.65){target=0;schedule()}})};
   const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;if(!visible){stop();inside=false;touchUntil=0;target=0;if(!coarse.matches&&!reduced.matches){state=createLiquid(tx,ty);initialized=false;paint()}}else if(coarse.matches||reduced.matches)measure();else scroll()});
   // Ignore the mandatory initial ResizeObserver notification when geometry is unchanged.
   // It must not cancel the first pointer event after hydration.
@@ -95,7 +96,7 @@ export default function SignatureHero(){
   el.addEventListener('animationend',openingDone);el.addEventListener('animationcancel',openingDone);
   reduced.addEventListener('change',openingPreference);openingPreference();
   document.addEventListener('visibilitychange',visibility);observer.observe(el);sizeObserver.observe(el);measure();
-  return()=>{stop();cancelAnimationFrame(scrollFrame);el.removeEventListener('animationend',openingDone);el.removeEventListener('animationcancel',openingDone);reduced.removeEventListener('change',openingPreference);observer.disconnect();sizeObserver.disconnect();el.removeEventListener('pointerenter',move);el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointerdown',tap);window.removeEventListener('scroll',onScroll);reduced.removeEventListener('change',measure);coarse.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility)};
+  return()=>{stop();cancelMotionFrame(scrollFrame);el.removeEventListener('animationend',openingDone);el.removeEventListener('animationcancel',openingDone);reduced.removeEventListener('change',openingPreference);observer.disconnect();sizeObserver.disconnect();el.removeEventListener('pointerenter',move);el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('pointerdown',tap);window.removeEventListener('scroll',onScroll);reduced.removeEventListener('change',measure);coarse.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility)};
  },[]);
  return <section className="signature-hero" data-opening="true" ref={root} aria-labelledby="home-title">
   <div className="signature-layer signature-primary"><div className="signature-art signature-wave" aria-hidden="true"/><Title/></div>

@@ -1,4 +1,5 @@
 'use client';
+import {requestMotionFrame,cancelMotionFrame} from './frame-clock';
 import {useEffect,useRef,useState} from 'react';
 import {gsap} from 'gsap';
 import Image from 'next/image';
@@ -46,7 +47,7 @@ export default function WorkflowScene(){
     });
    };
    function update(){frame=0;if(!centers.length||!animated||!visible)return;const line=window.scrollY+innerHeight*.48;let nearest=0;for(let i=1;i<centers.length;i++)if(Math.abs(centers[i]-line)<Math.abs(centers[nearest]-line))nearest=i;select(nearest,nearest>=current?1:-1,current<0)}
-   const queue=()=>{if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(update)};
+   const queue=()=>{if(!frame&&visible&&!document.hidden)frame=requestMotionFrame(update)};
    // Select on real fine-pointer movement, never on a stationary cursor's synthetic
    // enter events while the document scrolls. Scrolling always retains control.
    const hover=(event:PointerEvent)=>{
@@ -57,16 +58,16 @@ export default function WorkflowScene(){
     const row=event.target.closest<HTMLElement>('.workflow-row');
     if(!row||!art.contains(row))return;
     const n=rows.indexOf(row);if(n<0)return;
-    cancelAnimationFrame(frame);frame=0;select(n,n>=current?1:-1);
+    cancelMotionFrame(frame);frame=0;select(n,n>=current?1:-1);
    };
    const leave=()=>{pointerX=pointerY=NaN;queue()};
    const measure=()=>{centers=rows.map(row=>{const r=row.getBoundingClientRect();return r.top+scrollY+r.height/2});queue()};
-   const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){measure();queue()}else{cancelAnimationFrame(frame);frame=0}},{rootMargin:'100px'});
+   const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){measure();queue()}else{cancelMotionFrame(frame);frame=0}},{rootMargin:'100px'});
    const resize=new ResizeObserver(measure);resize.observe(art);resize.observe(document.body);
    drive.current=n=>{select(n,n>=current?1:-1,true);if(centers[n]!==undefined)window.scrollTo({top:centers[n]-innerHeight*.48,behavior:'instant'})};
    select(selected.current,1,true);io.observe(art);measure();
    if(animated){window.addEventListener('scroll',queue,{passive:true});art.addEventListener('pointermove',hover,{passive:true});art.addEventListener('pointerleave',leave,{passive:true})}window.addEventListener('resize',measure,{passive:true});
-   return()=>{cancelAnimationFrame(frame);io.disconnect();resize.disconnect();window.removeEventListener('scroll',queue);art.removeEventListener('pointermove',hover);art.removeEventListener('pointerleave',leave);window.removeEventListener('resize',measure);gsap.killTweensOf(pairs.flat());gsap.set(pairs.flat(),{clearProps:'transform,opacity,visibility'});delete el.dataset.reel;drive.current=()=>{}};
+   return()=>{cancelMotionFrame(frame);io.disconnect();resize.disconnect();window.removeEventListener('scroll',queue);art.removeEventListener('pointermove',hover);art.removeEventListener('pointerleave',leave);window.removeEventListener('resize',measure);gsap.killTweensOf(pairs.flat());gsap.set(pairs.flat(),{clearProps:'transform,opacity,visibility'});delete el.dataset.reel;drive.current=()=>{}};
   },el);
   return()=>mm.revert();
  },[]);

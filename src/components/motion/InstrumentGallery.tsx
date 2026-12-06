@@ -1,4 +1,5 @@
 'use client';
+import {requestMotionFrame,cancelMotionFrame} from './frame-clock';
 import {useEffect,useRef} from 'react';
 import Link from '../DocumentLink';
 import ToolCover from '../ToolCover';
@@ -27,7 +28,7 @@ export default function InstrumentGallery(){
    frame=0;
    if(enabled&&!document.hidden){const x=Math.round(clamp((window.scrollY-start())/Math.max(1,travel),1)*maximum());if(x!==applied){applied=x;el.scrollLeft=x}}
   };
-  const queue=()=>{if(enabled&&!frame&&!document.hidden&&Math.round(clamp((window.scrollY-start())/Math.max(1,travel),1)*maximum())!==applied)frame=requestAnimationFrame(draw)};
+  const queue=()=>{if(enabled&&!frame&&!document.hidden&&Math.round(clamp((window.scrollY-start())/Math.max(1,travel),1)*maximum())!==applied)frame=requestMotionFrame(draw)};
   const move=(left:number)=>{
    const x=clamp(left,maximum());
    if(enabled&&maximum()){
@@ -69,7 +70,7 @@ export default function InstrumentGallery(){
     if(track.dataset.pinned!=='true')track.dataset.pinned='true';
    }else{
     delete track.dataset.pinned;track.style.removeProperty('--pin-top');track.style.removeProperty('--pin-height');
-    cancelAnimationFrame(frame);frame=0;
+    cancelMotionFrame(frame);frame=0;
    }
    queue();
   };
@@ -80,13 +81,13 @@ export default function InstrumentGallery(){
     if(y>=-2&&y<=travel+2){move(el.scrollLeft);return;}
    }
   };
-  const scheduleMeasure=()=>{if(!measureFrame&&!document.hidden)measureFrame=requestAnimationFrame(()=>{measureFrame=0;measure()})};
-  const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);cancelAnimationFrame(measureFrame);frame=measureFrame=0}else scheduleMeasure()};
+  const scheduleMeasure=()=>{if(!measureFrame&&!document.hidden)measureFrame=requestMotionFrame(()=>{measureFrame=0;measure()})};
+  const visibility=()=>{if(document.hidden){cancelMotionFrame(frame);cancelMotionFrame(measureFrame);frame=measureFrame=0}else scheduleMeasure()};
   const resize=new ResizeObserver(scheduleMeasure);resize.observe(surface);resize.observe(el);resize.observe(document.body);
   for(const nav of document.querySelectorAll<HTMLElement>('.top'))resize.observe(nav);
   window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',scheduleMeasure,{passive:true});document.addEventListener('visibilitychange',visibility);
   el.addEventListener('scroll',railScroll,{passive:true});mq.addEventListener('change',measure);measure();
-  return()=>{cancelAnimationFrame(frame);cancelAnimationFrame(measureFrame);resize.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',scheduleMeasure);document.removeEventListener('visibilitychange',visibility);el.removeEventListener('scroll',railScroll);mq.removeEventListener('change',measure);delete track.dataset.pinned;track.style.removeProperty('--pin-top');track.style.removeProperty('--pin-height');seek.current=()=>{};reveal.current=()=>{}};
+  return()=>{cancelMotionFrame(frame);cancelMotionFrame(measureFrame);resize.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',scheduleMeasure);document.removeEventListener('visibilitychange',visibility);el.removeEventListener('scroll',railScroll);mq.removeEventListener('change',measure);delete track.dataset.pinned;track.style.removeProperty('--pin-top');track.style.removeProperty('--pin-height');seek.current=()=>{};reveal.current=()=>{}};
  },[]);
  return <section className="distribution-chapter instrument-gallery" id="instruments" aria-labelledby="distribution-title">
 

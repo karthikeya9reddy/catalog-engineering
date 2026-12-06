@@ -1878,6 +1878,17 @@ test('capability artwork stays in distinct lanes and price theme reverses on nat
  await go(range.start-15);await expect.poll(theme).toBeLessThan(.03);
  await go(range.start+range.travel*.5);await expect.poll(theme).toBeGreaterThan(.4);await expect.poll(theme).toBeLessThan(.6);
  await go(range.start+range.travel+15);await expect.poll(theme).toBeGreaterThan(.97);
+ const isolated=await page.evaluate(()=>{
+  const value=(selector:string)=>Number(getComputedStyle(document.querySelector(selector)!).getPropertyValue('--local-price-theme'));
+  return {story:value('.story-demonstrations'),gallery:value('.instrument-gallery'),hero:value('.signature-hero'),body:Number(getComputedStyle(document.body).getPropertyValue('--price-theme'))};
+ });
+ expect(isolated.story).toBeCloseTo(isolated.body,2);expect(isolated.gallery).toBeCloseTo(isolated.body,2);expect(isolated.hero).toBe(0);
+ await expect.poll(async()=>page.evaluate(async()=>{
+  let writes=0;const observer=new MutationObserver(records=>{writes+=records.length});
+  observer.observe(document.body,{attributes:true,attributeFilter:['data-price-theme','style']});
+  await new Promise(resolve=>setTimeout(resolve,160));observer.disconnect();return writes;
+ })).toBe(0);
+
  await go(range.start-15);await expect.poll(theme).toBeLessThan(.03);
  await page.emulateMedia({reducedMotion:'reduce'});await expect.poll(theme).toBe(0);
 });

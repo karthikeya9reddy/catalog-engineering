@@ -1,3 +1,4 @@
+import {requestMotionFrame,cancelMotionFrame} from './frame-clock';
 import {clamp,lerp,trainCurve} from './geometry';
 
 /** A single native-scroll scene. The panel is never pinned, and every point
@@ -59,12 +60,12 @@ export function installToolTrain(stage:HTMLElement,rail:HTMLElement,heading:HTML
   cards.forEach((card,i)=>{const {y,angle}=pose.cards[i];shift(card,0,y,angle)});
   shift(tail,0,pose.tailY);
  }
- const schedule=()=>{if(frame||document.hidden||keyboard)return;if(!measurePending&&geometry&&windowProgress()===lastProgress)return;frame=requestAnimationFrame(render)};
+ const schedule=()=>{if(frame||document.hidden||keyboard)return;if(!measurePending&&geometry&&windowProgress()===lastProgress)return;frame=requestMotionFrame(render)};
  const resize=()=>{measurePending=true;schedule()};
  const observer=new ResizeObserver(resize);observer.observe(stage);observer.observe(rail);observer.observe(heading);observer.observe(document.body);
  const viewportObserver=new IntersectionObserver(([entry])=>{stage.dataset.trainVisible=entry.isIntersecting?'true':'false'},{rootMargin:'120px'});viewportObserver.observe(stage);
  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',resize,{passive:true});
  stage.addEventListener('focusin',focus);stage.addEventListener('focusout',focus);document.addEventListener('visibilitychange',resize);
  render();
- return()=>{cancelAnimationFrame(frame);observer.disconnect();viewportObserver.disconnect();delete stage.dataset.trainVisible;window.removeEventListener('scroll',schedule);window.removeEventListener('resize',resize);stage.removeEventListener('focusin',focus);stage.removeEventListener('focusout',focus);document.removeEventListener('visibilitychange',resize);[rail,heading,tail,...cards].forEach(el=>el.style.removeProperty('transform'))};
+ return()=>{cancelMotionFrame(frame);observer.disconnect();viewportObserver.disconnect();delete stage.dataset.trainVisible;window.removeEventListener('scroll',schedule);window.removeEventListener('resize',resize);stage.removeEventListener('focusin',focus);stage.removeEventListener('focusout',focus);document.removeEventListener('visibilitychange',resize);[rail,heading,tail,...cards].forEach(el=>el.style.removeProperty('transform'))};
 }

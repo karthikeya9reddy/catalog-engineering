@@ -1,4 +1,5 @@
 'use client';
+import {requestMotionFrame,cancelMotionFrame} from './frame-clock';
 import {useEffect} from 'react';
 
 
@@ -28,11 +29,11 @@ function installTransfer(root:Element){
    node.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+(1+(g.sx-1)*u)+','+(1+(g.sy-1)*u)+')';
   });
  };
- const queue=()=>{if(!active||frame||document.hidden)return;const y=window.scrollY;if(y===lastScroll)return;lastScroll=y;if((y<=start&&stage.dataset.transfer==='inline')||(y>=end&&stage.dataset.transfer==='docked'))return;frame=requestAnimationFrame(draw)};
+ const queue=()=>{if(!active||frame||document.hidden)return;const y=window.scrollY;if(y===lastScroll)return;lastScroll=y;if((y<=start&&stage.dataset.transfer==='inline')||(y>=end&&stage.dataset.transfer==='docked'))return;frame=requestMotionFrame(draw)};
  const measure=()=>{
   if(disposed)return;
   active=!media.matches;
-  if(!active){cancelAnimationFrame(frame);frame=0;delete stage.dataset.transfer;return}
+  if(!active){cancelMotionFrame(frame);frame=0;delete stage.dataset.transfer;return}
   lastScroll=-1;
   const base=stage.getBoundingClientRect(),from=manifest.getBoundingClientRect(),to=timeline.getBoundingClientRect();
   start=scrollY+from.top+from.height*.5-innerHeight*.5+32;
@@ -43,13 +44,13 @@ function installTransfer(root:Element){
    const node=clones[i];node.style.width=w+'px';node.style.height=h+'px';node.style.fontSize=font;
    return {x:a.left-base.left+(a.width-w)/2,y:a.top-base.top+(a.height-h)/2,dx:b.left-a.left-(a.width-w)/2,dy:b.top-a.top-(a.height-h)/2,sx:b.width/w,sy:b.height/h};
   });
-  cancelAnimationFrame(frame);frame=0;draw();
+  cancelMotionFrame(frame);frame=0;draw();
  };
  const ro=new ResizeObserver(measure);ro.observe(stage);ro.observe(manifest);ro.observe(timeline);
  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure,{passive:true});
- const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0}else measure()};
+ const visibility=()=>{if(document.hidden){cancelMotionFrame(frame);frame=0}else measure()};
  document.addEventListener('visibilitychange',visibility);media.addEventListener('change',measure);document.fonts.ready.then(()=>{if(!disposed)measure()});measure();
- return ()=>{disposed=true;cancelAnimationFrame(frame);ro.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility);delete stage.dataset.transfer;clones.forEach(node=>node.remove())};
+ return ()=>{disposed=true;cancelMotionFrame(frame);ro.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility);delete stage.dataset.transfer;clones.forEach(node=>node.remove())};
 }
 
 /** Viewport-scoped motion, only on decorative inline emblems and text.

@@ -1,4 +1,5 @@
 'use client';
+import {requestMotionFrame,cancelMotionFrame} from './frame-clock';
 import {useEffect} from 'react';
 import {usePathname} from 'next/navigation';
 
@@ -76,14 +77,14 @@ export default function MotionDirector(){
   if(main)mutations.observe(main,{childList:true,subtree:true});
   // Fine pointer parallax belongs to the decorative card face, never the link itself.
   let tiltFrame=0,tiltTarget:HTMLElement|null=null,clientX=0,clientY=0;
-  const tiltClear=()=>{cancelAnimationFrame(tiltFrame);tiltFrame=0;if(tiltTarget){tiltTarget.style.removeProperty('--face-x');tiltTarget.style.removeProperty('--face-y');tiltTarget=null}};
+  const tiltClear=()=>{cancelMotionFrame(tiltFrame);tiltFrame=0;if(tiltTarget){tiltTarget.style.removeProperty('--face-x');tiltTarget.style.removeProperty('--face-y');tiltTarget=null}};
   const tiltMove=(e:PointerEvent)=>{
    if(!permitted()||e.pointerType!=='mouse'||!(e.target instanceof Element))return;
    const card=e.target.closest('.pillar-card');const face=card?.querySelector<HTMLElement>('.pillar-illustration');
    if(!card||!face){tiltClear();return}
    if(tiltTarget!==face){tiltClear();tiltTarget=face}
    clientX=e.clientX;clientY=e.clientY;
-   if(!tiltFrame)tiltFrame=requestAnimationFrame(()=>{
+   if(!tiltFrame)tiltFrame=requestMotionFrame(()=>{
     tiltFrame=0;if(!tiltTarget||!permitted())return;
     const rect=card.getBoundingClientRect();if(!rect.width||!rect.height)return;
     const x=Math.max(-1,Math.min(1,(clientX-rect.left)/rect.width*2-1)),y=Math.max(-1,Math.min(1,(clientY-rect.top)/rect.height*2-1));
