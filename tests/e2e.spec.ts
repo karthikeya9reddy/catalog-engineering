@@ -1464,8 +1464,8 @@ test('workflow preview: quota transaction failure preserves previously saved con
 });
 
 test('workflow preview: batch jobs require separate fresh review even with identical inputs',async({page})=>{
+ test.setTimeout(60000); // Two worker jobs and a separate recomputation, including browser interactions.
  await page.goto('/studio/#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
- await openWorkflowSettings(panel);
  const slots=panel.locator('fieldset').nth(1).locator('section');
  for(let i=0;i<2;i++){
   const slot=slots.nth(i);
@@ -1474,12 +1474,16 @@ test('workflow preview: batch jobs require separate fresh review even with ident
   await slot.getByLabel('SKU',{exact:true}).selectOption('sku');await slot.getByLabel('COST',{exact:true}).selectOption('cost');
   await slot.getByLabel('Identity namespace').fill('fixture');await slot.getByLabel('Verified shared SKU namespace').check();await slot.getByLabel('Confirm mapping, identity, currency and unit').check();
  }
+ await openDetails(panel.locator('.workflow-batch'));
+ console.info('BATCH_FIXTURE_BINDINGS_CONFIRMED');
  await panel.getByRole('button',{name:'Queue current bindings'}).click();
  await panel.getByRole('button',{name:'Queue current bindings'}).click();
  await panel.getByRole('button',{name:'Start queue'}).click();
- await expect(panel.getByRole('cell',{name:'WAITING_REVIEW',exact:true})).toHaveCount(2);
+ await expect(panel.getByRole('cell',{name:'WAITING_REVIEW',exact:true})).toHaveCount(2,{timeout:15000});
+ console.info('BATCH_TWO_JOBS_WAITING_REVIEW');
  await panel.getByRole('button',{name:'Recompute current bindings for individual review'}).first().click();
- await expect(panel.getByRole('heading',{name:'Review individual run · batch job 1'})).toBeVisible();
+ await expect(panel.getByRole('heading',{name:'Review individual run · batch job 1'})).toBeVisible({timeout:15000});
+ console.info('BATCH_FIRST_JOB_RECOMPUTED');
  await panel.getByLabel('I reviewed this exact result').check();
  await panel.getByRole('button',{name:'Confirm fresh review'}).click();
  await expect(panel.getByRole('cell',{name:'COMPLETED',exact:true})).toHaveCount(1);
