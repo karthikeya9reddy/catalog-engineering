@@ -2007,3 +2007,107 @@ test('hero exit frame budget: native scroll matches fallback geometry and avoids
  expect(nativeTiming.p95IntervalMs).toBeLessThan(80);
  await cdp.detach();
 });
+
+test('recording follow-through: real wheel bursts, gradual settling, reversal and idle',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const stage=page.locator('.story-transfer-stage'),flight=stage.locator('.story-flight').first();
+ await expect(stage).toHaveAttribute('data-transfer',/inline|travel|docked/);
+ const limits=await stage.evaluate(e=>{const a=e.querySelector('.story-manifest')!.getBoundingClientRect(),b=e.querySelector('.story-timeline')!.getBoundingClientRect(),start=scrollY+a.top+a.height/2-innerHeight/2+32;return {start,end:Math.max(start+100,scrollY+b.top+b.height/2-innerHeight/2)}});
+ await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),limits.start-30);
+ await expect(stage).toHaveAttribute('data-transfer','inline');
+ await page.mouse.move(1350,450);await page.mouse.wheel(0,Math.round((limits.end-limits.start)*.55+30));
+ await expect(stage).toHaveAttribute('data-transfer','travel');
+ const samples=await flight.evaluate(async e=>{
+  const poses:string[]=[],positions:number[]=[];
+  for(let i=0;i<18;i++)await new Promise<void>(done=>requestAnimationFrame(()=>{poses.push((e as HTMLElement).style.transform);positions.push(scrollY);done()}));
+  return {poses,positions};
+ });
+ expect(new Set(samples.poses).size).toBeGreaterThan(3);
+ expect(samples.positions.at(-1)).toBeGreaterThan(limits.start);
+ const settled=await flight.evaluate(async e=>{await new Promise(r=>setTimeout(r,800));const pose=(e as HTMLElement).style.transform;let writes=0;const o=new MutationObserver(rs=>writes+=rs.length);o.observe(e,{attributes:true,attributeFilter:['style']});await new Promise(r=>setTimeout(r,180));o.disconnect();return {pose,writes}});
+ expect(settled.writes).toBe(0);
+ await page.mouse.wheel(0,-Math.round((limits.end-limits.start)*.65));
+ await expect(stage).toHaveAttribute('data-transfer','inline');
+ await page.mouse.wheel(0,Math.round(limits.end-limits.start+100));
+ await expect(stage).toHaveAttribute('data-transfer','docked');
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(flight).toBeHidden();
+ await expect(stage).not.toHaveAttribute('data-transfer',/./);
+});
+
+const realJourneyCases=[
+ ['csv-inspector',/3 records · 4 columns/],
+ ['shopify-csv-validator',/2 records · 0 diagnostic issues; NOT import-ready/],
+ ['duplicate-sku-finder',/1 duplicate or blank groups/],
+ ['barcode-validator',/1 invalid or blank GTINs/],
+ ['csv-cleaner',/1 changed cells; no rows removed/],
+ ['xlsx-to-csv',/1 text records converted/],
+ ['catalog-comparison',/1 differences/],
+ ['supplier-price-comparator',/2 common items compared/],
+ ['missing-data-detector',/1 missing or blank cells/],
+ ['variant-checker',/2 distinct variant tuples/],
+ ['schema-drift-comparator',/schema diagnostics/],
+ ['product-identity-inspector',/2 supplier records/],
+ ['supplier-conflict-analyzer',/2 distinct keys/],
+ ['cost-change-risk-scanner',/2 distinct keys/],
+ ['variant-relationship-inspector',/2 variant records/],
+ ['catalog-quality-report',/3 catalog records/],
+] as const;
+for(const [id,summary] of realJourneyCases)test('customer journey: '+id+' — malformed upload, real input, exported evidence and revisit',async({page})=>{
+ const errors:string[]=[],external:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:4173/'))external.push(r.url())});
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/tools/');
+ await page.getByRole('searchbox').fill(id.replaceAll('-',' '));
+ const tool=page.locator('main .tool-card[href="/tools/'+id+'/"]');
+ await expect(tool).toBeVisible();await tool.click();
+ await expect(page.getByRole('button',{name:'Run analysis',exact:true})).toBeDisabled();
+ const run=page.getByRole('button',{name:'Run analysis',exact:true}),input=page.getByLabel(id==='xlsx-to-csv'?'XLSX file':'First file',{exact:true});
+ const file=(name:string,data:string)=>({name,mimeType:'text/csv',buffer:Buffer.from(data)});
+ if(id==='xlsx-to-csv'){
+  await page.getByLabel('XLSX worksheet name').fill('Sheet1');await input.setInputFiles('tests/fixtures/formula.xlsx');
+ }else await input.setInputFiles(file('malformed.csv','SKU,SKU\nA,B'));
+ const alert=page.locator('.tool-workbench').getByRole('alert');
+ await expect(alert).toBeVisible();await expect(run).toBeDisabled();
+ const [diagnostic]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download diagnostic'}).click()]);
+ expect(JSON.parse(readFileSync((await diagnostic.path())!,'utf8')).error).toBeTruthy();
+ const base='SKU,Description,Barcode,Cost\n0007,Pen,4006381333931,10.00\n0008,Book,5901234123457,20.00';
+ const changed='SKU,Description,Barcode,Cost\n0007,Blue pen,4006381333931,12.00\n0008,Book,5901234123457,20.00';
+ const bad='SKU,Description,Barcode,Cost\n0007, Pen ,4006381333931,10.00\n0007,,4006381333932,20.00\n7,Book,5901234123457,30.00';
+ const variants=['shopify-csv-validator','variant-checker','variant-relationship-inspector'].includes(id);
+ const two=['catalog-comparison','supplier-price-comparator','schema-drift-comparator','product-identity-inspector','supplier-conflict-analyzer','cost-change-risk-scanner'].includes(id);
+ if(id==='xlsx-to-csv')await input.setInputFiles('tests/fixtures/text.xlsx');
+ else if(variants)await input.setInputFiles('tests/fixtures/baseline.csv');
+ else await input.setInputFiles(file('catalog.csv',two?base:bad));
+ await expect(page.locator('.tool-input-preview').first()).toBeVisible();await expect(alert).toHaveCount(0);
+ if(two){await page.getByLabel('Second file',{exact:true}).setInputFiles(file('supplier.csv',id==='schema-drift-comparator'?changed.replace('Description','Product title'):changed));await expect(page.locator('.tool-input-preview')).toHaveCount(2)}
+ await page.locator('.tool-input-preview summary').first().click();
+ await expect(page.getByRole('region',{name:'First input preview'})).toBeVisible();
+ const select=async(label:string,value:string)=>{const e=page.getByLabel(label,{exact:true});if(await e.count())await e.selectOption(value)};
+ const fill=async(label:string,value:string)=>{const e=page.getByLabel(label,{exact:true});if(await e.count())await e.fill(value)};
+ await select('First identity column',id==='barcode-validator'?'Barcode':'SKU');await select('Second identity column','SKU');
+ for(const label of ['First price column','Second price column','First cost column','Second cost column'])await select(label,'Cost');
+ for(const label of ['First declared currency','Second declared currency'])await select(label,'USD');
+ for(const label of ['First cost unit','Second cost unit'])await fill(label,'each');
+ for(const label of ['First declared supplier ID','Second declared supplier ID'])await fill(label,'supplier-17');
+ const trusted=page.getByLabel('I verified a shared exact SKU namespace');if(await trusted.count())await trusted.check();
+ if(['csv-cleaner','missing-data-detector','catalog-comparison','schema-drift-comparator','catalog-quality-report'].includes(id))await page.getByRole('checkbox',{name:'Description',exact:true}).check();
+ if(id==='catalog-quality-report'){await select('First SKU (optional)','SKU');await select('First GTIN (optional)','Barcode')}
+ await expect(run).toBeEnabled();await run.click();await expect(page.locator('#tool-result')).toHaveText(summary);await expect(alert).toHaveCount(0);
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download report'}).click()]);
+ const report=JSON.parse(readFileSync((await download.path())!,'utf8'));expect(report.summary).toMatch(summary);expect(Array.isArray(report.rows)).toBe(true);
+ if(id==='duplicate-sku-finder')expect(report.rows).toEqual([{value:'0007',rows:[2,3],issue:'duplicate'}]);
+ if(id==='supplier-price-comparator')expect(report.rows[0]).toMatchObject({key:'0007',before:'10.00',after:'12.00',delta:'2.00'});
+ if(id==='cost-change-risk-scanner')expect(report.rows[0]).toMatchObject({key:'0007',status:'BLOCK'});
+ if(id==='supplier-conflict-analyzer')expect(report.rows[0]).toMatchObject({key:'0007',status:'COST_CONFLICT'});
+ if(id==='product-identity-inspector')expect(report.rows.every((r:{status:string})=>r.status==='EXACT')).toBe(true);
+ if(id==='schema-drift-comparator')expect(report.rows).toEqual(expect.arrayContaining([expect.objectContaining({kind:'REMOVED',field:'Description',severity:'BLOCK'})]));
+ if(id==='csv-cleaner'||id==='xlsx-to-csv'){
+  const [csv]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download CSV',exact:true}).click()]);
+  expect(csv.suggestedFilename()).toBe('transformed-not-for-shopify.csv');expect(readFileSync((await csv.path())!,'utf8')).toContain(id==='csv-cleaner'?'"0007","Pen"':'"001","Product"');
+ }
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ await page.getByRole('button',{name:'Clear files'}).click();await expect(run).toBeDisabled();await expect(page.locator('#tool-result')).toHaveCount(0);
+ await page.reload();await expect(run).toBeDisabled();
+ await page.getByRole('button',{name:'Try example & see results'}).click();await expect(page.getByRole('button',{name:'Download report'})).toBeVisible();
+ expect(errors).toEqual([]);expect(external).toEqual([]);
+});

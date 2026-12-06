@@ -1,6 +1,7 @@
 'use client';
 import {requestMotionFrame,cancelMotionFrame} from './frame-clock';
 import {useEffect} from 'react';
+import {settleProgress} from './scroll-progress';
 
 
 // The original inline stamps travel to the timeline; document scrolling stays native.
@@ -15,27 +16,38 @@ function installTransfer(root:Element){
  if(sources.length!==5||targets.length!==5)return ()=>{};
  const media=matchMedia('(prefers-reduced-motion: reduce)');
  const clones=sources.map(source=>{const node=source.cloneNode(true) as HTMLElement;node.classList.add('story-flight');node.setAttribute('aria-hidden','true');stage.append(node);return node});
- let frame=0,start=0,end=1,active=false,disposed=false,lastScroll=-1;
- let geometry:Array<{x:number;y:number;dx:number;dy:number;sx:number;sy:number}>=[];
- const draw=()=>{
-  frame=0;if(!active||document.hidden)return;
-  const p=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,end-start)));
+ let frame=0,start=0,end=1,active=false,disposed=false,current=NaN,last=0;
+ let stageTop=0,stageBottom=0;
+ const target=()=>Math.max(0,Math.min(1,(window.scrollY-start)/(end-start)));
+ let geometry:Array<{x:number;y:number;dx:number;dy:number;sx:number;sy:number;pose?:number}>=[];
+ const draw=(now:number)=>{
+  frame=0;if(!active||document.hidden){last=0;return}
+  const desired=target(),y=window.scrollY;
+  // Native scroll provides the destination, not the displayed pose. Follow it
+  // continuously at any refresh rate, including after the last wheel event.
+  // An offscreen jump/restoration must not replay an invisible flight.
+  const offscreen=stageBottom<=y||stageTop>=y+innerHeight;
+  const p=!Number.isFinite(current)||offscreen?desired:settleProgress(current,desired,last?now-last:16.667,90);
+  if(current===p){last=0;return}
+  current=p;
   const state=p<=0?'inline':p>=1?'docked':'travel';
   if(stage.dataset.transfer!==state)stage.dataset.transfer=state;
-  if(state!=='travel')return;
-  clones.forEach((node,i)=>{const g=geometry[i];if(!g)return;
+  if(state==='travel')clones.forEach((node,i)=>{const g=geometry[i];if(!g)return;
    const delay=i*.026;const q=Math.max(0,Math.min(1,(p-delay)/(1-delay-(4-i)*.025)));const u=q*q*(3-2*q);
+   if(g.pose===u)return;g.pose=u;
    const x=g.x+g.dx*u,y=g.y+g.dy*u-Math.sin(Math.PI*u)*(14+i*7);
    node.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+(1+(g.sx-1)*u)+','+(1+(g.sy-1)*u)+')';
   });
+  if(p!==desired){last=now;queue()}else last=0;
  };
- const queue=()=>{if(!active||frame||document.hidden)return;const y=window.scrollY;if(y===lastScroll)return;lastScroll=y;if((y<=start&&stage.dataset.transfer==='inline')||(y>=end&&stage.dataset.transfer==='docked'))return;frame=requestMotionFrame(draw)};
+ function queue(){if(active&&!frame&&!document.hidden&&current!==target())frame=requestMotionFrame(draw)}
  const measure=()=>{
   if(disposed)return;
   active=!media.matches;
   if(!active){cancelMotionFrame(frame);frame=0;delete stage.dataset.transfer;return}
-  lastScroll=-1;
+  current=NaN;last=0;
   const base=stage.getBoundingClientRect(),from=manifest.getBoundingClientRect(),to=timeline.getBoundingClientRect();
+  stageTop=scrollY+base.top;stageBottom=scrollY+base.bottom;
   start=scrollY+from.top+from.height*.5-innerHeight*.5+32;
   end=Math.max(start+100,scrollY+to.top+to.height*.5-innerHeight*.5);
   // Read all geometry before mutating a clone; avoid five forced style/layout flushes.
@@ -44,17 +56,17 @@ function installTransfer(root:Element){
    const node=clones[i];node.style.width=w+'px';node.style.height=h+'px';node.style.fontSize=font;
    return {x:a.left-base.left+(a.width-w)/2,y:a.top-base.top+(a.height-h)/2,dx:b.left-a.left-(a.width-w)/2,dy:b.top-a.top-(a.height-h)/2,sx:b.width/w,sy:b.height/h};
   });
-  cancelMotionFrame(frame);frame=0;draw();
+  cancelMotionFrame(frame);frame=0;draw(performance.now());
  };
  const ro=new ResizeObserver(measure);ro.observe(stage);ro.observe(manifest);ro.observe(timeline);
  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',measure,{passive:true});
- const visibility=()=>{if(document.hidden){cancelMotionFrame(frame);frame=0}else measure()};
+ const visibility=()=>{if(document.hidden){cancelMotionFrame(frame);frame=0;last=0}else measure()};
  document.addEventListener('visibilitychange',visibility);media.addEventListener('change',measure);document.fonts.ready.then(()=>{if(!disposed)measure()});measure();
  return ()=>{disposed=true;cancelMotionFrame(frame);ro.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);media.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility);delete stage.dataset.transfer;clones.forEach(node=>node.remove())};
 }
 
 /** Viewport-scoped motion, only on decorative inline emblems and text.
- * The transfer additionally schedules a single frame only while scrolling within its range. */
+ * The transfer schedules frames only until its current scroll destination settles. */
 export default function StoryMotion(){
  useEffect(()=>{
   const root=document.querySelector('.home-page');if(!root)return;

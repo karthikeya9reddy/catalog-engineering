@@ -21,3 +21,17 @@ describe('unified tool train timeline',()=>{
   for(let i=1;i<=20;i++){const scroll=start+(end-start)*i/20,pose=trainPose(g,scroll);expect(pose.x).toBeLessThan(prior.x);expect(pose.titleX).toBeGreaterThan(prior.titleX);expect(pose.y+g.top-scroll).toBeLessThan(prior.y+g.top-(scroll-(end-start)/20));expect(trainPose(g,scroll)).toEqual(pose);prior=pose}
  });
 });
+
+describe('stamp transfer temporal follow-through',()=>{
+ it('reaches the same intermediate pose at 30, 60, 90, 120 and 160 Hz',async()=>{
+  const {settleProgress}=await import('../src/components/motion/scroll-progress');
+  for(const hz of [30,60,90,120,160]){
+   let p=0;
+   for(let i=0;i<hz/2;i++)p=settleProgress(p,1,1000/hz,90);
+   expect(p).toBeCloseTo(1-Math.exp(-500/90),5);
+   let prior=p;
+   for(let i=0;i<hz;i++){p=settleProgress(p,0,1000/hz,90);expect(p).toBeLessThanOrEqual(prior);expect(p).toBeGreaterThanOrEqual(0);prior=p}
+   expect(p).toBe(0);
+  }
+ });
+});

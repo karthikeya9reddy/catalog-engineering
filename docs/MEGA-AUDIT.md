@@ -51,3 +51,9 @@ User devices and hosting capacity are not guaranteed by these tests.
 - Limits: no billion-user production load test, no claim of universal zero
   defects or guaranteed frame pacing on all devices, no independent human
   release audit.
+
+### Recording-led follow-through and customer journeys (2026-12-07)
+- BP19 / BP17 / BP23; production base 462c4973 (rollback). No new dependencies, layout, colors, text, navigation, tool logic or external processing.
+- Two supplied 1918×1078 recordings are 30 FPS; their captured movement cannot establish 90/160 Hz presentation. Existing stamp geometry tracked raw scroll position with no follow-through. The replacement follows the same target along the same path with a bounded 90 ms time constant, interruption/reversal, exact endpoints, visibility and reduced-motion cancellation, and no animation-frame loop when settled.
+- New browser acceptance: real wheel bursts, follow-through and idle mutation counts; all sixteen fresh user journeys (directory search, intentionally invalid upload, diagnostic export, independent files and settings, result evidence/CSV download, clear/revisit and practice). Existing Studio and workflow suites remain unchanged.
+- Local lint, typecheck and 182 unit tests passed; the local Chromium launcher points to a missing executable, so browser validation is delegated to the repository CI before promotion. Real retention, independent human usability and physical high-refresh display verification remain separate from automated evidence.
