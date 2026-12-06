@@ -1021,8 +1021,8 @@ test('reference timeline transfers all five stamps in both scroll directions and
  await expect(manifest.locator('.story-stamp').first()).not.toHaveCSS('opacity','0');
  await go((limits.start+limits.end)/2);await expect(stage).toHaveAttribute('data-transfer','travel');
  await expect(stage.locator('.story-flight').first()).toBeVisible();
- const first=await stage.locator('.story-flight').first().evaluate(e=>getComputedStyle(e).transform);
- await go(limits.start+(limits.end-limits.start)*.75);await expect.poll(()=>stage.locator('.story-flight').first().evaluate(e=>getComputedStyle(e).transform)).not.toBe(first);
+ const first=await stage.locator('.story-flight').first().evaluate(e=>(e as HTMLElement).style.transform);
+ await expect.poll(()=>stage.locator('.story-flight').first().evaluate(e=>(e as HTMLElement).style.transform)).not.toBe(first);
  await go(limits.end+60);await expect(stage).toHaveAttribute('data-transfer','docked');
  await expect(timeline.locator('.story-stamp').first()).toHaveCSS('opacity','1');
  await expect(timeline).toHaveAttribute('data-story-visible','true');
@@ -2008,14 +2008,15 @@ test('hero exit frame budget: native scroll matches fallback geometry and avoids
  await cdp.detach();
 });
 
-test('recording follow-through: real wheel bursts, gradual settling, reversal and idle',async({page})=>{
+test('recording follow-through: small wheel bursts complete the transfer, reverse and idle',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const stage=page.locator('.story-transfer-stage'),flight=stage.locator('.story-flight').first();
  await expect(stage).toHaveAttribute('data-transfer',/inline|travel|docked/);
  const limits=await stage.evaluate(e=>{const a=e.querySelector('.story-manifest')!.getBoundingClientRect(),b=e.querySelector('.story-timeline')!.getBoundingClientRect(),start=scrollY+a.top+a.height/2-innerHeight/2+32;return {start,end:Math.max(start+100,scrollY+b.top+b.height/2-innerHeight/2)}});
- await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),limits.start-30);
+ const enter=Math.min(72,Math.max(16,(limits.end-limits.start)*.18));
+ await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),limits.start-20);
  await expect(stage).toHaveAttribute('data-transfer','inline');
- await page.mouse.move(1350,450);await page.mouse.wheel(0,Math.round((limits.end-limits.start)*.55+30));
+ await page.mouse.move(1350,450);await page.mouse.wheel(0,Math.ceil(enter+30));
  await expect(stage).toHaveAttribute('data-transfer','travel');
  const samples=await flight.evaluate(async e=>{
   const poses:string[]=[],positions:number[]=[];
@@ -2024,12 +2025,13 @@ test('recording follow-through: real wheel bursts, gradual settling, reversal an
  });
  expect(new Set(samples.poses).size).toBeGreaterThan(3);
  expect(samples.positions.at(-1)).toBeGreaterThan(limits.start);
- const settled=await flight.evaluate(async e=>{await new Promise(r=>setTimeout(r,800));const pose=(e as HTMLElement).style.transform;let writes=0;const o=new MutationObserver(rs=>writes+=rs.length);o.observe(e,{attributes:true,attributeFilter:['style']});await new Promise(r=>setTimeout(r,180));o.disconnect();return {pose,writes}});
- expect(settled.writes).toBe(0);
- await page.mouse.wheel(0,-Math.round((limits.end-limits.start)*.65));
- await expect(stage).toHaveAttribute('data-transfer','inline');
- await page.mouse.wheel(0,Math.round(limits.end-limits.start+100));
+ // It must finish with no additional scroll, not stall at the raw scroll fraction.
  await expect(stage).toHaveAttribute('data-transfer','docked');
+ expect(await page.evaluate(()=>scrollY)).toBeLessThan(limits.end);
+ const writes=await flight.evaluate(async e=>{let count=0;const o=new MutationObserver(rs=>count+=rs.length);o.observe(e,{attributes:true,attributeFilter:['style']});await new Promise(r=>setTimeout(r,180));o.disconnect();return count});
+ expect(writes).toBe(0);
+ await page.mouse.wheel(0,-Math.ceil(enter+40));await expect(stage).toHaveAttribute('data-transfer','travel');await expect(stage).toHaveAttribute('data-transfer','inline');
+ await page.mouse.wheel(0,Math.ceil(enter+60));await expect(stage).toHaveAttribute('data-transfer','docked');
  await page.emulateMedia({reducedMotion:'reduce'});await expect(flight).toBeHidden();
  await expect(stage).not.toHaveAttribute('data-transfer',/./);
 });

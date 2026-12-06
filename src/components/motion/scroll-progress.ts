@@ -17,3 +17,12 @@ export function cardFlight(progress: number, index: number) {
   '--flight-angle': (sign * 3 * remaining).toFixed(3) + 'deg',
  };
 }
+
+/** A small, reversible scroll threshold starts the whole decorative transfer.
+ * Hysteresis avoids repeatedly reversing on fractional wheel/touch jitter. */
+export function storyTransferTarget(y:number,start:number,end:number,previous:0|1):0|1{
+ const span=Math.max(1,end-start);
+ const enter=start+Math.min(72,Math.max(16,span*.18));
+ const leave=start+Math.min(24,Math.max(4,span*.05));
+ return y>=enter?1:y<=leave?0:previous;
+}

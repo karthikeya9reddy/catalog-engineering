@@ -1,7 +1,7 @@
 'use client';
 import {requestMotionFrame,cancelMotionFrame} from './frame-clock';
 import {useEffect} from 'react';
-import {settleProgress} from './scroll-progress';
+import {settleProgress,storyTransferTarget} from './scroll-progress';
 
 
 // The original inline stamps travel to the timeline; document scrolling stays native.
@@ -17,17 +17,17 @@ function installTransfer(root:Element){
  const media=matchMedia('(prefers-reduced-motion: reduce)');
  const clones=sources.map(source=>{const node=source.cloneNode(true) as HTMLElement;node.classList.add('story-flight');node.setAttribute('aria-hidden','true');stage.append(node);return node});
  let frame=0,start=0,end=1,active=false,disposed=false,current=NaN,last=0;
- let stageTop=0,stageBottom=0;
- const target=()=>Math.max(0,Math.min(1,(window.scrollY-start)/(end-start)));
+ let stageTop=0,stageBottom=0,destination:0|1=0;
+ const target=()=>destination=storyTransferTarget(window.scrollY,start,end,destination);
  let geometry:Array<{x:number;y:number;dx:number;dy:number;sx:number;sy:number;pose?:number}>=[];
  const draw=(now:number)=>{
   frame=0;if(!active||document.hidden){last=0;return}
   const desired=target(),y=window.scrollY;
-  // Native scroll provides the destination, not the displayed pose. Follow it
+  // Crossing the small native-scroll threshold chooses the destination. Follow it
   // continuously at any refresh rate, including after the last wheel event.
   // An offscreen jump/restoration must not replay an invisible flight.
   const offscreen=stageBottom<=y||stageTop>=y+innerHeight;
-  const p=!Number.isFinite(current)||offscreen?desired:settleProgress(current,desired,last?now-last:16.667,90);
+  const p=!Number.isFinite(current)||offscreen?desired:settleProgress(current,desired,last?now-last:16.667,120);
   if(current===p){last=0;return}
   current=p;
   const state=p<=0?'inline':p>=1?'docked':'travel';
@@ -40,7 +40,7 @@ function installTransfer(root:Element){
   });
   if(p!==desired){last=now;queue()}else last=0;
  };
- function queue(){if(active&&!frame&&!document.hidden&&current!==target())frame=requestMotionFrame(draw)}
+ function queue(){if(!active||document.hidden)return;const desired=target();if(!frame&&current!==desired)frame=requestMotionFrame(draw)}
  const measure=()=>{
   if(disposed)return;
   active=!media.matches;
