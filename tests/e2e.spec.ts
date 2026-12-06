@@ -1346,3 +1346,21 @@ test.describe('classic scrollbar without a gutter',()=>{
   }finally{await browser.close()}
  });
 });
+
+test('initial HTML eliminates the desktop gutter before hydration; no-script fallback remains native',async({browser,baseURL})=>{
+ const context=await browser.newContext({baseURL,viewport:{width:1280,height:800}});
+ try{
+  const page=await context.newPage();
+  await page.route('**/*.js',route=>route.abort());
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-page-scrollbar','');
+  await expect(page.locator('html')).toHaveCSS('scrollbar-width','none');
+  expect(await page.evaluate(()=>document.documentElement.clientWidth)).toBe(1280);
+ }finally{await context.close()}
+ const fallback=await browser.newContext({baseURL,javaScriptEnabled:false});
+ try{
+  const page=await fallback.newPage();await page.goto('/');
+  await expect(page.locator('html')).toHaveCSS('scrollbar-width','auto');
+  await expect(page.locator('.page-scrollbar')).toBeHidden();
+ }finally{await fallback.close()}
+});

@@ -43,8 +43,9 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-page-scrollbar="">
       <body>
+        <noscript><style>{'html[data-page-scrollbar]{scrollbar-width:auto!important}html[data-page-scrollbar]::-webkit-scrollbar{display:initial!important}.page-scrollbar{display:none!important}'}</style></noscript>
         <EditorialField />
         <PageScrollbar />
         <a className="skip-link" href="#main-content">Skip to main content</a>
