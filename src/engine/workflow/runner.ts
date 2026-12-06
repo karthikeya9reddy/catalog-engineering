@@ -20,7 +20,7 @@ export async function executeWorkflow(request:WorkflowRequest):Promise<{run:Work
  const config=recipe.steps.find(s=>s.kind==='RUN_POLICIES')!;
  if(config.kind!=='RUN_POLICIES')fail('POLICY','Missing policy step');
  const baselineSlot=recipe.slots.find(s=>s.role==='BASELINE')!,base=bindings.get(baselineSlot.id)!;
- if(ordered.some(b=>!b.confirmed||!b.mapping||!Number.isSafeInteger(b.mappingRevision)||b.mappingRevision!<1||b.currency!==config.config.currency||!b.unit.trim()||b.unit!==base.unit||!b.namespace.trim()||b.mapping.trusted&&b.namespace!==base.namespace))return {run:{state:'WAITING_MAPPING',revision:request.revision,steps,message:'Confirm mapping, currency, unit and identity namespace for every source'}};
+ if(ordered.some(b=>!b.confirmed||!b.mapping||!b.mapping.cost||(!b.mapping.sku&&!b.mapping.gtin)||[b.mapping.sku,b.mapping.gtin,b.mapping.cost,b.mapping.quantity].filter(Boolean).some(h=>!b.table.headers.includes(h))||!Number.isSafeInteger(b.mappingRevision)||b.mappingRevision!<1||b.currency!==config.config.currency||!b.unit.trim()||b.unit!==base.unit||!b.namespace.trim()||b.mapping.trusted&&b.namespace!==base.namespace))return {run:{state:'WAITING_MAPPING',revision:request.revision,steps,message:'Confirm mapping, currency, unit and identity namespace for every source'}};
  steps.push('MAP_FIELDS');
  const transform=recipe.steps.find(s=>s.kind==='TRANSFORM_COST');
  const source=(b:Binding)=>({id:b.slotId,table:b.table,mapping:b.mapping!});

@@ -84,3 +84,15 @@ describe('workflow session revision ownership',()=>{
   expect(failed.current()).toMatchObject({phase:'FAILED',message:'Workflow could not finish. Review inputs and settings before retrying.'});
  });
 });
+
+it('rejects nested prototype keys, external execution fields and protected-field transformations',()=>{
+ const r=recipe();
+ for(const key of ['constructor','prototype','__proto__']){
+  const hostile=JSON.parse(JSON.stringify(r));Object.defineProperty(hostile.steps[0].config,key,{enumerable:true,value:{unsafe:true}});
+  expect(()=>compileRecipe(hostile)).toThrow('Forbidden JSON property');
+ }
+ const v=recipe();v.steps.splice(4,0,{kind:'TRANSFORM_COST',id:'protected',config:{multiplier:'1/1',offset:'0',field:'stock'} as never});
+ expect(()=>compileRecipe(v)).toThrow('unsupported fields');
+ const x=recipe();(x.steps[0].config as Record<string,string>).url='https://example.invalid';
+ expect(()=>compileRecipe(x)).toThrow('unsupported fields');
+});

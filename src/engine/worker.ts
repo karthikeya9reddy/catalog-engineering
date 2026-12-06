@@ -30,4 +30,4 @@ self.onmessage=async(e:MessageEvent<Req>)=>{const q=e.data;const base={requestId
  case 'intelligence-tool':value=runIntelligenceTool(q.payload);break;
  case 'variant-diagnostics':value=inspectVariants(q.payload.table);break;
  default:fail('OPERATION','Unknown operation')
- }self.postMessage({...base,type:'result',value})}catch(error){self.postMessage({...base,type:'error',code:'PROCESSING',safeMessage:error instanceof Error?error.message:'Processing failed'})}};
+ }self.postMessage({...base,type:'result',value})}catch(error){self.postMessage({...base,type:'error',code:'PROCESSING',safeMessage:error instanceof Error?(typeof q.operation==='string'&&q.operation.startsWith('workflow-')?error.message.slice(0,400):error.message):'Processing failed'})}};
