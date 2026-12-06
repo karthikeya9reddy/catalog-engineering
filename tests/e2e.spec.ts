@@ -1369,7 +1369,7 @@ test('workflow preview: keyboard, explicit file mappings, blocked run and respon
  await page.setViewportSize({width:360,height:800});
  await page.goto('/studio/');
  const panel=page.locator('section[aria-labelledby="workflow-title"]');
- test.skip(!await panel.count(),'Workflow development flag is false');
+ test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
  await expect(panel).toBeVisible();
  await expect(panel.getByRole('button',{name:'Run workflow',exact:true})).toBeEnabled();
  await panel.getByRole('button',{name:'Move VALIDATE_INPUTS earlier'}).focus();await page.keyboard.press('Enter');
@@ -1406,7 +1406,7 @@ test('visual evidence: existing hero, directory and studio desktop/mobile',async
 
 test('workflow preview: recipe config consent, revision collision and clear across tabs',async({page,context})=>{
  await page.goto('/studio/');
- const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count(),'Workflow development flag is false');
+ const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
  const save=panel.getByRole('button',{name:'Save recipe configuration'});
  await expect(save).toBeDisabled();
  await panel.getByLabel('Save configuration on this device',{exact:false}).check();
@@ -1429,7 +1429,7 @@ test('workflow preview: recipe config consent, revision collision and clear acro
 });
 
 test('workflow preview: quota transaction failure preserves previously saved configuration',async({page})=>{
- await page.goto('/studio/');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count(),'Workflow development flag is false');
+ await page.goto('/studio/');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
  await panel.getByLabel('Save configuration on this device',{exact:false}).check();
  await panel.getByRole('button',{name:'Save recipe configuration'}).click();await expect(panel.getByRole('alert')).toContainText('Configuration saved');
  await page.evaluate(()=>{IDBObjectStore.prototype.add=function(){throw new DOMException('Synthetic quota failure','QuotaExceededError')}});
@@ -1438,4 +1438,39 @@ test('workflow preview: quota transaction failure preserves previously saved con
  await page.reload();await panel.getByRole('button',{name:'List saved revisions'}).click();
  await expect(panel.getByRole('button',{name:'Supplier catalog workflow revision 1',exact:true})).toBeVisible();
  await expect(panel.getByRole('button',{name:'Quota test draft revision 2',exact:true})).toHaveCount(0);
+});
+
+test('workflow preview: batch jobs require separate fresh review even with identical inputs',async({page})=>{
+ await page.goto('/studio/');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ const slots=panel.locator('fieldset').nth(1).locator('section');
+ for(let i=0;i<2;i++){
+  const slot=slots.nth(i);
+  await slot.locator('input[type=file]').setInputFiles({name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from('sku,cost\nITEM,'+(i?'23.00':'20.00'))});
+  await expect(slot.getByText('1 rows parsed.')).toBeVisible();
+  await slot.getByLabel('SKU',{exact:true}).selectOption('sku');await slot.getByLabel('COST',{exact:true}).selectOption('cost');
+  await slot.getByLabel('Identity namespace').fill('fixture');await slot.getByLabel('Verified shared SKU namespace').check();await slot.getByLabel('Confirm mapping, identity, currency and unit').check();
+ }
+ await panel.getByRole('button',{name:'Queue current bindings'}).click();
+ await panel.getByRole('button',{name:'Queue current bindings'}).click();
+ await panel.getByRole('button',{name:'Start queue'}).click();
+ await expect(panel.getByRole('cell',{name:'WAITING_REVIEW',exact:true})).toHaveCount(2);
+ await panel.getByRole('button',{name:'Recompute current bindings for individual review'}).first().click();
+ await expect(panel.getByRole('heading',{name:'Review individual run · batch job 1'})).toBeVisible();
+ await panel.getByLabel('I reviewed this exact result').check();
+ await panel.getByRole('button',{name:'Confirm fresh review'}).click();
+ await expect(panel.getByRole('cell',{name:'COMPLETED',exact:true})).toHaveCount(1);
+ await expect(panel.getByRole('cell',{name:'WAITING_REVIEW',exact:true})).toHaveCount(1);
+});
+
+test('workflow preview: explicit same-origin supplier comparison handoff',async({page,context})=>{
+ await page.goto('/tools/supplier-price-comparator/');
+ await page.getByRole('button',{name:'Load example'}).click();await page.getByRole('button',{name:'Run analysis'}).click();
+ const send=page.getByRole('button',{name:'Send inputs to Workflow Studio (local draft)'});
+ test.skip(!await send.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ await expect(send).toBeVisible();
+ const opened=context.waitForEvent('page');await send.click();const studio=await opened;
+ await expect(studio.locator('section[aria-labelledby="workflow-title"]').getByRole('alert')).toContainText('Local inputs received');
+ expect(new URL(studio.url()).pathname).toBe('/studio/');expect(new URL(studio.url()).search).toBe('');
+ const confirms=studio.locator('section[aria-labelledby="workflow-title"]').getByLabel('Confirm mapping, identity, currency and unit');
+ await expect(confirms).toHaveCount(2);await expect(confirms.first()).not.toBeChecked();await expect(confirms.last()).not.toBeChecked();await studio.close();
 });

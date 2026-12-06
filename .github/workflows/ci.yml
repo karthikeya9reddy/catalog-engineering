@@ -33,7 +33,7 @@ jobs:
       - name: Build workflow development preview (not deployed)
         run: NEXT_PUBLIC_CE_WORKFLOW=true npm run build
       - name: Workflow development preview browser checks
-        run: npm run e2e -- --grep 'workflow preview:'
+        run: CE_WORKFLOW_EXPECTED=true npm run e2e -- --grep 'workflow preview:'
       - name: Capture flag-on visual comparison
         run: CE_SCREENSHOT_PREFIX=flag-on npm run e2e -- --grep "visual evidence:"
       - uses: actions/upload-artifact@v4

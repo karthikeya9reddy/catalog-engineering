@@ -25,3 +25,16 @@ it('stop cancels active and queued work, ignores late completion, enforces cap',
  const file={size:40*1024*1024} as File;b.enqueue({id:'a',files:[file],binding:null});b.enqueue({id:'b',files:[file],binding:null});
  expect(()=>b.enqueue({id:'c',files:[{size:21*1024*1024} as File],binding:null})).toThrow('60 MiB');
 });
+it('fresh review is bound to the selected recomputed job, not matching digest alone',async()=>{
+ const q=new BatchQueue(recipe(),async()=>({...result('WAITING_REVIEW'),digest:'same-content'}),()=>{},()=>{});
+ q.enqueue({id:'a',files:[],binding:null});q.enqueue({id:'b',files:[],binding:null});await q.start();
+ const fresh={...result('WAITING_REVIEW'),digest:'same-content'};
+ expect(()=>q.confirmReviewed('a','same-content')).toThrow('selected job');
+ q.rebindForReview('a',fresh);
+ expect(()=>q.confirmReviewed('b','same-content')).toThrow('selected job');
+ expect(()=>q.confirmReviewed('a','stale')).toThrow('selected job');
+ q.confirmReviewed('a','same-content');
+ expect(q.snapshot().jobs.map(j=>j.state)).toEqual(['COMPLETED','WAITING_REVIEW']);
+ expect(()=>q.confirmReviewed('b','same-content')).toThrow('selected job');
+ expect(q.snapshot().active).toBeNull();
+});
