@@ -1213,8 +1213,8 @@ test('audit: real intelligence files cannot inherit synthetic currency, unit, id
 test('audit: changing Studio identity mapping requires renewed namespace confirmation',async({page})=>{
  await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();
  const verified=page.getByLabel('I verified this SKU uses the merchant namespace');await expect(verified).toBeChecked();
- await page.getByLabel('SKU / identifier',{exact:true}).last().selectOption('GTIN');await expect(verified).not.toBeChecked();
- await page.getByLabel('SKU / identifier',{exact:true}).last().selectOption('SKU');await verified.check();
+ await page.getByLabel('SKU / identifier').last().selectOption('GTIN');await expect(verified).not.toBeChecked();
+ await page.getByLabel('SKU / identifier').last().selectOption('SKU');await verified.check();
  await page.getByLabel('Baseline CSV/XLSX').setInputFiles({name:'new-baseline.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\n001,5.00')});
  await expect(page.getByText('1 rows · 2 columns')).toBeVisible();await expect(verified).not.toBeChecked();
 });
@@ -1222,7 +1222,7 @@ test('audit: changing Studio identity mapping requires renewed namespace confirm
 test('audit: unsupported file extension fails with actionable retry; preview remains bounded',async({page})=>{
  await page.goto('/tools/duplicate-sku-finder/');const input=page.getByLabel('First file',{exact:true});
  await input.setInputFiles({name:'not-a-csv.txt',mimeType:'text/plain',buffer:Buffer.from('SKU\n001')});
- await expect(page.getByRole('alert')).toContainText('Choose a CSV or XLSX file');
+ await expect(page.getByRole('alert').filter({hasText:'Choose a CSV or XLSX file'})).toBeVisible();
  const sku='A'.repeat(6000);await input.setInputFiles({name:'data.csv',mimeType:'text/csv',buffer:Buffer.from('SKU\n'+sku+'\n'+sku)});
  await page.getByLabel('First identity column').selectOption('SKU');await page.getByRole('button',{name:'Run analysis',exact:true}).click();
  await expect(page.getByRole('region',{name:'Tool results'})).toContainText('full evidence in report');

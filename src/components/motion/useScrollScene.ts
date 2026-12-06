@@ -48,7 +48,9 @@ export function useScrollScene<T extends HTMLElement>(initial:number,distance:nu
    if(visible)encountered.current=true;
    if(manual.current){cancelAnimationFrame(frame);frame=0;last=0;smoothed=value.current;return}
    const span=Math.min(distance,innerHeight*.55);const raw=(y+innerHeight*.68-center+span/2)/span;
-   goal=clamp(raw*100);
+   // Browser scroll offsets are quantized to device pixels. Snap within
+   // one CSS pixel of either endpoint so the final face fully closes.
+   goal=raw*span<=1?0:(1-raw)*span<=1?100:clamp(raw*100);
    if(!scrollMode){scrollMode=true;setMode('scroll')}
    if(!visible){cancelAnimationFrame(frame);frame=0;last=0;smoothed=goal;const next=Math.round(goal);if(next!==value.current){publish(next);setProgress(next)};return}
    if(!frame&&Math.abs(goal-smoothed)>.01&&!document.hidden)frame=requestAnimationFrame(draw);
