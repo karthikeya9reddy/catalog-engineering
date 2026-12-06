@@ -3,7 +3,7 @@ from pathlib import Path
 from fnmatch import fnmatchcase
 from urllib.parse import urlsplit
 import os
-os.chdir(Path(__file__).resolve().parents[1] / 'out')
+os.chdir(Path(os.environ.get('CE_PREVIEW_ROOT', Path(__file__).resolve().parents[1] / 'out')).resolve())
 class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         headers={}

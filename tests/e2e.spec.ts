@@ -1,5 +1,5 @@
 import {test,expect,chromium} from '@playwright/test';
-import {readFileSync,existsSync,statSync} from 'node:fs';
+import {readFileSync,existsSync,statSync,mkdirSync,writeFileSync} from 'node:fs';
 import {resolve,sep} from 'node:path';
 test('Studio synthetic demo, guarded staging, stale review and no external requests',async({page})=>{
  const unexpected:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))unexpected.push(r.url())});
@@ -1387,9 +1387,13 @@ test('workflow preview: keyboard, explicit file mappings, blocked run and respon
  await panel.getByRole('button',{name:'Run workflow',exact:true}).click();
  await expect(panel.getByRole('status').first()).toContainText('BLOCKED');
  await expect(panel.getByText(/^BLOCK MAX_INCREASE:/)).toBeVisible();
- await panel.getByRole('button',{name:'Inspect source row 3',exact:true}).first().click();
+ const healthRow=panel.getByRole('row').filter({hasText:'MAX_INCREASE · RUN_POLICIES'});
+ await expect(healthRow).toHaveCount(1);
+ const inspect=healthRow.getByRole('button',{name:'Inspect source row 3',exact:true});
+ await expect(inspect).toBeVisible();await inspect.focus();await page.keyboard.press('Enter');
  await expect(panel.getByRole('heading',{name:'Source record 3'})).toBeFocused();
- await panel.getByRole('button',{name:'Close source record'}).click();
+ await panel.getByRole('button',{name:'Close source record'}).focus();await page.keyboard.press('Enter');
+ await expect(panel.getByRole('heading',{name:'Source record 3'})).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  expect(observed.join(' ')).not.toContain('PRIVATE_WORKFLOW_SENTINEL');
  await page.reload();await expect(panel.getByText('2 rows parsed.')).toHaveCount(0);
@@ -1397,14 +1401,17 @@ test('workflow preview: keyboard, explicit file mappings, blocked run and respon
 
 test('visual evidence: existing hero, directory and studio desktop/mobile',async({page})=>{
  const prefix=process.env.CE_SCREENSHOT_PREFIX;test.skip(!prefix,'Visual evidence capture is opt-in');
+ const timings:unknown[]=[];mkdirSync('artifacts/visual',{recursive:true});
  await page.emulateMedia({reducedMotion:'reduce'});
  for(const [label,width,height] of [['desktop',1440,900],['mobile',360,800]] as const){
   await page.setViewportSize({width,height});
   for(const [route,name] of [['/','hero'],['/tools/','tools'],['/studio/','studio']] as const){
    await page.goto(route);await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:'artifacts/visual/'+prefix+'-'+label+'-'+name+'.png',animations:'disabled'});
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+   timings.push({label,route,metrics:await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;return {domContentLoaded:n.domContentLoadedEventEnd,load:n.loadEventEnd,transferSize:n.transferSize}})});
   }
  }
+ writeFileSync('artifacts/visual/'+prefix+'-timings.json',JSON.stringify(timings,null,2));
 });
 
 test('workflow preview: recipe config consent, revision collision and clear across tabs',async({page,context})=>{
@@ -1555,6 +1562,30 @@ test('workflow preview: active parsing cancellation and bounded large review',as
  const cancelMs=Date.now()-start;expect(cancelMs).toBeLessThan(1000);
  await page.waitForTimeout(850);await expect(panel.getByText('10000 rows parsed.')).toHaveCount(0);
  await page.reload();
+ // Dispatch a genuine parser work message and immediately cancel via the actual UI
+ // handler. Record the actual native terminate interval, not a simulated timer.
+ await page.evaluate(()=>{
+  const send=Worker.prototype.postMessage,stop=Worker.prototype.terminate;
+  const state={began:0,terminated:0};
+  Object.defineProperty(window,'__ceCancelEvidence',{value:state,configurable:true});
+  Object.defineProperty(Worker.prototype,'postMessage',{value:function(this:Worker,...args:unknown[]){
+   Reflect.apply(send,this,args);
+   if((args[0] as {operation?:string})?.operation==='parse'){
+    state.began=performance.now();
+    const button=[...document.querySelectorAll<HTMLButtonElement>('section[aria-labelledby="workflow-title"] button')].find(b=>b.textContent==='Cancel active work');
+    button?.click();
+   }
+  },configurable:true});
+  Worker.prototype.terminate=function(){if(state.began&&!state.terminated)state.terminated=performance.now();return stop.call(this)};
+ });
+ await slots.first().locator('input[type=file]').setInputFiles({name:'real-cancel.csv',mimeType:'text/csv',buffer:big});
+ await expect(panel.getByRole('status').first()).toContainText('CANCELLED');
+ const nativeCancel=await page.evaluate(()=>{const e=(window as unknown as {__ceCancelEvidence:{began:number;terminated:number}}).__ceCancelEvidence;return e.terminated-e.began});
+ expect(nativeCancel).toBeGreaterThanOrEqual(0);expect(nativeCancel).toBeLessThan(1000);
+ await panel.getByLabel('Recipe name').fill('Edited after cancellation');
+ await expect(panel.getByRole('status').first()).toContainText('DRAFT');
+ await expect(panel.getByText('10000 rows parsed.')).toHaveCount(0);
+ await page.reload();
  for(let i=0;i<2;i++){
   const slot=slots.nth(i);
   await slot.locator('input[type=file]').setInputFiles({name:'large.csv',mimeType:'text/csv',buffer:i?Buffer.from(big.toString().replaceAll('20.00','23.00')):big});
@@ -1568,5 +1599,43 @@ test('workflow preview: active parsing cancellation and bounded large review',as
  const table=panel.locator('table').first();await expect(table.locator('tbody tr')).toHaveCount(100);
  await panel.getByRole('button',{name:'Next',exact:true}).click();await expect(table.getByRole('cell',{name:'SKU100',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
- await testInfo.attach('workflow-timing',{body:JSON.stringify({cancelMs,elapsed,sourceRecords:20000,viewport:'360x800'}),contentType:'application/json'});
+ const timing=JSON.stringify({cancelMs,nativeCancel,elapsed,sourceRecords:20000,viewport:'360x800'});
+ mkdirSync('artifacts/visual',{recursive:true});writeFileSync('artifacts/visual/workflow-timing.json',timing);
+ console.info('WORKFLOW_BROWSER_TIMING '+timing);
+ await testInfo.attach('workflow-timing',{body:timing,contentType:'application/json'});
+});
+
+test('workflow preview: old static build rollback preserves old Studio and new configuration',async({page})=>{
+ const baselineRoot=process.env.CE_BASELINE_EXPORT;
+ test.skip(!baselineRoot,'Original static build required for rollback test');
+ await page.goto('/studio/');
+ const panel=page.locator('section[aria-labelledby="workflow-title"]');
+ await expect(panel).toBeVisible();
+ await panel.getByLabel('Recipe name').fill('Rollback configuration');
+ await panel.getByLabel('Save configuration on this device',{exact:false}).check();
+ await panel.getByRole('button',{name:'Save recipe configuration'}).click();
+ await expect(panel.getByRole('alert')).toContainText('Configuration saved');
+ await page.route('http://127.0.0.1:4173/**',async route=>{
+  const pathname=decodeURIComponent(new URL(route.request().url()).pathname);
+  let file=resolve(baselineRoot!,'.'+pathname),root=resolve(baselineRoot!);
+  if(!file.startsWith(root+sep)&&file!==root){await route.abort();return}
+  if(existsSync(file)&&statSync(file).isDirectory())file=resolve(file,'index.html');
+  if(!existsSync(file)){await route.fulfill({status:404,body:'Not found'});return}
+  await route.fulfill({path:file});
+ });
+ await page.reload();await expect(panel).toHaveCount(0);
+ await page.getByRole('button',{name:'Load synthetic demo'}).click();
+ await page.getByRole('button',{name:'Reconcile & run checks'}).click();
+ await expect(page.getByText('Eligible for fresh review')).toBeVisible();
+ await page.unrouteAll();await page.reload();
+ await expect(panel).toBeVisible();
+ await panel.getByRole('button',{name:'List saved revisions'}).click();
+ await expect(panel.getByRole('button',{name:'Rollback configuration revision 1',exact:true})).toBeVisible();
+ await panel.getByRole('button',{name:'Rollback configuration revision 1',exact:true}).click();
+ await expect(panel.getByRole('alert')).toContainText('rebind and confirm');
+ page.once('dialog',d=>d.accept());
+ await panel.getByRole('button',{name:'Clear workflow project configuration'}).click();
+ await expect(panel.getByRole('alert')).toContainText('Workflow project configuration deleted');
+ await panel.getByRole('button',{name:'List saved revisions'}).click();
+ await expect(panel.getByRole('button',{name:'Rollback configuration revision 1',exact:true})).toHaveCount(0);
 });

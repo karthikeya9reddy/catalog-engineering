@@ -6,7 +6,8 @@ import {readCSV} from '../src/engine/data';
 import {staging} from '../src/engine/operations';
 import {portableRecipe} from '../src/engine/workflow/library';
 import {reportText} from '../src/engine/workflow/report-text';
-const suite={schemaVersion:1 as const,id:'suite',revision:1,name:'Default',rules:[]};
+import type {Suite} from '../src/engine/intelligence/suite';
+const suite:Suite={schemaVersion:1,id:'suite',revision:1,name:'Default',rules:[{id:'currency-check',kind:'CURRENCY_EQUALS',scope:{kind:'run'},severity:'BLOCK',parameters:{currency:'USD'}}]};
 async function request():Promise<WorkflowRequest>{
  const recipe=createRecipe('p',suite);recipe.steps.push({id:'staging',kind:'EXPORT_STAGING',config:{}});
  const fixtures=['sku,cost\nPRIVATE-SENTINEL,20.00','sku,cost\nPRIVATE-SENTINEL,23.00\nUNMATCHED-SENTINEL,1.00'];
@@ -30,7 +31,7 @@ it('requires warning acknowledgment, explicit request and fresh workflow and eng
  const approval=await reviewWorkflow({request:q,digest:run.digest!,confirmed:true,warnings:true});
  const report=JSON.parse(await workflowReport({request:q,digest:run.digest!,approval,detail:false,detailConsent:false}));
  expect(report.status).toBe('REVIEWED');expect(report.reviewRef.digest).toBe(run.digest);
- expect(report.excludedCount).toBe(1);expect(report.coverage.sourceRecords).toBe(3);expect(report.lineageRefs.recordCount).toBeGreaterThan(0);expect(report.diagnostics).toEqual(expect.arrayContaining([expect.objectContaining({code:'EXCLUDED',severity:'WARN'})]));
+ expect(report.policyResults).toEqual(expect.arrayContaining([expect.objectContaining({ruleId:'currency-check',status:'PASS',severity:'BLOCK'})]));expect(report.excludedCount).toBe(1);expect(report.coverage.sourceRecords).toBe(3);expect(report.lineageRefs.recordCount).toBeGreaterThan(0);expect(report.diagnostics).toEqual(expect.arrayContaining([expect.objectContaining({code:'EXCLUDED',severity:'WARN'})]));
  const detail=JSON.parse(await workflowReport({request:q,digest:run.digest!,approval,detail:true,detailConsent:true}));expect(detail.detail.lineage.length).toBe(report.lineageRefs.recordCount);
  const portable=portableRecipe(q.recipe);for(const secret of [run.digest!,approval.engineDigest,'PRIVATE-SENTINEL','UNMATCHED-SENTINEL',q.bindings[0].table.hash,'Explicitly excluded unknown product'])expect(portable).not.toContain(secret);
  await expect(exportWorkflow({request:q,approval,explicit:false})).rejects.toThrow('Explicit');
@@ -63,4 +64,11 @@ it('scenario changes require rerun and fresh review; stock and sale price remain
  await expect(exportWorkflow({request:changed,approval,explicit:true})).rejects.toThrow('Fresh');
  for(const field of ['stock','price']){const hostile=structuredClone(changed);const step=hostile.recipe.steps.find(s=>s.kind==='TRANSFORM_COST')!;Object.assign(step.config,{field});await expect(runWorkflow(hostile)).rejects.toThrow('unsupported fields')}
  expect(q.bindings).toEqual(source);
+});
+
+it('formula-like identities fail the inherited CSV staging gate through workflow',async()=>{
+ const q=await request();
+ for(let i=0;i<2;i++)q.bindings[i].table=await readCSV(new TextEncoder().encode('sku,cost\n=FORMULA,'+(i?'23.00':'20.00')).buffer,',',true);
+ const result=await runWorkflow(q);expect(result.result?.canExport).toBe(false);
+ await expect(reviewWorkflow({request:q,digest:result.digest!,confirmed:true,warnings:true})).rejects.toThrow('Resolve blockers');
 });
