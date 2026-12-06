@@ -117,8 +117,11 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
  await page.setViewportSize({width:1440,height:900});await page.goto('/tools/');
  const referenceRules=[...readFileSync('src/app/reference.css','utf8').matchAll(/\/\* CE-R\d{3} — [^\n]+ \*\/\n([^\n]+)\n/g)].map(m=>m[1]);
- expect(referenceRules).toHaveLength(200);
- expect(await page.evaluate(rules=>rules.filter(rule=>{const sheet=new CSSStyleSheet();sheet.replaceSync(rule);return sheet.cssRules.length===1&&sheet.cssRules[0] instanceof CSSStyleRule&&sheet.cssRules[0].style.length>0}).length,referenceRules)).toBe(200);
+ // The ledger preserves all historical details, including intentionally retired rules.
+ const activeReferenceCount=readFileSync('docs/REFERENCE-DETAILS.md','utf8').split('\n').filter(line=>line.startsWith('| CE-R')&&line.endsWith('| Active |')).length;
+ expect(activeReferenceCount).toBeGreaterThan(0);
+ expect(referenceRules).toHaveLength(activeReferenceCount);
+ expect(await page.evaluate(rules=>rules.filter(rule=>{const sheet=new CSSStyleSheet();sheet.replaceSync(rule);return sheet.cssRules.length===1&&sheet.cssRules[0] instanceof CSSStyleRule&&sheet.cssRules[0].style.length>0}).length,referenceRules)).toBe(activeReferenceCount);
  await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);
  const cards=page.locator('.tool-card');await expect(cards).toHaveCount(16);await expect(page.locator('.tool-cover')).toHaveCount(16);
  await page.getByRole('button',{name:'Compare',exact:true}).click();await expect(page.getByRole('status')).toHaveText('5 of 16 tools');
