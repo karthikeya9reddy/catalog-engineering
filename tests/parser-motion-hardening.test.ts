@@ -56,6 +56,37 @@ describe('XLSX malformed structure and dense memory boundaries',()=>{
   const t=await readXLSX(book('<row r="1">'+cell('A1','SKU')+'</row><row r="2">'+cell('A2','<![CDATA[001 & special]]>')+'</row>'),'Sheet1');
   expect(t.rows).toEqual([['001 & special']]);
  });
+ it.each([
+  '<row r="2">'+cell('A3','001')+'</row>',
+  '<row r="1">'+cell('A1','001')+'</row>',
+  '<row r="0">'+cell('A0','001')+'</row>',
+  '<row r="2">'+cell('A2','001')+'</row><row r="2">'+cell('A2','002')+'</row>',
+  cell('A2','001'),
+ ])('rejects ambiguous worksheet row coordinates %s',async malformed=>{
+  await expect(readXLSX(book('<row r="1">'+cell('A1','SKU')+'</row>'+malformed),'Sheet1')).rejects.toThrow(/ROW|CELL/);
+ });
+ it('accepts a valid sparse row and preserves only actual rich text',async()=>{
+  const t=await readXLSX(book('<row r="1">'+cell('A1','SKU')+'</row><row r="5"><c r="A5" t="inlineStr"><is><r><t>00</t></r><rPh sb="0" eb="2"><t>phonetic</t></rPh><r><t>1</t></r></is></c></row>'),'Sheet1');
+  expect(t.rows).toEqual([['001']]);
+ });
+ it('keeps shared rich text distinct from phonetic annotations',async()=>{
+  const b=zip({
+   'xl/workbook.xml':'<workbook xmlns:r="urn:r"><sheets><sheet name="Sheet1" r:id="r1"/></sheets></workbook>',
+   'xl/_rels/workbook.xml.rels':'<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>',
+   'xl/sharedStrings.xml':'<sst><si><r><t>00</t></r><rPh sb="0" eb="2"><t>phonetic</t></rPh><r><t>1</t></r></si></sst>',
+   'xl/worksheets/sheet1.xml':'<worksheet><sheetData><row>'+cell('A1','SKU')+'</row><row><c r="A2" t="s"><v>0</v></c></row></sheetData></worksheet>'
+  });
+  expect((await readXLSX(b,'Sheet1')).rows).toEqual([['001']]);
+ });
+ it('rejects duplicate named worksheets and duplicate relationship IDs',async()=>{
+  const files={
+   'xl/workbook.xml':'<workbook xmlns:r="urn:r"><sheets><sheet name="Sheet1" r:id="r1"/></sheets></workbook>',
+   'xl/_rels/workbook.xml.rels':'<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>',
+   'xl/worksheets/sheet1.xml':'<worksheet><sheetData><row r="1">'+cell('A1','SKU')+'</row></sheetData></worksheet>'
+  };
+  await expect(readXLSX(zip({...files,'xl/workbook.xml':files['xl/workbook.xml'].replace('</sheets>','<sheet name="Sheet1" r:id="r2"/></sheets>')}),'Sheet1')).rejects.toThrow('SHEET');
+  await expect(readXLSX(zip({...files,'xl/_rels/workbook.xml.rels':files['xl/_rels/workbook.xml.rels'].replace('</Relationships>','<Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>')}),'Sheet1')).rejects.toThrow('SHEET');
+ });
  it('preserves valid sparse data and text identifiers',async()=>{
   const t=await readXLSX(book('<row r="1">'+cell('A1','SKU')+cell('B1','Name')+'</row><row r="2">'+cell('A2','001')+'</row>'),'Sheet1');
   expect(t.rows).toEqual([['001','']]);

@@ -2,6 +2,8 @@ export type Table={headers:string[];rows:string[][];hash:string;sheet?:string;nu
 export type Diagnostic={code:string;severity:'BLOCK'|'WARN'|'INFO';source:string;row:number;field:string;message:string;remedy:string};
 export const limits={bytes:10*1024*1024,rows:25000,cols:100,cell:65536,cells:2_000_000};
 export function fail(code:string,message:string):never{throw new Error(code+': '+message)}
+// Account for repeated source evidence before it is retained or cloned to the UI.
+export function reportBudget(){let units=0;return (value:unknown)=>{units+=(JSON.stringify(value)?.length??0)+1;if(units>64*1024*1024)fail('REPORT_LIMIT','Report exceeds the local output budget; choose fewer columns or split the input')}}
 export async function hash(bytes:BufferSource){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')}
 export function canonical(v:unknown):string{if(Array.isArray(v))return '['+v.map(canonical).join(',')+']';if(v&&typeof v==='object')return '{'+Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,x])=>JSON.stringify(k)+':'+canonical(x)).join(',')+'}';return JSON.stringify(v)??'null'}
 export async function digest(v:unknown){return hash(new TextEncoder().encode(canonical(v)))}

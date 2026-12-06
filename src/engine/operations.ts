@@ -3,7 +3,7 @@ import {validateDescriptor,type Descriptor} from './intelligence/drift';
 import {fieldLineage} from './intelligence/lineage';
 import {evaluateSuite,validateSuite,type Suite} from './intelligence/suite';
 import {diagnoseShopify} from './shopify';
-import {col,currency,csv,decimal,digest,duplicates,fail,gtin,money,qty,unique,variants,unsafeCell,type Table} from './data';
+import {col,currency,csv,decimal,digest,duplicates,fail,gtin,money,qty,unique,variants,unsafeCell,reportBudget,type Table} from './data';
 export type Mapping={sku:string;gtin:string;cost:string;quantity:string;trusted:boolean};
 export type Source={id:string;table:Table;mapping:Mapping;crosswalk?:Record<string,string>};
 export type StudioInput={baseline:Source;suppliers:Source[];currency:string;thresholdBps:number;absoluteDelta?:string;multiplier:string;offset:string;choices:Record<string,string>;exclusions:Record<string,string>;decisionRevision?:number;decisionReasons?:Record<string,string>;intelligence?:{suite:Suite;driftBlock?:string;schemaRevisions?:Record<string,Descriptor>}};
@@ -20,6 +20,8 @@ export async function runStudio(input:StudioInput){
  if(!Number.isInteger(thresholdBps)||thresholdBps<0||thresholdBps>100000)fail('POLICY','Threshold must be 0 to 100000 basis points');transform(0n,multiplier,'0');if(absoluteDelta!==undefined&&absoluteDelta!==''&&!/^\d{1,13}$/.test(absoluteDelta))fail('POLICY','Absolute delta needs nonnegative integer minor units');if(!suppliers.length||suppliers.length>5||new Set([baseline.id,...suppliers.map(s=>s.id)]).size!==suppliers.length+1)fail('SOURCES','Use one baseline and up to five unique suppliers');
  if([baseline,...suppliers].some(s=>s.table.rows.length>50000)||[baseline,...suppliers].reduce((n,s)=>n+s.table.rows.length,0)>100000)fail('ROW_LIMIT','Studio limit is 100,000 cumulative rows');
  const tables=[baseline,...suppliers].map(s=>s.table);if(tables.reduce((n,t)=>n+(t.byteLength??0),0)>60*1024*1024)fail('FILE_LIMIT','Studio cumulative input size exceeds 60 MiB');if(tables.reduce((n,t)=>n+(t.uncompressedBytes??0),0)>200*1024*1024)fail('ZIP_LIMIT','Studio cumulative workbook declarations exceed 200 MiB');if(tables.reduce((n,t)=>n+(t.rows.length+1)*t.headers.length,0)>2_000_000)fail('TABLE_LIMIT','Studio cumulative cell limit exceeded');
+ // Shared-string workbooks may expand substantially even when ZIP declarations are small.
+ let textUnits=0;for(const table of tables){for(const row of [table.headers,...table.rows])for(const value of row){textUnits+=value.length;if(textUnits>100*1024*1024)fail('TEXT_LIMIT','Studio cumulative decoded text exceeds 100 Mi code units; split the inputs')}}
  const issues:Issue[]=[];const issue=(code:string,message:string,source:string,row:number,severity:Issue['severity']='BLOCK')=>issues.push({code,message,source,row,severity});
  const t=baseline.table,m=baseline.mapping;checkMapped(t,m);
  const variantRows=t.headers.includes('Handle')?variants(t):null;
@@ -55,8 +57,8 @@ export type ToolId=typeof toolIds[number];
 export type ToolInput={id:ToolId;table:Table;other?:Table;key:string;otherKey:string;columns:string[];price:string;otherPrice:string;currency:string};
 export type ToolResult={summary:string;rows:Record<string,unknown>[];download?:string};
 // Report fields can repeat one input label or long key for every affected cell.
- // Bound estimated serialized size incrementally, before retaining unbounded evidence.
- function boundedReport(){const rows:Record<string,unknown>[]=[];let units=0;return {rows,push(row:Record<string,unknown>){units+=JSON.stringify(row).length+1;if(units>64*1024*1024)fail('REPORT_LIMIT','Report exceeds the local output budget; choose fewer columns or split the input');rows.push(row)}}}
+// Bound estimated serialized size incrementally, before retaining unbounded evidence.
+function boundedReport(){const rows:Record<string,unknown>[]=[],reserve=reportBudget();return {rows,push(row:Record<string,unknown>){reserve(row);rows.push(row)}}}
 export function runTool(p:ToolInput):ToolResult{const t=p.table;const result=(summary:string,rows:Record<string,unknown>[]=[],download?:string)=>({summary,rows,download});switch(p.id){
  case 'csv-inspector':{const blank=new Array<number>(t.headers.length).fill(0);for(const row of t.rows)for(let i=0;i<blank.length;i++)if(!row[i])blank[i]++;return result(t.rows.length+' records · '+t.headers.length+' columns',t.headers.map((header,i)=>({header,blank:blank[i],nonblank:t.rows.length-blank[i]})))}
  case 'duplicate-sku-finder':if(t.numeric?.some(row=>row.includes(col(t,p.key))))fail('NUMERIC_ID','Use text identifiers');{const groups=duplicates(t,p.key);return result(groups.length+' duplicate or blank groups',groups)}

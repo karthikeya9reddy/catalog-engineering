@@ -1,8 +1,8 @@
-import {variantKey,type Table,gtin} from '../data';
+import {variantKey,type Table,gtin,reportBudget} from '../data';
 /** Separate diagnostics; existing strict parser and release path are unchanged. */
 export function inspectVariants(t:Table,previous?:Table){
  const current=t.headers.includes('URL handle'),legacy=t.headers.includes('Handle');
- const issues:Record<string,unknown>[]=[];const add=(code:string,row:number,handle:string,evidence:unknown='',severity='BLOCK')=>issues.push({code,row,handle,evidence,severity});
+ const issues:Record<string,unknown>[]=[],reserve=reportBudget();const add=(code:string,row:number,handle:string,evidence:unknown='',severity='BLOCK')=>{const issue={code,row,handle,evidence,severity};reserve(issue);issues.push(issue)};
  const graph:{handle:string;key:string;row:number;options:string[];sku:string;gtin:string}[]=[];
  const header=current?'URL handle':'Handle',name=(n:number)=>'Option'+n+(current?' name':' Name'),value=(n:number)=>'Option'+n+(current?' value':' Value'),sku=t.headers.indexOf(current?'SKU':'Variant SKU'),barcode=t.headers.indexOf(current?'Barcode':'Variant Barcode');
  const h=t.headers.indexOf(header),title=t.headers.indexOf('Title'),pairs=[1,2,3].map(n=>[t.headers.indexOf(name(n)),t.headers.indexOf(value(n))]);
@@ -14,7 +14,7 @@ export function inspectVariants(t:Table,previous?:Table){
  if(invalid)return;const key=variantKey(handle,opts);if(keys.has(key))add('DUPLICATE_TUPLE',row,handle,{firstRow:keys.get(key),row});else keys.set(key,row);
  const scheme=JSON.stringify(names),prior=schemas.get(handle);if(prior&&prior!==scheme)add('OPTION_SCHEMA_CONFLICT',row,handle,{prior,current:scheme});else schemas.set(handle,scheme);
  const s=r[sku]??'',g=r[barcode]??'';for(const [kind,id,index] of [['SKU',s,sku],['GTIN',g,barcode]] as const){if(!id)continue;const k=JSON.stringify([kind,id]);if(t.numeric?.[i]?.includes(index))add('NUMERIC_ID',row,handle,kind);if(kind==='GTIN'&&!gtin(id))add('INVALID_GTIN',row,handle,id);if(identities.has(k))add('DUPLICATE_ID',row,handle,{kind,firstRow:identities.get(k)});else identities.set(k,row)}
- graph.push({handle,key,row,options:opts,sku:s,gtin:g});
+ const node={handle,key,row,options:opts,sku:s,gtin:g};reserve(node);graph.push(node);
  });
  if(previous){const p=inspectVariants(previous);if(!p.supported)add('PRIOR_UNSUPPORTED',1,'','','WARN');else{const prior=new Map(p.graph.map(g=>[g.handle,JSON.stringify(g.options.filter((_,i)=>i%2===0))]));for(const [handle,schema] of schemas)if(prior.has(handle)&&prior.get(handle)!==schema)add('OPTION_SCHEMA_DRIFT',1,handle,{before:prior.get(handle),after:schema},'WARN')}}
  return {schemaVersion:1,supported:true,graph,issues};

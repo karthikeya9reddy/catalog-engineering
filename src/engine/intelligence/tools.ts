@@ -1,4 +1,4 @@
-import {col,currency,decimal,duplicates,fail,gtin,money,qty,unique,type Table} from '../data';
+import {col,currency,decimal,duplicates,fail,gtin,money,qty,unique,reportBudget,type Table} from '../data';
 import {CandidateIndex,type Candidate,type Budget} from './matching';
 import {describe,compareSchema} from './drift';
 import {inspectVariants} from './variants';
@@ -23,14 +23,14 @@ function identityReport(p:IntelligenceInput,o:Table){
  for(const c of offers){for(const k of [c.sku&&'sku:'+c.sku,c.gtin&&'gtin:'+c.gtin].filter(Boolean))sourceCounts.set(k,(sourceCounts.get(k)??0)+1)}
  const cleanBase=base.filter(c=>(c.sku||c.gtin)&&(!c.sku||sku.get(c.sku)?.length===1)&&(!c.gtin||gtin(c.gtin)&&bar.get(c.gtin)?.length===1));
  const validBase=new Set(cleanBase),index=new CandidateIndex(cleanBase),budget:Budget={visits:0,scores:0};let unmatched=0,truncated=false;
- const rows=offers.map(c=>{const s=c.sku&&p.trusted?sku.get(c.sku):undefined,b=c.gtin?bar.get(c.gtin):undefined,origin={source:'second',row:c.row,sku:c.sku,gtin:c.gtin};
+ const reserve=reportBudget();const rowFor=(c:Candidate)=>{const s=c.sku&&p.trusted?sku.get(c.sku):undefined,b=c.gtin?bar.get(c.gtin):undefined,origin={source:'second',row:c.row,sku:c.sku,gtin:c.gtin};
   if(c.gtin&&!gtin(c.gtin)||!c.sku&&!c.gtin)return {...origin,status:'INVALID identity'};
   if((s?.length??0)>1||(b?.length??0)>1||[c.sku&&'sku:'+c.sku,c.gtin&&'gtin:'+c.gtin].filter(Boolean).some(k=>(sourceCounts.get(k)??0)>1))return {...origin,status:'AMBIGUOUS duplicate identity'};
   const match=s?.[0]??b?.[0];if(s?.[0]&&b?.[0]&&s[0].key!==b[0].key||match&&c.gtin&&match.gtin&&c.gtin!==match.gtin)return {...origin,status:'CONTRADICTORY verified identities'};
   if(match&&!validBase.has(match))return {...origin,status:'INVALID baseline identity'};
   if(match)return {...origin,status:'EXACT',baselineRow:match.row,key:match.key};
   unmatched++;if(unmatched>2000){truncated=true;return {...origin,status:'UNMATCHED — suggestion cap reached'}}const found=index.find(c,budget);truncated||=found.truncated;return {...origin,status:found.candidates.length?'UNMATCHED — advisory suggestions':'UNMATCHED',...found};
- });
+ };const rows=offers.map(c=>{const row=rowFor(c);reserve(row);return row});
  return result(rows.length+' supplier records; advisory only, no match applied',rows,{truncated,unmatched,baselineInvalid:base.length-cleanBase.length,budget,limitation:'Score is not probability. Confirm identities independently in Studio.'});
 }
 export function runIntelligenceTool(p:IntelligenceInput){

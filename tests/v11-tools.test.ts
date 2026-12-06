@@ -12,3 +12,15 @@ it('T16 independent overlapping counts and unsupported checks; no mutations',()=
 it('T12 standalone cap exposed and T14 mixed currency rejected',()=>{const r=runIntelligenceTool({...base,id:'product-identity-inspector',table:t('SKU,Title\n'+Array.from({length:600},(_,i)=>'sku'+i+',USB cable').join('\n')),other:t('SKU,Title\nX,USB cable')});expect(r.metadata.truncated).toBe(true);expect(r.rows[0].truncated).toBe(true);expect(()=>runIntelligenceTool({...base,id:'cost-change-risk-scanner',otherCurrency:'EUR'})).toThrow()});
 it('T15-A02 precise duplicate coordinates',()=>{const r=runIntelligenceTool({...base,id:'variant-relationship-inspector',table:t('Handle,Title,Option1 Name,Option1 Value\na,A,Size,M\nb,B,Size,M\na,A,Size,M')});expect(r.rows[0]).toMatchObject({row:4,handle:'a',evidence:{firstRow:2,row:4}})});
 it('T16-A01/A04 all evaluated denominators and remedies, overlap and full input unchanged',()=>{const table=t('SKU,GTIN,Name\n001,4006381333931,A\n001,4006381333932,\n1,,B');const snapshot=JSON.stringify(table),r=runIntelligenceTool({...base,id:'catalog-quality-report',table,first:{...emptyColumns,key:'SKU',gtin:'GTIN'},required:['Name']});expect(r.metadata).toMatchObject({denominator:3});expect(r.metadata.limitation).toContain('overlap');for(const x of r.rows){expect(x.remedy).toEqual(expect.any(String));if(x.status==='EVALUATED')expect(x.denominator).toBe(3)}expect(JSON.stringify(table)).toBe(snapshot)});
+it('bounds repeated candidate evidence from one long source identity',()=>{
+ const long='x'.repeat(65536);
+ const table=t('SKU,Title\n'+long+',USB cable');
+ const other=t('SKU,Title\n'+Array.from({length:1200},(_,i)=>'unmatched'+i+',USB cable').join('\n'));
+ expect(()=>runIntelligenceTool({...base,id:'product-identity-inspector',table,other})).toThrow('REPORT_LIMIT');
+});
+it('bounds expanded variant graphs with repeated shared-string data',()=>{
+ const handle='h'.repeat(65536);
+ const table={headers:['Handle','Title','Option1 Name','Option1 Value'],rows:Array.from({length:600},(_,i)=>[handle,'Title','Size',String(i)]),hash:'synthetic',sheet:'Sheet1'};
+ // CSV-only variant tool rejects XLSX; quality report also inspects variant graphs from XLSX.
+ expect(()=>runIntelligenceTool({...base,id:'catalog-quality-report',table,first:emptyColumns})).toThrow('REPORT_LIMIT');
+});

@@ -1,4 +1,4 @@
-import {col,fail,type Table} from '../data';
+import {col,fail,reportBudget,type Table} from '../data';
 import {runStudio,type Source,type StudioInput} from '../operations';
 
 export type TextMapping={title:string;brand?:string;model?:string;option?:string};
@@ -33,7 +33,7 @@ export async function studioSuggestions(input:StudioInput,mappings:Record<string
  const bm=mappings[input.baseline.id]??{title:''},idx=new CandidateIndex(run.reviews.map((r,i)=>candidate(input.baseline,i,r.key,bm)));
  const unmatched=run.issues.filter(i=>i.code==='UNMATCHED'),budget={visits:0,scores:0};
  const sources=new Map(input.suppliers.map(s=>[s.id,s]));
- const rows=unmatched.slice(0,2000).map(i=>{const s=sources.get(i.source)!;const o=candidate(s,i.row-2,JSON.stringify([s.id,i.row]),mappings[s.id]??{title:''});return {source:s.id,sourceHash:s.table.hash,sourceRow:i.row,offer:o,...idx.find(o,budget)}});
+ const reserve=reportBudget();const rows=unmatched.slice(0,2000).map(i=>{const s=sources.get(i.source)!;const o=candidate(s,i.row-2,JSON.stringify([s.id,i.row]),mappings[s.id]??{title:''});const row={source:s.id,sourceHash:s.table.hash,sourceRow:i.row,offer:o,...idx.find(o,budget)};reserve(row);return row});
  return {schemaVersion:1,candidateSetVersion:1,digest:run.digest,rows,totalUnmatched:unmatched.length,truncated:unmatched.length>2000||rows.some(r=>r.truncated),budget};
 }
 export type ConfirmRequest={input:StudioInput;mappings:Record<string,TextMapping>;digest:string;source:string;row:number;key:string;verified:boolean;reason:string;save:boolean};

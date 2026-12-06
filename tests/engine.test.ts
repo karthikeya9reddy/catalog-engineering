@@ -20,3 +20,12 @@ it('bounds amplification of repeated long column labels in reports',async()=>{
  const p:ToolInput={id:'missing-data-detector',table:t,key:'',otherKey:'',columns:[header],price:'',otherPrice:'',currency:'USD'};
  expect(()=>runTool(p)).toThrow('REPORT_LIMIT');
 });
+
+it('rejects aggregate expanded text before reconciling individually bounded workbooks',async()=>{
+ const p=await fixture(),long='x'.repeat(65536);
+ const make=(id:string)=>({headers:['SKU','Cost','Description'],rows:Array.from({length:700},(_,i)=>[id+i,'20',long]),hash:id,sheet:'Sheet1'});
+ const mapping={sku:'SKU',gtin:'',cost:'Cost',quantity:'',trusted:true};
+ p.baseline={id:'base',table:make('base'),mapping};
+ p.suppliers=['s1','s2'].map(id=>({id,table:make(id),mapping}));
+ await expect(runStudio(p)).rejects.toThrow('TEXT_LIMIT');
+});
