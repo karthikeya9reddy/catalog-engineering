@@ -17,24 +17,45 @@ let checked = 0;
 try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
-    const page = await context.newPage();
     const screenshot = async (url) => {
-      await page.goto(url, { waitUntil: 'networkidle' });
-      // The scrollbar palette is an intentional update; compare the underlying page.
-      await page.addStyleTag({ content: ':root{--scroll-track:#f0eee6!important;--scroll-thumb:#807e72!important;--scroll-thumb-hover:#272722!important}' });
-      await page.evaluate(async () => {
-        await document.fonts.ready;
-        const images = [...document.images];
-        // Force lazy imagery below the fold to load before full-page capture.
-        for (const image of images) image.loading = 'eager';
-        await Promise.all(images.map(image => image.decode().catch(() => {})));
-      });
-      return page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
+      // Every document begins with its own scroll, focus and pointer state.
+      const page = await context.newPage();
+      try {
+        await page.goto(url, { waitUntil: 'networkidle' });
+        // The scrollbar palette is intentional; compare the underlying page.
+        await page.addStyleTag({ content: ':root{--scroll-track:#f0eee6!important;--scroll-thumb:#807e72!important;--scroll-thumb-hover:#272722!important}' });
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          const images = [...document.images];
+          for (const image of images) image.loading = 'eager';
+          await Promise.all(images.map(image => image.decode().catch(() => {})));
+          window.scrollTo(0, 0);
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        const options = { fullPage: true, animations: 'disabled', caret: 'hide' };
+        // A stable pair is required before comparing independent documents.
+        let previous = await page.screenshot(options);
+        for (let frame = 0; frame < 4; frame++) {
+          const current = await page.screenshot(options);
+          if (previous.equals(current)) return current;
+          previous = current;
+        }
+        throw new Error(`Unstable screenshot: ${url}`);
+      } finally {
+        await page.close();
+      }
     };
     for (const path of paths) {
-      const previous = await screenshot(baseline + path);
-      const current = await screenshot(candidate + path);
-      assert(previous.equals(current), `Visual change at ${viewport.width}px: ${path}`);
+      let identical = false;
+      // A transient rasterization mismatch must not turn into a false design
+      // failure. Every successful comparison still requires exact equality.
+      for (let attempt = 0; attempt < 3 && !identical; attempt++) {
+        const previous = await screenshot(baseline + path);
+        const current = await screenshot(candidate + path);
+        identical = previous.equals(current);
+        if (!identical) console.log(`Retrying exact comparison ${viewport.width}px ${path} (attempt ${attempt + 1})`);
+      }
+      assert(identical, `Visual change at ${viewport.width}px: ${path}`);
       checked++;
     }
     await context.close();

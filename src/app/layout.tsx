@@ -5,7 +5,7 @@ import NavigationDock from '../components/NavigationDock';
 import EngineeredControls from '../components/motion/EngineeredControls';
 import EditorialField from '../components/motion/EditorialField';
 import MotionDirector from '../components/motion/MotionDirector';
-import { siteDescription, siteName, siteUrl, verification } from './seo';
+import { siteDescription, siteUrl, verification } from './seo';
 import './site.css';
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <NavigationDock />
         <main id="main-content">{children}</main>
         <footer>
-          <span>{siteName} · V1 development build</span>
+          <span>Catalog Engineering · V1 development build</span>
           <div>
             <Link href="/security/">Privacy &amp; security</Link> · <Link href="/legal/">Legal</Link> · <Link href="/help/">Help</Link>
           </div>
