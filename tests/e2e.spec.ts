@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect,chromium} from '@playwright/test';
 import {readFileSync,existsSync,statSync} from 'node:fs';
 import {resolve,sep} from 'node:path';
 test('Studio synthetic demo, guarded staging, stale review and no external requests',async({page})=>{
@@ -1292,8 +1292,10 @@ test('maintenance release preserves existing static production screenshots', asy
 });
 
 test.describe('classic scrollbar without a gutter',()=>{
- test.use({launchOptions:{ignoreDefaultArgs:['--hide-scrollbars'],...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage','--single-process','--no-zygote']}:{})}});
- test('native neutral thumb overlays actual page pixels and remains draggable',async({page})=>{
+ test('native neutral thumb overlays actual page pixels and remains draggable',async({baseURL})=>{
+  const browser=await chromium.launch({ignoreDefaultArgs:['--hide-scrollbars'],...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage','--single-process','--no-zygote']}:{})});
+  const page=await browser.newPage({baseURL});
+  try{
   await page.setViewportSize({width:1280,height:800});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
@@ -1338,5 +1340,6 @@ test.describe('classic scrollbar without a gutter',()=>{
   expect(await page.evaluate(()=>document.documentElement.clientWidth)).toBe(1280);
   await page.emulateMedia({forcedColors:'active'});
   await expect(rail).toBeHidden();await expect(page.locator('html')).not.toHaveCSS('scrollbar-width','none');
+  }finally{await browser.close()}
  });
 });
