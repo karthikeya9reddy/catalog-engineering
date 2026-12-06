@@ -45,7 +45,8 @@ try {
         const options = { fullPage: true, animations: 'disabled', caret: 'hide', timeout: 20000 };
         // A stable pair is required before comparing independent documents.
         let previous = await page.screenshot(options);
-        for (let frame = 0; frame < 4; frame++) {
+        for (let frame = 0; frame < 8; frame++) {
+          await page.waitForTimeout(150);
           const current = await page.screenshot(options);
           if (previous.equals(current)) return current;
           previous = current;
@@ -60,9 +61,15 @@ try {
       // A transient rasterization mismatch must not turn into a false design
       // failure. Every successful comparison still requires exact equality.
       for (let attempt = 0; attempt < 3 && !identical; attempt++) {
-        const previous = await screenshot(baseline + path);
-        const current = await screenshot(candidate + path);
-        identical = previous.equals(current);
+        try {
+          const previous = await screenshot(baseline + path);
+          const current = await screenshot(candidate + path);
+          identical = previous.equals(current);
+        } catch (error) {
+          // Retry only a self-unstable raster, never a failed page load or timeout.
+          if (!(error instanceof Error) || !error.message.startsWith('Unstable screenshot:')) throw error;
+          console.log(error.message);
+        }
         if (!identical) console.log(`Retrying exact comparison ${viewport.width}px ${path} (attempt ${attempt + 1})`);
       }
       assert(identical, `Visual change at ${viewport.width}px: ${path}`);
