@@ -9,16 +9,16 @@ export default function PageScrollbar(){
   const bar=rail.current,fill=spacer.current,root=document.documentElement;
   if(!bar||!fill||!CSS.supports('scrollbar-color','GrayText transparent'))return;
   const desktop=matchMedia('(hover:hover) and (pointer:fine) and (forced-colors:none)');
-  let programmed:number|null=null;
+  let reflected=0;
   const reflect=()=>{
    if(!desktop.matches)return;
-   if(Math.abs(bar.scrollTop-window.scrollY)>1){
-    bar.scrollTop=window.scrollY;
-    programmed=bar.scrollTop;
-   }
+   // Keep the last reflected position even after its scroll event. Coalesced
+   // native events can arrive during a keyboard scroll on the document.
+   if(Math.abs(bar.scrollTop-window.scrollY)>1)bar.scrollTop=window.scrollY;
+   reflected=bar.scrollTop;
   };
   const measure=()=>{
-   if(!desktop.matches){root.removeAttribute('data-page-scrollbar');programmed=null;return}
+   if(!desktop.matches){root.removeAttribute('data-page-scrollbar');reflected=0;return}
    root.setAttribute('data-page-scrollbar','');
    const height=root.scrollHeight+'px';
    if(fill.style.height!==height)fill.style.height=height;
@@ -27,10 +27,13 @@ export default function PageScrollbar(){
   const drag=()=>{
    if(!desktop.matches)return;
    const position=bar.scrollTop;
-   if(programmed!==null&&Math.abs(position-programmed)<=1){programmed=null;return}
-   programmed=null;
+   if(Math.abs(position-reflected)<=1)return;
+   reflected=position;
    if(Math.abs(window.scrollY-position)>1)window.scrollTo({top:position,behavior:'instant'});
   };
+  // The auxiliary rail is not an additional keyboard target. If clicking
+  // the native thumb gives it focus, return keyboard navigation to the page.
+  const unfocus=()=>bar.blur();
   const resize=new ResizeObserver(measure);
   resize.observe(document.body);
   resize.observe(root);
@@ -38,6 +41,7 @@ export default function PageScrollbar(){
   window.addEventListener('resize',measure,{passive:true});
   window.addEventListener('scroll',reflect,{passive:true});
   bar.addEventListener('scroll',drag,{passive:true});
+  bar.addEventListener('focus',unfocus);
   measure();
   return()=>{
    resize.disconnect();
@@ -45,6 +49,7 @@ export default function PageScrollbar(){
    window.removeEventListener('resize',measure);
    window.removeEventListener('scroll',reflect);
    bar.removeEventListener('scroll',drag);
+   bar.removeEventListener('focus',unfocus);
    root.removeAttribute('data-page-scrollbar');
   };
  },[]);
