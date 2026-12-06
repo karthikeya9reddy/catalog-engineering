@@ -1,3 +1,4 @@
+import {reviewWorkflow,exportWorkflow,workflowReport,type ReviewRequest,type ExportRequest,type ReportRequest} from './workflow/report';
 import {runWorkflow,type WorkflowRequest} from './workflow/runner';
 import {readCSV,fail} from './data';
 import {readXLSX} from './xlsx';
@@ -9,9 +10,12 @@ import {inspectVariants} from './intelligence/variants';
 import {runIntelligenceTool,type IntelligenceInput} from './intelligence/tools';
 import type {Table} from './data';
 type Parse={buffer:ArrayBuffer;format:string;sheet:string;delimiter:string;studio:boolean};
-type Req={requestId:string;runId:string;revision:number}&({operation:'parse';payload:Parse}|{operation:'studio';payload:StudioInput}|{operation:'tool';payload:ToolInput}|{operation:'export';payload:Parameters<typeof staging>[0]}|{operation:'suggest';payload:{input:StudioInput;mappings:Record<string,TextMapping>}}|{operation:'confirm-crosswalk';payload:ConfirmRequest}|{operation:'conflict-report';payload:{input:StudioInput;filter:Parameters<typeof conflictRows>[1]}}|{operation:'batch-preview';payload:{input:StudioInput;kind:'keep'|'exclude'}}|{operation:'batch-apply';payload:{input:StudioInput;preview:ReturnType<typeof batchPreview>;reason:string;confirmed:boolean}}|{operation:'schema-describe';payload:{table:Table;supplierId:string;currency:string;unit:string}}|{operation:'schema-compare';payload:{previous:unknown;current:Descriptor;mapped:string[]}}|{operation:'variant-diagnostics';payload:{table:Table}}|{operation:'intelligence-tool';payload:IntelligenceInput}|{operation:'workflow-run';payload:WorkflowRequest});
+type Req={requestId:string;runId:string;revision:number}&({operation:'parse';payload:Parse}|{operation:'studio';payload:StudioInput}|{operation:'tool';payload:ToolInput}|{operation:'export';payload:Parameters<typeof staging>[0]}|{operation:'suggest';payload:{input:StudioInput;mappings:Record<string,TextMapping>}}|{operation:'confirm-crosswalk';payload:ConfirmRequest}|{operation:'conflict-report';payload:{input:StudioInput;filter:Parameters<typeof conflictRows>[1]}}|{operation:'batch-preview';payload:{input:StudioInput;kind:'keep'|'exclude'}}|{operation:'batch-apply';payload:{input:StudioInput;preview:ReturnType<typeof batchPreview>;reason:string;confirmed:boolean}}|{operation:'schema-describe';payload:{table:Table;supplierId:string;currency:string;unit:string}}|{operation:'schema-compare';payload:{previous:unknown;current:Descriptor;mapped:string[]}}|{operation:'variant-diagnostics';payload:{table:Table}}|{operation:'intelligence-tool';payload:IntelligenceInput}|{operation:'workflow-run';payload:WorkflowRequest}|{operation:'workflow-review';payload:ReviewRequest}|{operation:'workflow-export';payload:ExportRequest}|{operation:'workflow-report';payload:ReportRequest});
 self.onmessage=async(e:MessageEvent<Req>)=>{const q=e.data;const base={requestId:q.requestId,runId:q.runId,revision:q.revision};try{let value;switch(q.operation){
  case 'parse':{const p=q.payload;value=p.format==='xlsx'?await readXLSX(p.buffer,p.sheet,p.studio):await readCSV(p.buffer,p.delimiter,p.studio);break}
+ case 'workflow-review':value=await reviewWorkflow(q.payload);break;
+ case 'workflow-export':value=await exportWorkflow(q.payload);break;
+ case 'workflow-report':value=await workflowReport(q.payload);break;
  case 'workflow-run':value=await runWorkflow(q.payload);break;
  case 'studio':value=await runStudio(q.payload);break;
  case 'tool':value=runTool(q.payload);break;

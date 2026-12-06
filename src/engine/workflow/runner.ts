@@ -7,20 +7,20 @@ export type Binding={slotId:string;table:Table;mapping?:Mapping;mappingRevision?
 export type WorkflowRequest={recipe:Recipe;bindings:Binding[];suite:Suite;revision:number;choices:Record<string,string>;exclusions:Record<string,string>;decisionReasons?:Record<string,string>};
 export type WorkflowState='WAITING_MAPPING'|'WAITING_REVIEW'|'BLOCKED'|'FAILED';
 export type WorkflowResult={state:WorkflowState;revision:number;steps:StepKind[];digest?:string;result?:StudioResult;message?:string};
-export async function runWorkflow(request:WorkflowRequest):Promise<WorkflowResult>{
+export async function executeWorkflow(request:WorkflowRequest):Promise<{run:WorkflowResult;input?:StudioInput}>{
  const recipe=compileRecipe(request.recipe),suite=validateSuite(request.suite);
  if(!Number.isSafeInteger(request.revision)||request.revision<1)fail('RUN','Invalid revision');
  if(suite.id!==recipe.policySuiteRef.id||suite.revision!==recipe.policySuiteRef.revision)fail('POLICY','Resolve the recipe policy revision');
  const steps:StepKind[]=['BIND_INPUTS'];
  const bindings=new Map(request.bindings.map(b=>[b.slotId,b]));
  if(bindings.size!==request.bindings.length||request.bindings.some(b=>!recipe.slots.some(s=>s.id===b.slotId)))fail('SLOTS','Unknown or repeated input slot');
- if(recipe.slots.some(s=>!bindings.has(s.id)))return {state:'WAITING_MAPPING',revision:request.revision,steps,message:'Bind all input slots'};
+ if(recipe.slots.some(s=>!bindings.has(s.id)))return {run:{state:'WAITING_MAPPING',revision:request.revision,steps,message:'Bind all input slots'}};
  const ordered=recipe.slots.map(s=>bindings.get(s.id)!);
  steps.push('VALIDATE_INPUTS');
  const config=recipe.steps.find(s=>s.kind==='RUN_POLICIES')!;
  if(config.kind!=='RUN_POLICIES')fail('POLICY','Missing policy step');
  const baselineSlot=recipe.slots.find(s=>s.role==='BASELINE')!,base=bindings.get(baselineSlot.id)!;
- if(ordered.some(b=>!b.confirmed||!b.mapping||!Number.isSafeInteger(b.mappingRevision)||b.mappingRevision!<1||b.currency!==config.config.currency||!b.unit.trim()||b.unit!==base.unit||!b.namespace.trim()||b.mapping.trusted&&b.namespace!==base.namespace))return {state:'WAITING_MAPPING',revision:request.revision,steps,message:'Confirm mapping, currency, unit and identity namespace for every source'};
+ if(ordered.some(b=>!b.confirmed||!b.mapping||!Number.isSafeInteger(b.mappingRevision)||b.mappingRevision!<1||b.currency!==config.config.currency||!b.unit.trim()||b.unit!==base.unit||!b.namespace.trim()||b.mapping.trusted&&b.namespace!==base.namespace))return {run:{state:'WAITING_MAPPING',revision:request.revision,steps,message:'Confirm mapping, currency, unit and identity namespace for every source'}};
  steps.push('MAP_FIELDS');
  const transform=recipe.steps.find(s=>s.kind==='TRANSFORM_COST');
  const source=(b:Binding)=>({id:b.slotId,table:b.table,mapping:b.mapping!});
@@ -30,5 +30,7 @@ export async function runWorkflow(request:WorkflowRequest):Promise<WorkflowResul
  steps.push('RECONCILE');if(transform)steps.push('TRANSFORM_COST');steps.push('RUN_POLICIES');if(recipe.steps.some(s=>s.kind==='SIMULATE'))steps.push('SIMULATE');
  const runDigest=await digest({recipe,sourceRefs:ordered.map(b=>({slotId:b.slotId,hash:b.table.hash,mappingRevision:b.mappingRevision,currency:b.currency,unit:b.unit,namespace:b.namespace})),engineVersion:WORKFLOW_ENGINE_VERSION,adapterVersion:WORKFLOW_ADAPTER_VERSION,engineDigest:result.digest});
  const hard=result.issues.some(i=>i.severity==='BLOCK'&&!['CONFLICT','UNMATCHED'].includes(i.code));
- return {state:hard?'BLOCKED':'WAITING_REVIEW',steps,revision:request.revision,digest:runDigest,result};
+ return {run:{state:hard?'BLOCKED':'WAITING_REVIEW',steps,revision:request.revision,digest:runDigest,result},input};
 }
+
+export async function runWorkflow(request:WorkflowRequest):Promise<WorkflowResult>{return (await executeWorkflow(request)).run}
