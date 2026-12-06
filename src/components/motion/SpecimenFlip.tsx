@@ -2,7 +2,7 @@
 import {useScrollScene} from './useScrollScene';
 
 export default function SpecimenFlip(){
- const [track,panel,visual,progress,mode,change]=useScrollScene<HTMLDivElement>(0,340);
+ const [track,panel,visual,progress,mode,change]=useScrollScene<HTMLDivElement>(0,340,true);
  const flipped=progress>=50;
  return <div className="demo-sequence specimen-sequence" ref={track}>
   <div className="specimen demo-panel" ref={panel} data-flipped={flipped} data-scene-mode={mode} data-scene-progress={0} style={{'--scene-progress':0} as React.CSSProperties}>

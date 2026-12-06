@@ -1824,3 +1824,44 @@ test('first-use guidance: one-time Studio never mixes synthetic and user files',
  await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();
  await expect(page.getByText('Next step: Choose your current catalog or load the synthetic demo.')).toBeVisible();
 });
+
+test('first-use instant practice results use the real tool engine on all sixteen routes',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/tools/');
+ const hrefs=await page.locator('.tool-card').evaluateAll(es=>es.map(e=>e.getAttribute('href')!));expect(hrefs).toHaveLength(16);
+ for(const href of hrefs){
+  await page.goto(href);
+  await page.getByRole('button',{name:'Try example & see results',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Download report',exact:true}),href).toBeVisible();
+  await expect(page.getByText(/Synthetic example loaded/),href).toBeVisible();
+  await expect(page.locator('#tool-result')).not.toBeEmpty();
+  await page.getByRole('link',{name:'Go to result ↓'}).click();await expect(page.locator('#tool-result')).toBeInViewport();
+  await expect(page.locator('.tool-workbench').getByRole('alert')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth),href).toBeLessThanOrEqual(390);
+ }
+ await page.goto('/tools/duplicate-sku-finder/');
+ await page.getByRole('button',{name:'Try example & see results',exact:true}).click();await expect(page.locator('#tool-result')).toBeVisible();
+ await page.getByLabel('First file',{exact:true}).setInputFiles({name:'real.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\n009,Hat')});
+ await expect(page.locator('#tool-result')).toHaveCount(0);await expect(page.getByRole('button',{name:'Run analysis'})).toBeDisabled();
+ await page.locator('.tool-input-preview summary').click();await expect(page.getByRole('region',{name:'First file preview'}).getByRole('cell',{name:'009',exact:true})).toBeVisible();
+});
+
+test('capability artwork stays in distinct lanes and price theme reverses on native scroll',async({page})=>{
+ await page.setViewportSize({width:1920,height:900});await page.goto('/');
+ for(const width of [1920,1440,768,390,360]){
+  await page.setViewportSize({width,height:900});
+  for(const art of await page.locator('.capability-art').all()){
+   await art.scrollIntoViewIfNeeded();await art.locator("..").hover();await page.waitForTimeout(750);
+   const boxes=await art.evaluate(e=>{const b=e.getBoundingClientRect(),chip=e.querySelector('.capability-chip-stack')!.getBoundingClientRect(),result=e.querySelector('.capability-result')!.getBoundingClientRect(),sheet=e.querySelector('.capability-sheet')!.getBoundingClientRect();return {gap:result.top-chip.bottom,sheetBottom:b.bottom-sheet.bottom,side:chip.left-sheet.right}});
+   expect(boxes.gap,'stack/result separation').toBeGreaterThan(0);expect(boxes.sheetBottom,'complete table').toBeGreaterThanOrEqual(0);expect(boxes.side,'table/stack separation').toBeGreaterThanOrEqual(0);
+  }
+ }
+ await page.setViewportSize({width:1440,height:900});const stage=page.locator('.specimen-stage');
+ const range=await stage.evaluate(e=>{const r=e.getBoundingClientRect(),travel=Math.min(340,innerHeight*.55);return {start:scrollY+r.top+r.height/2-innerHeight*.68-travel/2,travel}});
+ const go=async(y:number)=>page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),y);
+ const theme=()=>page.evaluate(()=>Number(getComputedStyle(document.body).getPropertyValue('--price-theme')));
+ await go(range.start-15);await expect.poll(theme).toBeLessThan(.03);
+ await go(range.start+range.travel*.5);await expect.poll(theme).toBeGreaterThan(.4);await expect.poll(theme).toBeLessThan(.6);
+ await go(range.start+range.travel+15);await expect.poll(theme).toBeGreaterThan(.97);
+ await go(range.start-15);await expect.poll(theme).toBeLessThan(.03);
+ await page.emulateMedia({reducedMotion:'reduce'});await expect.poll(theme).toBe(0);
+});

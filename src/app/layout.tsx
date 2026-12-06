@@ -30,6 +30,7 @@ import './engineered-ui.css';
 import './story-chapters.css';
 import './reference-motion-rebuild.css';
 import './illustrated-tool-worlds.css';
+import './first-use-motion.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

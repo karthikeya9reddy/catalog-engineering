@@ -23,7 +23,7 @@ function installTransfer(root:Element){
   if(stage.dataset.transfer!==state)stage.dataset.transfer=state;
   if(state!=='travel')return;
   clones.forEach((node,i)=>{const g=geometry[i];if(!g)return;
-   const q=Math.max(0,Math.min(1,(p-i*.035)/.86));const u=q*q*(3-2*q);
+   const delay=i*.026;const q=Math.max(0,Math.min(1,(p-delay)/(1-delay-(4-i)*.025)));const u=q*q*(3-2*q);
    const x=g.x+g.dx*u,y=g.y+g.dy*u-Math.sin(Math.PI*u)*(14+i*7);
    node.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+(1+(g.sx-1)*u)+','+(1+(g.sy-1)*u)+')';
   });
