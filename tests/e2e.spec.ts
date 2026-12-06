@@ -1481,7 +1481,9 @@ test('workflow preview: batch jobs require separate fresh review even with ident
  await panel.getByRole('button',{name:'Start queue'}).click();
  await expect(panel.getByRole('cell',{name:'WAITING_REVIEW',exact:true})).toHaveCount(2,{timeout:15000});
  console.info('BATCH_TWO_JOBS_WAITING_REVIEW');
- await panel.getByRole('button',{name:'Recompute current bindings for individual review'}).first().click();
+ const reviewAction=panel.getByRole('button',{name:'Recompute current bindings for individual review'}).first();
+ expect(await reviewAction.evaluate(e=>{const cell=e.closest('td')!.getBoundingClientRect(),b=e.getBoundingClientRect();return b.left>=cell.left&&b.right<=cell.right&&b.top>=cell.top&&b.bottom<=cell.bottom})).toBe(true);
+ await reviewAction.click({timeout:10000});
  await expect(panel.getByRole('heading',{name:'Review individual run · batch job 1'})).toBeVisible({timeout:15000});
  console.info('BATCH_FIRST_JOB_RECOMPUTED');
  await panel.getByLabel('I reviewed this exact result').check();

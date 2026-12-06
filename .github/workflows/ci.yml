@@ -25,6 +25,11 @@ jobs:
       - run: npm run build
       - run: python3 scripts/check-export.py
       - run: npx playwright install --with-deps chromium
+      - name: Preflight changed Studio and scroll interactions
+        run: |
+          NEXT_PUBLIC_CE_WORKFLOW=true npm run build
+          CE_WORKFLOW_EXPECTED=true npm run e2e -- --grep 'batch jobs require separate fresh review|experience rework:'
+          npm run build
       - name: Build pre-intelligence V1 baseline (immutable commit)
         run: |
           git fetch --depth=1 origin ff5b6c4a717b16e289905b7894b7b7b66ce9fe6e
