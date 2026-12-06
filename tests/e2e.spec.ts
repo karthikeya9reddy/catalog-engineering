@@ -2082,17 +2082,24 @@ for(const [id,summary] of realJourneyCases)test('customer journey: '+id+' — ma
  if(two){await page.getByLabel('Second file',{exact:true}).setInputFiles(file('supplier.csv',id==='schema-drift-comparator'?changed.replace('Description','Product title'):changed));await expect(page.locator('.tool-input-preview')).toHaveCount(2)}
  await page.locator('.tool-input-preview summary').first().click();
  await expect(page.getByRole('region',{name:'First input preview'})).toBeVisible();
- const select=async(label:string,value:string)=>{const e=page.getByLabel(label,{exact:true});if(await e.count())await e.selectOption(value)};
- const fill=async(label:string,value:string)=>{const e=page.getByLabel(label,{exact:true});if(await e.count())await e.fill(value)};
- await select('First identity column',id==='barcode-validator'?'Barcode':'SKU');await select('Second identity column','SKU');
- for(const label of ['First price column','Second price column','First cost column','Second cost column'])await select(label,'Cost');
- for(const label of ['First declared currency','Second declared currency'])await select(label,'USD');
- for(const label of ['First cost unit','Second cost unit'])await fill(label,'each');
- for(const label of ['First declared supplier ID','Second declared supplier ID'])await fill(label,'supplier-17');
- const trusted=page.getByLabel('I verified a shared exact SKU namespace');if(await trusted.count())await trusted.check();
+ // Selects are nested in labels, whose DOM text can also contain option text.
+ // Required controls must be found and set, never conditionally skipped.
+ const select=async(label:string,value:string)=>{const e=page.getByLabel(label);await expect(e).toBeVisible();await e.selectOption(value);await expect(e).toHaveValue(value)};
+ const fill=async(label:string,value:string)=>{const e=page.getByLabel(label);await expect(e).toBeVisible();await e.fill(value);await expect(e).toHaveValue(value)};
+ const dualKey=['catalog-comparison','supplier-price-comparator','product-identity-inspector','supplier-conflict-analyzer','cost-change-risk-scanner'].includes(id);
+ if(dualKey||id==='duplicate-sku-finder'||id==='barcode-validator')await select('First identity column',id==='barcode-validator'?'Barcode':'SKU');
+ if(dualKey)await select('Second identity column','SKU');
+ if(id==='supplier-price-comparator')for(const label of ['First price column','Second price column'])await select(label,'Cost');
+ if(id==='supplier-conflict-analyzer'||id==='cost-change-risk-scanner')for(const label of ['First cost column','Second cost column'])await select(label,'Cost');
+ if(['schema-drift-comparator','supplier-conflict-analyzer','cost-change-risk-scanner'].includes(id)){
+  for(const label of ['First declared currency','Second declared currency'])await select(label,'USD');
+  for(const label of ['First cost unit','Second cost unit'])await fill(label,'each');
+ }
+ if(id==='schema-drift-comparator')for(const label of ['First declared supplier ID','Second declared supplier ID'])await fill(label,'supplier-17');
+ if(['product-identity-inspector','supplier-conflict-analyzer','cost-change-risk-scanner'].includes(id))await page.getByLabel('I verified a shared exact SKU namespace').check();
  if(['csv-cleaner','missing-data-detector','catalog-comparison','schema-drift-comparator','catalog-quality-report'].includes(id))await page.getByRole('checkbox',{name:'Description',exact:true}).check();
  if(id==='catalog-quality-report'){await select('First SKU (optional)','SKU');await select('First GTIN (optional)','Barcode')}
- await expect(run).toBeEnabled();await run.click();await expect(page.locator('#tool-result')).toHaveText(summary);await expect(alert).toHaveCount(0);
+ await expect(run,await page.locator('.tool-help').allTextContents().then(x=>x.join(' '))).toBeEnabled();await run.click();await expect(page.locator('#tool-result')).toHaveText(summary);await expect(alert).toHaveCount(0);
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download report'}).click()]);
  const report=JSON.parse(readFileSync((await download.path())!,'utf8'));expect(report.summary).toMatch(summary);expect(Array.isArray(report.rows)).toBe(true);
  if(id==='duplicate-sku-finder')expect(report.rows).toEqual([{value:'0007',rows:[2,3],issue:'duplicate'}]);
