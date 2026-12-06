@@ -1842,7 +1842,7 @@ test('first-use instant practice results use the real tool engine on all sixteen
  await page.getByRole('button',{name:'Try example & see results',exact:true}).click();await expect(page.locator('#tool-result')).toBeVisible();
  await page.getByLabel('First file',{exact:true}).setInputFiles({name:'real.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\n009,Hat')});
  await expect(page.locator('#tool-result')).toHaveCount(0);await expect(page.getByRole('button',{name:'Run analysis'})).toBeDisabled();
- await page.locator('.tool-input-preview summary').click();await expect(page.getByRole('region',{name:'First file preview'}).getByRole('cell',{name:'009',exact:true})).toBeVisible();
+ await page.locator('.tool-input-preview summary').click();await expect(page.getByRole('region',{name:'First input preview'}).getByRole('cell',{name:'009',exact:true})).toBeVisible();
 });
 
 test('capability artwork stays in distinct lanes and price theme reverses on native scroll',async({page})=>{

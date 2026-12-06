@@ -42,6 +42,7 @@
 @media(max-width:600px){.task-shortcuts a{flex:1 1 42%;display:flex;align-items:center;min-height:44px}.task-shortcuts>span{flex-basis:100%}}
 /* One specimen progress drives the visible environment, including the following
    chapters. Dark endpoints remain dark for legibility; the hero is unaffected. */
+body{--price-theme:0}
 @property --price-theme{syntax:"<number>";inherits:true;initial-value:0}
 body[data-price-theme=manual]{transition:--price-theme .85s var(--motion-ease)}
 body[data-price-theme=scroll]{transition:none}
@@ -66,3 +67,10 @@ body[data-price-theme] .top .navigation-dock .nav-tile[data-tile=brand]{--tile-b
 body[data-price-theme] .top .navigation-dock .nav-tile[data-tile=tools]{--tile-base:color-mix(in srgb,#e4ee73,#c9e9b5 calc(var(--price-theme)*100%))}
 @media(max-width:760px){.story-demonstrations .specimen-stage{min-height:300px}.story-demonstrations .specimen-stage .specimen-scroll{width:min(77%,365px);height:190px}.repeat-workflow{grid-template-columns:1fr}.repeat-workflow article{border-right:0;border-bottom:1px solid #d9ee9a60}.repeat-workflow article:last-child{border-bottom:0}}
 @media(prefers-reduced-motion:reduce){body[data-price-theme]{transition:none}}
+
+/* CSS fallback and verbatim original resting surfaces before the first flip.
+   A reverse flip still resolves to the identical original color. */
+body:not([data-price-theme]) .home-content .story-demonstrations{background:#242421}
+body:not([data-price-theme]) .story-demonstrations .specimen-stage{background:#d7d0f2}
+body:not([data-price-theme]) .home-content .story-gallery-label,
+body:not([data-price-theme]) .home-content .instrument-gallery{background:#f3eee4}
