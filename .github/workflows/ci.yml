@@ -28,3 +28,7 @@ jobs:
       - run: npm run e2e
       - run: npx playwright install --with-deps firefox webkit
       - run: npx playwright test --config playwright.compat.config.ts
+      - name: Build workflow development preview (not deployed)
+        run: NEXT_PUBLIC_CE_WORKFLOW=true npm run build
+      - name: Workflow development preview browser checks
+        run: npm run e2e -- --grep 'workflow preview:'

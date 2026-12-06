@@ -1364,3 +1364,28 @@ test('initial HTML eliminates the desktop gutter before hydration; no-script fal
   await expect(page.locator('.page-scrollbar')).toBeHidden();
  }finally{await fallback.close()}
 });
+
+test('workflow preview: keyboard, explicit file mappings, blocked run and responsive layout',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ await page.goto('/studio/');
+ const panel=page.locator('section[aria-labelledby="workflow-title"]');
+ test.skip(!await panel.count(),'Workflow development flag is false');
+ await expect(panel).toBeVisible();
+ await expect(panel.getByRole('button',{name:'Run workflow',exact:true})).toBeEnabled();
+ await panel.getByRole('button',{name:'Move VALIDATE_INPUTS earlier'}).focus();await page.keyboard.press('Enter');
+ await expect(panel.getByRole('alert')).toContainText('dependency order');
+ const files=['sku,cost,currency\nA001,20.00,USD\nA004,0.00,USD','sku,cost,currency\nA001,23.00,USD\nA004,2.00,USD'];
+ const slotPanels=panel.locator('fieldset').nth(1).locator('section');
+ for(let i=0;i<2;i++){
+  const slot=slotPanels.nth(i);
+  await slot.locator('input[type=file]').setInputFiles({name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from(files[i])});
+  await expect(slot.getByText('2 rows parsed.')).toBeVisible();
+  await slot.getByLabel('SKU',{exact:true}).selectOption('sku');await slot.getByLabel('COST',{exact:true}).selectOption('cost');
+  await slot.getByLabel('Identity namespace').fill('fixture');await slot.getByLabel('Verified shared SKU namespace').check();await slot.getByLabel('Confirm mapping, identity, currency and unit').check();
+ }
+ await panel.getByRole('button',{name:'Run workflow',exact:true}).click();
+ await expect(panel.getByRole('status').first()).toContainText('BLOCKED');
+ await expect(panel.getByText('MAX_INCREASE',{exact:false}).first()).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await page.reload();await expect(panel.getByText('2 rows parsed.')).toHaveCount(0);
+});
