@@ -1,57 +1,70 @@
 'use client';
 import {useEffect,useRef} from 'react';
 
-/** The browser paints and drags this native scrollbar. Its transparent
- * scroller overlays the real document, so classic OS gutters cannot show. */
+/** Neutral desktop handle over the native document scroll. No secondary
+ * scroll container: wheel, keyboard and the browser's own easing stay native. */
 export default function PageScrollbar(){
- const rail=useRef<HTMLDivElement>(null),spacer=useRef<HTMLDivElement>(null);
+ const rail=useRef<HTMLDivElement>(null),handle=useRef<HTMLDivElement>(null);
  useEffect(()=>{
-  const bar=rail.current,fill=spacer.current,root=document.documentElement;
-  if(!bar||!fill||!CSS.supports('scrollbar-color','GrayText transparent'))return;
+  const bar=rail.current,thumb=handle.current,root=document.documentElement;
+  if(!bar||!thumb)return;
   const desktop=matchMedia('(hover:hover) and (pointer:fine) and (forced-colors:none)');
-  let reflected=0;
+  let range=0,travel=0,grab:number|null=null,activePointer:number|null=null;
   const reflect=()=>{
    if(!desktop.matches)return;
-   // Keep the last reflected position even after its scroll event. Coalesced
-   // native events can arrive during a keyboard scroll on the document.
-   if(Math.abs(bar.scrollTop-window.scrollY)>1)bar.scrollTop=window.scrollY;
-   reflected=bar.scrollTop;
+   const top=range?Math.min(travel,Math.max(0,window.scrollY/range*travel)):0;
+   thumb.style.transform='translateY('+top+'px)';
   };
   const measure=()=>{
-   if(!desktop.matches){root.removeAttribute('data-page-scrollbar');reflected=0;return}
+   if(!desktop.matches){root.removeAttribute('data-page-scrollbar');return}
    root.setAttribute('data-page-scrollbar','');
-   const height=root.scrollHeight+'px';
-   if(fill.style.height!==height)fill.style.height=height;
+   const viewport=bar.clientHeight,total=root.scrollHeight;
+   range=Math.max(0,total-viewport);
+   const height=range?Math.min(viewport,Math.max(24,viewport*viewport/total)):0;
+   travel=Math.max(0,viewport-height);
+   thumb.style.height=height+'px';
+   thumb.hidden=!range;
    reflect();
   };
-  const drag=()=>{
-   if(!desktop.matches)return;
-   const position=bar.scrollTop;
-   if(Math.abs(position-reflected)<=1)return;
-   reflected=position;
-   if(Math.abs(window.scrollY-position)>1)window.scrollTo({top:position,behavior:'instant'});
+  const down=(event:PointerEvent)=>{
+   if(event.button!==0||!range||!travel)return;
+   event.preventDefault();
+   activePointer=event.pointerId;
+   grab=event.clientY-thumb.getBoundingClientRect().top;
+   thumb.setPointerCapture(event.pointerId);
   };
-  // The auxiliary rail is not an additional keyboard target. If clicking
-  // the native thumb gives it focus, return keyboard navigation to the page.
-  const unfocus=()=>bar.blur();
+  const move=(event:PointerEvent)=>{
+   if(event.pointerId!==activePointer||grab===null||!travel)return;
+   const top=Math.min(travel,Math.max(0,event.clientY-grab-bar.getBoundingClientRect().top));
+   window.scrollTo({top:top/travel*range,behavior:'instant'});
+  };
+  const end=(event:PointerEvent)=>{
+   if(event.pointerId===activePointer){grab=null;activePointer=null}
+  };
   const resize=new ResizeObserver(measure);
   resize.observe(document.body);
   resize.observe(root);
   desktop.addEventListener('change',measure);
   window.addEventListener('resize',measure,{passive:true});
   window.addEventListener('scroll',reflect,{passive:true});
-  bar.addEventListener('scroll',drag,{passive:true});
-  bar.addEventListener('focus',unfocus);
+  thumb.addEventListener('pointerdown',down);
+  thumb.addEventListener('pointermove',move);
+  thumb.addEventListener('pointerup',end);
+  thumb.addEventListener('pointercancel',end);
+  thumb.addEventListener('lostpointercapture',end);
   measure();
   return()=>{
    resize.disconnect();
    desktop.removeEventListener('change',measure);
    window.removeEventListener('resize',measure);
    window.removeEventListener('scroll',reflect);
-   bar.removeEventListener('scroll',drag);
-   bar.removeEventListener('focus',unfocus);
+   thumb.removeEventListener('pointerdown',down);
+   thumb.removeEventListener('pointermove',move);
+   thumb.removeEventListener('pointerup',end);
+   thumb.removeEventListener('pointercancel',end);
+   thumb.removeEventListener('lostpointercapture',end);
    root.removeAttribute('data-page-scrollbar');
   };
  },[]);
- return <div className="page-scrollbar" ref={rail} aria-hidden="true" tabIndex={-1}><div className="page-scrollbar-spacer" ref={spacer}/></div>;
+ return <div className="page-scrollbar" ref={rail} aria-hidden="true"><div className="page-scrollbar-thumb" ref={handle}/></div>;
 }

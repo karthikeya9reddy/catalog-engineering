@@ -1,6 +1,6 @@
 /* Final editorial choreography: shared pigments, original geometry, native scroll. */
 :root{--scroll-track:#e4edf7;--scroll-thumb:#58749b;--scroll-thumb-hover:#233e77}
-/* Keep nested rails as before; page scrolling uses a plain native overlay. */
+/* Keep nested rails as before; the page has a neutral, thumb-only overlay. */
 body *::-webkit-scrollbar{width:10px;height:10px}
 body *::-webkit-scrollbar-track{background:var(--scroll-track)}
 body *::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border:2px solid var(--scroll-track);border-radius:12px}
@@ -9,8 +9,8 @@ body *::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
 @media (hover:hover) and (pointer:fine) and (forced-colors:none){
  html[data-page-scrollbar]{scrollbar-width:none}
  html[data-page-scrollbar]::-webkit-scrollbar{display:none}
- html[data-page-scrollbar] .page-scrollbar{display:block;position:fixed;inset:0 0 0 auto;width:16px;z-index:100;overflow-x:hidden;overflow-y:scroll;overscroll-behavior:contain;background:transparent;scrollbar-width:thin;scrollbar-color:GrayText transparent}
- .page-scrollbar-spacer{width:1px;pointer-events:none}
+ html[data-page-scrollbar] .page-scrollbar{display:block;position:fixed;inset:0 0 0 auto;width:10px;z-index:100;pointer-events:none;background:transparent}
+ .page-scrollbar-thumb{position:absolute;inset:0 2px auto auto;width:6px;border-radius:3px;background:GrayText;pointer-events:auto;touch-action:none;cursor:default}
 }
 .instrument-rail{scrollbar-color:var(--scroll-thumb) var(--scroll-track)}
 .editorial-field{background-color:var(--bg);background-image:linear-gradient(135deg,#f4f6fc,#e9f1f5 49%,#f7efe6)}

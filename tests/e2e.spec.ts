@@ -1292,7 +1292,7 @@ test('maintenance release preserves existing static production screenshots', asy
 });
 
 test.describe('classic scrollbar without a gutter',()=>{
- test('native neutral thumb overlays actual page pixels and remains draggable',async({baseURL})=>{
+ test('neutral thumb overlays actual page pixels and native scrolling remains responsive',async({baseURL})=>{
   const browser=await chromium.launch({ignoreDefaultArgs:['--hide-scrollbars'],...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage','--single-process','--no-zygote']}:{})});
   const page=await browser.newPage({baseURL});
   try{
@@ -1302,10 +1302,13 @@ test.describe('classic scrollbar without a gutter',()=>{
   const rail=page.locator('.page-scrollbar');
   await expect(rail).toBeVisible();
   await expect(page.locator('html')).toHaveCSS('scrollbar-width','none');
-  await expect(rail).toHaveCSS('scrollbar-width','thin');
+  const thumb=rail.locator('.page-scrollbar-thumb');
+  await expect(thumb).toBeVisible();
+  await expect(rail).toHaveCSS('pointer-events','none');
+  await expect(thumb).toHaveCSS('background-color','rgb(128, 128, 128)');
   await expect(rail).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   expect(await page.evaluate(()=>document.documentElement.clientWidth)).toBe(1280);
-  await expect.poll(()=>rail.evaluate(el=>el.scrollHeight-el.clientHeight)).toBe(await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight));
+  await expect.poll(()=>thumb.evaluate(el=>Math.abs(el.getBoundingClientRect().height-Math.max(24,innerHeight*innerHeight/document.documentElement.scrollHeight)))).toBeLessThan(1);
   await page.mouse.move(100,100);
   await page.evaluate(()=>document.fonts.ready);
   // Compare the painted edge with the same underlying page and the scrollbar
@@ -1328,14 +1331,14 @@ test.describe('classic scrollbar without a gutter',()=>{
   },{shown:shown.toString('base64'),bare:bare.toString('base64')});
   expect(pixels.thumb).toBeGreaterThan(20);
   expect(pixels.track).toBeLessThan(20);
-  // Drag the actual OS scrollbar thumb, not a simulated UI control.
+  // Drag the visible thumb; the page itself continues to scroll natively.
   await page.mouse.move(1277,12);await page.mouse.down();await page.mouse.move(1277,170,{steps:8});await page.mouse.up();
   await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(500);
   await page.mouse.move(500,300);await page.keyboard.press('Home');
   await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0);
-  await expect.poll(()=>rail.evaluate(el=>el.scrollTop)).toBe(0);
+  await expect.poll(()=>thumb.evaluate(el=>el.getBoundingClientRect().top)).toBe(0);
   await page.mouse.wheel(0,600);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(400);
-  await expect.poll(()=>rail.evaluate(el=>Math.abs(el.scrollTop-window.scrollY))).toBeLessThanOrEqual(1);
+  await expect.poll(()=>thumb.evaluate(el=>Math.abs(el.getBoundingClientRect().top-scrollY/(document.documentElement.scrollHeight-innerHeight)*(innerHeight-el.getBoundingClientRect().height)))).toBeLessThanOrEqual(1);
   await page.goto('/tools/');await expect(rail).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.clientWidth)).toBe(1280);
   await page.emulateMedia({forcedColors:'active'});
