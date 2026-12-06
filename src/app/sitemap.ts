@@ -9,7 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/',
     '/tools/',
     '/help/',
-    '/learn/',
     '/security/',
     '/legal/',
     ...publicToolIds.map(id => `/tools/${id}/`),

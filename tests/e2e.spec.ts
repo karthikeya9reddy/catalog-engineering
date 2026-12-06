@@ -188,7 +188,7 @@ test('V1.1 explicit matching, conflict batch and stale review',async({page})=>{
 test('V1.1 six free intelligence tools, sample results, reports and 360px routes',async({page,request})=>{
  const bad:string[]=[],errors:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))bad.push(r.url())});page.on('pageerror',e=>errors.push(e.message));
  await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/tools/');
- const hrefs=['schema-drift-comparator','product-identity-inspector','supplier-conflict-analyzer','cost-change-risk-scanner','variant-relationship-inspector','catalog-quality-report'].map(id=>'/tools/'+id+'/');await expect(page.locator('.tool-card')).toHaveCount(16);for(const href of hrefs)await expect(page.locator('.tool-card').filter({has:page.locator('h3')}).and(page.locator('[href='+JSON.stringify(href)+']')).first()).toBeVisible();const sitemap=await (await request.get('/sitemap.xml')).text();expect(sitemap.match(/<loc>/g)).toHaveLength(22);
+ const hrefs=['schema-drift-comparator','product-identity-inspector','supplier-conflict-analyzer','cost-change-risk-scanner','variant-relationship-inspector','catalog-quality-report'].map(id=>'/tools/'+id+'/');await expect(page.locator('.tool-card')).toHaveCount(16);for(const href of hrefs)await expect(page.locator('.tool-card').filter({has:page.locator('h3')}).and(page.locator('[href='+JSON.stringify(href)+']')).first()).toBeVisible();const sitemap=await (await request.get('/sitemap.xml')).text();expect(sitemap.match(/<loc>/g)).toHaveLength(21);
  for(const href of hrefs){await page.goto(href);await expect(page.locator('main h1')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);const r=await request.get(href);expect(r.ok()).toBeTruthy();expect(await r.text()).toContain('canonical');expect(sitemap).toContain(href);
  await page.getByRole('button',{name:'Load example'}).click();await expect(page.getByText(/Synthetic example loaded/)).toBeVisible();await page.getByRole('button',{name:'Run analysis'}).click();await expect(page.getByRole('button',{name:'Download report'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth),href).toBeLessThanOrEqual(360);const [f]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download report'}).click()]);const report=JSON.parse(readFileSync((await f.path())!,'utf8'));expect(report.kind).toBe('DIAGNOSTIC_NOT_FOR_IMPORT');expect(report.rows.length).toBeGreaterThan(0);expect(report).not.toHaveProperty('download');}
  expect(bad).toEqual([]);expect(errors).toEqual([]);
@@ -1250,23 +1250,18 @@ test('audit: homepage scroll scenes keep fractional geometry, native page moveme
  await slider.focus();await page.keyboard.press('Home');await expect(slider).toHaveAttribute('aria-valuenow','0');await page.keyboard.press('ArrowRight');await expect(slider).toHaveAttribute('aria-valuenow','1');
 });
 
-test('learning guide is mobile-accessible, discoverable and links to every tool', async ({ page, request }) => {
+test('public route metadata preserves existing navigation and sitemap', async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/help/');
-  await page.getByRole('link', { name: 'catalog learning guide' }).click();
-  await expect(page).toHaveURL(/\/learn\/$/);
-  await expect(page.locator('main h1')).toHaveText('A practical guide to catalog engineering.');
-  await expect(page.locator('main .info-section')).toHaveCount(6);
+  await expect(page.locator('main h1')).toHaveText('Help & workflow guide');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  const links = await page.locator('main .info-section a[href^="/tools/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
-  expect(new Set(links).size).toBe(16);
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  expect(sitemap).toContain('/learn/</loc>');
+  expect(sitemap.match(/<loc>/g)).toHaveLength(21);
   expect(sitemap).not.toContain('/studio/');
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learn\/$/);
-  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', /\/learn\/$/);
-  for (const url of links) expect((await request.get(url!)).ok()).toBeTruthy();
+  expect(sitemap).not.toContain('/learn/');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/help\/$/);
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', /\/help\/$/);
 });
 
 test('maintenance release preserves existing production screenshots', async () => {

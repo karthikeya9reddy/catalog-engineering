@@ -21,7 +21,7 @@ def parse(p):
     parser=Parser(); parser.feed(p.read_text()); return parser
 sitemap=ElementTree.parse(root/'sitemap.xml')
 urls=[n.text for n in sitemap.findall('.//{*}loc')]
-assert len(urls)==22 and len(set(urls))==22
+assert len(urls)==21 and len(set(urls))==21
 titles=set(); descriptions=set()
 for url in urls:
     path=urlparse(url).path.strip('/')
@@ -38,9 +38,8 @@ for url in urls:
         p=root/urlparse(href).path.lstrip('/')
         assert p.is_file() or (p/'index.html').is_file(),(file,href)
 assert 'noindex' in parse(root/'studio/index.html').robots
-assert '/learn/' in parse(root/'help/index.html').links
-learn=parse(root/'learn/index.html')
-assert {urlparse(url).path for url in urls if '/tools/' in url and urlparse(url).path!='/tools/'} <= set(learn.links)
+assert not (root/'learn/index.html').exists()
+assert all('/learn/' not in url for url in urls)
 assert all('/studio/' not in url for url in urls)
 assert 'Sitemap: ' in (root/'robots.txt').read_text()
 assert 'frame-ancestors' in (root/'_headers').read_text()

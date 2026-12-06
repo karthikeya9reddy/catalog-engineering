@@ -10,8 +10,7 @@ const candidate = process.env.CATALOG_CANDIDATE_URL ?? 'http://127.0.0.1:4173';
 if (!baseline) throw new Error('Set CATALOG_BASELINE_URL to the baseline static export.');
 const xml = await (await fetch(candidate + '/sitemap.xml')).text();
 const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
-  .map(match => new URL(match[1]).pathname)
-  .filter(path => !['/help/', '/learn/'].includes(path));
+  .map(match => new URL(match[1]).pathname);
 paths.push('/studio/');
 const browser = await chromium.launch();
 let checked = 0;
