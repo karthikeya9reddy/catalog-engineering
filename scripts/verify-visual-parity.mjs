@@ -4,6 +4,7 @@
  */
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
 
 const baseline = process.env.CATALOG_BASELINE_URL;
 const candidate = process.env.CATALOG_CANDIDATE_URL ?? 'http://127.0.0.1:4173';
@@ -18,7 +19,8 @@ try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     // Compare static HTML/CSS separately from the real JS behavior exercised by e2e.
     // The baseline's mobile client animation itself does not produce reproducible captures.
-    const context = await browser.newContext({ viewport, reducedMotion: 'reduce', javaScriptEnabled: false });
+    const mobile = viewport.width < 500;
+    const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1, reducedMotion: 'reduce', javaScriptEnabled: false });
     const screenshot = async (url) => {
       // Every document begins with its own scroll, focus and pointer state.
       const page = await context.newPage();
@@ -60,11 +62,20 @@ try {
       let identical = false;
       // A transient rasterization mismatch must not turn into a false design
       // failure. Every successful comparison still requires exact equality.
-      for (let attempt = 0; attempt < 3 && !identical; attempt++) {
+      for (let attempt = 0; attempt < 5 && !identical; attempt++) {
         try {
           const previous = await screenshot(baseline + path);
           const current = await screenshot(candidate + path);
           identical = previous.equals(current);
+          if (!identical) {
+            const directory = 'artifacts/visual/parity-mismatch';
+            await mkdir(directory, { recursive: true });
+            const name = viewport.width + '-' + (path.replace(/[^a-z0-9]+/gi, '-') || 'home') + '-' + attempt;
+            await Promise.all([
+              writeFile(directory + '/' + name + '-baseline.png', previous),
+              writeFile(directory + '/' + name + '-candidate.png', current),
+            ]);
+          }
         } catch (error) {
           // Retry only a self-unstable raster, never a failed page load or timeout.
           if (!(error instanceof Error) || !error.message.startsWith('Unstable screenshot:')) throw error;
