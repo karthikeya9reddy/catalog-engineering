@@ -1389,3 +1389,39 @@ test('workflow preview: keyboard, explicit file mappings, blocked run and respon
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  await page.reload();await expect(panel.getByText('2 rows parsed.')).toHaveCount(0);
 });
+
+test('visual evidence: existing hero, directory and studio desktop/mobile',async({page})=>{
+ const prefix=process.env.CE_SCREENSHOT_PREFIX;test.skip(!prefix,'Visual evidence capture is opt-in');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ for(const [label,width,height] of [['desktop',1440,900],['mobile',360,800]] as const){
+  await page.setViewportSize({width,height});
+  for(const [route,name] of [['/','hero'],['/tools/','tools'],['/studio/','studio']] as const){
+   await page.goto(route);await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:'artifacts/visual/'+prefix+'-'+label+'-'+name+'.png',animations:'disabled'});
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+ }
+});
+
+test('workflow preview: recipe config consent, revision collision and clear across tabs',async({page,context})=>{
+ await page.goto('/studio/');
+ const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count(),'Workflow development flag is false');
+ const save=panel.getByRole('button',{name:'Save recipe configuration'});
+ await expect(save).toBeDisabled();
+ await panel.getByLabel('Save configuration on this device',{exact:false}).check();
+ await save.click();await expect(panel.getByRole('alert')).toContainText('Configuration saved');
+ const second=await context.newPage();await second.goto('/studio/');
+ const other=second.locator('section[aria-labelledby="workflow-title"]');
+ await other.getByRole('button',{name:'List saved revisions'}).click();
+ await other.getByRole('button',{name:'Supplier catalog workflow revision 1',exact:true}).click();
+ await panel.getByLabel('Recipe name').fill('First tab edit');await save.click();
+ await expect(panel.getByRole('alert')).toContainText('Configuration saved');
+ await other.getByLabel('Recipe name').fill('Stale tab edit');await other.getByLabel('Save configuration on this device',{exact:false}).check();
+ await other.getByRole('button',{name:'Save recipe configuration'}).click();
+ await expect(other.getByRole('alert')).toContainText('Revision conflict');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Clear all local data',exact:true}).click();
+ await expect(other.getByRole('alert')).toContainText('Local workflow reset');
+ await other.getByRole('button',{name:'List saved revisions'}).click();
+ await expect(other.getByRole('button',{name:'Supplier catalog workflow revision 1',exact:true})).toHaveCount(0);
+ await second.close();
+});

@@ -25,3 +25,10 @@
 .intelligence-virtual-report .report-cell-preview{max-height:64px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
 .intelligence-virtual-report .report-spacer td{padding:0;border:0;line-height:0}
 .report-evidence-value{overflow-wrap:anywhere;white-space:pre-wrap}
+
+/* Workflow preview only: allow fieldsets and scrollable evidence tables to shrink. */
+.workflow-studio,.workflow-studio fieldset,.workflow-studio section,.workflow-studio .table-wrap{min-width:0;max-width:100%}
+.workflow-studio fieldset{border:1px solid var(--line,#bcc7d4);padding:clamp(.7rem,2vw,1.1rem)}
+.workflow-studio .table-wrap{overflow-x:auto}
+.workflow-studio li{overflow-wrap:anywhere;margin-block:.3rem}
+.workflow-studio input,.workflow-studio select{max-width:100%}

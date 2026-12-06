@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
+import {validateHandoff} from './workflow-handoff';
 import {LocalWorker,download} from './client';
 import {compileRecipe,createRecipe,type Recipe, type Step} from '../engine/workflow/recipe';
 import {importRecipe,portableRecipe,saveConfig,listConfig,deleteConfig,headerSignature,mappingDraft,type MappingProfile,type ConfigRecord} from '../engine/workflow/library';
@@ -30,7 +31,22 @@ export default function WorkflowStudio(){
  useEffect(()=>{
   const c=new BroadcastChannel('catalog-lifecycle');
   c.onmessage=e=>{if(e.data==='clear')reset()};
-  return()=>{worker.current?.cancel();c.close()};
+  const opener=window.opener as Window|null;
+  const receive=(e:MessageEvent)=>{
+   if(!opener||e.origin!==window.location.origin||e.source!==opener||e.data?.kind!=='CE_WORKFLOW_HANDOFF')return;
+   window.removeEventListener('message',receive);
+   try{
+    const h=validateHandoff(e.data),next=createRecipe(projectId,emptySuite),[base,supplier]=next.slots;
+    next.steps=next.steps.map(s=>s.kind==='RUN_POLICIES'?{...s,config:{...s.config,currency:h.mapping.currency}}:s);
+    reset();setRecipe(next);setSavedRevision(0);setDrafts({
+     [base.id]:{...blank(),table:h.tables[0],mapping:{...emptyMapping,sku:h.mapping.baselineKey,cost:h.mapping.baselineCost},currency:h.mapping.currency},
+     [supplier.id]:{...blank(),table:h.tables[1],mapping:{...emptyMapping,sku:h.mapping.supplierKey,cost:h.mapping.supplierCost},currency:h.mapping.currency}
+    });setMessage('Local inputs received as a draft. Confirm declarations. Reselect original files before batch processing.');
+   }catch(e){setMessage(e instanceof Error?e.message:'Unsupported handoff; rebind files.')}
+   window.opener=null;
+  };
+  if(opener){window.addEventListener('message',receive);opener.postMessage({kind:'CE_WORKFLOW_READY'},window.location.origin)}
+  return()=>{worker.current?.cancel();c.close();window.removeEventListener('message',receive)};
  },[]);
  function updateRecipe(change:Partial<Recipe>){invalidate();if(queue.current){queue.current.stop();queue.current=null;setBatch(initialBatch)}setRecipe(r=>({...r,...change,revision:r.revision+1}));if(change.slots)setDrafts(d=>Object.fromEntries(Object.entries(d).filter(([id])=>change.slots!.some(slot=>slot.id===id))))}
  function updateDraft(id:string,change:Partial<Draft>){invalidate();setDrafts(d=>({...d,[id]:{...(d[id]??blank()),...change,confirmed:change.confirmed===true,revision:(d[id]?.revision??0)+1}}))}
@@ -108,7 +124,7 @@ export default function WorkflowStudio(){
   [steps[index],steps[next]]=[steps[next],steps[index]];
   try{compileRecipe({...recipe,steps});updateRecipe({steps})}catch{setMessage('Required steps must stay in dependency order. Enable or disable optional steps instead.')}
  }
- return <section className="panel stack" aria-labelledby="workflow-title">
+ return <section className="panel stack workflow-studio" aria-labelledby="workflow-title">
   <h2 id="workflow-title">Workflow Studio · development preview</h2><p>Free, local and accountless. Nothing runs after closing this tab. Restore recipes as drafts and rebind files; no hidden file autosave.</p>
   <fieldset disabled={busy} className="stack"><legend>1. Configure recipe</legend>
    <label>Recipe name<input value={recipe.name} maxLength={120} onChange={e=>updateRecipe({name:e.target.value})}/></label>
@@ -121,7 +137,7 @@ export default function WorkflowStudio(){
   <fieldset className="stack" disabled={busy}><legend>2. Bind and confirm files</legend>{recipe.slots.map((s,i)=>{const d=drafts[s.id]??blank();return <section className="stack" key={s.id}><h3>{s.role==='BASELINE'?'Baseline':'Supplier '+i}</h3>
    <label>Worksheet (XLSX)<input value={d.sheet} onChange={e=>updateDraft(s.id,{sheet:e.target.value,table:undefined,file:undefined})}/></label>
    <label>{s.role==='BASELINE'?'Baseline file':'Supplier '+i+' file'}<input type="file" accept=".csv,.xlsx" onChange={e=>void select(s.id,e.target.files?.[0])}/></label>
-   {d.table&&<><p>{d.table.rows.length} rows parsed. Map fields explicitly.</p>{(['sku','gtin','cost','quantity'] as const).map(k=><label key={k}>{k.toUpperCase()}<select value={d.mapping[k]} onChange={e=>updateDraft(s.id,{mapping:{...d.mapping,[k]:e.target.value}})}><option value="">Not mapped</option>{d.table!.headers.map(h=><option key={h}>{h}</option>)}</select></label>)}
+   {d.table&&<><p>{d.table.rows.length} rows parsed. Map fields explicitly.</p>{(['sku','gtin','cost','quantity'] as const).map(k=><label key={k}>{k.toUpperCase()}<select aria-label={k.toUpperCase()} value={d.mapping[k]} onChange={e=>updateDraft(s.id,{mapping:{...d.mapping,[k]:e.target.value}})}><option value="">Not mapped</option>{d.table!.headers.map(h=><option key={h}>{h}</option>)}</select></label>)}
    <label>Currency<select value={d.currency} onChange={e=>updateDraft(s.id,{currency:e.target.value})}>{currencyOptions.map(c=><option key={c}>{c}</option>)}</select></label><label>Unit<input value={d.unit} onChange={e=>updateDraft(s.id,{unit:e.target.value})}/></label><label>Identity namespace<input value={d.namespace} onChange={e=>updateDraft(s.id,{namespace:e.target.value})}/></label>
    <label className="check"><input type="checkbox" checked={d.mapping.trusted} onChange={e=>updateDraft(s.id,{mapping:{...d.mapping,trusted:e.target.checked}})}/> Verified shared SKU namespace</label><label className="check"><input type="checkbox" checked={d.confirmed} onChange={e=>updateDraft(s.id,{confirmed:e.target.checked})}/> Confirm mapping, identity, currency and unit</label>{s.role==='SUPPLIER'&&<><button className="secondary" disabled={!consent||!d.confirmed} onClick={()=>void saveMapping(s.id,d)}>Save mapping configuration</button>{library.filter(r=>r.kind==='mapping'&&r.value.supplierId===s.id).map(r=><div className="actions" key={r.key}><button className="secondary" onClick={()=>void restoreMapping(r.value as MappingProfile,s.id,d)}>Prefill mapping revision {r.value.revision}</button><button className="secondary" onClick={()=>void deleteConfig(projectId,'mapping',r.value.id).then(()=>listConfig(projectId)).then(setLibrary).catch(()=>setMessage('Unable to delete mapping'))}>Delete mapping</button></div>)}</>}</>}
   </section>})}</fieldset>

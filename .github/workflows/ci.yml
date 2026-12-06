@@ -28,7 +28,17 @@ jobs:
       - run: npm run e2e
       - run: npx playwright install --with-deps firefox webkit
       - run: npx playwright test --config playwright.compat.config.ts
+      - name: Capture flag-off visual baseline
+        run: CE_SCREENSHOT_PREFIX=flag-off npm run e2e -- --grep "visual evidence:"
       - name: Build workflow development preview (not deployed)
         run: NEXT_PUBLIC_CE_WORKFLOW=true npm run build
       - name: Workflow development preview browser checks
         run: npm run e2e -- --grep 'workflow preview:'
+      - name: Capture flag-on visual comparison
+        run: CE_SCREENSHOT_PREFIX=flag-on npm run e2e -- --grep "visual evidence:"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workflow-visual-evidence
+          path: artifacts/visual
+          if-no-files-found: warn

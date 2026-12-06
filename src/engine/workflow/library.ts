@@ -92,4 +92,6 @@ export const saveConfig=(record:RecordValue,expectedRevision:number,consent:bool
 export const listConfig=(projectId:string)=>transact('readonly',records=>records.filter(r=>r.value.projectId===projectId));
 export const deleteConfig=(projectId:string,kind:RecordValue['kind'],id:string)=>transact('readwrite',(records,store)=>{for(const r of records)if(r.value.projectId===projectId&&r.kind===kind&&r.value.id===id)store.delete(r.key)});
 export const clearProjectConfig=(projectId:string)=>transact('readwrite',(records,store)=>{for(const r of records)if(r.value.projectId===projectId)store.delete(r.key)});
-export const clearWorkflowConfig=()=>transact('readwrite',(_records,store)=>{store.clear()});
+export const clearWorkflowConfig=()=>new Promise<void>((resolve,reject)=>{
+ const request=indexedDB.deleteDatabase(DB);request.onsuccess=()=>resolve();request.onerror=()=>reject(request.error);request.onblocked=()=>reject(Error('Workflow deletion blocked; close other Studio tabs and retry'));
+});
