@@ -2439,7 +2439,7 @@ main#main-content :is(code,pre,kbd){font-family:ui-monospace,SFMono-Regular,Cons
  --bg:#f7f5ef;--surface:#fffdf8;--text:#23231f;--muted:#5d5a51;--line:#d2cfc3;--soft:#eae6db;--accent:#514381;--action:#242421;
  --palette-paper:#f7f5ef;--palette-black:#20201d;--palette-breezy:#b8e1bd;--palette-gold:#e4ee73;--palette-blue:#514381;
  --ink:#242421;--ink-2:#39372f;--ink-line:#a9a59a;--cream:#f7f5ef;
- --scroll-track:#f0eee6;--scroll-thumb:#807e72;--scroll-thumb-hover:#272722;
+ --scroll-track:var(--story-paper);--scroll-thumb:var(--accent);--scroll-thumb-hover:var(--story-black);
 }
 body{font-family:var(--ce-type)}
 .home-content{--story-ink:var(--story-black);--story-gap:clamp(54px,7vw,104px);color:var(--story-black);padding-bottom:0}

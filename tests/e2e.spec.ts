@@ -1294,3 +1294,13 @@ test('maintenance release preserves existing production screenshots', async () =
     try { run('git', ['worktree', 'remove', '--force', checkout]); } finally { rmSync(dir, { recursive: true, force: true }); }
   }
 });
+
+test('native scrollbars use the current editorial palette', async ({ page }) => {
+  await page.goto('/');
+  const palette = await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement);
+    return { color: style.scrollbarColor, width: style.scrollbarWidth };
+  });
+  expect(palette.color).toBe('rgb(81, 67, 129) rgb(247, 245, 239)');
+  expect(palette.width).toBe('thin');
+});
