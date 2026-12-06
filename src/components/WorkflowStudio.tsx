@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {LocalWorker,download} from './client';
 import {compileRecipe,createRecipe,type Recipe, type Step} from '../engine/workflow/recipe';
 import {importRecipe,portableRecipe,saveConfig,listConfig,deleteConfig,headerSignature,mappingDraft,type MappingProfile,type ConfigRecord} from '../engine/workflow/library';
@@ -8,6 +8,7 @@ import type {Binding,WorkflowRequest,WorkflowResult} from '../engine/workflow/ru
 import {WorkflowSession,type SessionSnapshot} from './workflow-session';
 import type {Mapping} from '../engine/operations';
 import type {Table} from '../engine/data';
+import {runHealth,simulate} from '../engine/workflow/analysis';
 import {emptySuite} from './intelligence/StudioIntelligence';
 const projectId='workflow-local-project';
 const emptyMapping:Mapping={sku:'',gtin:'',cost:'',quantity:'',trusted:false};
@@ -28,9 +29,7 @@ export default function WorkflowStudio(){
  useEffect(()=>{
   const c=new BroadcastChannel('catalog-lifecycle');
   c.onmessage=e=>{if(e.data==='clear')reset()};
-  return()=>{generation.current++;worker.current?.cancel();c.close()};
- // Stable browser-lifecycle callback; mutable session resources live in refs.
- // eslint-disable-next-line react-hooks/exhaustive-deps
+  return()=>{worker.current?.cancel();c.close()};
  },[]);
  function updateRecipe(change:Partial<Recipe>){invalidate();if(queue.current){queue.current.stop();queue.current=null;setBatch(initialBatch)}setRecipe(r=>({...r,...change,revision:r.revision+1}));if(change.slots)setDrafts(d=>Object.fromEntries(Object.entries(d).filter(([id])=>change.slots!.some(slot=>slot.id===id))))}
  function updateDraft(id:string,change:Partial<Draft>){invalidate();setDrafts(d=>({...d,[id]:{...(d[id]??blank()),...change,confirmed:change.confirmed===true,revision:(d[id]?.revision??0)+1}}))}
@@ -70,7 +69,7 @@ export default function WorkflowStudio(){
   },()=>w().cancel(),setBatch);
   queue.current=q;return q;
  }
- const result=state.result?.result,policyStep=recipe.steps.find(s=>s.kind==='RUN_POLICIES'),transform=recipe.steps.find(s=>s.kind==='TRANSFORM_COST');
+ const result=state.result?.result,health=useMemo(()=>result?runHealth(result):null,[result]),simulation=useMemo(()=>result&&recipe.steps.some(s=>s.kind==='SIMULATE')?simulate(result,choices):null,[result,recipe.steps,choices]),policyStep=recipe.steps.find(s=>s.kind==='RUN_POLICIES'),transform=recipe.steps.find(s=>s.kind==='TRANSFORM_COST');
  async function save(){
   try{
    const next={...recipe,revision:savedRevision+1};
@@ -119,6 +118,8 @@ export default function WorkflowStudio(){
   <p role="status" aria-live="polite">{loading?'Parsing selected file':state.phase.replaceAll('_',' ')} {state.result?.message??state.message??''}</p>{message&&<p role="alert">{message}</p>}
   {result&&<section className="stack"><h3>Review individual run</h3><p>{result.counts.ready} ready · {result.counts.blocked} blocked · {result.counts.conflict} conflicts</p><div className="table-wrap"><table><thead><tr><th>Identity</th><th>Before (minor units)</th><th>After</th><th>Decision</th><th>Status</th></tr></thead><tbody>{result.reviews.slice(page*100,page*100+100).map(r=><tr key={r.key}><td>{r.sku}</td><td>{r.before}</td><td>{r.after??'—'}</td><td><select aria-label={'Offer for '+r.sku} value={choices[r.key]??r.selected??''} onChange={e=>{invalidate(false);setChoices(c=>({...c,[r.key]:e.target.value}))}}><option value="">No explicit selection</option><option value="keep">Keep baseline</option>{r.offers.map(o=><option value={o.id} key={o.id}>{o.source.slice(0,8)} row {o.row}: {o.cost}</option>)}</select></td><td>{r.status}</td></tr>)}</tbody></table></div><div className="actions"><button disabled={page===0} onClick={()=>setPage(p=>p-1)}>Previous</button><button disabled={(page+1)*100>=result.reviews.length} onClick={()=>setPage(p=>p+1)}>Next</button></div>
   {result.issues.slice(0,100).map((issue,i)=><p key={i}>{issue.severity} {issue.code}: {issue.message}{issue.code==='UNMATCHED'&&<button onClick={()=>{const reason=prompt('Why exclude this unmatched supplier row?');if(reason?.trim()){invalidate(false);setExclusions(x=>({...x,[JSON.stringify([issue.source,issue.row])]:reason}))}}}>Exclude with reason</button>}</p>)}</section>}
+  {health&&<section className="stack"><h3>Catalog Health</h3><p>{health.events} events; {health.distinctRows} distinct affected source records. {health.denominator}</p><div className="table-wrap"><table><thead><tr><th>Severity</th><th>Code / stage</th><th>Events</th><th>Records</th><th>Remedy / source</th></tr></thead><tbody>{health.groups.slice(0,100).map(g=><tr key={g.severity+g.code+g.stage}><td>{g.severity}</td><td>{g.code} · {g.stage}</td><td>{g.events}</td><td>{g.distinctRows}</td><td>{g.remedy} {g.example?'Source '+g.example.source.slice(0,8)+' row '+g.example.row:'Source unavailable'}</td></tr>)}</tbody></table></div>{health.groups.length>100&&<p>Showing first 100 groups; full report is available below.</p>}</section>}
+  {simulation&&<section className="stack"><h3>Hypothetical cost simulation</h3><p>{simulation.limitation}</p>{simulation.groups.map(g=><div key={g.currency}><p>{g.currency}: {g.comparable}/{g.eligible} comparable; {g.changed} changed, {g.unchanged} unchanged, {g.excluded} kept, {g.unresolved} unresolved.</p><p>Before: {g.before??'NA'} · After: {g.after??'NA'} · Delta: {g.delta??'NA'} minor units · {g.percentageBps===null?'NA':g.percentageBps+' basis points'}</p></div>)}</section>}
   <fieldset className="stack" disabled={busy}><legend>3. Recipe library</legend><label className="check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> Save configuration on this device; field names and supplier labels may be visible to other users of this browser.</label><button disabled={!consent} onClick={()=>void save()}>Save recipe configuration</button><button className="secondary" onClick={()=>{const clone={...recipe,id:crypto.randomUUID(),revision:1,name:(recipe.name+' copy').slice(0,120)};load(clone);setSavedRevision(0)}}>Clone recipe as draft</button><button className="secondary" onClick={()=>void listConfig(projectId).then(setLibrary).catch(()=>setMessage('Unable to list configuration'))}>List saved revisions</button>{library.filter(r=>r.kind==='recipe').map(r=><div className="actions" key={r.key}><button onClick={()=>load(r.value as Recipe)}>{r.value.name} revision {r.value.revision}</button><button className="secondary" onClick={()=>void deleteConfig(projectId,'recipe',r.value.id).then(()=>listConfig(projectId)).then(setLibrary)}>Delete recipe</button></div>)}<button className="secondary" onClick={()=>{try{download('catalog-recipe.json',portableRecipe(recipe))}catch{setMessage('Fix recipe before exporting.')}}}>Download configuration JSON</button><label>Import recipe JSON<input type="file" accept=".json" onChange={async e=>{try{const f=e.target.files?.[0];if(!f)return;if(f.size>256*1024)throw Error('Recipe exceeds 256 KiB');const r=importRecipe(await f.text(),projectId,emptySuite);load(r);setSavedRevision(0)}catch(e){setMessage(e instanceof Error?e.message:'Invalid recipe')}}}/></label></fieldset>
   <section className="stack"><h3>Batch Center</h3><p>One recipe revision, one calculation at a time; fresh review for each job. To reopen a result, rebind its files and retry. Closing the tab loses unsaved work.</p><div className="actions"><button disabled={busy} onClick={()=>{try{batchQueue().enqueue(frozenJob())}catch(e){setMessage(String(e))}}}>Queue current bindings</button><button disabled={busy||!batch.jobs.some(j=>j.state==='QUEUED')} onClick={()=>{runSession().edit();void batchQueue().start()}}>Start queue</button><button disabled={!batch.running} onClick={()=>queue.current?.stop()}>Stop queue</button></div><div className="table-wrap"><table><thead><tr><th>Job</th><th>Attempt</th><th>Status</th><th>Issues</th><th>Action</th></tr></thead><tbody>{batch.jobs.map(j=><tr key={j.id}><td>{j.ordinal}</td><td>{j.attempt}</td><td>{j.state}</td><td>{j.issues??'—'}</td><td><button disabled={busy||j.state==='QUEUED'} onClick={()=>{try{queue.current?.retry(j.id,frozenJob(j.id))}catch(e){setMessage(String(e))}}}>Rebind &amp; retry</button></td></tr>)}</tbody></table></div>{batch.active&&<p role="status">Latest job: {batch.active.state}; {batch.active.result?.counts.ready??0} ready rows. Rebind into individual workflow for detailed review.</p>}</section>
  </section>
