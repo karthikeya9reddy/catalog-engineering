@@ -1271,9 +1271,9 @@ test('learning guide is mobile-accessible, discoverable and links to every tool'
 
 test('maintenance release preserves existing production screenshots', async () => {
   test.skip(process.env.GITHUB_REF_NAME !== 'maintained-discovery-20261206', 'One-time before/after deployment check; reusable script in scripts/verify-visual-parity.mjs.');
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   const { execFileSync, spawn } = await import('node:child_process');
-  const { mkdtempSync, symlinkSync, rmSync } = await import('node:fs');
+  const { mkdtempSync, rmSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const path = await import('node:path');
   const baseline = 'bb2e9517d838cd859d9712410281dfa761b82fe2';
@@ -1284,7 +1284,7 @@ test('maintenance release preserves existing production screenshots', async () =
   try {
     run('git', ['fetch', '--depth=1', 'origin', baseline]);
     run('git', ['worktree', 'add', '--detach', checkout, baseline]);
-    symlinkSync(path.resolve('node_modules'), path.join(checkout, 'node_modules'), 'dir');
+    run('npm', ['ci', '--ignore-scripts'], checkout);
     run('npm', ['run', 'build'], checkout);
     server = spawn('python3', ['-m', 'http.server', '4174', '--bind', '127.0.0.1', '--directory', path.join(checkout, 'out')], { stdio: 'ignore' });
     await expect.poll(async () => { try { return (await fetch('http://127.0.0.1:4174/')).ok; } catch { return false; } }).toBe(true);
