@@ -22,3 +22,10 @@ describe('W01 inherited engine boundary',()=>{
   await expect(workflowParse({format:'csv',buffer:new ArrayBuffer(20*1024*1024+1),sheet:'',delimiter:','})).rejects.toThrow('FILE_LIMIT');
  });
 });
+
+it('rejects malformed CSV, malformed XLSX and oversized workbook through the actual adapter',async()=>{
+ const badCSV=new TextEncoder().encode('sku,cost\n"unterminated,20.00').buffer;
+ await expect(workflowParse({format:'csv',buffer:badCSV,sheet:'',delimiter:','})).rejects.toThrow();
+ await expect(workflowParse({format:'xlsx',buffer:Uint8Array.from([1,2,3]).buffer,sheet:'Sheet1',delimiter:','})).rejects.toThrow();
+ await expect(workflowParse({format:'xlsx',buffer:new ArrayBuffer(20*1024*1024+1),sheet:'Sheet1',delimiter:','})).rejects.toThrow();
+});

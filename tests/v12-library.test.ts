@@ -31,6 +31,7 @@ it('mapping exact scope, signature and currency prefill only a draft; drift requ
  expect(await mappingDraft(p,scope,t)).toMatchObject({status:'CONFIRM_REQUIRED',confirmed:false});
  expect((await mappingDraft(p,{...scope,supplierId:'different'},t)).status).toBe('REMAP_REQUIRED');
  expect((await mappingDraft(p,{...scope,currency:'EUR'},t)).status).toBe('REMAP_REQUIRED');
+ expect((await mappingDraft(p,{...scope,unit:'case'},t)).status).toBe('REMAP_REQUIRED');
  expect((await mappingDraft(p,scope,await table('sku,unit_cost\nA,20.00'))).status).toBe('REMAP_REQUIRED');
  expect(importMappingBundle(portableMapping([p]))[0]).not.toHaveProperty('supplierId');
  const hostile=JSON.parse(portableMapping([p]));hostile.profiles[0].crosswalk={'A':'B'};

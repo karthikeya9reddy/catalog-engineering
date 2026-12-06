@@ -50,7 +50,8 @@ describe('W02 deterministic workflow',()=>{
   const q=await request();q.bindings[1].mapping=undefined;
   expect(await runWorkflow(q)).toMatchObject({state:'WAITING_MAPPING',steps:['BIND_INPUTS','VALIDATE_INPUTS']});
   q.bindings[1].mapping=q.bindings[0].mapping;q.bindings[1].currency='EUR';
-  expect((await runWorkflow(q)).state).toBe('WAITING_MAPPING');
+  const mixed=await runWorkflow(q);expect(mixed.state).toBe('WAITING_MAPPING');expect(mixed.result).toBeUndefined();
+  q.bindings[1].currency='USD';q.bindings[1].unit='case';expect((await runWorkflow(q)).state).toBe('WAITING_MAPPING');
  });
  it('does not pick conflicting offers or treat an unknown item as deletion',async()=>{
   const q=await request();const r=createRecipe('project',suite,2);

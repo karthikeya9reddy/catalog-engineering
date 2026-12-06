@@ -6,7 +6,7 @@ import {compileRecipe,type Recipe,type StepKind} from './recipe';
 export type Binding={slotId:string;table:Table;mapping?:Mapping;mappingRevision?:number;confirmed:boolean;currency:string;unit:string;namespace:string};
 export type WorkflowRequest={recipe:Recipe;bindings:Binding[];suite:Suite;revision:number;choices:Record<string,string>;exclusions:Record<string,string>;decisionReasons?:Record<string,string>};
 export type WorkflowState='WAITING_MAPPING'|'WAITING_REVIEW'|'BLOCKED'|'FAILED';
-export type WorkflowResult={state:WorkflowState;revision:number;steps:StepKind[];digest?:string;result?:StudioResult;message?:string};
+export type WorkflowResult={state:WorkflowState;revision:number;steps:StepKind[];digest?:string;sourceRecords?:number;result?:StudioResult;message?:string};
 export async function executeWorkflow(request:WorkflowRequest):Promise<{run:WorkflowResult;input?:StudioInput}>{
  const recipe=compileRecipe(request.recipe),suite=validateSuite(request.suite);
  if(!Number.isSafeInteger(request.revision)||request.revision<1)fail('RUN','Invalid revision');
@@ -30,7 +30,7 @@ export async function executeWorkflow(request:WorkflowRequest):Promise<{run:Work
  steps.push('RECONCILE');if(transform)steps.push('TRANSFORM_COST');steps.push('RUN_POLICIES');if(recipe.steps.some(s=>s.kind==='SIMULATE'))steps.push('SIMULATE');
  const runDigest=await digest({recipe,sourceRefs:ordered.map(b=>({slotId:b.slotId,hash:b.table.hash,mappingRevision:b.mappingRevision,currency:b.currency,unit:b.unit,namespace:b.namespace})),engineVersion:WORKFLOW_ENGINE_VERSION,adapterVersion:WORKFLOW_ADAPTER_VERSION,engineDigest:result.digest});
  const hard=result.issues.some(i=>i.severity==='BLOCK'&&!['CONFLICT','UNMATCHED'].includes(i.code));
- return {run:{state:hard?'BLOCKED':'WAITING_REVIEW',steps,revision:request.revision,digest:runDigest,result},input};
+ return {run:{state:hard?'BLOCKED':'WAITING_REVIEW',steps,revision:request.revision,digest:runDigest,sourceRecords:ordered.reduce((n,b)=>n+b.table.rows.length,0),result},input};
 }
 
 export async function runWorkflow(request:WorkflowRequest):Promise<WorkflowResult>{return (await executeWorkflow(request)).run}

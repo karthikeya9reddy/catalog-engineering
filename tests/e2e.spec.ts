@@ -1387,6 +1387,9 @@ test('workflow preview: keyboard, explicit file mappings, blocked run and respon
  await panel.getByRole('button',{name:'Run workflow',exact:true}).click();
  await expect(panel.getByRole('status').first()).toContainText('BLOCKED');
  await expect(panel.getByText(/^BLOCK MAX_INCREASE:/)).toBeVisible();
+ await panel.getByRole('button',{name:'Inspect source row 3',exact:true}).first().click();
+ await expect(panel.getByRole('heading',{name:'Source record 3'})).toBeFocused();
+ await panel.getByRole('button',{name:'Close source record'}).click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  expect(observed.join(' ')).not.toContain('PRIVATE_WORKFLOW_SENTINEL');
  await page.reload();await expect(panel.getByText('2 rows parsed.')).toHaveCount(0);
@@ -1473,4 +1476,97 @@ test('workflow preview: explicit same-origin supplier comparison handoff',async(
  expect(new URL(studio.url()).pathname).toBe('/studio/');expect(new URL(studio.url()).search).toBe('');
  const confirms=studio.locator('section[aria-labelledby="workflow-title"]').getByLabel('Confirm mapping, identity, currency and unit');
  await expect(confirms).toHaveCount(2);await expect(confirms.first()).not.toBeChecked();await expect(confirms.last()).not.toBeChecked();await studio.close();
+});
+
+test('workflow preview: keyboard review, portable export, safe import and stale health',async({page,context})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const observed:string[]=[];page.on('request',r=>observed.push(r.url()+' '+(r.postData()??'')));
+ await page.goto('/studio/');const panel=page.locator('section[aria-labelledby="workflow-title"]');
+ test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ const slotPanels=panel.locator('fieldset').nth(1).locator('section');
+ const {createHash}=await import('node:crypto');
+ const hashes:string[]=[];
+ async function key(control:ReturnType<typeof panel.getByRole>,press='Space'){await control.focus();await page.keyboard.press(press)}
+ await key(panel.getByLabel('SIMULATE',{exact:true}),'Space');
+ // The file chooser is supplied by Playwright; all form and review controls use keyboard.
+ for(let i=0;i<2;i++){
+  const slot=slotPanels.nth(i),content=Buffer.from('sku,cost\nKEYBOARD_PRIVATE_SENTINEL,'+(i?'23.00':'20.00'));
+  hashes.push(createHash('sha256').update(content).digest('hex'));
+  await slot.locator('input[type=file]').setInputFiles({name:'PRIVATE_FILENAME_901.csv',mimeType:'text/csv',buffer:content});
+  await expect(slot.getByText('1 rows parsed.')).toBeVisible();
+  await key(slot.getByLabel('SKU',{exact:true}),'ArrowDown');await key(slot.getByLabel('COST',{exact:true}),'End');
+  await slot.getByLabel('Identity namespace').focus();await page.keyboard.type('keyboard-fixture');
+  await key(slot.getByLabel('Verified shared SKU namespace'));await key(slot.getByLabel('Confirm mapping, identity, currency and unit'));
+ }
+ await key(panel.getByRole('button',{name:'Run workflow',exact:true}),'Enter');
+ await expect(panel.getByRole('heading',{name:'Catalog Health',exact:true})).toBeVisible();
+ await expect(panel.getByText('2 of 2 source records evaluated.')).toBeVisible();
+ await key(panel.getByRole('combobox',{name:'Offer for KEYBOARD_PRIVATE_SENTINEL'}),'Home');
+ await expect(panel.getByRole('heading',{name:'Catalog Health',exact:true})).toHaveCount(0);
+ await key(panel.getByRole('button',{name:'Run workflow',exact:true}),'Enter');
+ await expect(panel.getByRole('heading',{name:'Catalog Health',exact:true})).toBeVisible();
+ await key(panel.getByLabel('I reviewed this exact result'));
+ // Explicit selected offer may trigger a warning in the inherited engine.
+ await key(panel.getByLabel('Acknowledge all warnings and exclusions'));
+ await key(panel.getByRole('button',{name:'Confirm fresh review'}),'Enter');
+ await expect(panel.getByRole('status').first()).toContainText('REVIEWED');
+ const [download]=await Promise.all([page.waitForEvent('download'),key(panel.getByRole('button',{name:'Download configuration JSON'}),'Enter')]);
+ const portable=readFileSync((await download.path())!,'utf8');
+ for(const secret of ['KEYBOARD_PRIVATE_SENTINEL','PRIVATE_FILENAME_901.csv',...hashes,'approval','runDigest'])expect(portable).not.toContain(secret);
+ expect(observed.filter(r=>!r.startsWith('http://127.0.0.1:4173/')&&!r.startsWith('blob:'))).toEqual([]);
+ for(const secret of ['KEYBOARD_PRIVATE_SENTINEL','PRIVATE_FILENAME_901.csv',...hashes])expect(observed.join(' ')).not.toContain(secret);
+ await key(panel.getByLabel('Save configuration on this device',{exact:false}));
+ await key(panel.getByRole('button',{name:'Save recipe configuration'}),'Enter');
+ await expect(panel.getByRole('alert')).toContainText('Configuration saved');
+ for(const invalid of [portable.replace('"schemaVersion":1','"schemaVersion":999'),'{"__proto__":{"x":1}}']){
+  await panel.getByLabel('Import recipe JSON').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(invalid)});
+  await expect(panel.getByRole('alert')).toContainText(/Unsupported|Forbidden/);
+  await expect(panel.getByRole('button',{name:'Supplier catalog workflow revision 1'})).toBeVisible();
+ }
+ await panel.getByLabel('Import recipe JSON').setInputFiles({name:'valid.json',mimeType:'application/json',buffer:Buffer.from(portable)});
+ await expect(panel.getByRole('alert')).toContainText('rebind and confirm');
+ await expect(panel.getByText('1 rows parsed.')).toHaveCount(0);
+ await panel.getByRole('button',{name:'Queue current bindings'}).click();
+ await expect(panel.getByRole('cell',{name:'QUEUED',exact:true})).toBeVisible();
+ await page.close();
+ const reopened=await context.newPage();await reopened.goto('/studio/');
+ const fresh=reopened.locator('section[aria-labelledby="workflow-title"]');
+ await expect(fresh.getByText('1 rows parsed.')).toHaveCount(0);
+ await expect(fresh.getByRole('cell',{name:'QUEUED',exact:true})).toHaveCount(0);
+ await expect(fresh.getByText('Nothing runs after closing this tab.',{exact:false})).toBeVisible();
+ await reopened.close();
+});
+
+test('workflow preview: active parsing cancellation and bounded large review',async({page},testInfo)=>{
+ test.setTimeout(90000);
+ await page.setViewportSize({width:360,height:800});
+ await page.goto('/studio/');const panel=page.locator('section[aria-labelledby="workflow-title"]');
+ test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ const slots=panel.locator('fieldset').nth(1).locator('section');
+ const big=Buffer.from('sku,cost\n'+Array.from({length:10000},(_,i)=>'SKU'+i+',20.00').join('\n'));
+ // Hold the actual worker request for a deterministic cancellation window; the real Worker is still created and terminated.
+ await page.evaluate(()=>{const native=Worker.prototype.postMessage;
+  Object.defineProperty(Worker.prototype,'postMessage',{value:function(this:Worker,...args:unknown[]){const owner=this;setTimeout(()=>Reflect.apply(native,owner,args),750)},configurable:true});
+ });
+ await slots.first().locator('input[type=file]').setInputFiles({name:'large.csv',mimeType:'text/csv',buffer:big});
+ const cancel=panel.getByRole('button',{name:'Cancel active work'});
+ await expect(cancel).toBeEnabled();const start=Date.now();await cancel.click();
+ await expect(panel.getByRole('status').first()).toContainText('CANCELLED');
+ const cancelMs=Date.now()-start;expect(cancelMs).toBeLessThan(1000);
+ await page.waitForTimeout(850);await expect(panel.getByText('10000 rows parsed.')).toHaveCount(0);
+ await page.reload();
+ for(let i=0;i<2;i++){
+  const slot=slots.nth(i);
+  await slot.locator('input[type=file]').setInputFiles({name:'large.csv',mimeType:'text/csv',buffer:i?Buffer.from(big.toString().replaceAll('20.00','23.00')):big});
+  await expect(slot.getByText('10000 rows parsed.')).toBeVisible();
+  await slot.getByLabel('SKU',{exact:true}).selectOption('sku');await slot.getByLabel('COST',{exact:true}).selectOption('cost');
+  await slot.getByLabel('Identity namespace').fill('large-fixture');await slot.getByLabel('Verified shared SKU namespace').check();await slot.getByLabel('Confirm mapping, identity, currency and unit').check();
+ }
+ const started=Date.now();await panel.getByRole('button',{name:'Run workflow',exact:true}).click();
+ await expect(panel.getByRole('heading',{name:'Review individual run',exact:true})).toBeVisible({timeout:30000});
+ const elapsed=Date.now()-started;
+ const table=panel.locator('table').first();await expect(table.locator('tbody tr')).toHaveCount(100);
+ await panel.getByRole('button',{name:'Next',exact:true}).click();await expect(table.getByRole('cell',{name:'SKU100',exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await testInfo.attach('workflow-timing',{body:JSON.stringify({cancelMs,elapsed,sourceRecords:20000,viewport:'360x800'}),contentType:'application/json'});
 });

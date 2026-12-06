@@ -38,3 +38,17 @@ it('fresh review is bound to the selected recomputed job, not matching digest al
  expect(()=>q.confirmReviewed('b','same-content')).toThrow('selected job');
  expect(q.snapshot().active).toBeNull();
 });
+
+it('failed attempt is isolated; retry creates a fresh digest and requires individual review',async()=>{
+ const q=new BatchQueue<string>(recipe(),async job=>{if(job.binding==='bad')throw Error('bad input');return {...result('WAITING_REVIEW'),digest:job.binding}},()=>{},()=>{});
+ q.enqueue({id:'bad',files:[],binding:'bad'});q.enqueue({id:'valid',files:[],binding:'first-digest'});await q.start();
+ expect(q.snapshot().jobs.map(j=>j.state)).toEqual(['FAILED','WAITING_REVIEW']);
+ expect(q.snapshot().jobs[0].digest).toBeUndefined();
+ q.retry('bad',{id:'bad',files:[],binding:'new-digest'});await q.start();
+ expect(q.snapshot().jobs[0]).toMatchObject({attempt:2,state:'WAITING_REVIEW',digest:'new-digest'});
+ expect(()=>q.confirmReviewed('bad','new-digest')).toThrow('selected job');
+ q.rebindForReview('bad',{...result('WAITING_REVIEW'),digest:'new-digest'});
+ q.confirmReviewed('bad','new-digest');expect(q.snapshot().jobs.map(j=>j.state)).toEqual(['COMPLETED','WAITING_REVIEW']);
+ const reopened=new BatchQueue<string>(recipe(),async()=>result('FAILED'),()=>{},()=>{});
+ expect(reopened.snapshot()).toEqual({jobs:[],active:null,activeId:null,running:false});
+});
