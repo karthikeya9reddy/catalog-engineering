@@ -141,99 +141,99 @@ T09-A03,1.0,PASS,tests/acceptance-v1.test.ts,NOT_REVERIFIED_PER_CASE,"Zero not m
 T10-A01,1.0,PASS,tests/acceptance-v1.test.ts,NOT_REVERIFIED_PER_CASE,Three distinct canonical handle/option tuples; original table unchanged.
 T10-A02,1.0,PASS,tests/engine.test.ts,NOT_REVERIFIED_PER_CASE,Inherited direct baseline assertion; existing regression rerun in U08 continuation (evidence/U08-resume-final2).
 T10-A03,1.0,PASS,tests/acceptance-v1.test.ts,NOT_REVERIFIED_PER_CASE,Three distinct canonical handle/option tuples; original table unchanged.
-I01-A01,1.1,PASS,docs/v1.1/U01.md,NOT_REVERIFIED_PER_CASE,"Baseline audit, Git and static/screenshot evidence."
-I01-A02,1.1,PASS,docs/v1.1/U01.md,NOT_REVERIFIED_PER_CASE,"Baseline audit, Git and static/screenshot evidence."
-I01-A03,1.1,PASS,docs/v1.1/U01.md,NOT_REVERIFIED_PER_CASE,"Baseline audit, Git and static/screenshot evidence."
-I01-A04,1.1,PASS,tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Actual retained V1 artifact via same-origin intercepted static routes; profile created on V1, restored and revised V1.1, reopened V1; no destructive Git operation."
-I01-A05,1.1,PASS,docs/v1.1/U01.md,NOT_REVERIFIED_PER_CASE,"Baseline audit, Git and static/screenshot evidence."
-I02-A01,1.1,PASS,tests/v11-matching.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Bounded matching fixture and explicit confirmation; unit and browser regressions.
-I02-A02,1.1,PASS,tests/v11-matching.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Bounded matching fixture and explicit confirmation; unit and browser regressions.
-I02-A03,1.1,PASS,tests/v11-matching.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Bounded matching fixture and explicit confirmation; unit and browser regressions.
-I02-A04,1.1,PASS,tests/v11-matching.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Bounded matching fixture and explicit confirmation; unit and browser regressions.
-I02-A05,1.1,PASS,tests/v11-matching.test.ts,NOT_REVERIFIED_PER_CASE,10k common token and seeded near-end total visit/score budgets independently cap with incomplete label.
-I02-A06,1.1,PASS,tests/v11-matching.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Bounded matching fixture and explicit confirmation; unit and browser regressions.
-I02-A07,1.1,PASS,tests/v11-matching.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Bounded matching fixture and explicit confirmation; unit and browser regressions.
-I03-A01,1.1,PASS,tests/v11-matching.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Human confirmation, duplicate ID rejection, stale digest, separate save flag."
-I03-A02,1.1,PASS,tests/v11-matching.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Human confirmation, duplicate ID rejection, stale digest, separate save flag."
-I03-A03,1.1,PASS,tests/v11-matching.test.ts,NOT_REVERIFIED_PER_CASE,"Duplicate source SKU, GTIN contradiction, crosswalk conflicting trusted SKU/GTIN and one-to-one collision tested."
-I03-A04,1.1,PASS,tests/e2e.spec.ts; tests/v11-matching.test.ts,NOT_REVERIFIED_PER_CASE,Verified separate save JSON downloaded only after consent; mapping/reimport clear approval and crosswalk; duplicate/missing stable ID cannot confirm.
-I03-A05,1.1,PASS,tests/e2e.spec.ts; tests/v11-matching.test.ts,NOT_REVERIFIED_PER_CASE,Verified separate save JSON downloaded only after consent; mapping/reimport clear approval and crosswalk; duplicate/missing stable ID cannot confirm.
-I03-A06,1.1,PASS,tests/v11-matching.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Human confirmation, duplicate ID rejection, stale digest, separate save flag."
-I04-A01,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-matching.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Separate typed alternatives, digest-bound batch, hard blocker, undo and fresh review."
-I04-A02,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-matching.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Separate typed alternatives, digest-bound batch, hard blocker, undo and fresh review."
-I04-A03,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-matching.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Separate typed alternatives, digest-bound batch, hard blocker, undo and fresh review."
-I04-A04,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-matching.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Separate typed alternatives, digest-bound batch, hard blocker, undo and fresh review."
-I04-A05,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-matching.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Separate typed alternatives, digest-bound batch, hard blocker, undo and fresh review."
-I04-A06,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-matching.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Separate typed alternatives, digest-bound batch, hard blocker, undo and fresh review."
-I05-A01,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts,NOT_REVERIFIED_PER_CASE,"Synthetic descriptor reorder/rename, declarations, bounded type counts and hostile data."
-I05-A02,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts,NOT_REVERIFIED_PER_CASE,"Synthetic descriptor reorder/rename, declarations, bounded type counts and hostile data."
-I05-A03,1.1,PASS,tests/v11-diagnostics.test.ts,NOT_REVERIFIED_PER_CASE,Independent unit and supplier declaration mismatch blocked; existing currency fixture and correct declaration checks.
-I05-A04,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts,NOT_REVERIFIED_PER_CASE,"Synthetic descriptor reorder/rename, declarations, bounded type counts and hostile data."
-I05-A05,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts,NOT_REVERIFIED_PER_CASE,"Synthetic descriptor reorder/rename, declarations, bounded type counts and hostile data."
-I05-A06,1.1,PASS,tests/e2e.spec.ts; tests/v11-safety.test.ts,NOT_REVERIFIED_PER_CASE,"Confirmed prior rev7 creates rev8 portable JSON, approval invalidated, rerun required, saved descriptor reimport compares unchanged."
-I06-A01,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts; tests/v11-tools.test.ts,NOT_REVERIFIED_PER_CASE,Variant graph fixtures and optional review hard gate.
-I06-A02,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts; tests/v11-tools.test.ts,NOT_REVERIFIED_PER_CASE,Variant graph fixtures and optional review hard gate.
-I06-A03,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts; tests/v11-tools.test.ts,NOT_REVERIFIED_PER_CASE,Variant graph fixtures and optional review hard gate.
-I06-A04,1.1,PASS,tests/v11-diagnostics.test.ts,NOT_REVERIFIED_PER_CASE,Size to Color structure diagnostic with explicit before/after evidence; input unchanged.
-I06-A05,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts; tests/v11-tools.test.ts,NOT_REVERIFIED_PER_CASE,Variant graph fixtures and optional review hard gate.
-I07-A01,1.1,PASS,tests/v11-guard.test.ts,NOT_REVERIFIED_PER_CASE,"Exact source coordinates, custom run and variant-scope IDs, out-of-scope omitted; changed source makes old lineage stale and staging gate rejects old digest."
-I07-A02,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Raw/typed field source references, missing evidence, identical alternatives, local request interception."
-I07-A03,1.1,PASS,tests/v11-guard.test.ts,NOT_REVERIFIED_PER_CASE,"Exact source coordinates, custom run and variant-scope IDs, out-of-scope omitted; changed source makes old lineage stale and staging gate rejects old digest."
-I07-A04,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Raw/typed field source references, missing evidence, identical alternatives, local request interception."
-I07-A05,1.1,PARTIAL,tests/v11-guard.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Local requests intercepted in browser scenarios; not every possible interaction individually intercepted.
-I08-A01,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
-I08-A02,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
-I08-A03,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
-I08-A04,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
-I08-A05,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
-I08-A06,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
-I08-A07,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
-I09-A01,1.1,PASS,tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"After synthetic import, intelligence run and approval, fresh context IndexedDB.databases() empty before opt-in."
-I09-A02,1.1,PASS,tests/v11-history.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Explicit consent, typed portable bundle, quota rejection and fresh draft restore."
-I09-A03,1.1,PASS,tests/v11-history.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Explicit consent, typed portable bundle, quota rejection and fresh draft restore."
-I09-A04,1.1,PASS,tests/v11-history.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Explicit consent, typed portable bundle, quota rejection and fresh draft restore."
-I09-A05,1.1,PARTIAL,tests/v11-history.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"20-per-project, 100 total and >50 MiB aggregate guards exercised with exact boundaries; unit verifies input unchanged. Large actual IDB transaction not load tested."
-I09-A06,1.1,PASS,tests/v11-history.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Explicit consent, typed portable bundle, quota rejection and fresh draft restore."
-I09-A07,1.1,PASS,tests/e2e.spec.ts; tests/v11-history.test.ts,NOT_REVERIFIED_PER_CASE,Actual summary/detail backup restoration after clear; bad schema rejects without replacing; incompatible currency comparison unit test.
-I10-A01,1.1,PASS,tests/e2e.spec.ts; U01/U08 screenshots,NOT_REVERIFIED_PER_CASE,Original and new browser scenarios; keyboard and mobile; bounded paging.
-I10-A02,1.1,PARTIAL,tests/e2e.spec.ts; U01/U08 screenshots,NOT_REVERIFIED_PER_CASE,Key actions and original keyboard tests passed; exhaustive keyboard-only coverage for all controls pending.
-I10-A03,1.1,PASS,tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Real 124-row report, ≤12 mounted rows after scroll, keyboard page/row evidence, 50-row page, cancellation under 1s; progress indicates actual processing but no percent."
-I10-A04,1.1,PASS,tests/e2e.spec.ts; U01/U08 screenshots,NOT_REVERIFIED_PER_CASE,Original and new browser scenarios; keyboard and mobile; bounded paging.
-I10-A05,1.1,PARTIAL,tests/e2e.spec.ts; U01/U08 screenshots,NOT_REVERIFIED_PER_CASE,Home snapshots pixel-identical at 360 and 1280; Studio/tools small changes from new labels; limited viewport evidence only.
-I10-A06,1.1,PASS,tests/e2e.spec.ts; U01/U08 screenshots,NOT_REVERIFIED_PER_CASE,Original and new browser scenarios; keyboard and mobile; bounded paging.
-I11-A01,1.1,PASS,tests/v11-safety.test.ts; tests/e2e.spec.ts; scripts/check-export.py,NOT_REVERIFIED_PER_CASE,"Hard gates, golden staging, local request interception, two-tab clear and static CSP."
-I11-A02,1.1,PASS,tests/v11-safety.test.ts; tests/e2e.spec.ts; scripts/check-export.py,NOT_REVERIFIED_PER_CASE,"Hard gates, golden staging, local request interception, two-tab clear and static CSP."
-I11-A03,1.1,PASS,tests/v11-safety.test.ts; tests/e2e.spec.ts; scripts/check-export.py,NOT_REVERIFIED_PER_CASE,"Hard gates, golden staging, local request interception, two-tab clear and static CSP."
-I11-A04,1.1,PASS,tests/v11-safety.test.ts; tests/e2e.spec.ts; scripts/check-export.py,NOT_REVERIFIED_PER_CASE,"Hard gates, golden staging, local request interception, two-tab clear and static CSP."
-I11-A05,1.1,PASS,tests/v11-safety.test.ts; tests/e2e.spec.ts; scripts/check-export.py,NOT_REVERIFIED_PER_CASE,"Hard gates, golden staging, local request interception, two-tab clear and static CSP."
-I11-A06,1.1,PARTIAL,tests/v11-safety.test.ts; tests/e2e.spec.ts; scripts/check-export.py,NOT_REVERIFIED_PER_CASE,No cross-origin requests in exercised workflows; all possible operations not individually intercepted.
-I12-A01,1.1,PASS,docs/v1.1/U08.md; evidence/U08-rc; evidence/paired-timings.jsonl,NOT_REVERIFIED_PER_CASE,"Final regression, paired benchmark and local rollback package."
-I12-A02,1.1,PARTIAL,docs/v1.1/U08-continuation.md,NOT_REVERIFIED_PER_CASE,Remaining partial requirements documented; not exhaustive certification.
-I12-A03,1.1,PASS,docs/v1.1/U08.md; evidence/U08-rc; evidence/paired-timings.jsonl,NOT_REVERIFIED_PER_CASE,"Final regression, paired benchmark and local rollback package."
-I12-A04,1.1,PASS,tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Actual retained V1 artifact via same-origin intercepted static routes; profile created on V1, restored and revised V1.1, reopened V1; no destructive Git operation."
-I12-A05,1.1,PARTIAL,docs/v1.1/U08.md; evidence/U08-rc; evidence/paired-timings.jsonl,NOT_REVERIFIED_PER_CASE,No paid/auth/backend feature or external processing introduced; tracking denied by local CSP. Independent security review pending.
-I12-A06,1.1,PASS,docs/v1.1/U08.md; evidence/U08-rc; evidence/paired-timings.jsonl,NOT_REVERIFIED_PER_CASE,"Final regression, paired benchmark and local rollback package."
-T11-A01,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Static report fixture and six standalone route/download tests.
-T11-A02,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Static report fixture and six standalone route/download tests.
-T11-A03,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Static report fixture and six standalone route/download tests.
-T11-A04,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Static report fixture and six standalone route/download tests.
-T12-A01,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact, advisory and ambiguous fixture; standalone truncation fixture."
-T12-A02,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact, advisory and ambiguous fixture; standalone truncation fixture."
-T12-A03,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact, advisory and ambiguous fixture; standalone truncation fixture."
-T12-A04,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact, advisory and ambiguous fixture; standalone truncation fixture."
-T13-A01,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Exact offers and separate quantities; unknown namespace and currency rejected.
-T13-A02,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Exact offers and separate quantities; unknown namespace and currency rejected.
-T13-A03,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Exact offers and separate quantities; unknown namespace and currency rejected.
-T13-A04,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,Exact offers and separate quantities; unknown namespace and currency rejected.
-T14-A01,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact 15% limit, zero baseline, duplicate and currency fixture."
-T14-A02,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact 15% limit, zero baseline, duplicate and currency fixture."
-T14-A03,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact 15% limit, zero baseline, duplicate and currency fixture."
-T14-A04,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Exact 15% limit, zero baseline, duplicate and currency fixture."
-T15-A01,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Duplicate same-handle fixture; unsupported layout, diagnostic-only report."
-T15-A02,1.1,PASS,tests/v11-tools.test.ts,NOT_REVERIFIED_PER_CASE,Duplicate reports firstRow=2 and row=4 within same handle.
-T15-A03,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Duplicate same-handle fixture; unsupported layout, diagnostic-only report."
-T15-A04,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Duplicate same-handle fixture; unsupported layout, diagnostic-only report."
-T16-A01,1.1,PASS,tests/v11-tools.test.ts,NOT_REVERIFIED_PER_CASE,"3-row denominators, overlapping issue counts, every remedy field, input JSON unchanged."
-T16-A02,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Overlapping counts, unsupported rule, validity not authenticity, report-only."
-T16-A03,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,NOT_REVERIFIED_PER_CASE,"Overlapping counts, unsupported rule, validity not authenticity, report-only."
-T16-A04,1.1,PASS,tests/v11-tools.test.ts,NOT_REVERIFIED_PER_CASE,"3-row denominators, overlapping issue counts, every remedy field, input JSON unchanged."
+I01-A01,1.1,PASS,docs/v1.1/U01.md,PASS_RETAINED_WITH_REGRESSION,"Baseline audit, Git and static/screenshot evidence."
+I01-A02,1.1,PASS,docs/v1.1/U01.md,PASS_RETAINED_WITH_REGRESSION,"Baseline audit, Git and static/screenshot evidence."
+I01-A03,1.1,PASS,docs/v1.1/U01.md,PASS_RETAINED_WITH_REGRESSION,"Baseline audit, Git and static/screenshot evidence."
+I01-A04,1.1,PASS,tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Actual retained V1 artifact via same-origin intercepted static routes; profile created on V1, restored and revised V1.1, reopened V1; no destructive Git operation."
+I01-A05,1.1,PASS,docs/v1.1/U01.md,PASS_RETAINED_WITH_REGRESSION,"Baseline audit, Git and static/screenshot evidence."
+I02-A01,1.1,PASS,tests/v11-matching.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Bounded matching fixture and explicit confirmation; unit and browser regressions.
+I02-A02,1.1,PASS,tests/v11-matching.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Bounded matching fixture and explicit confirmation; unit and browser regressions.
+I02-A03,1.1,PASS,tests/v11-matching.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Bounded matching fixture and explicit confirmation; unit and browser regressions.
+I02-A04,1.1,PASS,tests/v11-matching.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Bounded matching fixture and explicit confirmation; unit and browser regressions.
+I02-A05,1.1,PASS,tests/v11-matching.test.ts,PASS_RETAINED_WITH_REGRESSION,10k common token and seeded near-end total visit/score budgets independently cap with incomplete label.
+I02-A06,1.1,PASS,tests/v11-matching.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Bounded matching fixture and explicit confirmation; unit and browser regressions.
+I02-A07,1.1,PASS,tests/v11-matching.test.ts; tests/v11-safety.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Bounded matching fixture and explicit confirmation; unit and browser regressions.
+I03-A01,1.1,PASS,tests/v11-matching.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Human confirmation, duplicate ID rejection, stale digest, separate save flag."
+I03-A02,1.1,PASS,tests/v11-matching.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Human confirmation, duplicate ID rejection, stale digest, separate save flag."
+I03-A03,1.1,PASS,tests/v11-matching.test.ts,PASS_RETAINED_WITH_REGRESSION,"Duplicate source SKU, GTIN contradiction, crosswalk conflicting trusted SKU/GTIN and one-to-one collision tested."
+I03-A04,1.1,PASS,tests/e2e.spec.ts; tests/v11-matching.test.ts,PASS_RETAINED_WITH_REGRESSION,Verified separate save JSON downloaded only after consent; mapping/reimport clear approval and crosswalk; duplicate/missing stable ID cannot confirm.
+I03-A05,1.1,PASS,tests/e2e.spec.ts; tests/v11-matching.test.ts,PASS_RETAINED_WITH_REGRESSION,Verified separate save JSON downloaded only after consent; mapping/reimport clear approval and crosswalk; duplicate/missing stable ID cannot confirm.
+I03-A06,1.1,PASS,tests/v11-matching.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Human confirmation, duplicate ID rejection, stale digest, separate save flag."
+I04-A01,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-matching.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Separate typed alternatives, digest-bound batch, hard blocker, undo and fresh review."
+I04-A02,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-matching.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Separate typed alternatives, digest-bound batch, hard blocker, undo and fresh review."
+I04-A03,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-matching.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Separate typed alternatives, digest-bound batch, hard blocker, undo and fresh review."
+I04-A04,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-matching.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Separate typed alternatives, digest-bound batch, hard blocker, undo and fresh review."
+I04-A05,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-matching.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Separate typed alternatives, digest-bound batch, hard blocker, undo and fresh review."
+I04-A06,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-matching.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Separate typed alternatives, digest-bound batch, hard blocker, undo and fresh review."
+I05-A01,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts,PASS_RETAINED_WITH_REGRESSION,"Synthetic descriptor reorder/rename, declarations, bounded type counts and hostile data."
+I05-A02,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts,PASS_RETAINED_WITH_REGRESSION,"Synthetic descriptor reorder/rename, declarations, bounded type counts and hostile data."
+I05-A03,1.1,PASS,tests/v11-diagnostics.test.ts,PASS_RETAINED_WITH_REGRESSION,Independent unit and supplier declaration mismatch blocked; existing currency fixture and correct declaration checks.
+I05-A04,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts,PASS_RETAINED_WITH_REGRESSION,"Synthetic descriptor reorder/rename, declarations, bounded type counts and hostile data."
+I05-A05,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts,PASS_RETAINED_WITH_REGRESSION,"Synthetic descriptor reorder/rename, declarations, bounded type counts and hostile data."
+I05-A06,1.1,PASS,tests/e2e.spec.ts; tests/v11-safety.test.ts,PASS_RETAINED_WITH_REGRESSION,"Confirmed prior rev7 creates rev8 portable JSON, approval invalidated, rerun required, saved descriptor reimport compares unchanged."
+I06-A01,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts; tests/v11-tools.test.ts,PASS_RETAINED_WITH_REGRESSION,Variant graph fixtures and optional review hard gate.
+I06-A02,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts; tests/v11-tools.test.ts,PASS_RETAINED_WITH_REGRESSION,Variant graph fixtures and optional review hard gate.
+I06-A03,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts; tests/v11-tools.test.ts,PASS_RETAINED_WITH_REGRESSION,Variant graph fixtures and optional review hard gate.
+I06-A04,1.1,PASS,tests/v11-diagnostics.test.ts,PASS_RETAINED_WITH_REGRESSION,Size to Color structure diagnostic with explicit before/after evidence; input unchanged.
+I06-A05,1.1,PASS,tests/v11-diagnostics.test.ts; tests/v11-safety.test.ts; tests/v11-tools.test.ts,PASS_RETAINED_WITH_REGRESSION,Variant graph fixtures and optional review hard gate.
+I07-A01,1.1,PASS,tests/v11-guard.test.ts,PASS_RETAINED_WITH_REGRESSION,"Exact source coordinates, custom run and variant-scope IDs, out-of-scope omitted; changed source makes old lineage stale and staging gate rejects old digest."
+I07-A02,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Raw/typed field source references, missing evidence, identical alternatives, local request interception."
+I07-A03,1.1,PASS,tests/v11-guard.test.ts,PASS_RETAINED_WITH_REGRESSION,"Exact source coordinates, custom run and variant-scope IDs, out-of-scope omitted; changed source makes old lineage stale and staging gate rejects old digest."
+I07-A04,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Raw/typed field source references, missing evidence, identical alternatives, local request interception."
+I07-A05,1.1,PARTIAL,tests/v11-guard.test.ts; tests/e2e.spec.ts,PASS_RECHECKED,Local requests intercepted in browser scenarios; not every possible interaction individually intercepted.
+I08-A01,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
+I08-A02,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
+I08-A03,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
+I08-A04,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
+I08-A05,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
+I08-A06,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
+I08-A07,1.1,PASS,tests/v11-guard.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact basis points, typed suite validation, blocked NA, warnings and current approval."
+I09-A01,1.1,PASS,tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"After synthetic import, intelligence run and approval, fresh context IndexedDB.databases() empty before opt-in."
+I09-A02,1.1,PASS,tests/v11-history.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Explicit consent, typed portable bundle, quota rejection and fresh draft restore."
+I09-A03,1.1,PASS,tests/v11-history.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Explicit consent, typed portable bundle, quota rejection and fresh draft restore."
+I09-A04,1.1,PASS,tests/v11-history.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Explicit consent, typed portable bundle, quota rejection and fresh draft restore."
+I09-A05,1.1,PARTIAL,tests/v11-history.test.ts; tests/e2e.spec.ts,PASS_RECHECKED,"20-per-project, 100 total and >50 MiB aggregate guards exercised with exact boundaries; unit verifies input unchanged. Large actual IDB transaction not load tested."
+I09-A06,1.1,PASS,tests/v11-history.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Explicit consent, typed portable bundle, quota rejection and fresh draft restore."
+I09-A07,1.1,PASS,tests/e2e.spec.ts; tests/v11-history.test.ts,PASS_RETAINED_WITH_REGRESSION,Actual summary/detail backup restoration after clear; bad schema rejects without replacing; incompatible currency comparison unit test.
+I10-A01,1.1,PASS,tests/e2e.spec.ts; U01/U08 screenshots,PASS_RETAINED_WITH_REGRESSION,Original and new browser scenarios; keyboard and mobile; bounded paging.
+I10-A02,1.1,PARTIAL,tests/e2e.spec.ts; U01/U08 screenshots,PASS_RECHECKED,Key actions and original keyboard tests passed; exhaustive keyboard-only coverage for all controls pending.
+I10-A03,1.1,PASS,tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Real 124-row report, ≤12 mounted rows after scroll, keyboard page/row evidence, 50-row page, cancellation under 1s; progress indicates actual processing but no percent."
+I10-A04,1.1,PASS,tests/e2e.spec.ts; U01/U08 screenshots,PASS_RETAINED_WITH_REGRESSION,Original and new browser scenarios; keyboard and mobile; bounded paging.
+I10-A05,1.1,PARTIAL,tests/e2e.spec.ts; U01/U08 screenshots,PASS_RECHECKED,Home snapshots pixel-identical at 360 and 1280; Studio/tools small changes from new labels; limited viewport evidence only.
+I10-A06,1.1,PASS,tests/e2e.spec.ts; U01/U08 screenshots,PASS_RETAINED_WITH_REGRESSION,Original and new browser scenarios; keyboard and mobile; bounded paging.
+I11-A01,1.1,PASS,tests/v11-safety.test.ts; tests/e2e.spec.ts; scripts/check-export.py,PASS_RETAINED_WITH_REGRESSION,"Hard gates, golden staging, local request interception, two-tab clear and static CSP."
+I11-A02,1.1,PASS,tests/v11-safety.test.ts; tests/e2e.spec.ts; scripts/check-export.py,PASS_RETAINED_WITH_REGRESSION,"Hard gates, golden staging, local request interception, two-tab clear and static CSP."
+I11-A03,1.1,PASS,tests/v11-safety.test.ts; tests/e2e.spec.ts; scripts/check-export.py,PASS_RETAINED_WITH_REGRESSION,"Hard gates, golden staging, local request interception, two-tab clear and static CSP."
+I11-A04,1.1,PASS,tests/v11-safety.test.ts; tests/e2e.spec.ts; scripts/check-export.py,PASS_RETAINED_WITH_REGRESSION,"Hard gates, golden staging, local request interception, two-tab clear and static CSP."
+I11-A05,1.1,PASS,tests/v11-safety.test.ts; tests/e2e.spec.ts; scripts/check-export.py,PASS_RETAINED_WITH_REGRESSION,"Hard gates, golden staging, local request interception, two-tab clear and static CSP."
+I11-A06,1.1,PARTIAL,tests/v11-safety.test.ts; tests/e2e.spec.ts; scripts/check-export.py,PASS_RECHECKED,No cross-origin requests in exercised workflows; all possible operations not individually intercepted.
+I12-A01,1.1,PASS,docs/v1.1/U08.md; evidence/U08-rc; evidence/paired-timings.jsonl,PASS_RETAINED_WITH_REGRESSION,"Final regression, paired benchmark and local rollback package."
+I12-A02,1.1,PARTIAL,docs/v1.1/U08-continuation.md,PASS_RECHECKED,Remaining partial requirements documented; not exhaustive certification.
+I12-A03,1.1,PASS,docs/v1.1/U08.md; evidence/U08-rc; evidence/paired-timings.jsonl,PASS_RETAINED_WITH_REGRESSION,"Final regression, paired benchmark and local rollback package."
+I12-A04,1.1,PASS,tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Actual retained V1 artifact via same-origin intercepted static routes; profile created on V1, restored and revised V1.1, reopened V1; no destructive Git operation."
+I12-A05,1.1,PARTIAL,docs/v1.1/U08.md; evidence/U08-rc; evidence/paired-timings.jsonl,PASS_RECHECKED,No paid/auth/backend feature or external processing introduced; tracking denied by local CSP. Independent security review pending.
+I12-A06,1.1,PASS,docs/v1.1/U08.md; evidence/U08-rc; evidence/paired-timings.jsonl,PASS_RETAINED_WITH_REGRESSION,"Final regression, paired benchmark and local rollback package."
+T11-A01,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Static report fixture and six standalone route/download tests.
+T11-A02,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Static report fixture and six standalone route/download tests.
+T11-A03,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Static report fixture and six standalone route/download tests.
+T11-A04,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Static report fixture and six standalone route/download tests.
+T12-A01,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact, advisory and ambiguous fixture; standalone truncation fixture."
+T12-A02,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact, advisory and ambiguous fixture; standalone truncation fixture."
+T12-A03,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact, advisory and ambiguous fixture; standalone truncation fixture."
+T12-A04,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact, advisory and ambiguous fixture; standalone truncation fixture."
+T13-A01,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Exact offers and separate quantities; unknown namespace and currency rejected.
+T13-A02,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Exact offers and separate quantities; unknown namespace and currency rejected.
+T13-A03,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Exact offers and separate quantities; unknown namespace and currency rejected.
+T13-A04,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,Exact offers and separate quantities; unknown namespace and currency rejected.
+T14-A01,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact 15% limit, zero baseline, duplicate and currency fixture."
+T14-A02,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact 15% limit, zero baseline, duplicate and currency fixture."
+T14-A03,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact 15% limit, zero baseline, duplicate and currency fixture."
+T14-A04,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Exact 15% limit, zero baseline, duplicate and currency fixture."
+T15-A01,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Duplicate same-handle fixture; unsupported layout, diagnostic-only report."
+T15-A02,1.1,PASS,tests/v11-tools.test.ts,PASS_RETAINED_WITH_REGRESSION,Duplicate reports firstRow=2 and row=4 within same handle.
+T15-A03,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Duplicate same-handle fixture; unsupported layout, diagnostic-only report."
+T15-A04,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Duplicate same-handle fixture; unsupported layout, diagnostic-only report."
+T16-A01,1.1,PASS,tests/v11-tools.test.ts,PASS_RETAINED_WITH_REGRESSION,"3-row denominators, overlapping issue counts, every remedy field, input JSON unchanged."
+T16-A02,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Overlapping counts, unsupported rule, validity not authenticity, report-only."
+T16-A03,1.1,PASS,tests/v11-tools.test.ts; tests/e2e.spec.ts,PASS_RETAINED_WITH_REGRESSION,"Overlapping counts, unsupported rule, validity not authenticity, report-only."
+T16-A04,1.1,PASS,tests/v11-tools.test.ts,PASS_RETAINED_WITH_REGRESSION,"3-row denominators, overlapping issue counts, every remedy field, input JSON unchanged."
