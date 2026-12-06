@@ -6,30 +6,19 @@ body{background:transparent}
 .field-drift{
  transform:translate3d(calc(var(--field-x,0px)*.45),calc(var(--field-y,0px)*.45 - var(--field-progress,0)*45px),0);
 }
-.field-contour{stroke:var(--palette-blue);opacity:.065}
-.field-tide{stroke:var(--palette-breezy);opacity:.25;transform:translateY(calc((1 - var(--field-progress,0))*28px));transition:transform .7s var(--control-ease)}
-.field-gold{stroke:var(--palette-gold);opacity:.28;transform:translateY(calc(var(--field-progress,0)*-20px));transition:transform .7s var(--control-ease)}
-.field-tide path,.field-gold path{vector-effect:non-scaling-stroke}
-.chapter-nav{background:var(--bg)}
 .top{background:var(--surface)}
 .top .logo{background:var(--palette-blue);color:var(--palette-paper)}
-.hero-stage{color:var(--cream);background:var(--palette-blue);border-color:var(--palette-blue)}
-.hero-stage .button,.safety-chapter .button{background:var(--palette-gold);color:var(--palette-black);border-color:var(--palette-gold)}
-.hero-stage .button:hover,.safety-chapter .button:hover{background:var(--signal-hover);color:var(--palette-black);border-color:var(--signal-hover)}
+.safety-chapter .button{background:var(--palette-gold);color:var(--palette-black);border-color:var(--palette-gold)}
+.safety-chapter .button:hover{background:var(--signal-hover);color:var(--palette-black);border-color:var(--signal-hover)}
 .safety-chapter,footer{background:var(--palette-black);border-color:var(--palette-black)}
 /* Functional pigments and illustration plate finishes. */
 .preview-art tr[data-marked=true],.preview-art tbody tr:hover{background:#384d76}
 .preview-body[data-kind=diff] .preview-art tr:not([data-marked=true]) td:last-child{color:var(--palette-gold)}
-.sample-row span:first-child,.plane-index,.plane-caption,.stage-caption,.tunnel-panel span,.tunnel-panel small{color:var(--cream)}
-.preview-art-bottom,.instrument-label,.surface-hint,.scene-coordinate{color:var(--palette-paper)}
-.sample-head{border-top-color:var(--ink-line)}
 .workflow-stage::before{border-color:#a2afaf36}
-.cost-legend i{background:var(--ink);border-color:var(--ink-line)}
 .compare-seam span{background:var(--surface);color:var(--ink-dark);box-shadow:0 0 0 3px #2d2d2d45}
-.specimen-registration{color:var(--muted)}
 .workspace .stack>.panel:nth-child(2){border-top-color:var(--palette-blue)}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px #233e7722}
-.hero-stage :focus-visible,.safety-chapter :focus-visible,.workflow-stage :focus-visible{outline-color:var(--palette-gold)}
+.safety-chapter :focus-visible,.workflow-stage :focus-visible{outline-color:var(--palette-gold)}
 .tool-card:hover .tool-card-end b .arrow-ne{background:var(--action)}
 .quick-card:is(:hover,:focus-visible) .quick-arrow,.instrument-card:is(:hover,:focus-visible) .instrument-card-arrow{color:white}
 .tool-cover,.tool-glyph,.instrument-card .tool-cover,.instrument-card:nth-child(4n+1) .tool-cover,.tool-directory[data-view=gallery] .tool-card .tool-cover{
@@ -54,5 +43,5 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px #233e7722}
 .quick-card:is(:hover,:focus-visible){box-shadow:0 7px 18px #2d2d2d12}
 @media(max-width:760px){.field-drift{opacity:.65}}
 @media(prefers-reduced-motion:reduce){
- .field-drift,.field-tide,.field-gold{transform:none!important;transition:none!important}
+ .field-drift{transform:none!important;transition:none!important}
 }

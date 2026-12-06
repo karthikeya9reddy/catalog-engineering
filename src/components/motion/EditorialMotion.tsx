@@ -64,16 +64,21 @@ function installScenes(home:HTMLElement,desktop:boolean){
   if(moving){last=now;queue()}else last=0;
  };
  function queue(){if(!frame&&!document.hidden)frame=requestMotionFrame(draw)}
+ const onScroll=()=>{
+  if(frame||document.hidden)return;
+  const y=scrollY;
+  if(measurePending||scenes.some(scene=>scene.current!==scrollProgress(y,scene.top,viewport,scene.enter,scene.exit)))queue();
+ };
  const measure=()=>{measurePending=true;queue()};
  const visibility=()=>{if(document.hidden){cancelMotionFrame(frame);frame=0;last=0}else measure()};
  const resize=new ResizeObserver(measure);resize.observe(home);
- window.addEventListener('scroll',queue,{passive:true});
+ window.addEventListener('scroll',onScroll,{passive:true});
  window.addEventListener('resize',measure,{passive:true});
  document.addEventListener('visibilitychange',visibility);
  measure();
  return ()=>{
   cancelMotionFrame(frame);resize.disconnect();
-  window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);
+  window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',measure);
   document.removeEventListener('visibilitychange',visibility);
   for(const scene of scenes)for(const key of Object.keys(scene.properties(0)))scene.element.style.removeProperty(key);
  };

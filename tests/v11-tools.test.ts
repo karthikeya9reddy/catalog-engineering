@@ -24,3 +24,11 @@ it('bounds expanded variant graphs with repeated shared-string data',()=>{
  // CSV-only variant tool rejects XLSX; quality report also inspects variant graphs from XLSX.
  expect(()=>runIntelligenceTool({...base,id:'catalog-quality-report',table,first:emptyColumns})).toThrow('REPORT_LIMIT');
 });
+
+it('bounds diagnostic evidence across expanded supplier worksheets',()=>{
+ const prefix='"'.repeat(65529);
+ const table={headers:['SKU','Cost','Quantity','Title'],rows:Array.from({length:600},(_,i)=>[String(i).padStart(4,'0')+prefix,'20','10','Item']),hash:'large',sheet:'Sheet1'};
+ for(const id of ['cost-change-risk-scanner','supplier-conflict-analyzer'] as const){
+  expect(()=>runIntelligenceTool({...base,id,table,other:table})).toThrow('REPORT_LIMIT');
+ }
+});

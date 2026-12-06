@@ -7,22 +7,31 @@ export function createFrameClock(
 ) {
  let nextId = 0;
  let host: number | undefined;
+ let flushing = false;
  const pending = new Map<number, FrameRequestCallback>();
  function flush(time: number) {
   host = undefined;
-  const batch = [...pending.keys()];
-  for (const id of batch) {
-   const callback = pending.get(id);
-   if (!callback) continue;
-   pending.delete(id);
-   try { callback(time); } catch (error) { report(error); }
+  flushing = true;
+  try {
+   for (const id of [...pending.keys()]) {
+    const callback = pending.get(id);
+    if (!callback) continue;
+    pending.delete(id);
+    try { callback(time); } catch (error) { report(error); }
+   }
+  } finally {
+   flushing = false;
+   schedule();
   }
+ }
+ function schedule() {
+  if (!flushing && pending.size && host === undefined) host = request(flush);
  }
  return {
   request(callback: FrameRequestCallback) {
    const id = ++nextId;
    pending.set(id, callback);
-   if (host === undefined) host = request(flush);
+   schedule();
    return id;
   },
   cancel(id: number) {

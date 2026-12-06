@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 import type {PublicToolId} from './tool-presentation';
 
-const ink='#4d4940', paper='#fff3d9', green='#8daf88', moss='#577c64', gold='#e5b664', red='#c97d69', blue='#8bb3c4', lavender='#b6a2cb';
+const ink='#4d4940', paper='#fff3d9', green='#8daf88', moss='#577c64', gold='#e5b664', red='#c97d69', blue='#8bb3c4';
 function Sheet({x=0,y=0,tilt=0,grid=false,missing=false}:{x?:number;y?:number;tilt?:number;grid?:boolean;missing?:boolean}){
  return <g transform={`translate(${x} ${y}) rotate(${tilt} 37 43)`}>
  <path className="world-paper-shadow" d="M4 5H58L76 23V91H4Z" fill="#9c8a69" opacity=".32" stroke="none"/>

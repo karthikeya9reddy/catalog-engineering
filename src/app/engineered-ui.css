@@ -67,7 +67,6 @@ main#main-content :is(.text-link,.tool-head>a),footer a{
  border-radius:6px;padding:4px 7px;text-decoration-thickness:1px;text-underline-offset:4px;
 }
 main#main-content .text-link{display:inline-block}
-main#main-content .view-switch{overflow:visible}
 main#main-content .more-tools{border-radius:100px}
 main#main-content summary{cursor:pointer;border:1px solid var(--control-line);border-radius:8px;padding:12px 14px;line-height:1.4}
 main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):focus-visible,footer a:focus-visible{

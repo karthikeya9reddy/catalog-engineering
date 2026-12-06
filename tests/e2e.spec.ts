@@ -650,7 +650,7 @@ test('signature title settles with damped rebounds and perfectly aligned liquid 
   const duration=Number(animations[0].effect!.getTiming().duration);
   for(const animation of animations)animation.pause();
   const samples=[0,.51,.7,.85,1].map(progress=>{
-   animations.forEach((animation,i)=>{
+   animations.forEach(animation=>{
     const delay=Number(animation.effect!.getTiming().delay);
     animation.currentTime=delay+duration*progress;
    });

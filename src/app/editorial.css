@@ -32,21 +32,11 @@ h1 em,h2 em,h3 em{font-family:var(--editorial);font-style:italic;font-weight:400
 .top .logo{background:transparent;color:var(--ochre);border:1px solid var(--ochre);border-radius:3px}
 .top nav a:not(.button),.top nav a[aria-current=page]:not(.button),footer,footer a{color:var(--cream)}
 .top nav a:not(.button)::after,.top:after{background:var(--ochre)}
-.top .button,.hero-stage .button,.safety-chapter .button{background:var(--ochre);color:var(--ink-dark);border-color:var(--ochre)}
-.top .button:hover,.hero-stage .button:hover,.safety-chapter .button:hover{background:#f3dba7;color:var(--ink-dark);border-color:#f3dba7}
+.top .button,.safety-chapter .button{background:var(--ochre);color:var(--ink-dark);border-color:var(--ochre)}
+.top .button:hover,.safety-chapter .button:hover{background:#f3dba7;color:var(--ink-dark);border-color:#f3dba7}
 .top :focus-visible,footer :focus-visible{outline-color:var(--ochre)}
 .button:hover,button:hover{background:#103653;border-color:#103653}
-.hero-stage{background:var(--ink);border-color:#967b50}
-.hero-stage .chapter-label,.hero-footline,.instrument-label,.instrument-caption{color:#e0ded4}
-.hero-title-layout h1{font-family:var(--editorial);font-weight:400;font-size:clamp(43px,5.5vw,84px);line-height:1.02;letter-spacing:-.035em;max-width:14ch}
-.hero-title-layout h1 em{font-weight:400;font-style:italic;color:var(--ochre);letter-spacing:-.035em}
-.hero-aside p{color:#f3ebdb}
-.reveal-surface{background:var(--ink-dark);border-color:#a48a58}
-.surface-grid{background:linear-gradient(90deg,#f7eed61c 1px,transparent 1px),linear-gradient(#f7eed61c 1px,transparent 1px),var(--ink-2);background-size:32px 32px,32px 32px,100% 100%}
-.data-plane{background:#0b2d48;border-color:#b49c70;box-shadow:12px 16px 0 #0b254955,23px 29px 0 #0b25492c}
 .sample-0{background:#245677}
-.sample-row span:last-child{color:var(--ochre)}
-.quick-start-head h2{font-weight:400;font-size:26px;letter-spacing:-.02em}
 .chapter-label{border-color:#c6b597}
 .chapter-heading{border-left-color:#ac8954}
 .chapter-heading h2,.safety-chapter h2{font-weight:400;letter-spacing:-.035em;line-height:1.06}
@@ -55,7 +45,7 @@ h1 em,h2 em,h3 em{font-family:var(--editorial);font-style:italic;font-weight:400
 .safety-chapter h2 em{color:var(--ochre)}
 .safety-chapter .chapter-label,.safety-chapter p{color:#f0e8d6}
 .page-head h1,.tool-head h1{font-weight:400;letter-spacing:-.035em;line-height:1.05}
-.pillar-card h3,.tool-card h3,.preview-title h2,.cylinder-controls h3,.cost-intro h3{font-family:var(--editorial);font-weight:400;letter-spacing:-.025em;line-height:1.12}
+.pillar-card h3,.tool-card h3,.preview-title h2,.cost-intro h3{font-family:var(--editorial);font-weight:400;letter-spacing:-.025em;line-height:1.12}
 .tool-card h3{font-size:23px}
 [data-tone=violet],[data-tone=blue]{--tone:#204e72;--tone-bg:#e5edf2;--tone-border:#bdcdd8}
 [data-tone=mint]{--tone:#2b635d;--tone-bg:#e8efeb;--tone-border:#b9d0c5}
@@ -65,28 +55,11 @@ h1 em,h2 em,h3 em{font-family:var(--editorial);font-style:italic;font-weight:400
 .pillar-card:nth-child(2){--pillar-tint:#f0e3c6;--pillar-ink:#80561e}
 .pillar-card:nth-child(3){--pillar-tint:#e6ece7;--pillar-ink:#2b635d}
 .workflow-stage{background:var(--ink);border-color:#a48a58}
-.tunnel-panel,.tunnel-panel.current{background:var(--ink-2);border-color:#7790a0;color:var(--cream)}
-.tunnel-panel.current{border-color:var(--ochre)}
-.momentum-chip{background:var(--ink-2);color:var(--cream)}
-.momentum-chip:hover,.momentum-chip.chip-activated{background:var(--ochre);color:var(--ink-dark)}
 .specimen-stage{background:#ede3ce;border-color:#c8b78e}
 .specimen-face,.comparison-window,.compare-before{background:var(--ink);color:var(--cream);border-color:#ad9769}
 .specimen-back,.compare-after{background:var(--ochre);color:var(--ink-dark);border-color:#987641}
-.cylinder-stage{background:#e0e8eb;border-color:#bacbd3}
-.cylinder-card{background:#fffaf0;border-color:#bcae94;color:var(--text)}
-.cylinder-card:nth-child(3n+1){background:#efe2c5}
-.cylinder-card:nth-child(3n+2){background:#dce8ef}
-.cylinder-card.selected{background:var(--ink);color:var(--cream);border-color:#a98a56}
-.cylinder-card.selected b{color:var(--ochre)}
-.cost-legend i{background:var(--ink)}
-.cost-legend span:last-child i{background:var(--ochre)}
-@media(max-width:950px){
- .hero-title-layout h1{font-size:clamp(45px,7.6vw,76px);max-width:16ch}
-}
 @media(max-width:650px){
  .brand{font-size:20px}
- .hero-title-layout h1{font-size:clamp(39px,10.8vw,58px);max-width:none}
- .quick-start-head h2{font-size:20px}
  .tool-card h3{font-size:21px}
 }
 /* Checkpoint shortcuts preserved from the superseded visual release. */

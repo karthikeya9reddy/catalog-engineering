@@ -8,7 +8,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
     env:
       NEXT_TELEMETRY_DISABLED: 1
     steps:
@@ -25,6 +25,21 @@ jobs:
       - run: npm run build
       - run: python3 scripts/check-export.py
       - run: npx playwright install --with-deps chromium
+      - name: Compare desktop and mobile visuals with current stable production
+        run: |
+          git fetch --depth=1 origin 80c70be410fff9fe3a215cef0ce0eb2738ffc594
+          mkdir -p "$RUNNER_TEMP/ce-stable"
+          git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/ce-stable"
+          (cd "$RUNNER_TEMP/ce-stable" && npm ci --ignore-scripts && npm run build)
+          python3 scripts/serve-preview.py > "$RUNNER_TEMP/ce-candidate.log" 2>&1 &
+          candidate_pid=$!
+          CE_PREVIEW_ROOT="$RUNNER_TEMP/ce-stable/out" CE_PREVIEW_PORT=4174 python3 scripts/serve-preview.py > "$RUNNER_TEMP/ce-stable.log" 2>&1 &
+          baseline_pid=$!
+          trap 'kill "$candidate_pid" "$baseline_pid" 2>/dev/null || true' EXIT
+          for port in 4173 4174; do
+            curl --fail --retry 10 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/" >/dev/null
+          done
+          CATALOG_BASELINE_URL=http://127.0.0.1:4174 node scripts/verify-visual-parity.mjs
       - name: Preflight changed Studio and scroll interactions
         run: |
           NEXT_PUBLIC_CE_WORKFLOW=true npm run build

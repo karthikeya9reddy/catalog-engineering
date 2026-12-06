@@ -19,6 +19,12 @@ describe('shared native motion clock',()=>{
   h.tick(100);
   expect(seen).toEqual([100,101]);expect(h.errors).toHaveLength(1);expect(h.callbacks.size).toBe(0);
  });
+ it('does not request an empty host frame for cancelled nested work',()=>{
+  const h=harness(),seen:number[]=[];
+  h.clock.request(()=>{const id=h.clock.request(()=>seen.push(99));h.clock.cancel(id)});
+  h.clock.request(t=>seen.push(t));
+  h.tick(100);expect(seen).toEqual([100]);expect(h.requests()).toBe(1);expect(h.callbacks.size).toBe(0);
+ });
  it('cancels individual tasks and defers nested requests to the next frame',()=>{
   const h=harness(),seen:string[]=[];let later=0;
   h.clock.request(()=>{seen.push('first');h.clock.cancel(later);h.clock.request(()=>seen.push('next'))});

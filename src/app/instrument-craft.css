@@ -42,33 +42,10 @@
 .tool-card:hover .tool-card-end b .arrow-ne{background:var(--accent);color:white;translate:none}
 .preview-title>.tool-glyph{width:80px;height:62px;flex-basis:80px;border-radius:8px}
 .preview-title h2{font-size:clamp(23px,2vw,32px)}
-.index-preview,.inline-preview{border-radius:12px}
+.inline-preview{border-radius:12px}
 .preview-art{border-radius:8px}
 /* Workflow: each plane is a different data object, with spatial depth and no overlapping words. */
 .workflow-stage{min-height:clamp(430px,48svh,570px);border-radius:14px;background:var(--palette-black);perspective:920px}
-.tunnel-lines{background:repeating-conic-gradient(from 0deg at 50% 50%,#d7a66714 0deg .7deg,transparent .7deg 15deg);opacity:.75}
-.tunnel-planes{width:72%;height:66%}
-.tunnel-panel,.tunnel-panel.current{--plane-accent:#d7a667;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(12px,1.1vw,22px);padding:clamp(18px,2.5vw,42px);background:#304d85;border:1px solid #a2afaf;border-radius:12px;box-shadow:0 1px 0 #ffffff26 inset,8px 13px 0 #2d2d2d70,0 18px 38px #2d2d2d52}
-.tunnel-panel[data-stage="1"]{--plane-accent:#a2afaf;background:#394f51}
-.tunnel-panel[data-stage="2"]{--plane-accent:#e5ded0;background:#344b78}
-.tunnel-panel[data-stage="3"]{--plane-accent:#a2afaf;background:#344649}
-.tunnel-panel[data-stage="4"]{--plane-accent:#e5ded0;background:#3e3e3c}
-.tunnel-panel[data-front=true],.tunnel-panel.current{border-color:var(--plane-accent)}
-.workflow-plane-edge{position:absolute;inset:8px;border:1px solid #ffffff16;border-radius:8px;pointer-events:none}
-.tunnel-content{display:block;position:relative;z-index:1;align-self:center}
-.tunnel-content b{font-size:clamp(29px,4vw,64px);font-weight:680;letter-spacing:-.065em}
-.tunnel-content::before{content:'';display:block;width:30px;height:4px;border-radius:4px;background:var(--plane-accent);margin-bottom:14px}
-.workflow-plane-art{display:grid;place-items:center;border-left:1px solid #ffffff28;padding-left:clamp(10px,1.3vw,24px);min-width:0;height:100%;color:#e5ded0}
-.tunnel-panel[data-front=false] .workflow-plane-art{opacity:.32}
-.motion-chips{bottom:24px}
-.workflow-index{gap:8px}
-.workflow-index .workflow-item{grid-template-columns:44px minmax(0,1fr) 30px;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-height:70px;box-shadow:none;transition:background var(--control-duration),border-color var(--control-duration),box-shadow var(--control-duration)}
-.workflow-index .workflow-item[aria-pressed=true]{background:#e8ebe6;border-color:#a2afaf;box-shadow:inset 3px 0 var(--accent)}
-.workflow-index .workflow-item:hover{background:#f2eee5;border-color:#a2afaf;color:var(--text)}
-.workflow-index .workflow-item[aria-pressed=true]>span:first-child,.workflow-step-id{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:var(--soft);border:1px solid #e5ded0;color:var(--accent);font:650 12px/1 system-ui,sans-serif}
-.workflow-index .workflow-item[aria-pressed=true]>.workflow-step-id{background:var(--accent);border-color:var(--accent);color:white}
-.workflow-step-arrow{justify-self:end;font-size:20px;color:var(--accent);transition:transform var(--control-duration) var(--control-ease)}
-.workflow-item:hover .workflow-step-arrow{transform:translate(2px,-2px)}
 /* Alternating compositions and physical materials, using the existing scroll scenes. */
 .specimen,.cost-comparison{gap:clamp(26px,5vw,90px)}
 .specimen-stage{position:relative;min-height:clamp(320px,39svh,450px);border-radius:12px;background:#e5ded0;overflow:hidden}
@@ -106,17 +83,13 @@
 .button.secondary,button.secondary{background:var(--surface);border-color:#d1c9bb;box-shadow:0 1px 2px #2d2d2d0b}
 .button.secondary:hover,button.secondary:not(:disabled):hover{background:var(--soft);border-color:#a2afaf;color:var(--accent);box-shadow:0 3px 8px #233e7712}
 .button.secondary:active,button.secondary:not(:disabled):active{transform:scale(.98)}
-.filter-group button,.view-switch button{border-radius:7px;box-shadow:none;transition:background var(--control-duration),color var(--control-duration),border-color var(--control-duration),transform var(--control-duration)}
-.filter-group button[aria-pressed=true],.view-switch button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--cream);box-shadow:0 1px 0 #ffffff1f inset}
-.filter-group button:not([aria-pressed=true]):hover,.view-switch button:not([aria-pressed=true]):hover{background:var(--soft);border-color:#e5ded0;color:var(--accent)}
-.filter-group button:active,.view-switch button:active,.workflow-item:active{transform:scale(.985)}
+.filter-group button{border-radius:7px;box-shadow:none;transition:background var(--control-duration),color var(--control-duration),border-color var(--control-duration),transform var(--control-duration)}
+.filter-group button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--cream);box-shadow:0 1px 0 #ffffff1f inset}
+.filter-group button:not([aria-pressed=true]):hover{background:var(--soft);border-color:#e5ded0;color:var(--accent)}
+.filter-group button:active,.workflow-item:active{transform:scale(.985)}
 .quick-look{border-radius:0 0 9px 9px!important}
-.momentum-chip{border-radius:999px;box-shadow:0 1px 0 #ffffff18 inset}
 .text-link{font-weight:650;text-decoration-thickness:1px;text-underline-offset:4px;transition:color var(--control-duration),text-underline-offset var(--control-duration)}
 .text-link:hover{text-underline-offset:7px}
-.chapter-nav a{transition:background var(--control-duration),color var(--control-duration),box-shadow var(--control-duration)}
-.chapter-nav a:hover{background:var(--surface);color:var(--accent)}
-.chapter-nav a[aria-current=location]{background:#e8ebe6;box-shadow:inset 0 -2px var(--accent)}
 button:disabled,.button[aria-disabled=true]{transform:none!important;box-shadow:none!important}
 input[type=file]::file-selector-button{border-radius:6px;transition:background var(--control-duration),color var(--control-duration)}
 @media(max-width:1100px){.quick-card{grid-template-columns:minmax(70px,.7fr) minmax(0,1fr) 28px}}
@@ -131,14 +104,6 @@ input[type=file]::file-selector-button{border-radius:6px;transition:background v
  .tool-directory[data-view=index] .tool-card p{font-size:13px}
  .preview-title>.tool-glyph{width:66px;height:51px;flex-basis:66px}
  .workflow-stage{min-height:340px}
- .tunnel-planes{width:79%;height:68%}
- .tunnel-panel,.tunnel-panel.current{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:5px;padding:15px}
- .tunnel-content{align-self:start}
- .tunnel-content b{font-size:30px}
- .tunnel-content::before{display:none}
- .workflow-plane-art{border-left:0;padding:0;min-height:0;height:100%}
- .workflow-index .workflow-item{min-height:62px;padding:10px;grid-template-columns:37px minmax(0,1fr) 26px}
- .workflow-index .workflow-item .workflow-step-id{height:32px;width:32px}
  .specimen-stage{min-height:290px}.specimen-stage .specimen-scroll{height:190px;width:min(79%,350px)}
  .specimen-face{padding:19px}.specimen-chip{right:19px;bottom:19px}
  .comparison-window{min-height:245px}.schema-sheet{padding:8px;gap:5px}
@@ -147,7 +112,7 @@ input[type=file]::file-selector-button{border-radius:6px;transition:background v
 }
 @media(prefers-reduced-motion:reduce){
  .quick-card,.quick-card:active,.button,button,.text-link,.tool-glyph svg{animation:none!important;transition:none!important;transform:none!important}
- .quick-arrow,.workflow-step-arrow{transform:none!important}
+ .quick-arrow{transform:none!important}
 }
 
 /* Illustration system: tactile ink on tinted stock, not generic character icons.
@@ -197,14 +162,11 @@ input[type=file]::file-selector-button{border-radius:6px;transition:background v
 .instrument-card-arrow::after{left:10px;right:10px;top:15px}
 .instrument-card:is(:hover,:focus-visible) .instrument-card-arrow{background:var(--tone);color:white;transform:rotate(-8deg);translate:none}
 .instrument-rail[data-dragging=true] .instrument-card{transform:none!important;box-shadow:none!important}
-.tunnel-content b{font-size:clamp(26px,3.1vw,58px)}
-.chapter-nav a[aria-current=location]{box-shadow:none}
 @container(max-width:148px){.schema-sheet{visibility:visible}}
 @container(max-width:129px){.schema-sheet{visibility:hidden}}
 @media(max-width:760px){
  .tool-directory[data-view=index] .tool-card{grid-template-areas:"icon title" "icon desc" "foot foot"}
  .tool-directory[data-view=index] .tool-card .tool-glyph{align-self:start}
- .tunnel-content b{font-size:30px}
 }
 @media(prefers-reduced-motion:reduce){
  .tool-card,.instrument-card,.tool-cover svg,.diagram-object,.instrument-card-arrow{animation:none!important;transition:none!important;transform:none!important;translate:none!important}

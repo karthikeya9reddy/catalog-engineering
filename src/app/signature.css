@@ -45,7 +45,6 @@ main:has(.signature-hero){width:100%;max-width:none;padding-inline:0}
 .home-content .quick-start{margin-top:clamp(26px,5vw,64px)}
 /* Preserve the five reference pigments; use cool stock and cobalt for functional surfaces. */
 .editorial-field{background:var(--bg)}
-.field-contour{stroke:#233e77;opacity:.08}.field-tide{stroke:#a2afaf;opacity:.27}.field-gold{stroke:#6a86b4;opacity:.18}
 [data-tone=violet]{--tone-bg:#e1e8f3;--tone-border:#bdcde3;--art-ink:#e6edf5;--art-accent:#a2afaf}
 [data-tone=blue]{--tone-bg:#e8eef5;--tone-border:#b9c8db;--art-bg:#19263a;--art-ink:#e5eaf0;--art-accent:#a2afaf;--art-border:#445b7e}
 [data-tone=mint]{--tone-bg:#e5eef1;--tone-border:#b0c4cf;--art-bg:#a2afaf;--art-ink:#13294c;--art-accent:#233e77}
@@ -56,7 +55,6 @@ main:has(.signature-hero){width:100%;max-width:none;padding-inline:0}
 .pillar-card:nth-child(2){--pillar-tint:#c4d1df;--pillar-ink:#233e77}
 .pillar-card:nth-child(3){--pillar-tint:#d8e4e7;--pillar-ink:#344d64}
 .pillar-art-1 i{background:#7998c366}.pillar-art-2 i{background:#233e7724}
-.chapter-nav a[aria-current=location]{background:var(--soft)}
 .specimen-stage{background:#dde7f1}.specimen-back,.compare-after{background:#a2afaf;color:#19263a;border-color:#8397ab}
 .safety-chapter{background:#13294c;border-color:#13294c}.safety-chapter h2 em{color:#a2afaf}
 .safety-chapter .button{background:#a2afaf;border-color:#a2afaf;color:#13294c}.safety-chapter .button:hover{background:#c4d1db;border-color:#c4d1db;color:#13294c}

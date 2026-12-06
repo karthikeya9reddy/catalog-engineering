@@ -2,6 +2,4 @@
    Real tool progress, focus states, borders and navigation semantics are unchanged. */
 .top::after,.home-page .chapter-label::before,.home-page .chapter-label::after{content:none!important;animation:none!important}
 .home-page .chapter-heading{border-left:0;padding-left:0}
-.chapter-nav a[aria-current=location]{box-shadow:none;background:var(--soft)}
-.chapter-nav+.pillar-chapter{margin-top:var(--chapter-gap)}
 .workflow-detail{margin-top:16px}

@@ -29,3 +29,15 @@ it('rejects aggregate expanded text before reconciling individually bounded work
  p.suppliers=['s1','s2'].map(id=>({id,table:make(id),mapping}));
  await expect(runStudio(p)).rejects.toThrow('TEXT_LIMIT');
 });
+
+it('bounds exact-money work without changing leading zeros or boundary amounts',()=>{
+ expect(money('0'.repeat(65530)+'20.01')).toBe(2001n);
+ expect(money('10000000000.00')).toBe(1000000000000n);
+ expect(()=>money('10000000000.01')).toThrow('MONEY_LIMIT');
+ expect(()=>money('9'.repeat(65536))).toThrow('MONEY_LIMIT');
+});
+it('bounds escaped barcode report evidence from expanded worksheets',()=>{
+ const t={headers:['Barcode'],rows:Array.from({length:600},()=>['"'.repeat(65536)]),hash:'fixture',sheet:'Sheet1'};
+ const p:ToolInput={id:'barcode-validator',table:t,key:'Barcode',otherKey:'',columns:[],price:'',otherPrice:'',currency:'USD'};
+ expect(()=>runTool(p)).toThrow('REPORT_LIMIT');
+});

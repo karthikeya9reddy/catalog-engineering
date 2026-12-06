@@ -57,10 +57,14 @@ export default function MotionDirector(){
    else entryObserver.observe(el);
   });
   const mutations=new MutationObserver(records=>{
+   // Observer ownership must be released even if animations are disabled.
+   for(const record of records)for(const n of record.removedNodes)if(n instanceof HTMLElement){
+    if(n.matches('.tool-card'))entryObserver.unobserve(n);
+    n.querySelectorAll('.tool-card').forEach(el=>entryObserver.unobserve(el));
+   }
    if(!permitted())return;
    const found=new Set<Element>();
    for(const record of records){
-    for(const n of record.removedNodes)if(n instanceof HTMLElement){if(n.matches('.tool-card'))entryObserver.unobserve(n);n.querySelectorAll('.tool-card').forEach(el=>entryObserver.unobserve(el))}
     for(const n of record.addedNodes){
     if(!(n instanceof HTMLElement))continue;
     if(n.matches('.metric,.table-wrap,.tool-card'))found.add(n);

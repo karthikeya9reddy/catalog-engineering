@@ -4,6 +4,10 @@ export const limits={bytes:10*1024*1024,rows:25000,cols:100,cell:65536,cells:2_0
 export function fail(code:string,message:string):never{throw new Error(code+': '+message)}
 // Account for repeated source evidence before it is retained or cloned to the UI.
 export function reportBudget(){let units=0;return (value:unknown)=>{units+=(JSON.stringify(value)?.length??0)+1;if(units>64*1024*1024)fail('REPORT_LIMIT','Report exceeds the local output budget; choose fewer columns or split the input')}}
+export function boundedReport<T extends Record<string,unknown>=Record<string,unknown>>() {
+ const rows:T[]=[],reserve=reportBudget();
+ return {rows,push(row:T){reserve(row);rows.push(row)}};
+}
 export async function hash(bytes:BufferSource){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')}
 export function canonical(v:unknown):string{if(Array.isArray(v))return '['+v.map(canonical).join(',')+']';if(v&&typeof v==='object')return '{'+Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,x])=>JSON.stringify(k)+':'+canonical(x)).join(',')+'}';return JSON.stringify(v)??'null'}
 export async function digest(v:unknown){return hash(new TextEncoder().encode(canonical(v)))}
@@ -21,7 +25,7 @@ export function csv(rows:string[][],safe=true){return rows.map(row=>row.map(s=>{
 export const currencies=['USD','EUR','GBP','INR'] as const;
 export type Currency=typeof currencies[number];
 export function currency(c:string):Currency{if(!currencies.includes(c as Currency))fail('CURRENCY','Select USD, EUR, GBP or INR; conversion unsupported');return c as Currency}
-export function money(s:string):bigint{if(!/^\d+(?:\.\d{1,2})?$/.test(s))fail('MONEY','Invalid exact nonnegative decimal');const [a,b='']=s.split('.');const v=BigInt(a)*100n+BigInt(b.padEnd(2,'0'));if(v>1000000000000n)fail('MONEY_LIMIT','Amount exceeds supported bound');return v}
+export function money(s:string):bigint{if(!/^\d+(?:\.\d{1,2})?$/.test(s))fail('MONEY','Invalid exact nonnegative decimal');const [a,b='']=s.split('.');const whole=a.replace(/^0+/,'')||'0';if(whole.length>11)fail('MONEY_LIMIT','Amount exceeds supported bound');const v=BigInt(whole)*100n+BigInt(b.padEnd(2,'0'));if(v>1000000000000n)fail('MONEY_LIMIT','Amount exceeds supported bound');return v}
 export function decimal(v:bigint|string){const n=BigInt(v),abs=n<0n?-n:n;return (n<0n?'-':'')+(abs/100n)+'.'+String(abs%100n).padStart(2,'0')}
 export function qty(s:string){if(!/^\d+$/.test(s)||!Number.isSafeInteger(Number(s)))fail('QUANTITY','Nonnegative safe integer required');return Number(s)}
 export function gtin(s:string){if(!/^\d+$/.test(s)||![8,12,13,14].includes(s.length))return false;let sum=0;for(let i=s.length-2,j=0;i>=0;i--,j++)sum+=Number(s[i])*(j%2===0?3:1);return (10-sum%10)%10===Number(s.at(-1))}
@@ -29,4 +33,4 @@ export function col(t:Table,name:string){const i=t.headers.indexOf(name);if(i<0)
 export function unique(t:Table,name:string){const i=col(t,name),m=new Map<string,string[]>();for(const r of t.rows){if(!r[i]||m.has(r[i]))fail('IDENTITY','Blank or duplicate key in '+name);m.set(r[i],r)}return m}
 export function duplicates(t:Table,name:string){const i=col(t,name),m=new Map<string,number[]>();t.rows.forEach((r,n)=>{const a=m.get(r[i])??[];a.push(n+2);m.set(r[i],a)});return [...m].filter(([k,v])=>!k||v.length>1).map(([value,rows])=>({value,rows,issue:value?'duplicate':'blank'}))}
 export function variantKey(handle:string,options:string[]){return JSON.stringify([handle,options])}
-export function variants(t:Table){const h=col(t,'Handle'),title=col(t,'Title'),n=col(t,'Option1 Name'),v=col(t,'Option1 Value'),seen=new Set<string>();return t.rows.map((r,i)=>{if(!r[h]||!r[title]||!r[n]||!r[v])fail('LAYOUT','Record '+(i+2)+' missing handle/title/option; complex layouts unsupported');const opts=[r[n],r[v]];for(let j=2;j<=3;j++){const ni=t.headers.indexOf('Option'+j+' Name'),vi=t.headers.indexOf('Option'+j+' Value');const name=r[ni]??'',value=r[vi]??'';if(Boolean(name)!==Boolean(value))fail('OPTION','Incomplete option pair at '+(i+2));if(name)opts.push(name,value)}const key=variantKey(r[h],opts);if(seen.has(key))fail('VARIANT_DUPLICATE','Duplicate option tuple at record '+(i+2));seen.add(key);return {key,handle:r[h],opts,row:i+2,raw:r}})}
+export function variants(t:Table){const h=col(t,'Handle'),title=col(t,'Title'),n=col(t,'Option1 Name'),v=col(t,'Option1 Value'),seen=new Set<string>(),optional=[2,3].map(j=>[t.headers.indexOf('Option'+j+' Name'),t.headers.indexOf('Option'+j+' Value')]);return t.rows.map((r,i)=>{if(!r[h]||!r[title]||!r[n]||!r[v])fail('LAYOUT','Record '+(i+2)+' missing handle/title/option; complex layouts unsupported');const opts=[r[n],r[v]];for(const [ni,vi] of optional){const name=r[ni]??'',value=r[vi]??'';if(Boolean(name)!==Boolean(value))fail('OPTION','Incomplete option pair at '+(i+2));if(name)opts.push(name,value)}const key=variantKey(r[h],opts);if(seen.has(key))fail('VARIANT_DUPLICATE','Duplicate option tuple at record '+(i+2));seen.add(key);return {key,handle:r[h],opts,row:i+2,raw:r}})}

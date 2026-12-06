@@ -24,4 +24,4 @@ class Handler(SimpleHTTPRequestHandler):
         for key,val in headers.values():
             self.send_header(key,val)
         super().end_headers()
-ThreadingHTTPServer(('127.0.0.1', 4173), Handler).serve_forever()
+ThreadingHTTPServer(('127.0.0.1', int(os.environ.get('CE_PREVIEW_PORT', '4173'))), Handler).serve_forever()

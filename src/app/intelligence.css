@@ -1,14 +1,10 @@
 /* Additive V1.1 layouts only; reuse V1 tokens and motion system. */
-.intelligence-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.intelligence-directory .panel{min-width:0;display:flex;flex-direction:column;gap:6px}
-.intelligence-directory h3{margin:4px 0}.intelligence-directory p{margin:0 0 12px}.intelligence-directory .text-link{margin-top:auto;align-self:flex-start}
 .studio-section details,.workspace aside>details{min-width:0;overflow-wrap:anywhere}
 .studio-section details summary,.workspace aside>details summary{cursor:pointer;font-weight:700;padding:7px 0}
 .studio-section details fieldset,.tool-workbench fieldset{min-width:0}
 .studio-section textarea{width:100%;min-width:0;font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:9px;resize:vertical}
 .table-wrap[role=region]{max-width:100%;overflow:auto}.table-wrap[role=region] td{max-width:36ch;white-space:normal;overflow-wrap:anywhere}
-@media(max-width:900px){.intelligence-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.intelligence-directory{grid-template-columns:1fr}.studio-section details .form-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.studio-section details .form-grid{grid-template-columns:1fr}}
 .intelligence-workbench{grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere}
 .intelligence-workbench>*{min-width:0}
 .intelligence-workbench .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

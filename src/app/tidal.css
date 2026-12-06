@@ -19,7 +19,6 @@ body *::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
 /* A single shared decorative field surface. */
 .field-motion{position:absolute;inset:0;pointer-events:none;transform:none;translate:calc(var(--field-x,0px)*.55) calc(var(--field-y,0px)*.55);transition:translate .38s cubic-bezier(.22,1,.36,1);will-change:transform}
 @media(prefers-reduced-motion:reduce){.field-motion{transform:none!important;translate:none!important;transition:none!important;will-change:auto}}
-.tidal-surface .field-tide{opacity:.58}
 .top{background:#142940f5}
 .signature-type .signature-word{animation:none}
 /* Opening registration: the two words arrive as coherent waves, then absorb
@@ -80,7 +79,6 @@ body *::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
 .home-content .workflow-chapter .chapter-heading h2{font-size:clamp(45px,5.7vw,96px);line-height:1.02;font-weight:650;letter-spacing:-.06em}
 .workflow-chapter .chapter-heading h2 em{color:var(--accent);font-family:var(--editorial);font-style:normal;font-weight:inherit;letter-spacing:-.04em}
 .workflow-stage{background-color:#132940;border-color:#7c98b8;border-radius:15px}
-.workflow-index .workflow-item{border-radius:10px}
 .workflow-item strong{font-weight:620}
 .specimen h3{font-family:var(--editorial);font-weight:650;font-size:clamp(36px,4.4vw,76px);line-height:1.04;letter-spacing:-.045em;max-width:12ch}
 .cost-intro h3{font-weight:650;font-size:clamp(34px,3.8vw,70px);line-height:1.04;letter-spacing:-.05em}
