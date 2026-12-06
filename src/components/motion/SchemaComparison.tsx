@@ -5,16 +5,16 @@ import Link from '../DocumentLink';
 
 /** Fixed synthetic schemas: the separator only changes which schema is visible. */
 export default function SchemaComparison(){
- const [track,panel,visual,split,mode,setSplit]=useScrollScene<HTMLElement>(50,380);
+ const [track,panel,visual,,mode,setSplit,getSplit]=useScrollScene<HTMLElement>(50,380);
  const touch=useRef<{id:number;x:number;y:number;direction:'undecided'|'horizontal'|'vertical'}|null>(null);
  const setFromPointer=(e:React.PointerEvent<HTMLDivElement>)=>{const r=e.currentTarget.getBoundingClientRect();setSplit(Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*20)*5)))};
- return <div className="demo-sequence comparison-sequence" ref={track}><section ref={panel} className="cost-comparison demo-panel" aria-labelledby="cost-comparison-title" data-scene-mode={mode} data-scene-progress={split} style={{'--scene-progress':split/100} as React.CSSProperties}>
+ return <div className="demo-sequence comparison-sequence" ref={track}><section ref={panel} className="cost-comparison demo-panel" aria-labelledby="cost-comparison-title" data-scene-mode={mode} data-scene-progress={50}>
   <div className="cost-intro"><h3 id="cost-comparison-title">Spot the <em>schema drift.</em></h3><div className="schema-summary"><div><strong>− GTIN</strong><small>Column removed</small></div><div><strong>+ Currency</strong><small>Column added</small></div></div><Link className="text-link" href="/tools/schema-drift-comparator/">Compare your file schemas →</Link></div>
   <div className="comparison-instrument">
 
-   <div className="comparison-window" ref={visual} style={{'--split':split+'%'} as React.CSSProperties} role="slider" tabIndex={0} aria-label="Compare original and incoming file schema" aria-describedby="schema-example-description" aria-valuemin={0} aria-valuemax={100} aria-valuenow={split} aria-valuetext={split+' percent incoming schema visible'} onKeyDown={e=>{
+   <div className="comparison-window" ref={visual} style={{'--split':'50%'} as React.CSSProperties} role="slider" tabIndex={0} aria-label="Compare original and incoming file schema" aria-describedby="schema-example-description" aria-valuemin={0} aria-valuemax={100} aria-valuenow={50} aria-valuetext="50 percent incoming schema visible" onKeyDown={e=>{
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))return;
-    e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?100:split+(['ArrowRight','ArrowUp','PageUp'].includes(e.key)?1:-1)*(e.key.startsWith('Page')?10:1);setSplit(next);
+    e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?100:getSplit()+(['ArrowRight','ArrowUp','PageUp'].includes(e.key)?1:-1)*(e.key.startsWith('Page')?10:1);setSplit(next);
    }} onPointerDown={e=>{
     if(e.button!==0||!e.isPrimary)return;
     if(e.pointerType==='touch'){touch.current={id:e.pointerId,x:e.clientX,y:e.clientY,direction:'undecided'};return;}

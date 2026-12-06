@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 
 type Mode='static'|'scroll'|'manual';
 const clamp=(value:number)=>Math.max(0,Math.min(100,value));
@@ -10,7 +10,21 @@ export function useScrollScene<T extends HTMLElement>(initial:number,distance:nu
  const track=useRef<HTMLDivElement>(null),panel=useRef<T>(null),visual=useRef<HTMLDivElement>(null);
  const manual=useRef(false),encountered=useRef(false),value=useRef(initial);
  const [progress,setProgress]=useState(initial),[mode,setMode]=useState<Mode>('static');
- const change=(next:number)=>{manual.current=true;const normalized=clamp(next);value.current=normalized;setProgress(normalized);setMode('manual')};
+ // Only semantic state enters React during scrub. Continuous decorative geometry
+ // is written to the local scene; keyboard and pointer controls read the same value.
+ const publish=useCallback((next:number,precise=next)=>{
+  value.current=next;
+  const el=panel.current,art=visual.current;if(!el||!art)return;
+  if(el.dataset.sceneProgress!==String(next))el.dataset.sceneProgress=String(next);
+  const geometry=(precise/100).toFixed(4);
+  if(el.style.getPropertyValue('--scene-progress')!==geometry)el.style.setProperty('--scene-progress',geometry);
+  if(art.getAttribute('role')==='slider'){
+   const split=precise.toFixed(2)+'%';
+   if(art.style.getPropertyValue('--split')!==split)art.style.setProperty('--split',split);
+   if(art.getAttribute('aria-valuenow')!==String(next)){art.setAttribute('aria-valuenow',String(next));art.setAttribute('aria-valuetext',next+' percent incoming schema visible')}
+  }
+ },[]);
+ const change=(next:number)=>{manual.current=true;const normalized=clamp(next);publish(normalized);setProgress(normalized);setMode('manual')};
  useEffect(()=>{
   const outer=track.current,inner=panel.current,art=visual.current;if(!outer||!inner||!art)return;
   const mq=matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,7 +37,8 @@ export function useScrollScene<T extends HTMLElement>(initial:number,distance:nu
    smoothed+=(goal-smoothed)*(1-Math.exp(-dt/42));
    if(Math.abs(smoothed-goal)<.5)smoothed=goal;
    const next=Math.round(smoothed);
-   if(value.current!==next){value.current=next;setProgress(next)}
+   const flipped=(value.current>=50)!==(next>=50);publish(next,smoothed);
+   if(flipped||smoothed===goal)setProgress(next)
    if(smoothed!==goal)frame=requestAnimationFrame(draw);else last=0;
   };
   const queue=()=>{
@@ -35,12 +50,12 @@ export function useScrollScene<T extends HTMLElement>(initial:number,distance:nu
    const span=Math.min(distance,innerHeight*.55);const raw=(y+innerHeight*.68-center+span/2)/span;
    goal=clamp(raw*100);
    if(!scrollMode){scrollMode=true;setMode('scroll')}
-   if(!visible){cancelAnimationFrame(frame);frame=0;last=0;smoothed=goal;const next=Math.round(goal);if(next!==value.current){value.current=next;setProgress(next)};return}
+   if(!visible){cancelAnimationFrame(frame);frame=0;last=0;smoothed=goal;const next=Math.round(goal);if(next!==value.current){publish(next);setProgress(next)};return}
    if(!frame&&Math.abs(goal-smoothed)>.01&&!document.hidden)frame=requestAnimationFrame(draw);
   };
   const measure=()=>{
    const bounds=outer.getBoundingClientRect(),artBounds=art.getBoundingClientRect();start=bounds.top+window.scrollY;height=bounds.height;center=artBounds.top+window.scrollY+artBounds.height/2;
-   if(mq.matches&&!manual.current){value.current=initial;smoothed=initial;setProgress(initial)}
+   if(mq.matches&&!manual.current){publish(initial);smoothed=initial;setProgress(initial)}
    queue();
   };
   const resize=new ResizeObserver(measure);resize.observe(inner);resize.observe(art);resize.observe(document.body);
@@ -48,6 +63,6 @@ export function useScrollScene<T extends HTMLElement>(initial:number,distance:nu
   const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;last=0}else queue()};
   document.addEventListener('visibilitychange',visibility);mq.addEventListener('change',measure);measure();
   return()=>{cancelAnimationFrame(frame);resize.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',measure);mq.removeEventListener('change',measure);document.removeEventListener('visibilitychange',visibility);};
- },[initial,distance]);
- return [track,panel,visual,progress,mode,change] as const;
+ },[initial,distance,publish]);
+ return [track,panel,visual,progress,mode,change,()=>value.current] as const;
 }

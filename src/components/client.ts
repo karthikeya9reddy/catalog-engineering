@@ -42,6 +42,7 @@ export class LocalWorker{
   });
  }
  async parse(file:File,sheet:string,delimiter:string,studio=false):Promise<Table>{
+  if(!/\.(csv|xlsx)$/i.test(file.name))throw new Error('Choose a CSV or XLSX file');
   if(file.size>(studio?20:10)*1024*1024)throw new Error('File exceeds size limit');
   this.cancel();const revision=this.generation;const buffer=await file.arrayBuffer();
   if(revision!==this.generation)throw Error('Canceled');

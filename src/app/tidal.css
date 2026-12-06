@@ -186,3 +186,6 @@ html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thi
    select text during dragging. Keep tool instructions, fields and outputs
    natively copyable, including keyboard selections. */
 .home-page,.navigation-dock,.tool-directory .tool-card,.directory-controls button,.page-head h1{user-select:none;-webkit-user-select:none}
+
+/* The native field track uses this value only as local progress metadata. */
+@property --field-progress{syntax:"<number>";inherits:false;initial-value:0}

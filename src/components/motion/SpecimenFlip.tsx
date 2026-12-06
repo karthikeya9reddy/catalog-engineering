@@ -5,7 +5,7 @@ export default function SpecimenFlip(){
  const [track,panel,visual,progress,mode,change]=useScrollScene<HTMLDivElement>(0,340);
  const flipped=progress>=50;
  return <div className="demo-sequence specimen-sequence" ref={track}>
-  <div className="specimen demo-panel" ref={panel} data-flipped={flipped} data-scene-mode={mode} data-scene-progress={progress} style={{'--scene-progress':progress/100} as React.CSSProperties}>
+  <div className="specimen demo-panel" ref={panel} data-flipped={flipped} data-scene-mode={mode} data-scene-progress={0} style={{'--scene-progress':0} as React.CSSProperties}>
    <div><h3>One product. Two prices.</h3><p className="specimen-status visually-hidden" aria-live={mode==='manual'?'polite':'off'}>{flipped?'Proposed: 23.00 USD':'Baseline: 20.00 USD'}</p></div>
    <div className="specimen-stage" ref={visual} role="button" tabIndex={0} aria-label={flipped?'Show baseline':'Show proposed cost'} aria-pressed={flipped} onClick={()=>change(flipped?0:100)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();change(flipped?0:100)}}}>
 

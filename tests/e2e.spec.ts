@@ -1196,3 +1196,56 @@ test('cinematic opening finishes and releases temporary compositor hints on the 
  await expect(hero).not.toHaveAttribute('data-opening','true');
  await expect(art).toHaveCSS('animation-name','none');
 });
+
+test('audit: real intelligence files cannot inherit synthetic currency, unit, identity or risk declarations',async({page})=>{
+ await page.goto('/tools/cost-change-risk-scanner/');
+ const run=page.getByRole('button',{name:'Run analysis',exact:true});
+ await page.getByRole('button',{name:'Load example'}).click();await expect(run).toBeEnabled();
+ await page.getByLabel('Maximum increase (basis points)').fill('');await expect(run).toBeDisabled();
+ await page.getByLabel('Maximum increase (basis points)').fill('0');await expect(run).toBeEnabled();
+ await page.getByLabel('First file',{exact:true}).setInputFiles({name:'real.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\n001,1.00')});
+ await expect(page.getByText(/First file: 1 records/)).toBeVisible();await expect(run).toBeDisabled();
+ await expect(page.getByLabel('First declared currency')).toHaveValue('');await expect(page.getByLabel('Second declared currency')).toHaveValue('');
+ await expect(page.getByLabel('First cost unit')).toHaveValue('');await expect(page.getByLabel('Second cost unit')).toHaveValue('');
+ await expect(page.getByLabel('I verified a shared exact SKU namespace')).not.toBeChecked();
+});
+
+test('audit: changing Studio identity mapping requires renewed namespace confirmation',async({page})=>{
+ await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();
+ const verified=page.getByLabel('I verified this SKU uses the merchant namespace');await expect(verified).toBeChecked();
+ await page.getByLabel('SKU / identifier',{exact:true}).last().selectOption('GTIN');await expect(verified).not.toBeChecked();
+ await page.getByLabel('SKU / identifier',{exact:true}).last().selectOption('SKU');await verified.check();
+ await page.getByLabel('Baseline CSV/XLSX').setInputFiles({name:'new-baseline.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\n001,5.00')});
+ await expect(page.getByText('1 rows · 2 columns')).toBeVisible();await expect(verified).not.toBeChecked();
+});
+
+test('audit: unsupported file extension fails with actionable retry; preview remains bounded',async({page})=>{
+ await page.goto('/tools/duplicate-sku-finder/');const input=page.getByLabel('First file',{exact:true});
+ await input.setInputFiles({name:'not-a-csv.txt',mimeType:'text/plain',buffer:Buffer.from('SKU\n001')});
+ await expect(page.getByRole('alert')).toContainText('Choose a CSV or XLSX file');
+ const sku='A'.repeat(6000);await input.setInputFiles({name:'data.csv',mimeType:'text/csv',buffer:Buffer.from('SKU\n'+sku+'\n'+sku)});
+ await page.getByLabel('First identity column').selectOption('SKU');await page.getByRole('button',{name:'Run analysis',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Tool results'})).toContainText('full evidence in report');
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download report'}).click()]);
+ expect(download.suggestedFilename()).toBe('catalog-tool-report.json');
+});
+
+test('audit: homepage scroll scenes keep fractional geometry, native page movement and stop writing at rest',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ const scene=page.locator('.cost-comparison'),slider=scene.getByRole('slider');
+ await expect(scene).toHaveAttribute('data-scene-mode','scroll');
+ const start=await slider.evaluate(e=>{const r=e.getBoundingClientRect();return scrollY+r.top+r.height/2-innerHeight*.68-190});
+ await page.evaluate(y=>scrollTo(0,y),start);await expect(slider).toHaveAttribute('aria-valuenow','0');
+ const trace=await page.evaluate(async y=>{
+  const el=document.querySelector<HTMLElement>('.comparison-window')!;let prev=0;const intervals:number[]=[];let fractional=false;
+  for(let i=0;i<72;i++){
+   await new Promise<void>(resolve=>requestAnimationFrame(t=>{if(prev)intervals.push(t-prev);prev=t;scrollTo(0,y+i*4);const v=parseFloat(el.style.getPropertyValue('--split'));fractional||=Number.isFinite(v)&&v%1!==0;resolve()}));
+  }
+  intervals.sort((a,b)=>a-b);return {fractional,scroll:scrollY,median:intervals[Math.floor(intervals.length/2)],p95:intervals[Math.floor(intervals.length*.95)]};
+ },start);
+ console.log('AUDIT_SCROLL_FRAME_PACING '+JSON.stringify(trace));expect(trace.fractional).toBe(true);expect(trace.scroll).toBeGreaterThan(start+250);expect(trace.p95).toBeLessThan(100);
+ await page.evaluate(y=>scrollTo(0,y+380),start);await expect(slider).toHaveAttribute('aria-valuenow','100');
+ await expect.poll(()=>slider.evaluate(e=>parseFloat((e as HTMLElement).style.getPropertyValue('--split')))).toBe(100);
+ const writes=await scene.evaluate(async e=>{let count=0;const observer=new MutationObserver(records=>{count+=records.length});observer.observe(e,{attributes:true,subtree:true,attributeFilter:['style','data-scene-progress','aria-valuenow']});await new Promise(resolve=>setTimeout(resolve,350));observer.disconnect();return count});expect(writes).toBe(0);
+ await slider.focus();await page.keyboard.press('Home');await expect(slider).toHaveAttribute('aria-valuenow','0');await page.keyboard.press('ArrowRight');await expect(slider).toHaveAttribute('aria-valuenow','1');
+});

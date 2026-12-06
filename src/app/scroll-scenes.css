@@ -34,3 +34,6 @@
 .compare-face span,.compare-face small{font-size:clamp(8px,3.4cqw,10px);white-space:nowrap}
 @container(max-width:117px){.compare-face strong,.compare-face span,.compare-face small{visibility:hidden}}
 @media(max-width:760px){.comparison-window{min-height:210px}.compare-face{gap:6px}}
+
+/* Scrub layout is local to the comparison; no document-wide geometry changes. */
+.comparison-window{contain:layout paint}
