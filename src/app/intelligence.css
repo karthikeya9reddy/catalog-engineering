@@ -32,3 +32,13 @@
 .workflow-studio .table-wrap{overflow-x:auto}
 .workflow-studio li{overflow-wrap:anywhere;margin-block:.3rem}
 .workflow-studio input,.workflow-studio select{max-width:100%}
+
+/* Guided entry uses existing panel and text tokens; no global animation changes. */
+.studio-mode-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.studio-mode-picker .panel{display:flex;flex-direction:column;gap:5px;min-width:0;text-decoration:none;color:var(--text)}
+.studio-mode-picker .panel strong{color:var(--accent);font-size:1.05rem}
+.studio-mode-picker .panel span{font-size:.875rem;line-height:1.45;color:var(--muted)}
+.studio-mode-picker .panel:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#workflow-studio,#studio-start,#import{scroll-margin-top:100px}
+.workflow-studio .sample-callout{min-width:0;max-width:100%;flex-wrap:wrap}
+@media(max-width:600px){.studio-mode-picker{grid-template-columns:minmax(0,1fr)}}

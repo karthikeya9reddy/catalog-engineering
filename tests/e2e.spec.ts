@@ -1753,3 +1753,67 @@ test('V1.1 public hardening: actual intelligence desktop and mobile control visu
   await page.screenshot({path:'artifacts/visual/v11-'+name+'-intelligence.png',animations:'disabled'});
  }
 });
+
+test('first-use guidance: tool and Studio explain the next missing action',async({page})=>{
+ await page.setViewportSize({width:360,height:800});await page.goto('/tools/duplicate-sku-finder/');
+ await expect(page.getByText('Next step: Choose the first file or load the example.')).toBeVisible();
+ await page.getByLabel('First file').setInputFiles({name:'catalog.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title\n001,A\n001,B')});
+ await expect(page.getByText('Next step: Select the first identity column in Review settings.')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Run analysis'})).toBeDisabled();
+ await page.getByLabel('First identity column').selectOption('SKU');
+ await expect(page.getByRole('button',{name:'Run analysis'})).toBeEnabled();
+ await page.getByRole('button',{name:'Run analysis'}).press('Enter');await expect(page.getByText('1 duplicate or blank groups')).toBeVisible();
+ await page.goto('/tools/cost-change-risk-scanner/');await expect(page.getByText('Next step: Choose the first file or load the example.')).toBeVisible();
+ await page.getByLabel('First file').setInputFiles({name:'base.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\n001,20.00')});
+ await expect(page.getByText('Next step: Choose the second file to compare.')).toBeVisible();
+ await page.getByLabel('Second file').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\n001,23.00')});
+ await expect(page.getByText('Next step: Select the identity column in both files.')).toBeVisible();
+ await page.getByRole('button',{name:'Load example',exact:true}).press('Enter');await expect(page.getByRole('button',{name:'Run analysis'})).toBeEnabled();
+ await page.getByRole('button',{name:'Run analysis'}).press('Enter');await expect(page.getByRole('heading',{name:'Review your results'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await page.goto('/studio/');await expect(page.getByText('Next step: Choose your current catalog or load the synthetic demo.')).toBeVisible();
+ await page.getByRole('button',{name:'Load synthetic demo'}).press('Enter');await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeEnabled();
+ await expect(page.getByText('Next step: Choose your current catalog or load the synthetic demo.')).toHaveCount(0);
+});
+
+test('workflow preview: first-use example, explicit review and real-file isolation',async({page})=>{
+ await page.setViewportSize({width:360,height:800});await page.goto('/studio/');
+ const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow feature flag is false');
+ const entry=page.getByRole('navigation',{name:'Choose a way to work'});
+ await expect(entry.getByRole('link',{name:/One-time catalog update/})).toBeVisible();
+ await entry.getByRole('link',{name:/Repeat a workflow/}).press('Enter');await expect(page).toHaveURL(/#workflow-studio$/);
+ await panel.getByRole('button',{name:'Load workflow example'}).press('Enter');
+ await expect(panel.getByText('Synthetic example active.',{exact:false})).toBeVisible();
+ const slots=panel.locator('fieldset').nth(1).locator('section');
+ await expect(slots.nth(0).getByText('Loaded: synthetic-catalog.csv',{exact:false})).toBeVisible();
+ await expect(slots.nth(1).getByText('Loaded: synthetic-supplier.csv',{exact:false})).toBeVisible();
+ const confirmations=panel.getByLabel('Confirm mapping, identity, currency and unit');
+ await expect(confirmations.nth(0)).not.toBeChecked();await expect(confirmations.nth(1)).not.toBeChecked();
+ await panel.getByRole('button',{name:'Run workflow',exact:true}).press('Enter');await expect(panel.getByRole('status').first()).toContainText('WAITING MAPPING');
+ await confirmations.nth(0).check();await confirmations.nth(1).check();
+ await panel.getByRole('button',{name:'Run workflow',exact:true}).press('Enter');
+ await expect(panel.getByRole('status').first()).toContainText('WAITING REVIEW');
+ await expect(panel.getByRole('row').filter({hasText:'A001'})).toContainText('20.00');
+ await expect(panel.getByRole('row').filter({hasText:'A001'})).toContainText('23.00');
+ await expect(panel.getByRole('button',{name:'Confirm fresh review'})).toBeDisabled();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await slots.nth(0).locator('input[type=file]').setInputFiles({name:'real-catalog.csv',mimeType:'text/csv',buffer:Buffer.from('sku,cost\nOWN-001,4.00')});
+ await expect(slots.nth(0).getByText('Loaded: real-catalog.csv',{exact:false})).toBeVisible();
+ await expect(panel.getByText('Synthetic example active.',{exact:false})).toHaveCount(0);
+ await expect(panel.getByText('synthetic-supplier.csv',{exact:false})).toHaveCount(0);
+ await expect(panel.getByRole('heading',{name:/Review individual run/})).toHaveCount(0);
+ await expect(panel.getByText(/Next step: Choose Supplier 1 file/)).toBeVisible();
+ await page.reload();await expect(panel.getByText('Loaded: real-catalog.csv',{exact:false})).toHaveCount(0);
+});
+
+test('first-use guidance: one-time Studio never mixes synthetic and user files',async({page})=>{
+ await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();
+ await expect(page.getByText('Synthetic catalog example active.',{exact:false})).toBeVisible();
+ await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();
+ await page.getByLabel('Supplier files').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\nREAL-01,3.00')});
+ await expect(page.getByText('1 rows · 2 columns')).toBeVisible();
+ await expect(page.getByText('Synthetic catalog example active.',{exact:false})).toHaveCount(0);
+ await expect(page.getByText('2 rows · 8 columns')).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();
+ await expect(page.getByText('Next step: Choose your current catalog or load the synthetic demo.')).toBeVisible();
+});
