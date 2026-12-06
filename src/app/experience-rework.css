@@ -98,3 +98,4 @@
 .studio-preview-record dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:8px 0 0}
 .studio-preview-record dt{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .studio-preview-record dd{margin:0;overflow-wrap:anywhere}
+.story-evidence .story-marker i{background:currentColor}

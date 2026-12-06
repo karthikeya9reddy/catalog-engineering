@@ -1900,7 +1900,7 @@ test('experience rework: first-use modes isolate options and preserve a live one
 test('experience rework: motion chapters reveal progressively and reverse with native scroll',async({page},testInfo)=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  await expect(page.locator('.home-page')).toHaveAttribute('data-editorial-motion','active');
- const samples:Record<string,number[]>={};
+ const samples:Record<string,{mid:number,reverse:number,medianMs:number,p95Ms:number}>={};
  for(const scene of await page.locator('[data-feature-scene]').all()){
   const name=(await scene.getAttribute('data-feature-scene'))!;
   const top=await scene.evaluate(e=>e.getBoundingClientRect().top+scrollY);
@@ -1909,14 +1909,21 @@ test('experience rework: motion chapters reveal progressively and reverse with n
   await go(top-970);await expect.poll(progress).toBeLessThan(.05);
   await go(top-590);await expect.poll(progress).toBeGreaterThan(.25);await expect.poll(progress).toBeLessThan(.75);
   const mid=await progress();
+  const timing=await page.evaluate(async y=>{
+   const intervals:number[]=[];let previous=0;
+   for(let i=0;i<60;i++)await new Promise<void>(done=>requestAnimationFrame(t=>{if(previous)intervals.push(t-previous);previous=t;scrollTo({top:y+i*10,behavior:'instant'});done()}));
+   intervals.sort((a,b)=>a-b);return {medianMs:intervals[Math.floor(intervals.length*.5)],p95Ms:intervals[Math.floor(intervals.length*.95)]};
+  },top-865);
+  expect(timing.p95Ms).toBeLessThan(100);
   await go(top-290);await expect.poll(progress).toBeGreaterThan(.95);
   if(process.env.CE_SCREENSHOT_PREFIX){mkdirSync('artifacts/visual',{recursive:true});await scene.screenshot({path:'artifacts/visual/experience-'+name+'.png'})}
-  await go(top-970);await expect.poll(progress).toBeLessThan(.05);samples[name]=[mid,await progress()];
+  await go(top-970);await expect.poll(progress).toBeLessThan(.05);samples[name]={mid,reverse:await progress(),...timing};
  }
  for(const width of [360,768,1920]){
   await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
  }
  await page.emulateMedia({reducedMotion:'reduce'});
  for(const scene of await page.locator('[data-feature-scene]').all())await expect(scene).toHaveCSS('--p','1');
+ console.info('EXPERIENCE_SCROLL_PACING '+JSON.stringify(samples));
  await testInfo.attach('progress',{body:JSON.stringify(samples),contentType:'application/json'});
 });

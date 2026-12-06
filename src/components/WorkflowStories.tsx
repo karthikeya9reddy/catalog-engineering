@@ -27,7 +27,7 @@ export default function WorkflowStories({workflow}:{workflow:boolean}){
     <div className="evidence-finding"><div className="story-instrument-top"><span>QUALITY FINDING</span><span>01</span></div><div className="evidence-alert"><span>!</span><small>Duplicate SKU</small></div><strong>A001</strong><p>Rows 2 and 3 share this identifier.</p><div className="evidence-remedy"><span>NEXT ACTION</span><b>Verify the original product codes.</b></div></div>
     <div className="evidence-caption">SYNTHETIC EXAMPLE · NO SOURCE FILE CHANGES</div>
    </div>
-   <div className="feature-story-actions"><Link className="feature-story-link" href="/tools/catalog-quality-report/">Check catalog quality <span aria-hidden>↗</span></Link><Link className="feature-story-link" href="/tools/duplicate-sku-finder/">Find duplicate SKUs <span aria-hidden>↗</span></Link></div>
+   <div className="feature-story-actions"><Link className="feature-story-link" href="/tools/catalog-quality-report/">Check catalog quality <span aria-hidden>↗</span></Link><Link className="feature-story-link" href="/tools/duplicate-sku-finder/">Inspect duplicate product codes <span aria-hidden>↗</span></Link></div>
   </section>
  </>
 }
