@@ -33,8 +33,11 @@ export default function EditorialMotion(){
     });
    }
    const pillars=[...home.querySelectorAll<HTMLElement>('.pillar-illustration')];
-   pillars.forEach((art,i)=>{
-    gsap.fromTo(art,{'--assembly':0},{'--assembly':1,ease:'power2.out',scrollTrigger:{trigger:art,start:'top 98%',end:'top '+(desktop?53+i*3:65)+'%',scrub:.18}});
+   pillars.forEach((art)=>{
+    gsap.fromTo(art,{'--assembly':0},{'--assembly':1,ease:'none',scrollTrigger:{trigger:art,start:'top 98%',end:'top '+(desktop?42:58)+'%',scrub:.32}});
+   });
+   home.querySelectorAll<HTMLElement>('[data-feature-scene]').forEach(scene=>{
+    gsap.fromTo(scene,{'--feature-progress':0},{'--feature-progress':1,ease:'none',scrollTrigger:{trigger:scene,start:'top 96%',end:'top 35%',scrub:.32}});
    });
    home.dataset.editorialMotion='active';
    return()=>{disposeTrain?.();delete home.dataset.editorialMotion;if(shortcuts)delete shortcuts.dataset.flight};

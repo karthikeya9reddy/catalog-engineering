@@ -1,9 +1,12 @@
-import {test,expect,chromium} from '@playwright/test';
+import {test,expect,chromium,type Locator,type Page} from '@playwright/test';
 import {readFileSync,existsSync,statSync,mkdirSync,writeFileSync} from 'node:fs';
 import {resolve,sep} from 'node:path';
+async function openDetails(details:Locator){if(!await details.count())return;if(!await details.evaluate(e=>(e as HTMLDetailsElement).open))await details.locator('summary').first().click()}
+async function openStudioSettings(page:Page){await openDetails(page.locator('.studio-local-settings details.studio-disclosure'))}
+async function openWorkflowSettings(panel:Locator){for(const selector of ['.workflow-advanced','.workflow-library','.workflow-batch'])await openDetails(panel.locator(selector))}
 test('Studio synthetic demo, guarded staging, stale review and no external requests',async({page})=>{
  const unexpected:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))unexpected.push(r.url())});
- await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await page.getByLabel('I reviewed this exact run').check();const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download generic staging CSV'}).click()]);expect(file.suggestedFilename()).toBe('STAGING-NOT-FOR-SHOPIFY.csv');await page.getByLabel('Max increase').fill('1499');await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Release blocked or no changes')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await page.getByLabel('Project name').fill('Synthetic test project');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Synthetic test project'})).toBeVisible();await page.getByRole('button',{name:'Synthetic test project'}).click();await expect(page.getByText('Settings restored.')).toBeVisible();await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear all local data'}).click();await expect(page.getByRole('button',{name:'Synthetic test project'})).toHaveCount(0);expect(unexpected).toEqual([]);
+ await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await page.getByLabel('I reviewed this exact run').check();const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download generic staging CSV'}).click()]);expect(file.suggestedFilename()).toBe('STAGING-NOT-FOR-SHOPIFY.csv');await page.getByLabel('Max increase').fill('1499');await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Release blocked or no changes')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await openStudioSettings(page);await page.getByLabel('Project name').fill('Synthetic test project');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Synthetic test project'})).toBeVisible();await page.getByRole('button',{name:'Synthetic test project'}).click();await expect(page.getByText('Settings restored.')).toBeVisible();await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();page.once('dialog',d=>d.accept());await openStudioSettings(page);await page.getByRole('button',{name:'Clear all local data'}).click();await expect(page.getByRole('button',{name:'Synthetic test project'})).toHaveCount(0);expect(unexpected).toEqual([]);
 });
 test('public tools, real uploaded file, all SEO pages and mobile layout',async({page,request})=>{
  await page.goto('/tools/');const links=await page.locator('main .cards a').evaluateAll(as=>as.map(a=>a.getAttribute('href')!));expect(links).toHaveLength(16);
@@ -170,11 +173,11 @@ test('V1.1 Studio policy, lineage, history and clear-all remain local',async({pa
  await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).press('Enter');await expect(page.getByText('2 rows · 8 columns')).toBeVisible();
  await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByText(/Advanced policy suite/).press('Enter');await page.getByRole('button',{name:'Duplicate suite'}).press('Enter');const [suiteFile]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export suite',exact:true}).press('Enter')]);expect(JSON.parse(readFileSync((await suiteFile.path())!,'utf8')).schemaVersion).toBe(1);await page.getByLabel('Limit (integer) / field / currency').fill('0');await page.getByRole('button',{name:'Add run-scoped rule'}).press('Enter');await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Release blocked or no changes')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();
  const suite=JSON.parse(await page.getByRole('textbox',{name:'Suite JSON (edit parameters, scopes, or remove rules)'}).inputValue());suite.rules=[];await page.getByRole('textbox',{name:'Suite JSON (edit parameters, scopes, or remove rules)'}).fill(JSON.stringify(suite));await page.getByRole('button',{name:'Apply suite revision'}).press('Enter');await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Eligible for fresh review')).toBeVisible();await page.getByText('Field lineage and policy results').press('Enter');await expect(page.getByRole('region',{name:'Changed field lineage'})).toBeVisible();
- await page.getByLabel('Project name').fill('V11 synthetic');await page.getByLabel('I reviewed this exact run').check();expect(await page.evaluate(async()=>await indexedDB.databases())).toEqual([]);await page.getByText('Reviewed-run history (optional)').press('Enter');await expect(page.getByRole('button',{name:'Save reviewed summary'})).toBeDisabled();await page.getByLabel('I choose to save reviewed history locally.').check();await page.getByRole('button',{name:'Save reviewed summary'}).press('Enter');await expect(page.getByText('1 / 20 records')).toBeVisible();await expect(page.getByRole('button',{name:'Save reviewed detail'})).toBeDisabled();await page.getByLabel('I also consent to saving changed-field evidence').check();await page.getByRole('button',{name:'Save reviewed detail'}).press('Enter');await expect(page.getByText('2 / 20 records')).toBeVisible();
+ await openStudioSettings(page);await page.getByLabel('Project name').fill('V11 synthetic');await page.getByLabel('I reviewed this exact run').check();expect(await page.evaluate(async()=>await indexedDB.databases())).toEqual([]);await page.getByText('Reviewed-run history (optional)').press('Enter');await expect(page.getByRole('button',{name:'Save reviewed summary'})).toBeDisabled();await page.getByLabel('I choose to save reviewed history locally.').check();await page.getByRole('button',{name:'Save reviewed summary'}).press('Enter');await expect(page.getByText('1 / 20 records')).toBeVisible();await expect(page.getByRole('button',{name:'Save reviewed detail'})).toBeDisabled();await page.getByLabel('I also consent to saving changed-field evidence').check();await page.getByRole('button',{name:'Save reviewed detail'}).press('Enter');await expect(page.getByText('2 / 20 records')).toBeVisible();
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export this project history'}).press('Enter')]);expect(download.suggestedFilename()).toBe('catalog-history-NOT-FOR-IMPORT.json');const report=JSON.parse(readFileSync((await download.path())!,'utf8'));expect(report.records.find((r:{evidenceMode:string})=>r.evidenceMode==='SUMMARY')).not.toHaveProperty('details');expect(report.records.find((r:{evidenceMode:string})=>r.evidenceMode==='DETAIL').details).toHaveLength(1);
  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Restore config as draft'}).first().press('Enter');await expect(page.getByText('Settings restored.')).toBeVisible();await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();
  await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByText('Reviewed-run history (optional)').press('Enter');await page.getByRole('button',{name:'List history'}).press('Enter');await expect(page.getByText('2 / 20 records')).toBeVisible();
- page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear all local data'}).press('Enter');await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByText('Reviewed-run history (optional)').press('Enter');await page.getByRole('button',{name:'List history'}).press('Enter');await expect(page.getByText('0 / 20 records')).toBeVisible();await page.getByLabel('Project name').fill('V11 synthetic');await page.getByLabel('I choose to save reviewed history locally.').check();await page.getByLabel('I also consent to saving changed-field evidence').check();await page.getByLabel('Restore history bundle JSON').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});await expect(page.getByText('History restored as historical evidence, never current approval.')).toBeVisible();await expect(page.getByText('2 / 20 records')).toBeVisible();await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();await page.getByLabel('Restore history bundle JSON').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...report,schemaVersion:2}))});await expect(page.getByText(/Invalid or oversized portable history/)).toBeVisible();await expect(page.getByText('2 / 20 records')).toBeVisible();expect(offOrigin).toEqual([]);expect(errors).toEqual([]);
+ page.once('dialog',d=>d.accept());await openStudioSettings(page);await page.getByRole('button',{name:'Clear all local data'}).press('Enter');await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByText('Reviewed-run history (optional)').press('Enter');await page.getByRole('button',{name:'List history'}).press('Enter');await expect(page.getByText('0 / 20 records')).toBeVisible();await openStudioSettings(page);await page.getByLabel('Project name').fill('V11 synthetic');await page.getByLabel('I choose to save reviewed history locally.').check();await page.getByLabel('I also consent to saving changed-field evidence').check();await page.getByLabel('Restore history bundle JSON').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});await expect(page.getByText('History restored as historical evidence, never current approval.')).toBeVisible();await expect(page.getByText('2 / 20 records')).toBeVisible();await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();await page.getByLabel('Restore history bundle JSON').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...report,schemaVersion:2}))});await expect(page.getByText(/Invalid or oversized portable history/)).toBeVisible();await expect(page.getByText('2 / 20 records')).toBeVisible();expect(offOrigin).toEqual([]);expect(errors).toEqual([]);
 });
 
 test('V1.1 explicit matching, conflict batch and stale review',async({page})=>{
@@ -200,10 +203,10 @@ test('V1.1 batch decisions and undo are revision-bound',async({page})=>{
 });
 
 test('V1.1 two-tab clear invalidates approval and discloses blocked deletion',async({page})=>{
- await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();await page.getByLabel('Project name').fill('Two tabs');await page.getByLabel('I reviewed this exact run').check();await page.getByText('Reviewed-run history (optional)').click();await page.getByLabel('I choose to save reviewed history locally.').check();await page.getByRole('button',{name:'Save reviewed summary'}).click();await expect(page.getByText('1 / 20 records')).toBeVisible();
+ await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();await openStudioSettings(page);await page.getByLabel('Project name').fill('Two tabs');await page.getByLabel('I reviewed this exact run').check();await page.getByText('Reviewed-run history (optional)').click();await page.getByLabel('I choose to save reviewed history locally.').check();await page.getByRole('button',{name:'Save reviewed summary'}).click();await expect(page.getByText('1 / 20 records')).toBeVisible();
  const tab=await page.context().newPage();await tab.goto('/studio/');await tab.getByRole('button',{name:'Load synthetic demo'}).click();await expect(tab.getByText('2 rows · 8 columns')).toBeVisible();await tab.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(tab.getByText('Eligible for fresh review')).toBeVisible();await tab.getByLabel('I reviewed this exact run').check();await tab.evaluate(async()=>{const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('catalog-engineering-v1.1-history',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});(window as unknown as {heldDB:IDBDatabase}).heldDB=db});
- page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear all local data'}).click();await expect(page.getByText(/Local deletion incomplete/)).toBeVisible();await expect(tab.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();await expect(tab.getByLabel('I reviewed this exact run')).toHaveCount(0);
- await tab.evaluate(()=>{(window as unknown as {heldDB:IDBDatabase}).heldDB.close()});page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear all local data'}).click();await expect.poll(()=>page.evaluate(async()=>!(await indexedDB.databases()).some(d=>d.name==='catalog-engineering-v1.1-history'))).toBe(true);
+ page.once('dialog',d=>d.accept());await openStudioSettings(page);await page.getByRole('button',{name:'Clear all local data'}).click();await expect(page.getByText(/Local deletion incomplete/)).toBeVisible();await expect(tab.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();await expect(tab.getByLabel('I reviewed this exact run')).toHaveCount(0);
+ await tab.evaluate(()=>{(window as unknown as {heldDB:IDBDatabase}).heldDB.close()});page.once('dialog',d=>d.accept());await openStudioSettings(page);await page.getByRole('button',{name:'Clear all local data'}).click();await expect.poll(()=>page.evaluate(async()=>!(await indexedDB.databases()).some(d=>d.name==='catalog-engineering-v1.1-history'))).toBe(true);
 });
 
 test('V1.1 hostile strings stay text and cancellation prevents stale output',async({page})=>{
@@ -214,19 +217,19 @@ test('V1.1 hostile strings stay text and cancellation prevents stale output',asy
 
 test('V1.1 acceptance profile lifecycle, denied storage and portable backup',async({page})=>{
  const offOrigin:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))offOrigin.push(r.url())});
- await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByLabel('Project name').fill('Project A');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Project A',exact:true})).toBeVisible();await page.getByLabel('Project name').fill('Project B');await page.getByLabel('Max increase').fill('2000');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Project B',exact:true})).toBeVisible();
+ await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await openStudioSettings(page);await page.getByLabel('Project name').fill('Project A');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Project A',exact:true})).toBeVisible();await openStudioSettings(page);await page.getByLabel('Project name').fill('Project B');await page.getByLabel('Max increase').fill('2000');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Project B',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Project A',exact:true}).click();await expect(page.getByLabel('Max increase')).toHaveValue('1500');await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();const [f]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Back up settings'}).click()]);const profile=JSON.parse(readFileSync((await f.path())!,'utf8'));expect(profile.project).toBe('Project A');expect(profile.sources).toHaveLength(2);expect(profile).not.toHaveProperty('approval');expect(JSON.stringify(profile)).not.toContain('A001');
- await page.getByLabel('Restore settings JSON').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...profile,schemaVersion:2}))});await expect(page.getByText('Invalid or unsupported profile schema')).toBeVisible();await page.getByRole('button',{name:'List saved projects'}).click();await expect(page.getByRole('button',{name:'Project A',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Project B',exact:true})).toBeVisible();await page.getByRole('button',{name:'Project A',exact:true}).locator('..').getByRole('button',{name:'Delete',exact:true}).click();await expect(page.getByRole('button',{name:'Project A',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Project B',exact:true})).toBeVisible();
+ await page.getByLabel('Restore settings JSON').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...profile,schemaVersion:2}))});await expect(page.getByText('Invalid or unsupported profile schema')).toBeVisible();await openStudioSettings(page);await page.getByRole('button',{name:'List saved projects'}).click();await expect(page.getByRole('button',{name:'Project A',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Project B',exact:true})).toBeVisible();await page.getByRole('button',{name:'Project A',exact:true}).locator('..').getByRole('button',{name:'Delete',exact:true}).click();await expect(page.getByRole('button',{name:'Project A',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Project B',exact:true})).toBeVisible();
  await page.getByLabel('Restore settings JSON').setInputFiles({name:'settings.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(profile))});await expect(page.getByText('Settings restored.')).toBeVisible();await expect(page.getByLabel('Project name')).toHaveValue('Project A');await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();let confirmation='';page.once('dialog',d=>{confirmation=d.message();void d.accept()});await page.getByLabel('Supplier files').setInputFiles({name:'new-supplier.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,GTIN,Cost,Quantity\nA001,4006381333931,23,12')});await expect(page.getByText('1 rows · 4 columns')).toBeVisible();expect(confirmation).toContain('Verify supplier identity again');await expect(page.getByLabel('I verified this SKU uses the merchant namespace')).not.toBeChecked();
- await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByLabel('Project name').fill('Denied storage');await page.evaluate(()=>{indexedDB.open=()=>{throw new DOMException('Synthetic quota denial','QuotaExceededError')}});await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByText(/Local storage unavailable/)).toBeVisible();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();await page.getByLabel('I reviewed this exact run').check();const [staging]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download generic staging CSV'}).click()]);expect(staging.suggestedFilename()).toBe('STAGING-NOT-FOR-SHOPIFY.csv');expect(offOrigin).toEqual([]);
+ await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await openStudioSettings(page);await page.getByLabel('Project name').fill('Denied storage');await page.evaluate(()=>{indexedDB.open=()=>{throw new DOMException('Synthetic quota denial','QuotaExceededError')}});await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByText(/Local storage unavailable/)).toBeVisible();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();await page.getByLabel('I reviewed this exact run').check();const [staging]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download generic staging CSV'}).click()]);expect(staging.suggestedFilename()).toBe('STAGING-NOT-FOR-SHOPIFY.csv');expect(offOrigin).toEqual([]);
 });
 
 test('V1.1 acceptance actual V1 artifact same-origin profile upgrade and rollback',async({page})=>{
  const path=process.env.CATALOG_V1_STATIC;test.skip(!path,'Set CATALOG_V1_STATIC to the retained V1 baseline artifact');const root=resolve(path!);
  let version='v1';await page.route('http://127.0.0.1:4173/**',async route=>{if(version!=='v1')return route.continue();const url=new URL(route.request().url());let local=resolve(root,'.'+decodeURIComponent(url.pathname));if(!local.startsWith(root+sep)&&local!==root)return route.abort();if(existsSync(local)&&statSync(local).isDirectory())local=resolve(local,'index.html');if(!existsSync(local))return route.fulfill({status:404,body:'Not found'});await route.fulfill({path:local})});
- await page.goto('/studio/');await expect(page.getByRole('heading',{name:'Local projects'})).toBeVisible();await expect(page.getByLabel('Enable optional Catalog Intelligence')).toHaveCount(0);await page.getByLabel('Project name').fill('V1 portable rollback');await page.getByLabel('Max increase').fill('1800');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'V1 portable rollback',exact:true})).toBeVisible();
- version='v11';await page.reload();await expect(page.getByLabel('Enable optional Catalog Intelligence')).toBeVisible();await page.getByRole('button',{name:'List saved projects'}).click();await page.getByRole('button',{name:'V1 portable rollback',exact:true}).click();await expect(page.getByLabel('Max increase')).toHaveValue('1800');await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();await page.getByLabel('Max increase').fill('1900');await page.getByRole('button',{name:'Save settings on device'}).click();await expect.poll(()=>page.evaluate(()=>new Promise<string>((resolve,reject)=>{const req=indexedDB.open('catalog-engineering-v1',1);req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('profiles','readonly'),get=tx.objectStore('profiles').get('V1 portable rollback');get.onsuccess=()=>resolve(get.result?.threshold);tx.oncomplete=()=>db.close();get.onerror=()=>reject(get.error)}}))).toBe('1900');
- version='v1';await page.reload();await expect(page.getByLabel('Enable optional Catalog Intelligence')).toHaveCount(0);await page.getByRole('button',{name:'List saved projects'}).click();await page.getByRole('button',{name:'V1 portable rollback',exact:true}).click();await expect(page.getByLabel('Max increase')).toHaveValue('1900');await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();
+ await page.goto('/studio/');await openStudioSettings(page);await expect(page.getByRole('heading',{name:'Local projects'})).toBeVisible();await expect(page.getByLabel('Enable optional Catalog Intelligence')).toHaveCount(0);await openStudioSettings(page);await page.getByLabel('Project name').fill('V1 portable rollback');await page.getByLabel('Max increase').fill('1800');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'V1 portable rollback',exact:true})).toBeVisible();
+ version='v11';await page.reload();await expect(page.getByLabel('Enable optional Catalog Intelligence')).toBeVisible();await openStudioSettings(page);await page.getByRole('button',{name:'List saved projects'}).click();await page.getByRole('button',{name:'V1 portable rollback',exact:true}).click();await expect(page.getByLabel('Max increase')).toHaveValue('1800');await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();await page.getByLabel('Max increase').fill('1900');await page.getByRole('button',{name:'Save settings on device'}).click();await expect.poll(()=>page.evaluate(()=>new Promise<string>((resolve,reject)=>{const req=indexedDB.open('catalog-engineering-v1',1);req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('profiles','readonly'),get=tx.objectStore('profiles').get('V1 portable rollback');get.onsuccess=()=>resolve(get.result?.threshold);tx.oncomplete=()=>db.close();get.onerror=()=>reject(get.error)}}))).toBe('1900');
+ version='v1';await page.reload();await expect(page.getByLabel('Enable optional Catalog Intelligence')).toHaveCount(0);await openStudioSettings(page);await page.getByRole('button',{name:'List saved projects'}).click();await page.getByRole('button',{name:'V1 portable rollback',exact:true}).click();await expect(page.getByLabel('Max increase')).toHaveValue('1900');await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();
 });
 
 test('V1.1 acceptance schema profile revision download and restore invalidates approval',async({page})=>{
@@ -908,7 +911,7 @@ test('floating navigation dock and plain scrollbar keep every destination access
  await expect(page.locator('.instrument-panel')).toHaveCSS('position','sticky');
  // The approved editorial feature rows and new timeline extend the page; bound the added sequence itself.
  expect((await page.locator('.story-transfer-stage').boundingBox())!.height).toBeLessThan(1500);
- expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThan(13000);
+ expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThan(15000);
  await expect(page.locator('.workflow-chapter')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await page.locator('.workflow-row').nth(1).evaluate(e=>scrollTo(0,scrollY+e.getBoundingClientRect().top-innerHeight*.4));
  // The shared parent is the actual native scroll compositor; its child texture is intentionally static.
@@ -961,12 +964,12 @@ test('engineered controls share directional fronts, semantic colors, accessible 
 test('editorial story chapters explain the product, animate inline art and keep the instrument gallery last',async({page})=>{
  await page.setViewportSize({width:1440,height:900});await page.goto('/');
  const markers=page.locator('.home-content .story-marker b');
- await expect(markers).toHaveText(['01','02','03','04','05','06']);
+ await expect(markers).toHaveText(['01','02','03','04','05','06','07','08']);
  await expect(page.locator('.story-purpose')).toHaveCSS('background-color','rgb(247, 245, 239)');
  await expect(page.locator('.story-capabilities')).toHaveCSS('background-color','rgb(32, 32, 29)');
  await expect(page.locator('.story-train-band')).toHaveCSS('background-color','rgb(238, 239, 186)');
  await expect(page.locator('.story-demonstrations')).toHaveCSS('background-color','rgb(36, 36, 33)');
- expect(await page.locator('.home-content').evaluate(e=>Array.from(e.children).map(x=>x.className.match(/story-(?:purpose|capabilities|train-band|method|demonstrations|gallery-label)|instrument-gallery/)?.[0]))).toEqual(['story-purpose','story-capabilities','story-train-band','story-method','story-demonstrations','story-gallery-label','instrument-gallery']);
+ expect(await page.locator('.home-content').evaluate(e=>Array.from(e.children).map(x=>x.className.match(/story-(?:purpose|capabilities|train-band|method|demonstrations|recipes|evidence|gallery-label)|instrument-gallery/)?.[0]))).toEqual(['story-purpose','story-capabilities','story-train-band','story-method','story-demonstrations','story-recipes','story-evidence','story-gallery-label','instrument-gallery']);
  expect(await page.locator('.home-content').evaluate(el=>el.lastElementChild?.id)).toBe('instruments');
  await expect(page.locator('#instruments .instrument-rail a')).toHaveCount(16);
  const manifesto=page.locator('.story-manifest');
@@ -981,7 +984,7 @@ test('editorial story chapters explain the product, animate inline art and keep 
  await expect(film).toHaveCSS('animation-name','story-stamp-hover-film');
  await expect(page.locator('.story-process-ledger article h3')).toHaveText(['Import','Match','Compare','Guard','Review']);
  await expect(page.locator('.story-trust,.story-questions')).toHaveCount(0);
- await expect(page.locator('.story-gallery-label .story-marker b')).toHaveText('06');
+ await expect(page.locator('.story-gallery-label .story-marker b')).toHaveText('08');
  expect(await page.locator('a[href="/security/"]').count()).toBeGreaterThan(0);
  await page.emulateMedia({reducedMotion:'reduce'});await expect(film).toHaveCSS('animation-name','none');
  for(const width of [360,768,1920]){
@@ -1374,9 +1377,10 @@ test('initial HTML eliminates the desktop gutter before hydration; no-script fal
 
 test('workflow preview: keyboard, explicit file mappings, blocked run and responsive layout',async({page})=>{
  await page.setViewportSize({width:360,height:800});
- await page.goto('/studio/');
+ await page.goto('/studio/#workflow-studio');
  const panel=page.locator('section[aria-labelledby="workflow-title"]');
  test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ await openWorkflowSettings(panel);
  await expect(panel).toBeVisible();
  await expect(panel.getByRole('button',{name:'Run workflow',exact:true})).toBeEnabled();
  await panel.getByRole('button',{name:'Move VALIDATE_INPUTS earlier'}).focus();await page.keyboard.press('Enter');
@@ -1422,14 +1426,15 @@ test('visual evidence: existing hero, directory and studio desktop/mobile',async
 });
 
 test('workflow preview: recipe config consent, revision collision and clear across tabs',async({page,context})=>{
- await page.goto('/studio/');
+ await page.goto('/studio/#workflow-studio');
  const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ await openWorkflowSettings(panel);
  const save=panel.getByRole('button',{name:'Save recipe configuration'});
  await expect(save).toBeDisabled();
  await panel.getByLabel('Save configuration on this device',{exact:false}).check();
  await save.click();await expect(panel.getByRole('alert')).toContainText('Configuration saved');
- const second=await context.newPage();await second.goto('/studio/');
- const other=second.locator('section[aria-labelledby="workflow-title"]');
+ const second=await context.newPage();await second.goto('/studio/#workflow-studio');
+ const other=second.locator('section[aria-labelledby="workflow-title"]');await openWorkflowSettings(other);
  await other.getByRole('button',{name:'List saved revisions'}).click();
  await other.getByRole('button',{name:'Supplier catalog workflow revision 1',exact:true}).click();
  await panel.getByLabel('Recipe name').fill('First tab edit');await save.click();
@@ -1438,7 +1443,7 @@ test('workflow preview: recipe config consent, revision collision and clear acro
  await other.getByRole('button',{name:'Save recipe configuration'}).click();
  await expect(other.getByRole('alert')).toContainText('Revision conflict');
  page.once('dialog',dialog=>dialog.accept());
- await page.getByRole('button',{name:'Clear all local data',exact:true}).click();
+ await panel.getByRole('link',{name:/Just need a one-time/}).click();await openStudioSettings(page);await page.getByRole('button',{name:'Clear all local data',exact:true}).click();
  await expect(other.getByRole('alert')).toContainText('Local workflow reset');
  await other.getByRole('button',{name:'List saved revisions'}).click();
  await expect(other.getByRole('button',{name:'Supplier catalog workflow revision 1',exact:true})).toHaveCount(0);
@@ -1446,19 +1451,21 @@ test('workflow preview: recipe config consent, revision collision and clear acro
 });
 
 test('workflow preview: quota transaction failure preserves previously saved configuration',async({page})=>{
- await page.goto('/studio/');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ await page.goto('/studio/#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ await openWorkflowSettings(panel);
  await panel.getByLabel('Save configuration on this device',{exact:false}).check();
  await panel.getByRole('button',{name:'Save recipe configuration'}).click();await expect(panel.getByRole('alert')).toContainText('Configuration saved');
  await page.evaluate(()=>{IDBObjectStore.prototype.add=function(){throw new DOMException('Synthetic quota failure','QuotaExceededError')}});
  await panel.getByLabel('Recipe name').fill('Quota test draft');await panel.getByRole('button',{name:'Save recipe configuration'}).click();
  await expect(panel.getByRole('alert')).toContainText('Synthetic quota failure');
- await page.reload();await panel.getByRole('button',{name:'List saved revisions'}).click();
+ await page.reload();await openWorkflowSettings(panel);await panel.getByRole('button',{name:'List saved revisions'}).click();
  await expect(panel.getByRole('button',{name:'Supplier catalog workflow revision 1',exact:true})).toBeVisible();
  await expect(panel.getByRole('button',{name:'Quota test draft revision 2',exact:true})).toHaveCount(0);
 });
 
 test('workflow preview: batch jobs require separate fresh review even with identical inputs',async({page})=>{
- await page.goto('/studio/');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ await page.goto('/studio/#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ await openWorkflowSettings(panel);
  const slots=panel.locator('fieldset').nth(1).locator('section');
  for(let i=0;i<2;i++){
   const slot=slots.nth(i);
@@ -1495,8 +1502,9 @@ test('workflow preview: explicit same-origin supplier comparison handoff',async(
 test('workflow preview: keyboard review, portable export, safe import and stale health',async({page,context})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  const observed:string[]=[];page.on('request',r=>observed.push(r.url()+' '+(r.postData()??'')));
- await page.goto('/studio/');const panel=page.locator('section[aria-labelledby="workflow-title"]');
+ await page.goto('/studio/#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');
  test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ await openWorkflowSettings(panel);
  const slotPanels=panel.locator('fieldset').nth(1).locator('section');
  const {createHash}=await import('node:crypto');
  const hashes:string[]=[];
@@ -1543,7 +1551,7 @@ test('workflow preview: keyboard review, portable export, safe import and stale 
  await panel.getByRole('button',{name:'Queue current bindings'}).click();
  await expect(panel.getByRole('cell',{name:'QUEUED',exact:true})).toBeVisible();
  await page.close();
- const reopened=await context.newPage();await reopened.goto('/studio/');
+ const reopened=await context.newPage();await reopened.goto('/studio/#workflow-studio');
  const fresh=reopened.locator('section[aria-labelledby="workflow-title"]');
  await expect(fresh.getByText('1 rows parsed.')).toHaveCount(0);
  await expect(fresh.getByRole('cell',{name:'QUEUED',exact:true})).toHaveCount(0);
@@ -1554,8 +1562,9 @@ test('workflow preview: keyboard review, portable export, safe import and stale 
 test('workflow preview: active parsing cancellation and bounded large review',async({page},testInfo)=>{
  test.setTimeout(90000);
  await page.setViewportSize({width:360,height:800});
- await page.goto('/studio/');const panel=page.locator('section[aria-labelledby="workflow-title"]');
+ await page.goto('/studio/#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');
  test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ await openWorkflowSettings(panel);
  const slots=panel.locator('fieldset').nth(1).locator('section');
  const big=Buffer.from('sku,cost\n'+Array.from({length:10000},(_,i)=>'SKU'+i+',20.00').join('\n'));
  // Hold the actual worker request for a deterministic cancellation window; the real Worker is still created and terminated.
@@ -1589,7 +1598,7 @@ test('workflow preview: active parsing cancellation and bounded large review',as
  await expect(panel.getByRole('status').first()).toContainText('CANCELLED');
  const nativeCancel=await page.evaluate(()=>{const e=(window as unknown as {__ceCancelEvidence:{began:number;terminated:number}}).__ceCancelEvidence;return e.terminated-e.began});
  expect(nativeCancel).toBeGreaterThanOrEqual(0);expect(nativeCancel).toBeLessThan(1000);
- await panel.getByLabel('Recipe name').fill('Edited after cancellation');
+ await openWorkflowSettings(panel);await panel.getByLabel('Recipe name').fill('Edited after cancellation');
  await expect(panel.getByRole('status').first()).toContainText('DRAFT');
  await expect(panel.getByText('10000 rows parsed.')).toHaveCount(0);
  await page.reload();
@@ -1615,9 +1624,9 @@ test('workflow preview: active parsing cancellation and bounded large review',as
 test('workflow preview: old static build rollback preserves old Studio and new configuration',async({page})=>{
  const baselineRoot=process.env.CE_BASELINE_EXPORT;
  test.skip(!baselineRoot,'Original static build required for rollback test');
- await page.goto('/studio/');
+ await page.goto('/studio/#workflow-studio');
  const panel=page.locator('section[aria-labelledby="workflow-title"]');
- await expect(panel).toBeVisible();
+ await expect(panel).toBeVisible();await openWorkflowSettings(panel);
  await panel.getByLabel('Recipe name').fill('Rollback configuration');
  await panel.getByLabel('Save configuration on this device',{exact:false}).check();
  await panel.getByRole('button',{name:'Save recipe configuration'}).click();
@@ -1635,7 +1644,7 @@ test('workflow preview: old static build rollback preserves old Studio and new c
  await page.getByRole('button',{name:'Reconcile & run checks'}).click();
  await expect(page.getByText('Eligible for fresh review')).toBeVisible();
  await page.unrouteAll();await page.reload();
- await expect(panel).toBeVisible();
+ await expect(panel).toBeVisible();await openWorkflowSettings(panel);
  await panel.getByRole('button',{name:'List saved revisions'}).click();
  await expect(panel.getByRole('button',{name:'Rollback configuration revision 1',exact:true})).toBeVisible();
  await panel.getByRole('button',{name:'Rollback configuration revision 1',exact:true}).click();
@@ -1668,7 +1677,7 @@ test('V1.1 public hardening: reviewed catalog and history data never enters netw
  const lineage=page.getByRole('button',{name:'Download intelligence diagnostics'});
  const [report]=await Promise.all([page.waitForEvent('download'),lineage.press('Enter')]);
  expect(readFileSync((await report.path())!,'utf8')).toContain(key);
- await page.getByLabel('Project name').fill(privateValues[6]);
+ await openStudioSettings(page);await page.getByLabel('Project name').fill(privateValues[6]);
  await page.getByLabel('I reviewed this exact run').press('Space');
  await page.getByText('Reviewed-run history (optional)').press('Enter');
  await page.getByLabel('I choose to save reviewed history locally.').press('Space');
@@ -1697,7 +1706,7 @@ test('V1.1 public hardening: reviewed catalog and history data never enters netw
 test('V1.1 public hardening: real IndexedDB history cap and atomic quota rollback',async({page})=>{
  test.setTimeout(120000);
  await page.goto('/studio/');await page.getByLabel('Enable optional Catalog Intelligence').check();
- await page.getByLabel('Project name').fill('Capacity fixture');await page.getByText('Reviewed-run history (optional)').press('Enter');
+ await openStudioSettings(page);await page.getByLabel('Project name').fill('Capacity fixture');await page.getByText('Reviewed-run history (optional)').press('Enter');
  await page.getByLabel('I choose to save reviewed history locally.').check();await page.getByLabel('I also consent to saving changed-field evidence').check();
  const details=Array.from({length:60},(_,i)=>({variantKey:String(i)+'x'.repeat(65000),field:'cost',before:'2000',after:'2300',sourceRef:{source:'synthetic-supplier',hash:'a'.repeat(64),row:i+2,column:'Cost',raw:'23.00',typed:'2300'},ruleIds:['MAX_INCREASE_BPS'],decisionReason:'Synthetic capacity fixture'}));
  const make=(n:number)=>({schemaVersion:1,recordId:'r'+n,localProjectId:'Capacity fixture',savedAt:'2026-12-04T12:00:00Z',runDigest:'b'.repeat(64),baselineHash:'c'.repeat(64),engineVersion:'1.1',adapterVersion:'disabled',policySuiteVersion:1,currency:'USD',summary:{total:60,ready:60,unchanged:0,conflict:0,blocked:0},warnings:0,exclusions:0,status:'REVIEWED',evidenceMode:'DETAIL',configRevision:'c'+n,details});
@@ -1734,12 +1743,13 @@ test('workflow preview: scoped configuration clearing preserves V1.1 live review
  test.skip(!await workflow.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow flag is false');
  const second=await context.newPage();await second.goto('/studio/');
  for(const tab of [page,second]){await tab.getByRole('button',{name:'Load synthetic demo'}).click();await expect(tab.getByText('2 rows · 8 columns')).toBeVisible();await tab.getByLabel('Enable optional Catalog Intelligence').check();await tab.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(tab.getByText('Eligible for fresh review')).toBeVisible();await tab.getByLabel('I reviewed this exact run').check()}
+ for(const tab of [page,second]){await tab.getByRole('link',{name:/Repeat a workflow/}).click();await openWorkflowSettings(tab.locator('#workflow-studio'))}
  await workflow.getByLabel('Save configuration on this device',{exact:false}).check();
  await workflow.getByRole('button',{name:'Save recipe configuration'}).click();await expect(workflow.getByRole('alert')).toContainText('Configuration saved');
  page.once('dialog',d=>d.accept());await workflow.getByRole('button',{name:'Clear workflow project configuration'}).click();
  await expect(workflow.getByRole('alert')).toContainText('Workflow project configuration deleted');
  await expect(second.locator('section[aria-labelledby="workflow-title"]').getByRole('alert')).toContainText('Local workflow reset');
- for(const tab of [page,second]){await expect(tab.getByLabel('I reviewed this exact run')).toBeChecked();await expect(tab.locator('#review').getByRole('button',{name:'Download generic staging CSV'})).toBeEnabled()}
+ for(const tab of [page,second]){await tab.getByRole('link',{name:/Just need a one-time/}).click();await expect(tab.getByLabel('I reviewed this exact run')).toBeChecked();await expect(tab.locator('#review').getByRole('button',{name:'Download generic staging CSV'})).toBeEnabled()}
  await second.close();
 });
 
@@ -1864,4 +1874,49 @@ test('capability artwork stays in distinct lanes and price theme reverses on nat
  await go(range.start+range.travel+15);await expect.poll(theme).toBeGreaterThan(.97);
  await go(range.start-15);await expect.poll(theme).toBeLessThan(.03);
  await page.emulateMedia({reducedMotion:'reduce'});await expect.poll(theme).toBe(0);
+});
+
+test('experience rework: first-use modes isolate options and preserve a live one-time draft',async({page})=>{
+ await page.goto('/studio/');const workflow=page.locator('#workflow-studio');
+ test.skip(!await workflow.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow flag off');
+ await expect(workflow).toBeHidden();
+ await expect(page.locator('#guard').getByLabel('Cost multiplier (fraction)')).toBeHidden();
+ await expect(page.getByLabel('Baseline CSV/XLSX')).toBeVisible();
+ await page.getByRole('button',{name:'Load synthetic demo'}).click();
+ await expect(page.getByText('2 rows · 8 columns')).toBeVisible();
+ await page.getByRole('link',{name:/Repeat a workflow/}).click();
+ await expect(workflow).toBeVisible();await expect(page.locator('.workspace')).toBeHidden();
+ await expect(workflow.getByLabel('Recipe name')).toBeHidden();
+ await expect(workflow.getByLabel('Baseline file')).toBeVisible();
+ await expect(workflow.getByRole('button',{name:'Queue current bindings'})).toBeHidden();
+ await workflow.getByText('Customize recipe (optional)',{exact:true}).press('Enter');
+ await expect(workflow.getByLabel('Recipe name')).toBeVisible();
+ await workflow.getByRole('link',{name:/Just need a one-time/}).click();
+ await expect(page.locator('.workspace')).toBeVisible();await expect(workflow).toBeHidden();
+ await expect(page.getByText('2 rows · 8 columns')).toBeVisible();
+ await page.goBack();await expect(workflow).toBeVisible();
+});
+
+test('experience rework: motion chapters reveal progressively and reverse with native scroll',async({page},testInfo)=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');
+ await expect(page.locator('.home-page')).toHaveAttribute('data-editorial-motion','active');
+ const samples:Record<string,number[]>={};
+ for(const scene of await page.locator('[data-feature-scene]').all()){
+  const name=(await scene.getAttribute('data-feature-scene'))!;
+  const top=await scene.evaluate(e=>e.getBoundingClientRect().top+scrollY);
+  const progress=()=>scene.evaluate(e=>Number(getComputedStyle(e).getPropertyValue('--feature-progress')));
+  const go=async(y:number)=>page.evaluate(v=>scrollTo({top:v,behavior:'instant'}),y);
+  await go(top-970);await expect.poll(progress).toBeLessThan(.05);
+  await go(top-590);await expect.poll(progress).toBeGreaterThan(.25);await expect.poll(progress).toBeLessThan(.75);
+  const mid=await progress();
+  await go(top-290);await expect.poll(progress).toBeGreaterThan(.95);
+  if(process.env.CE_SCREENSHOT_PREFIX){mkdirSync('artifacts/visual',{recursive:true});await scene.screenshot({path:'artifacts/visual/experience-'+name+'.png'})}
+  await go(top-970);await expect.poll(progress).toBeLessThan(.05);samples[name]=[mid,await progress()];
+ }
+ for(const width of [360,768,1920]){
+  await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+ }
+ await page.emulateMedia({reducedMotion:'reduce'});
+ for(const scene of await page.locator('[data-feature-scene]').all())await expect(scene).toHaveCSS('--p','1');
+ await testInfo.attach('progress',{body:JSON.stringify(samples),contentType:'application/json'});
 });

@@ -52,20 +52,10 @@ body[data-price-theme=scroll]{transition:none}
 .story-demonstrations .specimen-stage{min-height:clamp(340px,42svh,500px);background:color-mix(in srgb,#d7d0f2,#b5d8a7 calc(var(--price-theme)*100%));border-color:transparent}
 .story-demonstrations .specimen-stage .specimen-scroll{width:min(78%,490px);height:clamp(225px,18vw,298px)}
 .story-demonstrations .specimen-stage .specimen-face strong{font-size:clamp(48px,7vw,85px)}
-.home-content .story-repeat{background:color-mix(in srgb,#242421,#283d30 calc(var(--price-theme)*100%));color:#f7f5ef;--accent:#d9ee9a}
-.story-repeat .story-split h2 em{color:#d9ee9a}
-.story-repeat .story-explanation p{color:#e2e6d8}
-.story-repeat .text-link{color:#d9ee9a}
-.repeat-workflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-block:1px solid #d9ee9a60}
-.repeat-workflow article{padding:clamp(16px,3vw,42px) 18px;border-right:1px solid #d9ee9a60}
-.repeat-workflow article:last-child{border-right:0}
-.repeat-workflow article span{font-size:12px;color:#d9ee9a}
-.repeat-workflow h3{font:400 clamp(23px,3vw,42px)/1.08 var(--ce-type);letter-spacing:-.045em}
-.repeat-workflow p{max-width:36ch;color:#e2e6d8}
 .home-content .story-gallery-label,.home-content .instrument-gallery{background:color-mix(in srgb,#f3eee4,#e7eddb calc(var(--price-theme)*100%))}
 body[data-price-theme] .top .navigation-dock .nav-tile[data-tile=brand]{--tile-base:color-mix(in srgb,#f7f5ef,#e7eddb calc(var(--price-theme)*100%))}
 body[data-price-theme] .top .navigation-dock .nav-tile[data-tile=tools]{--tile-base:color-mix(in srgb,#e4ee73,#c9e9b5 calc(var(--price-theme)*100%))}
-@media(max-width:760px){.story-demonstrations .specimen-stage{min-height:300px}.story-demonstrations .specimen-stage .specimen-scroll{width:min(77%,365px);height:190px}.repeat-workflow{grid-template-columns:1fr}.repeat-workflow article{border-right:0;border-bottom:1px solid #d9ee9a60}.repeat-workflow article:last-child{border-bottom:0}}
+@media(max-width:760px){.story-demonstrations .specimen-stage{min-height:300px}.story-demonstrations .specimen-stage .specimen-scroll{width:min(77%,365px);height:190px}}
 @media(prefers-reduced-motion:reduce){body[data-price-theme]{transition:none}}
 
 /* CSS fallback and verbatim original resting surfaces before the first flip.

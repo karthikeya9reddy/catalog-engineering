@@ -54,6 +54,8 @@ jobs:
         run: NEXT_PUBLIC_CE_WORKFLOW=true npm run build
       - name: Workflow development preview browser checks
         run: CE_BASELINE_EXPORT="$RUNNER_TEMP/ce-baseline/out" CE_WORKFLOW_EXPECTED=true npm run e2e -- --grep 'workflow preview:'
+      - name: Experience rework mode and scroll evidence
+        run: CE_WORKFLOW_EXPECTED=true CE_SCREENSHOT_PREFIX=experience CE_MOTION_EVIDENCE=1 npm run e2e -- --grep "experience rework:"
       - name: Capture flag-on visual comparison
         run: CE_SCREENSHOT_PREFIX=flag-on npm run e2e -- --grep "visual evidence:"
       - uses: actions/upload-artifact@v4
