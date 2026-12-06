@@ -1386,7 +1386,7 @@ test('workflow preview: keyboard, explicit file mappings, blocked run and respon
  }
  await panel.getByRole('button',{name:'Run workflow',exact:true}).click();
  await expect(panel.getByRole('status').first()).toContainText('BLOCKED');
- await expect(panel.getByText('MAX_INCREASE',{exact:false}).first()).toBeVisible();
+ await expect(panel.getByText(/^BLOCK MAX_INCREASE:/)).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  expect(observed.join(' ')).not.toContain('PRIVATE_WORKFLOW_SENTINEL');
  await page.reload();await expect(panel.getByText('2 rows parsed.')).toHaveCount(0);
