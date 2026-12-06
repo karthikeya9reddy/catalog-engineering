@@ -25,7 +25,17 @@ jobs:
       - run: npm run build
       - run: python3 scripts/check-export.py
       - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - name: Build pre-intelligence V1 baseline (immutable commit)
+        run: |
+          git fetch --depth=1 origin ff5b6c4a717b16e289905b7894b7b7b66ce9fe6e
+          mkdir -p "$RUNNER_TEMP/ce-v1"
+          git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/ce-v1"
+          cd "$RUNNER_TEMP/ce-v1"
+          npm ci --ignore-scripts
+          npm run build
+      - name: Capture pre-intelligence V1 screenshots and timing
+        run: CE_PREVIEW_ROOT="$RUNNER_TEMP/ce-v1/out" CE_SCREENSHOT_PREFIX=v1-baseline npm run e2e -- --grep "visual evidence:"
+      - run: CATALOG_V1_STATIC="$RUNNER_TEMP/ce-v1/out" npm run e2e
       - run: npx playwright install --with-deps firefox webkit
       - run: npx playwright test --config playwright.compat.config.ts
       - name: Build original production baseline without altering either branch
