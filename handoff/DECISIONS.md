@@ -42,6 +42,6 @@ Founder explicitly authorized testing and deployment of verified fixes to the ex
 ## 2026-12-06 — Code maintenance and public discoverability
 - Scope: remove unreferenced presentation modules and centralize public route metadata. Exact screenshot verification identified cascade drift in stylesheet consolidation; retain the original stylesheet files and import order, and only update the native scrollbar tokens. Founder clarified that the learning instruction was for the assistant, not a new website page; preserve the existing route inventory. No engine, Studio, import gate, or active motion design changes.
 - Dependencies: no new runtime packages; retain the current static Next.js export and security policy.
-- Verification: production baseline visual comparisons, lint, type checks, unit and browser suites, static export metadata/link checks, and deployment route checks.
+- Verification: production baseline static HTML/CSS screenshot comparisons (JS motion separately tested by browser behavior suite), lint, type checks, unit and browser suites, static export metadata/link checks, and deployment route checks.
 - Risk: unintended cascade drift or misleading search metadata. Preserve live rules and compare screenshots; keep Studio excluded from indexing. Search engine submission is separate from indexing and ranking.
 - Rollback: restore the previous production commit bb2e951 (or redeploy its Cloudflare Pages artifact).

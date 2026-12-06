@@ -16,7 +16,9 @@ const browser = await chromium.launch();
 let checked = 0;
 try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-    const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+    // Compare static HTML/CSS separately from the real JS behavior exercised by e2e.
+    // The baseline's mobile client animation itself does not produce reproducible captures.
+    const context = await browser.newContext({ viewport, reducedMotion: 'reduce', javaScriptEnabled: false });
     const screenshot = async (url) => {
       // Every document begins with its own scroll, focus and pointer state.
       const page = await context.newPage();

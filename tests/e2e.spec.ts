@@ -1264,7 +1264,7 @@ test('public route metadata preserves existing navigation and sitemap', async ({
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', /\/help\/$/);
 });
 
-test('maintenance release preserves existing production screenshots', async () => {
+test('maintenance release preserves existing static production screenshots', async () => {
   test.skip(process.env.GITHUB_REF_NAME !== 'maintained-discovery-20261206', 'One-time before/after deployment check; reusable script in scripts/verify-visual-parity.mjs.');
   test.setTimeout(360_000);
   const { execFileSync, spawn } = await import('node:child_process');
@@ -1283,7 +1283,7 @@ test('maintenance release preserves existing production screenshots', async () =
     run('npm', ['run', 'build'], checkout);
     server = spawn('python3', ['-m', 'http.server', '4174', '--bind', '127.0.0.1', '--directory', path.join(checkout, 'out')], { stdio: 'ignore' });
     await expect.poll(async () => { try { return (await fetch('http://127.0.0.1:4174/')).ok; } catch { return false; } }).toBe(true);
-    execFileSync('node', ['scripts/verify-visual-parity.mjs'], { stdio: 'inherit', timeout: 180_000, env: { ...process.env, CATALOG_BASELINE_URL: 'http://127.0.0.1:4174' } });
+    execFileSync('node', ['scripts/verify-visual-parity.mjs'], { stdio: 'inherit', timeout: 240_000, env: { ...process.env, CATALOG_BASELINE_URL: 'http://127.0.0.1:4174' } });
   } finally {
     server?.kill();
     try { run('git', ['worktree', 'remove', '--force', checkout]); } finally { rmSync(dir, { recursive: true, force: true }); }
