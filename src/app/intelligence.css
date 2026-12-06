@@ -1,0 +1,27 @@
+/* Additive V1.1 layouts only; reuse V1 tokens and motion system. */
+.intelligence-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.intelligence-directory .panel{min-width:0;display:flex;flex-direction:column;gap:6px}
+.intelligence-directory h3{margin:4px 0}.intelligence-directory p{margin:0 0 12px}.intelligence-directory .text-link{margin-top:auto;align-self:flex-start}
+.studio-section details,.workspace aside>details{min-width:0;overflow-wrap:anywhere}
+.studio-section details summary,.workspace aside>details summary{cursor:pointer;font-weight:700;padding:7px 0}
+.studio-section details fieldset,.tool-workbench fieldset{min-width:0}
+.studio-section textarea{width:100%;min-width:0;font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:9px;resize:vertical}
+.table-wrap[role=region]{max-width:100%;overflow:auto}.table-wrap[role=region] td{max-width:36ch;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:900px){.intelligence-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.intelligence-directory{grid-template-columns:1fr}.studio-section details .form-grid{grid-template-columns:1fr}}
+.intelligence-workbench{grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere}
+.intelligence-workbench>*{min-width:0}
+.intelligence-workbench .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.intelligence-workbench input,.intelligence-workbench select{max-width:100%;min-width:0}
+@media(max-width:600px){.intelligence-workbench .form-grid{grid-template-columns:minmax(0,1fr)}}
+/* Keep bounded report columns readable on small screens; scroll the region, not the page. */
+.intelligence-report table{width:max-content;min-width:100%}
+.intelligence-report th,.intelligence-report td{min-width:10ch;max-width:36ch;vertical-align:top}
+/* For lengthy reports, mount only the visible window and overscan within each keyboard-navigable page. */
+.intelligence-virtual-report{max-height:480px;overflow:auto}
+.intelligence-virtual-report thead th{position:sticky;top:0;z-index:1}
+.intelligence-virtual-report .report-window-row{height:84px}
+.intelligence-virtual-report .report-window-row td{height:84px;padding:8px 12px;box-sizing:border-box;min-width:12ch;max-width:36ch;vertical-align:top}
+.intelligence-virtual-report .report-cell-preview{max-height:64px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.intelligence-virtual-report .report-spacer td{padding:0;border:0;line-height:0}
+.report-evidence-value{overflow-wrap:anywhere;white-space:pre-wrap}

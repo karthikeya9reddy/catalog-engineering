@@ -1,0 +1,31 @@
+/* Homepage content has no artificial desktop-width cap. Text and static
+   cards retain responsive gutters; the animated tracks clip only at the viewport. */
+.home-content{max-width:none}
+.home-content .instrument-rail{width:calc(100% + 2 * var(--page-edge));margin-inline:calc(-1 * var(--page-edge));padding-inline:var(--page-edge);scroll-padding-inline:var(--page-edge)}
+/* A normal-flow editorial canvas. Its moving layers are clipped at the
+   horizontal edges only; the tail may pass through the next chapter gap.
+   They are not sticky, and never intercept scrolling. */
+.home-content .quick-start[data-flight=active]{height:auto;margin-inline:calc(-1 * var(--page-edge));padding:0}
+.quick-start[data-flight=active] .quick-flight-stage{position:relative;height:clamp(740px,110svh,1250px);overflow-x:clip;overflow-y:visible;isolation:isolate;z-index:1}
+.quick-start[data-flight=active] .quick-train-title{position:absolute;left:var(--page-edge);top:0;margin:0;white-space:nowrap;max-width:max-content;z-index:1}
+.quick-start[data-flight=active] .quick-grid{position:absolute;top:0;left:var(--page-edge);width:max-content;grid-template-columns:repeat(4,clamp(235px,min(25vw,40svh),420px)) clamp(184px,17vw,260px);gap:clamp(28px,3.2vw,52px);padding:12px 0 20px;pointer-events:none}
+.quick-start[data-flight=active] .quick-flight{margin:0;pointer-events:auto}
+.quick-start[data-flight=active] .quick-train-tail{grid-column:auto;justify-content:center;pointer-events:auto}
+.quick-start[data-flight=active] .quick-card{padding:8px;border:1px solid #bdcce0!important;border-radius:11px;grid-template-rows:auto minmax(62px,auto);box-shadow:0 10px 22px #1b34501a}
+.quick-start[data-flight=active] .quick-media{aspect-ratio:1.28}
+/* All links remain in their original DOM order. Keyboard focus shows the
+   complete ordinary grid without changing the reserved canvas height. */
+.quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible){display:grid;align-content:center;gap:24px;padding-inline:var(--page-edge)}
+.quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) :is(.quick-train-title,.quick-grid){position:relative;left:auto;top:auto;transform:none!important}
+.quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) .quick-grid{width:100%;grid-template-columns:repeat(4,minmax(0,1fr));padding:0}
+.quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) :is(.quick-flight,.quick-train-tail){transform:none!important}
+.quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) .quick-train-tail{grid-column:1/-1;justify-content:flex-end}
+.quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) .quick-media{aspect-ratio:1.85}
+.quick-start[data-flight=active] .quick-flight-stage:has(:focus-visible) .quick-card strong{font-size:clamp(15px,1.5vw,23px)}
+@media(min-width:900px) and (max-height:750px){
+ .quick-start[data-flight=active] .quick-train-title{font-size:clamp(38px,7svh,62px)}
+ .quick-start[data-flight=active] .quick-card strong{font-size:clamp(17px,2.8svh,24px)}
+}
+
+/* Promote train layers only while the track is near the viewport. */
+.quick-flight-stage[data-train-visible=true] :is(.quick-grid,.quick-flight,.quick-train-title,.quick-train-tail){will-change:transform}

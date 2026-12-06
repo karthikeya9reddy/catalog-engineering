@@ -113,7 +113,7 @@ test('craft polish: all sixteen routes, responsive layouts, semantic contrast an
 test('recording-derived interactions: stable preview, chapter index, control states and document isolation',async({page})=>{
  const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
  await page.setViewportSize({width:1440,height:900});await page.goto('/tools/');
- const referenceRules=[...readFileSync('src/app/site.css','utf8').matchAll(/\/\* CE-R\d{3} — [^\n]+ \*\/\n([^\n]+)\n/g)].map(m=>m[1]);
+ const referenceRules=[...readFileSync('src/app/reference.css','utf8').matchAll(/\/\* CE-R\d{3} — [^\n]+ \*\/\n([^\n]+)\n/g)].map(m=>m[1]);
  expect(referenceRules).toHaveLength(200);
  expect(await page.evaluate(rules=>rules.filter(rule=>{const sheet=new CSSStyleSheet();sheet.replaceSync(rule);return sheet.cssRules.length===1&&sheet.cssRules[0] instanceof CSSStyleRule&&sheet.cssRules[0].style.length>0}).length,referenceRules)).toBe(200);
  await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);

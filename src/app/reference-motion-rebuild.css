@@ -1,0 +1,101 @@
+/* Native scroll storytelling and reference tile controls. No raster feature art. */
+.story-transfer-stage{position:relative;isolation:isolate;width:100%;min-width:0}
+.story-transfer-stage .story-manifest{margin-bottom:clamp(80px,15vh,160px)}
+.story-timeline{position:relative;width:min(100%,1120px);margin:0 auto clamp(70px,10vh,120px);padding:clamp(12px,2vw,26px);border-radius:clamp(10px,1.6vw,22px);background:#191917;color:#f7f5ef;box-shadow:0 28px 45px -24px #17171375;overflow:hidden}
+.story-timeline-toolbar,.story-timeline-ruler{display:flex;justify-content:space-between;align-items:center;font:500 clamp(8px,.85vw,12px)/1.4 ui-monospace,monospace;color:#dbd9d0}
+.story-timeline-toolbar{padding-bottom:12px;border-bottom:1px solid #454540}
+.story-timeline-ruler{color:#a09e92;padding:10px 0 12px;background:repeating-linear-gradient(90deg,transparent 0 3%,#ffffff20 3% 3.12%,transparent 3.12% 4%)}
+.story-timeline-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1vw,14px)}
+.story-timeline-slot{display:block;aspect-ratio:1;border-radius:14%;background:#30302c}
+.story-timeline-slot .story-stamp{display:block;width:100%;height:100%;margin:0;transform:none;border-radius:14%;box-shadow:inset 0 0 0 1px #ffffff35}
+.story-flight{display:none!important;position:absolute!important;left:0;top:0;margin:0!important;transform-origin:0 0;z-index:4;pointer-events:none;animation:none!important;transition:none!important}
+.story-transfer-stage[data-transfer=inline] .story-timeline-slot .story-stamp,.story-transfer-stage[data-transfer=travel] .story-timeline-slot .story-stamp{opacity:0}
+.story-transfer-stage:is([data-transfer=travel],[data-transfer=docked]) .story-manifest .story-stamp{opacity:0!important}
+.story-transfer-stage[data-transfer=travel] .story-flight{display:block!important;opacity:1!important}
+.story-transfer-stage .story-flight .story-stamp-film{animation:none!important}
+@media(prefers-reduced-motion:reduce){.story-transfer-stage .story-manifest .story-stamp,.story-transfer-stage .story-timeline-slot .story-stamp{opacity:1!important}.story-flight{display:none!important}}
+/* Keep the established six animated geometry layers and give them meaningful content. */
+.home-content .story-capabilities .pillar-illustration[data-artwork]{background-image:none!important;background-color:#e4ee73;overflow:hidden;isolation:isolate;color:#22221d;min-height:240px}
+.home-content .story-capabilities .pillar-illustration[data-artwork="1"]{background-color:#c4b7fa}
+.home-content .story-capabilities .pillar-illustration[data-artwork="2"]{background-color:#ffb38e}
+.story-capabilities .pillar-illustration[data-artwork]::after{display:none}
+.story-capabilities .pillar-illustration[data-artwork]>i{opacity:.22;background:#fff8;border-color:#2225;z-index:0}
+.capability-art{position:absolute;inset:0;overflow:hidden;container-type:inline-size;pointer-events:none;isolation:isolate}
+.capability-orbit{position:absolute;inset:-25% 2%;border:1px solid #2223;border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 0 26px #fff3,0 0 0 52px #2221}
+.capability-back-sheet,.capability-sheet,.capability-chip-stack,.capability-result{position:absolute;transform-origin:center;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.capability-back-sheet{inset:13% 26% 19% 13%;border:1px solid #282820;background:#f7f5ef;border-radius:8px;transform:translate3d(calc((1 - var(--assembly,1))*-22px),calc((1 - var(--assembly,1))*30px),0) rotate(calc(-9deg + var(--open,0)*-4deg))}
+.capability-sheet{left:11%;top:19%;width:62%;padding:2.5%;background:#f7f5ef;border:1px solid #272720;border-radius:7px;box-shadow:5px 7px 0 #26262230;transform:translate3d(0,calc((1 - var(--assembly,1))*35px),0) rotate(calc(-2deg + var(--open,0)*2deg))}
+.capability-sheet-head,.capability-columns,.capability-row{display:grid;grid-template-columns:1fr .85fr .75fr;gap:4%;align-items:center;white-space:nowrap;font-size:clamp(9px,2.05cqw,16px);line-height:1.25}
+.capability-sheet-head{grid-template-columns:1fr auto;font-weight:700;font-size:clamp(11px,2.6cqw,20px);padding-bottom:8%}
+.capability-columns{font:500 clamp(8px,1.65cqw,13px)/1.2 ui-monospace,monospace;color:#5a584f;border-top:1px solid #aaa598;padding-block:4%}
+.capability-row{padding:5% 2%;border-top:1px solid #c9c5b9}
+.capability-row[data-row="1"]{background:#e4ee73;border-radius:3px}
+.capability-scan{position:absolute;left:3%;right:3%;top:54%;height:1px;background:#4a4c26;opacity:.7;transform:translateY(calc((1 - var(--assembly,1))*-28px + var(--open,0)*16px))}
+.capability-chip-stack{right:5%;top:10%;display:grid;gap:5px;width:25%;transform:translate3d(calc((1 - var(--assembly,1))*36px + var(--open,0)*6px),0,0)}
+.capability-chip-stack>span{display:flex;gap:7%;align-items:center;padding:9% 7%;background:#242421;color:#fff;border:1px solid #242421;border-radius:4px;font-size:clamp(9px,1.85cqw,15px)}
+.capability-chip-stack b{color:#e4ee73;font-family:monospace;font-size:.8em}
+.capability-result{right:8%;bottom:9%;width:33%;padding:3%;background:#252522;color:#f7f5ef;border-radius:6px;border:1px solid #252522;box-shadow:4px 5px 0 #25252235;transform:translate3d(0,calc((1 - var(--assembly,1))*34px - var(--open,0)*6px),0)}
+.capability-result>span{font-size:clamp(8px,1.6cqw,13px);display:block;color:#dfddd2}
+.capability-result strong{display:block;font-size:clamp(13px,3.1cqw,25px);letter-spacing:-.055em;margin-block:3%}
+.capability-bars{height:clamp(15px,4.5cqw,35px);display:flex;align-items:end;gap:5%}.capability-bars span{flex:1;background:#e4ee73;border-radius:1px}
+.story-capabilities .pillar-illustration[data-artwork] .pillar-mark{right:4%;bottom:3%;z-index:2;min-width:48px;height:48px;font-size:30px;transform:rotate(-6deg);padding:5px}
+.home-page[data-editorial-motion=active] .pillar-card:not(:is(:hover,:focus-visible)) .capability-art :is(.capability-back-sheet,.capability-sheet,.capability-chip-stack,.capability-result){transition:none}
+@media(prefers-reduced-motion:reduce){.capability-art *{transition:none!important;--assembly:1;--open:0}}
+/* Compact connected reference header: approx 75% of the reference capture.
+   Keep the existing pointer-origin two-front + label animation controller. */
+.top .navigation-dock{display:grid;grid-template-columns:1.65fr repeat(3,1fr);width:min(100%,400px);gap:0;padding:0;border:1px solid #242421;border-radius:2px;background:#242421;box-shadow:none}
+.top .navigation-dock{display:flex}
+.top .navigation-dock .brand{flex:1.65 1 0}
+.top .navigation-dock nav{display:flex;flex:3 1 0;min-width:0;width:auto;gap:0}
+.top .navigation-dock nav .nav-tile{flex:1 1 0}
+.top .navigation-dock .nav-tile,.top .navigation-dock nav a.nav-tile:not(.button){border-radius:0;min-height:48px;min-width:0;padding:6px 4px;font:600 13.75px/1.1 var(--ce-type);gap:5px;border:0;border-right:1px solid #242421;box-shadow:none}
+.top .navigation-dock .nav-tile:last-child{border-right:0}
+.top .navigation-dock .nav-tile-label{white-space:normal;text-align:center}
+.top .navigation-dock .brand-name{font-size:12.5px;max-width:93px;white-space:normal;line-height:1.05;text-align:left}
+.top .navigation-dock .logo{width:25px;height:25px;border-radius:1px;flex:none}
+.top .navigation-dock .nav-tile[data-tile=brand]{--tile-base:#f7f5ef;--tile-crest:#b9a8fb;--tile-fill:#a9df9c}
+.top .navigation-dock .nav-tile[data-tile=tools]{--tile-base:#e4ee73;--tile-crest:#a9df9c;--tile-fill:#c4b7fa}
+.top .navigation-dock .nav-tile[data-tile=security]{--tile-base:#a9df9c;--tile-crest:#c4b7fa;--tile-fill:#f5c148}
+.top .navigation-dock .nav-tile[data-tile=help]{--tile-base:#c4b7fa;--tile-crest:#a9df9c;--tile-fill:#f5c148}
+.top .navigation-dock .nav-tile:is([data-wave-ready],:not([data-wave-ready])){color:#22221d}
+.top .navigation-dock .nav-tile:focus-visible{outline:2px solid #1c1c18;outline-offset:-3px}
+@media(max-width:420px){.top .navigation-dock .nav-tile,.top .navigation-dock nav a.nav-tile:not(.button){font-size:clamp(10px,3.1vw,13px);padding:5px 3px;gap:3px}.top .navigation-dock .brand-name{font-size:clamp(9px,2.7vw,11.5px)}.top .navigation-dock .logo{width:clamp(17px,5.5vw,23px);height:clamp(17px,5.5vw,23px)}}
+/* All ordinary actions, including compact buttons, use the same material and
+   two-stage pointer-origin reveal. Preserve native input and disabled semantics. */
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):not(:disabled,[aria-disabled=true]),footer a{
+ border-radius:2px;--control-base:#f7f5ef;--control-ink:#22221d;--control-crest:#c4b7fa;--control-fill:#a9df9c;--control-line:#292923;font-family:var(--ce-type);font-weight:600;
+}
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):not(:disabled,[aria-disabled=true]):is(:hover,:focus-visible),footer a:is(:hover,:focus-visible){--control-ink:#22221d}
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::before,footer a::before{transition-duration:.39s}
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::after,footer a::after{transition-duration:.39s}
+main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a):not(:disabled,[aria-disabled=true]):is(:hover,:focus-visible)::after,footer a:is(:hover,:focus-visible)::after{transition-delay:.072s}
+main#main-content :is(button[data-control-tone=export],button[data-control-tone=confirm],.filter-group button[aria-pressed=true]){--control-crest:#c4b7fa;--control-fill:#f5c148}
+main#main-content button[data-control-tone=danger]{--control-crest:#ffb38e;--control-fill:#f5c148}
+main#main-content input[type=file]::file-selector-button{border-radius:2px;background:#f7f5ef;color:#22221d;border:1px solid #292923;transition:background-color .39s cubic-bezier(.24,.72,.26,1)}
+main#main-content input[type=file]:not(:disabled)::file-selector-button:hover{background:#a9df9c;border-color:#292923}
+@media(prefers-reduced-motion:reduce){main#main-content input[type=file]::file-selector-button{transition:none}}
+
+/* Keep a single readable ink through all moving color fronts. */
+main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=sample]{--control-base:#c4b7fa;--control-crest:#afd0ff;--control-fill:#a9df9c;--control-ink:#22221d}
+main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=export]{--control-base:#b8e1bd;--control-crest:#c4b7fa;--control-fill:#e4ee73;--control-ink:#22221d}
+main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=confirm],main#main-content .filter-group button:not(:disabled)[aria-pressed=true]{--control-base:#e4ee73;--control-crest:#c4b7fa;--control-fill:#f5c148;--control-ink:#22221d}
+main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=warm],main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=danger]{--control-base:#ffb38e;--control-crest:#f5c148;--control-fill:#e4ee73;--control-ink:#22221d}
+main#main-content button:not(:disabled,[aria-disabled=true])[data-control-tone=utility],main#main-content .filter-group button:not(:disabled)[aria-pressed=false]{--control-base:#afd0ff;--control-crest:#c4b7fa;--control-fill:#a9df9c;--control-ink:#22221d}
+main#main-content :is(.story-light-action,.story-demonstrations .text-link,.story-train-band .more-tools):not([aria-disabled=true]){--control-base:#e4ee73;--control-ink:#22221d;--control-crest:#c4b7fa;--control-fill:#a9df9c}
+footer a{--control-base:transparent;--control-ink:#e4ee73;--control-crest:#45462b;--control-fill:#393b25}
+@media(pointer:coarse){.top .navigation-dock .nav-tile,.top .navigation-dock nav a.nav-tile:not(.button){min-height:48px}}
+@media(prefers-reduced-motion:reduce){main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::before,main#main-content :is(button,.button,.more-tools,.text-link,summary,.info-index a,.tool-head>a)::after,footer a::before,footer a::after{transition:none!important}}
+
+/* Continue the same three-frame film after docking. Only the inner film moves;
+   the five outer cards retain their exact landing position and reverse-scroll geometry. */
+@media(prefers-reduced-motion:no-preference){
+ .story-transfer-stage[data-transfer=docked] .story-timeline .story-stamp-film{
+  animation:story-stamp-film 5.25s cubic-bezier(.25,.75,.25,1) var(--stamp-delay,0s) infinite;
+  animation-play-state:paused;
+ }
+ .story-transfer-stage[data-transfer=docked] .story-timeline[data-story-visible=true] .story-stamp-film{
+  animation-play-state:running;
+ }
+}
+
+/* Pause the in-place films when the document is hidden (the observer clears visibility). */

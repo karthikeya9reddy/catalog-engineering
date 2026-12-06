@@ -1,0 +1,39 @@
+/* Short scroll-led demonstrations. Native vertical scroll, no capture or scroll lock. */
+.demo-sequence{min-width:0;overflow-anchor:none}
+.specimen-sequence{margin-top:32px}
+.specimen-sequence .specimen{margin-top:0}
+.demo-sequence[data-pinned=true]{height:var(--scene-height)}
+.demo-sequence[data-pinned=true] .demo-panel{position:sticky;top:var(--scene-top)}
+.demo-panel{min-width:0}
+.specimen-stage{min-height:314px;isolation:isolate;background:#ede3ce;animation:none!important}
+.specimen-stage .specimen-scroll{position:relative;z-index:1;animation:none;transform:rotateX(10deg) rotateZ(-5deg)}
+.specimen[data-scene-mode=scroll] .specimen-scroll{transform:rotateX(10deg) rotateZ(calc(-7deg + 11deg * var(--scene-progress)))}
+.specimen[data-scene-mode=scroll] .specimen-rotor{transform:rotateY(calc(180deg * var(--scene-progress)));transition:none}
+.specimen-rotor::after{content:'';position:absolute;left:0;top:0;width:4px;height:100%;background:#9a8052;transform:translateX(-2px) rotateY(90deg);pointer-events:none}
+.cost-comparison .comparison-instrument{animation:none}
+.compare-before{left:var(--split);padding:0}
+.compare-after{right:calc(100% - var(--split));padding:0;clip-path:none}
+.cost-comparison[data-scene-mode=scroll] .compare-seam{background:#f6edd9;box-shadow:2px 0 0 #1036534d}
+@media(max-width:760px){.specimen-stage{min-height:270px}}
+@media(prefers-reduced-motion:reduce){
+ .demo-sequence[data-pinned=true]{height:auto}
+ .demo-sequence[data-pinned=true] .demo-panel{position:static}
+ .specimen-stage .specimen-scroll,.specimen[data-scene-mode=scroll] .specimen-scroll{transform:none}
+ .specimen[data-scene-mode=scroll] .specimen-rotor{transform:none}
+ .specimen-rotor::after{display:none}
+}
+
+/* Direct visual controls: no separate progress or control chrome. */
+.specimen-stage[role=button]{cursor:pointer}
+.specimen-stage[role=button]:focus-visible,.comparison-window[role=slider]:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0!important}
+.comparison-window{min-height:clamp(225px,25vw,340px);border:0}
+.compare-seam{width:1px;box-shadow:none!important}
+.compare-face{gap:12px;overflow:hidden;container-type:inline-size}
+.compare-face strong{font-size:clamp(26px,19cqw,80px)}
+.compare-face span,.compare-face small{font-size:clamp(8px,3.4cqw,10px);white-space:nowrap}
+@container(max-width:117px){.compare-face strong,.compare-face span,.compare-face small{visibility:hidden}}
+@media(max-width:760px){.comparison-window{min-height:210px}.compare-face{gap:6px}}
+
+/* Scrub layout is local to the comparison; no document-wide geometry changes. */
+.comparison-window{contain:layout paint}

@@ -1,0 +1,88 @@
+/* Signature: cool, blue-led surfaces and a full-viewport editorial material study.
+   The hero's two type layers share geometry; the mask never modifies actual content. */
+:root{
+ --bg:#eef2f6;--surface:#fafbfc;--text:#1c2b40;--muted:#4e6072;--line:#c8d2df;
+ --soft:#e0e8f1;--accent:#233e77;--action:#233e77;--accent-hover:#152c53;
+ --ink:#13294c;--ink-2:#304d85;--ink-line:#7189a8;--ink-dark:#19263a;
+ --cream:#f8fafc;--signal:#a2afaf;--signal-hover:#c4d1db;--ochre:#d7a667;
+ --header-size:72px;--shadow:0 1px 3px #152c5310
+}
+.top{height:var(--header-size);min-height:var(--header-size);position:sticky;top:0;z-index:40;background:#101f37;color:#f3f6fc;border-bottom:1px solid #8fa7ca35;box-shadow:none;padding-block:10px}
+.top .brand{color:#f3f6fc;font-weight:680;letter-spacing:-.035em}
+.top .logo{background:#304d85;border:1px solid #9aafce5c;color:#f8fafc;border-radius:6px}
+.top nav a:not(.button),.top nav a[aria-current=page]:not(.button){color:#edf2f8}
+.top nav a:not(.button)::after{background:#a7c1e4}
+.top nav .button{background:#233e77;color:white;border-color:#89a3cc6b;box-shadow:none}
+.top nav .button:hover{background:#3c5c91;border-color:#c6d4e8}
+.top :focus-visible{outline-color:#b7d2fa}
+body:has(.signature-hero) .top{background:#101f37eb}
+main:has(.signature-hero){width:100%;max-width:none;padding-inline:0}
+.home-page:has(.signature-hero){padding-top:0}
+.home-content{width:100%;max-width:var(--content-max);margin-inline:auto;padding-inline:var(--page-edge)}
+.signature-hero{
+ position:relative;isolation:isolate;width:100%;height:100vh;height:100svh;min-height:0;
+ margin-top:calc(-1 * var(--header-size));overflow:hidden;overflow:clip;
+ background:#13294c;color:#f4f3ed;--hero-travel:0;touch-action:pan-y pinch-zoom;
+}
+.signature-layer{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+.signature-art{position:absolute;inset:-3%;background-size:cover;background-position:center;transform:translate3d(0,calc(var(--hero-travel)*2.4%),0) scale(calc(1 + var(--hero-travel)*.035));}
+.signature-wave{background-color:#13294c;background-image:url('/hero/wave.webp')}
+.signature-catalog{background-color:#e5eaf0;background-image:linear-gradient(#eef3f730,#eef3f730),url('/hero/catalog.webp')}
+.signature-secondary{clip-path:polygon(0 0,0 0,0 0);color:#13243c;z-index:2}
+.signature-type{
+ position:relative;z-index:1;margin:0;padding:0;display:grid;justify-items:center;align-content:center;
+ font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:780;
+ font-size:clamp(38px,min(14.4vw,25svh),245px);line-height:.88;letter-spacing:-.062em;
+ text-align:center;white-space:nowrap;font-kerning:normal;
+ transform:translate3d(0,calc(var(--hero-travel)*-13vh),0) scale(calc(1 - var(--hero-travel)*.15));
+ transform-origin:center;gap:.15em;user-select:none;
+}
+.signature-type span{display:block;padding:0 .07em .13em .015em; margin-bottom:-.13em}
+.signature-edge{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;pointer-events:none}
+.signature-edge path{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.liquid-rim-shadow{stroke:#0d1f39;stroke-width:8;opacity:.24}
+.liquid-rim-light{stroke:#a5c5ed;stroke-width:2.4;opacity:.64}
+.home-content .quick-start{margin-top:clamp(26px,5vw,64px)}
+/* Preserve the five reference pigments; use cool stock and cobalt for functional surfaces. */
+.editorial-field{background:var(--bg)}
+.field-contour{stroke:#233e77;opacity:.08}.field-tide{stroke:#a2afaf;opacity:.27}.field-gold{stroke:#6a86b4;opacity:.18}
+[data-tone=violet]{--tone-bg:#e1e8f3;--tone-border:#bdcde3;--art-ink:#e6edf5;--art-accent:#a2afaf}
+[data-tone=blue]{--tone-bg:#e8eef5;--tone-border:#b9c8db;--art-bg:#19263a;--art-ink:#e5eaf0;--art-accent:#a2afaf;--art-border:#445b7e}
+[data-tone=mint]{--tone-bg:#e5eef1;--tone-border:#b0c4cf;--art-bg:#a2afaf;--art-ink:#13294c;--art-accent:#233e77}
+[data-tone=coral]{--tone:#725122;--tone-bg:#eeeae2;--tone-border:#d2c1a7;--art-bg:#c1d4ec;--art-border:#91a8c9;--art-ink:#19263a;--art-accent:#d7a667}
+[data-tone=amber]{--tone-bg:#e6edf3;--tone-border:#bdccd9;--art-bg:#e5eaf0;--art-ink:#233e77;--art-accent:#7189a8}
+.tool-directory .tool-card[data-selected=true]{background:#e5ecf4;border-color:#9fb3ce}
+.pillar-card:nth-child(1){--pillar-tint:#dce6f1;--pillar-ink:#233e77}
+.pillar-card:nth-child(2){--pillar-tint:#c4d1df;--pillar-ink:#233e77}
+.pillar-card:nth-child(3){--pillar-tint:#d8e4e7;--pillar-ink:#344d64}
+.pillar-art-1 i{background:#7998c366}.pillar-art-2 i{background:#233e7724}
+.chapter-nav a[aria-current=location]{background:var(--soft)}
+.specimen-stage{background:#dde7f1}.specimen-back,.compare-after{background:#a2afaf;color:#19263a;border-color:#8397ab}
+.safety-chapter{background:#13294c;border-color:#13294c}.safety-chapter h2 em{color:#a2afaf}
+.safety-chapter .button{background:#a2afaf;border-color:#a2afaf;color:#13294c}.safety-chapter .button:hover{background:#c4d1db;border-color:#c4d1db;color:#13294c}
+.quick-card,.instrument-card,.tool-directory .tool-card{box-shadow:0 2px 6px #13294c0b}
+@media(max-width:600px){
+ :root{--header-size:106px}
+ .top{display:flex;flex-wrap:wrap;align-content:center;justify-content:flex-start;gap:8px;padding:9px var(--page-edge);height:var(--header-size)}
+ .top nav{width:100%;justify-content:space-between;gap:8px}
+ .signature-type{font-size:clamp(36px,14.8vw,82px)}
+ .signature-wave{background-position:48% center}.signature-catalog{background-position:52% center}
+}
+@media(max-height:440px) and (min-width:601px){.signature-type{font-size:min(14vw,24svh);transform:translate3d(0,24px,0)}}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){
+ .signature-secondary{clip-path:polygon(42% 25%,56% 15%,76% 20%,86% 33%,91% 52%,81% 73%,60% 84%,43% 74%,35% 58%,37% 40%)}
+}
+@media(prefers-reduced-motion:reduce){
+ .signature-type,.signature-art{transform:none!important}
+ .signature-type span{animation:none!important}
+ .signature-edge path{filter:none}.liquid-rim-shadow{stroke-width:4;opacity:.2}.liquid-rim-light{stroke-width:1.5;opacity:.6}
+}
+
+/* Do not rasterize the hidden reveal or its edge during ordinary scrolling. */
+.signature-hero[data-liquid=closed] .signature-secondary,.signature-hero[data-liquid=closed] .signature-edge{visibility:hidden}
+
+/* Directory gallery art has a stable explicit height and no scroll timeline. */
+.tool-directory[data-view=gallery] .tool-card .tool-cover{content-visibility:auto}
+
+/* Skip painting the decorative field while the opaque hero covers it. */
+body:has(.signature-hero[data-field-covered=true]) .editorial-field{visibility:hidden}
