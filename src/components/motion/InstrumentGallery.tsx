@@ -48,9 +48,9 @@ export default function InstrumentGallery(){
    else if(x+rect.width>current+el.clientWidth-5)move(x+rect.width-el.clientWidth+5);
   };
   const measure=()=>{
-   // Reserve actual sticky header and chapter navigation heights, not device assumptions.
+   // Reserve actual sticky header height, not device assumptions.
    let inset=12;
-   for(const nav of document.querySelectorAll<HTMLElement>('.top,.chapter-nav')){
+   for(const nav of document.querySelectorAll<HTMLElement>('.top')){
     const css=getComputedStyle(nav);
     if(css.position==='sticky'||css.position==='fixed')inset=Math.max(inset,(parseFloat(css.top)||0)+nav.offsetHeight+12);
    }
@@ -83,7 +83,7 @@ export default function InstrumentGallery(){
   const scheduleMeasure=()=>{if(!measureFrame&&!document.hidden)measureFrame=requestAnimationFrame(()=>{measureFrame=0;measure()})};
   const visibility=()=>{if(document.hidden){cancelAnimationFrame(frame);cancelAnimationFrame(measureFrame);frame=measureFrame=0}else scheduleMeasure()};
   const resize=new ResizeObserver(scheduleMeasure);resize.observe(surface);resize.observe(el);resize.observe(document.body);
-  for(const nav of document.querySelectorAll<HTMLElement>('.top,.chapter-nav'))resize.observe(nav);
+  for(const nav of document.querySelectorAll<HTMLElement>('.top'))resize.observe(nav);
   window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',scheduleMeasure,{passive:true});document.addEventListener('visibilitychange',visibility);
   el.addEventListener('scroll',railScroll,{passive:true});mq.addEventListener('change',measure);measure();
   return()=>{cancelAnimationFrame(frame);cancelAnimationFrame(measureFrame);resize.disconnect();window.removeEventListener('scroll',queue);window.removeEventListener('resize',scheduleMeasure);document.removeEventListener('visibilitychange',visibility);el.removeEventListener('scroll',railScroll);mq.removeEventListener('change',measure);delete track.dataset.pinned;track.style.removeProperty('--pin-top');track.style.removeProperty('--pin-height');seek.current=()=>{};reveal.current=()=>{}};

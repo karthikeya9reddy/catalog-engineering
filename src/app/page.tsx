@@ -1,3 +1,4 @@
+import { publicMetadata } from './seo';
 import Link from '../components/DocumentLink';
 import SignatureHero from '../components/motion/SignatureHero';
 import WorkflowScene from '../components/motion/WorkflowScene';
@@ -9,7 +10,7 @@ import {toolPresentation,type PublicToolId} from '../components/tool-presentatio
 import {ToolGlyph} from '../components/ToolCover';
 import StoryMotion from '../components/motion/StoryMotion';
 import {ChapterMarker,StoryHeading,StoryIntro,StoryProcess} from '../components/HomeStory';
-export const metadata={alternates:{canonical:'/'}};
+export const metadata = publicMetadata('/', 'Catalog Engineering | Free catalog and CSV tools', 'Inspect CSV and XLSX product catalogs, validate Shopify CSV structure, find duplicate SKUs, compare supplier costs and prepare guarded updates locally.');
 const shortcuts:[PublicToolId,string,string][]=[
  ['csv-inspector','Inspect a CSV','inspect'],
  ['shopify-csv-validator','Validate Shopify CSV','validate'],

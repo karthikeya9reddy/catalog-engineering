@@ -1,5 +1,6 @@
+import { publicMetadata } from '../seo';
 import InfoPage from "../../components/InfoPage";
-export const metadata={alternates:{canonical:'/security/'},title:'Privacy & security',description:'How local processing, saved settings and export safeguards work.'};
+export const metadata = publicMetadata('/security/', 'Privacy & security', 'How local processing, saved settings and export safeguards work.');
 export default function Page(){return <InfoPage eyebrow="TRUST / LOCAL PROCESSING" title="Privacy &amp; security" lead="Understand how the application handles catalog files, settings and optional history." sections={[
 {title:'Local processing',body:<> Catalog files are processed by browser workers. The application has no catalog upload endpoint, remote catalog database, account system, or payment system. Static hosting may log connection metadata. </>},
 {title:'No application tracking',body:<> V1.1 does not include analytics or tracking scripts. Static hosting may retain connection metadata. The public release still requires hosting configuration review. </>},

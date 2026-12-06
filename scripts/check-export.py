@@ -4,17 +4,25 @@ from xml.etree import ElementTree
 from urllib.parse import urlparse
 root=Path('out')
 class Parser(HTMLParser):
-    def __init__(self): super().__init__(); self.links=[]; self.canon=None; self.robots=None
+    def __init__(self): super().__init__(); self.links=[]; self.canon=None; self.robots=None; self.title=""; self.description=None; self.og_url=None; self.in_title=False
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
         if tag=='a' and a.get('href','').startswith('/') and not a['href'].startswith('//'): self.links.append(a['href'])
         if tag=='link' and a.get('rel')=='canonical': self.canon=a.get('href')
         if tag=='meta' and a.get('name')=='robots': self.robots=a.get('content')
+        if tag=='meta' and a.get('name')=='description': self.description=a.get('content')
+        if tag=='meta' and a.get('property')=='og:url': self.og_url=a.get('content')
+        if tag=='title': self.in_title=True
+    def handle_endtag(self, tag):
+        if tag=='title': self.in_title=False
+    def handle_data(self, data):
+        if self.in_title: self.title+=data
 def parse(p):
     parser=Parser(); parser.feed(p.read_text()); return parser
 sitemap=ElementTree.parse(root/'sitemap.xml')
 urls=[n.text for n in sitemap.findall('.//{*}loc')]
-assert len(urls)==21 and len(set(urls))==21
+assert len(urls)==22 and len(set(urls))==22
+titles=set(); descriptions=set()
 for url in urls:
     path=urlparse(url).path.strip('/')
     file=root/path/'index.html'
@@ -22,10 +30,17 @@ for url in urls:
     page=parse(file)
     assert page.canon==url,(file,page.canon,url)
     assert 'noindex' not in (page.robots or '')
+    assert page.og_url==url, (file,page.og_url,url)
+    assert page.title and page.title not in titles, (file,page.title)
+    assert page.description and page.description not in descriptions, (file,page.description)
+    titles.add(page.title); descriptions.add(page.description)
     for href in page.links:
         p=root/urlparse(href).path.lstrip('/')
         assert p.is_file() or (p/'index.html').is_file(),(file,href)
 assert 'noindex' in parse(root/'studio/index.html').robots
+assert '/learn/' in parse(root/'help/index.html').links
+learn=parse(root/'learn/index.html')
+assert {urlparse(url).path for url in urls if '/tools/' in url and urlparse(url).path!='/tools/'} <= set(learn.links)
 assert all('/studio/' not in url for url in urls)
 assert 'Sitemap: ' in (root/'robots.txt').read_text()
 assert 'frame-ancestors' in (root/'_headers').read_text()

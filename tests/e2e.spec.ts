@@ -113,7 +113,7 @@ test('craft polish: all sixteen routes, responsive layouts, semantic contrast an
 test('recording-derived interactions: stable preview, chapter index, control states and document isolation',async({page})=>{
  const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
  await page.setViewportSize({width:1440,height:900});await page.goto('/tools/');
- const referenceRules=[...readFileSync('src/app/reference.css','utf8').matchAll(/\/\* CE-R\d{3} — [^\n]+ \*\/\n([^\n]+)\n/g)].map(m=>m[1]);
+ const referenceRules=[...readFileSync('src/app/site.css','utf8').matchAll(/\/\* CE-R\d{3} — [^\n]+ \*\/\n([^\n]+)\n/g)].map(m=>m[1]);
  expect(referenceRules).toHaveLength(200);
  expect(await page.evaluate(rules=>rules.filter(rule=>{const sheet=new CSSStyleSheet();sheet.replaceSync(rule);return sheet.cssRules.length===1&&sheet.cssRules[0] instanceof CSSStyleRule&&sheet.cssRules[0].style.length>0}).length,referenceRules)).toBe(200);
  await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);
@@ -188,7 +188,7 @@ test('V1.1 explicit matching, conflict batch and stale review',async({page})=>{
 test('V1.1 six free intelligence tools, sample results, reports and 360px routes',async({page,request})=>{
  const bad:string[]=[],errors:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))bad.push(r.url())});page.on('pageerror',e=>errors.push(e.message));
  await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/tools/');
- const hrefs=['schema-drift-comparator','product-identity-inspector','supplier-conflict-analyzer','cost-change-risk-scanner','variant-relationship-inspector','catalog-quality-report'].map(id=>'/tools/'+id+'/');await expect(page.locator('.tool-card')).toHaveCount(16);for(const href of hrefs)await expect(page.locator('.tool-card').filter({has:page.locator('h3')}).and(page.locator('[href='+JSON.stringify(href)+']')).first()).toBeVisible();const sitemap=await (await request.get('/sitemap.xml')).text();expect(sitemap.match(/<loc>/g)).toHaveLength(21);
+ const hrefs=['schema-drift-comparator','product-identity-inspector','supplier-conflict-analyzer','cost-change-risk-scanner','variant-relationship-inspector','catalog-quality-report'].map(id=>'/tools/'+id+'/');await expect(page.locator('.tool-card')).toHaveCount(16);for(const href of hrefs)await expect(page.locator('.tool-card').filter({has:page.locator('h3')}).and(page.locator('[href='+JSON.stringify(href)+']')).first()).toBeVisible();const sitemap=await (await request.get('/sitemap.xml')).text();expect(sitemap.match(/<loc>/g)).toHaveLength(22);
  for(const href of hrefs){await page.goto(href);await expect(page.locator('main h1')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);const r=await request.get(href);expect(r.ok()).toBeTruthy();expect(await r.text()).toContain('canonical');expect(sitemap).toContain(href);
  await page.getByRole('button',{name:'Load example'}).click();await expect(page.getByText(/Synthetic example loaded/)).toBeVisible();await page.getByRole('button',{name:'Run analysis'}).click();await expect(page.getByRole('button',{name:'Download report'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth),href).toBeLessThanOrEqual(360);const [f]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download report'}).click()]);const report=JSON.parse(readFileSync((await f.path())!,'utf8'));expect(report.kind).toBe('DIAGNOSTIC_NOT_FOR_IMPORT');expect(report.rows.length).toBeGreaterThan(0);expect(report).not.toHaveProperty('download');}
  expect(bad).toEqual([]);expect(errors).toEqual([]);
@@ -1248,4 +1248,49 @@ test('audit: homepage scroll scenes keep fractional geometry, native page moveme
  await expect.poll(()=>slider.evaluate(e=>parseFloat((e as HTMLElement).style.getPropertyValue('--split')))).toBe(100);
  const writes=await scene.evaluate(async e=>{let count=0;const observer=new MutationObserver(records=>{count+=records.length});observer.observe(e,{attributes:true,subtree:true,attributeFilter:['style','data-scene-progress','aria-valuenow']});await new Promise(resolve=>setTimeout(resolve,350));observer.disconnect();return count});expect(writes).toBe(0);
  await slider.focus();await page.keyboard.press('Home');await expect(slider).toHaveAttribute('aria-valuenow','0');await page.keyboard.press('ArrowRight');await expect(slider).toHaveAttribute('aria-valuenow','1');
+});
+
+test('learning guide is mobile-accessible, discoverable and links to every tool', async ({ page, request }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/help/');
+  await page.getByRole('link', { name: 'catalog learning guide' }).click();
+  await expect(page).toHaveURL(/\/learn\/$/);
+  await expect(page.locator('main h1')).toHaveText('A practical guide to catalog engineering.');
+  await expect(page.locator('main .info-section')).toHaveCount(6);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  const links = await page.locator('main .info-section a[href^="/tools/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+  expect(new Set(links).size).toBe(16);
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain('/learn/</loc>');
+  expect(sitemap).not.toContain('/studio/');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/learn\/$/);
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', /\/learn\/$/);
+  for (const url of links) expect((await request.get(url!)).ok()).toBeTruthy();
+});
+
+test('maintenance release preserves existing production screenshots', async () => {
+  test.skip(process.env.GITHUB_REF_NAME !== 'maintained-discovery-20261206', 'One-time before/after deployment check; reusable script in scripts/verify-visual-parity.mjs.');
+  test.setTimeout(240_000);
+  const { execFileSync, spawn } = await import('node:child_process');
+  const { mkdtempSync, symlinkSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const path = await import('node:path');
+  const baseline = 'bb2e9517d838cd859d9712410281dfa761b82fe2';
+  const dir = mkdtempSync(path.join(tmpdir(), 'catalog-parity-'));
+  const checkout = path.join(dir, 'baseline');
+  const run = (command: string, args: string[], cwd = process.cwd()) => execFileSync(command, args, { cwd, stdio: 'inherit', timeout: 90_000 });
+  let server: ReturnType<typeof spawn> | undefined;
+  try {
+    run('git', ['fetch', '--depth=1', 'origin', baseline]);
+    run('git', ['worktree', 'add', '--detach', checkout, baseline]);
+    symlinkSync(path.resolve('node_modules'), path.join(checkout, 'node_modules'), 'dir');
+    run('npm', ['run', 'build'], checkout);
+    server = spawn('python3', ['-m', 'http.server', '4174', '--bind', '127.0.0.1', '--directory', path.join(checkout, 'out')], { stdio: 'ignore' });
+    await expect.poll(async () => { try { return (await fetch('http://127.0.0.1:4174/')).ok; } catch { return false; } }).toBe(true);
+    execFileSync('node', ['scripts/verify-visual-parity.mjs'], { stdio: 'inherit', timeout: 180_000, env: { ...process.env, CATALOG_BASELINE_URL: 'http://127.0.0.1:4174' } });
+  } finally {
+    server?.kill();
+    try { run('git', ['worktree', 'remove', '--force', checkout]); } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
 });
