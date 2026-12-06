@@ -45,3 +45,6 @@ Founder explicitly authorized testing and deployment of verified fixes to the ex
 - Verification: production baseline static HTML/CSS screenshot comparisons (JS motion separately tested by browser behavior suite), lint, type checks, unit and browser suites, static export metadata/link checks, and deployment route checks.
 - Risk: unintended cascade drift or misleading search metadata. Preserve live rules and compare screenshots; keep Studio excluded from indexing. Search engine submission is separate from indexing and ranking.
 - Rollback: restore the previous production commit bb2e951 (or redeploy its Cloudflare Pages artifact).
+
+## 2026-12-06 — Thumb-only page scrollbar (BP17)
+Founder requested removal of the pale page scrollbar track, retaining the existing native thumb and scrolling. Scope: transparent root track and buttons, matching canvas over the dark opening; no layout, animation, nested rail or engine redesign. Verify native thumb/track and scroll behavior, lint, unit, browser and export checks. Rollback: revert this commit. Use only experiment for all changes, then promote to main after validation.

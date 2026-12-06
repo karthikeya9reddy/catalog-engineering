@@ -854,7 +854,8 @@ test('floating navigation dock and themed scrollbar keep every destination acces
  const faces=await page.locator('.quick-train-title,.chapter-heading h2,.chapter-heading h2 em,.specimen h3,.cost-intro h3,.cost-intro h3 em').evaluateAll(es=>es.map(e=>({family:getComputedStyle(e).fontFamily,style:getComputedStyle(e).fontStyle})));
  expect(faces.length).toBeGreaterThan(5);
  expect(faces.every(f=>f.family.includes('Catalog Grotesk')&&f.style==='normal')).toBe(true);
- await expect(page.locator('html')).toHaveCSS('scrollbar-color','rgb(81, 67, 129) rgb(247, 245, 239)');
+ await expect(page.locator('html')).toHaveCSS('scrollbar-color','auto');
+ await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.documentElement,'::-webkit-scrollbar-track').backgroundColor)).toBe('rgba(0, 0, 0, 0)');
  // All three color states must remain distinguishable and readable.
  const pigments=await dock.locator('.nav-tile').evaluateAll(tiles=>tiles.map(tile=>{
   const css=getComputedStyle(tile);
@@ -1290,12 +1291,25 @@ test('maintenance release preserves existing static production screenshots', asy
   }
 });
 
-test('native scrollbars use the current editorial palette', async ({ page }) => {
+test('native scrollbar keeps its thumb without a painted track or buttons', async ({ page }) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
+  const root=page.locator('html');
   const palette = await page.evaluate(() => {
-    const style = getComputedStyle(document.documentElement);
-    return { color: style.scrollbarColor, width: style.scrollbarWidth };
+    const el=document.documentElement;
+    return {
+      track:getComputedStyle(el,'::-webkit-scrollbar-track').backgroundColor,
+      thumb:getComputedStyle(el,'::-webkit-scrollbar-thumb').backgroundColor,
+      border:getComputedStyle(el,'::-webkit-scrollbar-thumb').borderTopWidth,
+      buttons:getComputedStyle(el,'::-webkit-scrollbar-button').display,
+    };
   });
-  expect(palette.color).toBe('rgb(81, 67, 129) rgb(247, 245, 239)');
-  expect(palette.width).toBe('thin');
+  expect(palette).toEqual({track:'rgba(0, 0, 0, 0)',thumb:'rgb(81, 67, 129)',border:'0px',buttons:'none'});
+  await expect(root).toHaveCSS('background-color','rgb(19, 41, 76)');
+  await page.evaluate(()=>window.scrollTo(0,innerHeight*2));
+  await expect(root).toHaveCSS('background-color','rgb(247, 245, 239)');
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await expect(root).toHaveCSS('background-color','rgb(19, 41, 76)');
+  await page.goto('/tools/');
+  await expect(root).toHaveCSS('background-color','rgb(247, 245, 239)');
 });

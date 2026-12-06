@@ -1,6 +1,17 @@
 /* Final editorial choreography: shared pigments, original geometry, native scroll. */
 :root{--scroll-track:#e4edf7;--scroll-thumb:#58749b;--scroll-thumb-hover:#233e77}
-html{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin}
+html{scrollbar-color:var(--scroll-thumb) transparent;scrollbar-width:thin}
+/* Classic (non-overlay) scrollbars reveal the root canvas, not the page's
+   painted hero. Match that canvas while the opening fills the viewport. */
+html:has(.signature-hero:not([data-scrollbar-past])){background-color:#13294c}
+@supports selector(::-webkit-scrollbar){
+ html{scrollbar-color:auto;scrollbar-width:auto}
+ html::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+ html::-webkit-scrollbar-track{background:transparent}
+ html::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border:0;border-radius:12px}
+ html::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
+ html::-webkit-scrollbar-button{display:none;width:0;height:0}
+}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:var(--scroll-track)}
 ::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border:2px solid var(--scroll-track);border-radius:12px}
