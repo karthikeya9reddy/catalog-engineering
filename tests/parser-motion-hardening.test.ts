@@ -33,6 +33,25 @@ describe('XLSX malformed structure and dense memory boundaries',()=>{
   const rows=Array.from({length:20000},(_,i)=>'<row r="'+(i+2)+'"/>').join('');
   await expect(readXLSX(book('<row r="1">'+header+'</row>'+rows),'Sheet1')).rejects.toThrow('TABLE_LIMIT');
  });
+ it('rejects silently corrupted stored workbook contents',async()=>{
+  const b=book('<row r="1">'+cell('A1','SKU')+'</row><row r="2">'+cell('A2','001')+'</row>');
+  const bytes=new Uint8Array(b),text=new TextDecoder().decode(bytes),at=text.indexOf('001');
+  // Find the ASCII payload without relying on UTF-8 offsets in the ZIP headers.
+  expect(at).toBeGreaterThan(0);
+  const offset=bytes.findIndex((v,i)=>v===48&&bytes[i+1]===48&&bytes[i+2]===49);
+  expect(offset).toBeGreaterThan(0);bytes[offset+2]=50;
+  await expect(readXLSX(b,'Sheet1')).rejects.toThrow('CRC');
+ });
+ it('bounds repeated shared strings before materializing expanded output',async()=>{
+  const repeated=Array.from({length:801},(_,i)=>'<row r="'+(i+2)+'"><c r="A'+(i+2)+'" t="s"><v>0</v></c></row>').join('');
+  const b=zip({
+   'xl/workbook.xml':'<workbook xmlns:r="urn:r"><sheets><sheet name="Sheet1" r:id="r1"/></sheets></workbook>',
+   'xl/_rels/workbook.xml.rels':'<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>',
+   'xl/sharedStrings.xml':'<sst><si><t>'+'x'.repeat(65536)+'</t></si></sst>',
+   'xl/worksheets/sheet1.xml':'<worksheet><sheetData><row r="1">'+cell('A1','Name')+'</row>'+repeated+'</sheetData></worksheet>'
+  });
+  await expect(readXLSX(b,'Sheet1')).rejects.toThrow('TEXT_LIMIT');
+ });
  it('preserves valid sparse data and text identifiers',async()=>{
   const t=await readXLSX(book('<row r="1">'+cell('A1','SKU')+cell('B1','Name')+'</row><row r="2">'+cell('A2','001')+'</row>'),'Sheet1');
   expect(t.rows).toEqual([['001','']]);
