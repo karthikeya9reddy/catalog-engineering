@@ -1487,7 +1487,7 @@ test('workflow preview: explicit same-origin supplier comparison handoff',async(
  await expect(send).toBeVisible();
  const opened=context.waitForEvent('page');await send.click();const studio=await opened;
  await expect(studio.locator('section[aria-labelledby="workflow-title"]').getByRole('alert')).toContainText('Local inputs received');
- expect(new URL(studio.url()).pathname).toBe('/studio/');expect(new URL(studio.url()).search).toBe('');
+ expect(new URL(studio.url()).pathname).toBe('/studio/');expect(new URL(studio.url()).search).toBe('');expect(new URL(studio.url()).hash).toBe('#workflow-studio');
  const confirms=studio.locator('section[aria-labelledby="workflow-title"]').getByLabel('Confirm mapping, identity, currency and unit');
  await expect(confirms).toHaveCount(2);await expect(confirms.first()).not.toBeChecked();await expect(confirms.last()).not.toBeChecked();await studio.close();
 });

@@ -15,7 +15,7 @@ export function validateHandoff(value:unknown):Handoff{
 }
 /** Explicit same-origin document handoff, not a SPA transition or persisted payload. */
 export function sendWorkflowHandoff(data:Handoff,notify:(s:string)=>void){
- const payload=validateHandoff(data),child=window.open('/studio/','_blank');
+ const payload=validateHandoff(data),child=window.open('/studio/#workflow-studio','_blank');
  if(!child){notify('Allow the Studio window or reselect your files manually.');return}
  const cleanup=()=>{window.removeEventListener('message',receive);window.clearTimeout(timer)};
  const receive=(e:MessageEvent)=>{
