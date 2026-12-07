@@ -28,14 +28,14 @@ MBP06-AC01,PASS,static registry ambiguous suggestions,tests/v14-readiness.test.t
 MBP06-AC02,PASS,full 50k-row bounded Google check and rejects inappropriate mapping,tests/v14-readiness.test.ts; M08.md; static checker where applicable
 MBP06-AC03,PASS,preserves exact golden keys,tests/v14-readiness.test.ts; M08.md; static checker where applicable
 MBP06-AC04,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
-MBP06-AC05,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP06-AC05,PASS,Browser source mapping edit invalidates prior report; stale direct serialization rejected,docs/v1.4/M08-browser-followup.md; tests/readiness.browser.ts
 MBP06-AC06,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
-MBP07-AC01,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP07-AC01,PASS,Save button disabled until consent in Chromium,docs/v1.4/M08-browser-followup.md; tests/readiness.browser.ts
 MBP07-AC02,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
 MBP07-AC03,PASS,imports a draft with fresh ID and detects drift,tests/v14-readiness.test.ts; M08.md; static checker where applicable
 MBP07-AC04,PASS,imports a draft with fresh ID and detects drift,tests/v14-readiness.test.ts; M08.md; static checker where applicable
 MBP07-AC05,PASS,"rejects hostile, unknown or stale config",tests/v14-readiness.test.ts; M08.md; static checker where applicable
-MBP07-AC06,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP07-AC06,PASS,Chromium cross-tab CAS conflict and clear revocation; unit plan count and revision cap,docs/v1.4/M08-browser-followup.md; tests/readiness.browser.ts
 MBP08-AC01,PASS,locally passing Google row still has external unknowns,tests/v14-readiness.test.ts; M08.md; static checker where applicable
 MBP08-AC02,PASS,"empty, missing mapping, incorrect revision and unsupported profile never pass",tests/v14-readiness.test.ts; M08.md; static checker where applicable
 MBP08-AC03,PASS,"empty, missing mapping, incorrect revision and unsupported profile never pass",tests/v14-readiness.test.ts; M08.md; static checker where applicable
@@ -69,13 +69,13 @@ MBP12-AC06,PASS,imported diagnostic verification is unverified,tests/v14-readine
 MBP13-AC01,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
 MBP13-AC02,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
 MBP13-AC03,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
-MBP13-AC04,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
-MBP13-AC05,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP13-AC04,PASS,Synthetic badge and isolated source in Chromium,docs/v1.4/M08-browser-followup.md; tests/readiness.browser.ts
+MBP13-AC05,PASS,Browser source replacement clears sample badge and results,docs/v1.4/M08-browser-followup.md; tests/readiness.browser.ts
 MBP13-AC06,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
 MBP14-AC01,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
-MBP14-AC02,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP14-AC02,PASS,360px viewport no global overflow after scoped grid fix; table scroll region,docs/v1.4/M08-browser-followup.md; tests/readiness.browser.ts
 MBP14-AC03,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
-MBP14-AC04,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP14-AC04,PASS,Inherited first-use all 16 tools passed plus compact directory,docs/v1.4/M08-browser-followup.md; tests/readiness.browser.ts
 MBP14-AC05,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
 MBP14-AC06,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
 MBP15-AC01,PASS,checkBudget and no fourth profile,tests/v14-readiness.test.ts; M08.md; static checker where applicable
@@ -88,7 +88,7 @@ MBP16-AC01,NOT_RUN,No complete case-specific acceptance evidence at this checkpo
 MBP16-AC02,PASS,strict prototype guard,tests/v14-readiness.test.ts; M08.md; static checker where applicable
 MBP16-AC03,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
 MBP16-AC04,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
-MBP16-AC05,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP16-AC05,PASS,Chromium storage revision race and project clear epoch rejection,docs/v1.4/M08-browser-followup.md; tests/readiness.browser.ts
 MBP16-AC06,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
 MBP16-AC07,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
 MBP17-AC01,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md

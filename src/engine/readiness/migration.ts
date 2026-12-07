@@ -1,7 +1,7 @@
 import {csv,parseCSV,canonical,decimal,money,currency,fail,type Table} from '../data';
 import {validateTable,record} from './evaluate';
 export type CompareField={kind:'text'|'money';source:number;destination:number;sourceCurrency?:number;destinationCurrency?:number};
-export type MigrationRequest={source:Table;destination:Table;sourceKey:number;destinationKey:number;confirmedSharedSku:boolean;fields:CompareField[]};
+export type MigrationRequest={source:Table;destination:Table;sourceKey:number|number[];destinationKey:number|number[];confirmedSharedSku:boolean;fields:CompareField[]};
 type State='SOURCE_ONLY'|'DESTINATION_ONLY'|'MATCHED_IDENTICAL'|'MATCHED_DIFFERENT'|'MATCHED_INCOMPLETE'|'AMBIGUOUS'|'INVALID';
 export type MigrationRow={status:State;sourceRows:number[];destinationRows:number[];differences:{field:number;delta?:string;currency?:string}[];unknown:number[]};
 export function rehearse(q:MigrationRequest){
@@ -10,13 +10,14 @@ export function rehearse(q:MigrationRequest){
  if(q.confirmedSharedSku!==true)fail('MIGRATION','Confirm both snapshots use the same portable exact SKU namespace; store IDs are not portable');
  const valid=(t:Table,i:unknown):i is number=>typeof i==='number'&&Number.isSafeInteger(i)&&i>=0&&i<t.headers.length;
  const keyValid=(t:Table,i:number)=>valid(t,i)&&!/^((store|product|variant)[ _-]*)?id$/i.test(t.headers[i]);
- if(!keyValid(s,q.sourceKey)||!keyValid(d,q.destinationKey)||!Array.isArray(q.fields)||q.fields.length<1||q.fields.length>25)fail('MIGRATION','Select portable identity and comparable fields');
+ const sk=Array.isArray(q.sourceKey)?q.sourceKey:[q.sourceKey],dk=Array.isArray(q.destinationKey)?q.destinationKey:[q.destinationKey];
+ if(!sk.length||sk.length>3||sk.length!==dk.length||new Set(sk).size!==sk.length||new Set(dk).size!==dk.length||!sk.every(k=>keyValid(s,k))||!dk.every(k=>keyValid(d,k))||!Array.isArray(q.fields)||q.fields.length<1||q.fields.length>25)fail('MIGRATION','Select portable identity and comparable fields');
  for(const f of q.fields)if(!valid(s,f.source)||!valid(d,f.destination)||!['text','money'].includes(f.kind)||f.kind==='money'&&(!valid(s,f.sourceCurrency)||!valid(d,f.destinationCurrency)))fail('MIGRATION','Invalid comparative mapping');
  if(q.fields.some(f=>f.kind==='money'&&(/cost|wholesale/i.test(s.headers[f.source])||/cost|wholesale/i.test(d.headers[f.destination]))))fail('MIGRATION','Known cost column cannot be compared as retail price');
  const rows:MigrationRow[]=[],counts:Record<State,number>={SOURCE_ONLY:0,DESTINATION_ONLY:0,MATCHED_IDENTICAL:0,MATCHED_DIFFERENT:0,MATCHED_INCOMPLETE:0,AMBIGUOUS:0,INVALID:0};
  const add=(status:State,si:number[],di:number[],differences:MigrationRow['differences']=[],unknown:number[]=[])=>{counts[status]++;if(rows.length<1000)rows.push({status,sourceRows:si.map(i=>record(s,i)),destinationRows:di.map(i=>record(d,i)),differences,unknown})};
- const index=(t:Table,k:number,side:'source'|'destination')=>{const m=new Map<string,number[]>();t.rows.forEach((r,i)=>{const v=r[k];if(!v||!v.trim()||t.numeric?.[i]?.includes(k)){add('INVALID',side==='source'?[i]:[],side==='destination'?[i]:[]);return}const a=m.get(v)??[];a.push(i);m.set(v,a)});return m};
- const a=index(s,q.sourceKey,'source'),b=index(d,q.destinationKey,'destination');
+ const index=(t:Table,keys:number[],side:'source'|'destination')=>{const m=new Map<string,number[]>();t.rows.forEach((r,i)=>{const values=keys.map(k=>r[k]),v=canonical(values);if(values.some(x=>!x||!x.trim())||keys.some(k=>t.numeric?.[i]?.includes(k))){add('INVALID',side==='source'?[i]:[],side==='destination'?[i]:[]);return}const a=m.get(v)??[];a.push(i);m.set(v,a)});return m};
+ const a=index(s,sk,'source'),b=index(d,dk,'destination');
  for(const key of new Set([...a.keys(),...b.keys()])){
   const x=a.get(key)??[],y=b.get(key)??[];
   if(x.length>1||y.length>1){add('AMBIGUOUS',x,y);continue}
@@ -28,7 +29,7 @@ export function rehearse(q:MigrationRequest){
  }
  return {counts,rows,sourceRows:s.rows.length,destinationRows:d.rows.length,previewTruncated:Object.values(counts).reduce((n,c)=>n+c,0)>rows.length,limitation:'Selected snapshots only; no creation, deletion or live-store claims. Equality applies only to selected comparable fields.'};
 }
-export type MigrationResult=ReturnType<typeof rehearse>;
+export type MigrationResult=ReturnType<typeof rehearse>&{runDigest?:string};
 export function analysisProjection(t:Table,mapping:Record<string,number|null>,consent:boolean){
  validateTable(t);if(consent!==true)fail('PROJECTION','Confirm non-import analysis download');
  const entries=Object.entries(mapping);if(!entries.length||entries.length>=100||entries.some(([k,i])=>!/^([a-z][a-z0-9_]{0,50})$/.test(k)||i!==null&&(!Number.isInteger(i)||i<0||i>=t.headers.length)))fail('PROJECTION','Invalid analysis mapping');

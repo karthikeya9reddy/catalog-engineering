@@ -98,3 +98,7 @@ main#main-content .directory-layout-options button[aria-pressed=true]{border-col
 .readiness-workspace table{width:100%;border-collapse:collapse;min-width:460px}
 .readiness-workspace th,.readiness-workspace td{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 .readiness-workspace :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.readiness-workspace,.readiness-workspace .stack{grid-template-columns:minmax(0,1fr)}
+.readiness-workspace *{min-width:0}
+.readiness-workspace .actions>*{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.readiness-workspace .readiness-table th,.readiness-workspace .readiness-table td{white-space:normal;overflow-wrap:anywhere}
