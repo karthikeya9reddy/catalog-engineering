@@ -1,0 +1,248 @@
+{
+  "run": 47868051355,
+  "codeCommit": "9a41b60558a26d0d6e6f8b77be848ef42061f2f7",
+  "observedAt": "2026-12-07 16:51:40 UTC",
+  "job": {
+    "id": 146799639500,
+    "name": "validate",
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 47868051355,
+    "logs_url": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/setup-node@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Run npm ci --ignore-scripts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Run npm audit --omit=dev --audit-level=high",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Run npm run lint",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Run npm run typecheck",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Run npm test",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Run npm run build",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Run python3 scripts/check-export.py",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Run npx playwright install --with-deps chromium",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Preflight changed Studio and scroll interactions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Build pre-intelligence V1 baseline (immutable commit)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      },
+      {
+        "name": "Capture pre-intelligence V1 screenshots and timing",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Run CATALOG_V1_STATIC=\"$RUNNER_TEMP/ce-v1/out\" npm run e2e",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      },
+      {
+        "name": "Run npx playwright install --with-deps firefox webkit",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16
+      },
+      {
+        "name": "Run npx playwright test --config playwright.compat.config.ts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17
+      },
+      {
+        "name": "Build original production baseline without altering either branch",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18
+      },
+      {
+        "name": "Capture original production visual and timing baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19
+      },
+      {
+        "name": "Capture flag-off visual baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20
+      },
+      {
+        "name": "Build workflow development preview (not deployed)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21
+      },
+      {
+        "name": "Workflow development preview browser checks",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22
+      },
+      {
+        "name": "Experience rework mode and scroll evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23
+      },
+      {
+        "name": "Capture flag-on visual comparison",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24
+      },
+      {
+        "name": "Compare desktop and mobile visuals with current stable production",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25
+      },
+      {
+        "name": "V1.3 current stable visual baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 26
+      },
+      {
+        "name": "V1.3 quality preview and visual evidence (not deployed)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 27
+      },
+      {
+        "name": "Verified narrow Shopify adapter browser gate",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 28
+      },
+      {
+        "name": "V1.4 known-good rollback baseline",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 29
+      },
+      {
+        "name": "V1.4 readiness-only fallback (not deployed)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 30
+      },
+      {
+        "name": "V1.4 readiness isolated preview (not deployed)",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 31
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 32
+      },
+      {
+        "name": "Post Run actions/setup-node@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 63
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 64
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 65
+      }
+    ]
+  },
+  "artifacts": {
+    "artifacts": [
+      {
+        "id": 16083156378,
+        "name": "workflow-visual-evidence",
+        "size_in_bytes": 56952404,
+        "url": "https://api.github.com/repos/karthikeya9reddy/catalog-engineering/actions/artifacts/16083156378",
+        "archive_download_url": "https://api.github.com/repos/karthikeya9reddy/catalog-engineering/actions/artifacts/16083156378/zip",
+        "expired": false,
+        "created_at": "2026-12-07T16:45:55Z",
+        "expires_at": "2027-03-07T16:34:07Z",
+        "updated_at": "2026-12-07T16:45:55Z",
+        "digest": "sha256:1e7b459211b337dc7bc0081a2097033fd1e5fabea281a1266cbe4f798c90109f",
+        "workflow_run": {
+          "id": 47868051355,
+          "repository_id": 1481959678,
+          "head_repository_id": 1481959678,
+          "head_branch": "experiment",
+          "head_sha": "9a41b60558a26d0d6e6f8b77be848ef42061f2f7"
+        }
+      }
+    ]
+  }
+}
