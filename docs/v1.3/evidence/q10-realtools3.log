@@ -1,0 +1,29 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep release audit: real local files
+
+
+Running 1 test using 1 worker
+
+(node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+REAL_TOOL_PASS csv-inspector catalog-tool-report.json
+REAL_TOOL_PASS shopify-csv-validator catalog-tool-report.json
+REAL_TOOL_PASS duplicate-sku-finder catalog-tool-report.json
+REAL_TOOL_PASS barcode-validator catalog-tool-report.json
+REAL_TOOL_PASS csv-cleaner catalog-tool-report.json
+REAL_TOOL_PASS xlsx-to-csv catalog-tool-report.json
+REAL_TOOL_PASS catalog-comparison catalog-tool-report.json
+REAL_TOOL_PASS supplier-price-comparator catalog-tool-report.json
+REAL_TOOL_PASS missing-data-detector catalog-tool-report.json
+REAL_TOOL_PASS variant-checker catalog-tool-report.json
+REAL_TOOL_PASS schema-drift-comparator catalog-intelligence-NOT-FOR-IMPORT.json
+REAL_TOOL_PASS product-identity-inspector catalog-intelligence-NOT-FOR-IMPORT.json
+REAL_TOOL_PASS supplier-conflict-analyzer catalog-intelligence-NOT-FOR-IMPORT.json
+REAL_TOOL_PASS cost-change-risk-scanner catalog-intelligence-NOT-FOR-IMPORT.json
+REAL_TOOL_PASS variant-relationship-inspector catalog-intelligence-NOT-FOR-IMPORT.json
+REAL_TOOL_PASS catalog-quality-report catalog-intelligence-NOT-FOR-IMPORT.json
+  ✓  1 tests/e2e.spec.ts:2284:1 › release audit: real local files and actual downloads through every one of the sixteen public tools (10.5s)
+
+  1 passed (13.3s)

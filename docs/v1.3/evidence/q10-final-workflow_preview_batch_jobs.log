@@ -1,0 +1,16 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep workflow preview: batch jobs
+
+
+Running 1 test using 1 worker
+
+(node:556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+BATCH_FIXTURE_BINDINGS_CONFIRMED
+BATCH_TWO_JOBS_WAITING_REVIEW
+BATCH_FIRST_JOB_RECOMPUTED
+  ✓  1 tests/e2e.spec.ts:1469:1 › workflow preview: batch jobs require separate fresh review even with identical inputs (2.6s)
+
+  1 passed (3.6s)

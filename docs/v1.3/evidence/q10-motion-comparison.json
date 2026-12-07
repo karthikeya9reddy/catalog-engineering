@@ -1,0 +1,26 @@
+{
+  "desktop-opening": {
+    "pixels_differing": 389126,
+    "pct_gt_8": 0.47716049382716047
+  },
+  "desktop-train": {
+    "pixels_differing": 0,
+    "pct_gt_8": 0.0
+  },
+  "desktop-gallery": {
+    "pixels_differing": 0,
+    "pct_gt_8": 0.0
+  },
+  "mobile-opening": {
+    "pixels_differing": 5796,
+    "pct_gt_8": 1.4354166666666666
+  },
+  "mobile-train": {
+    "pixels_differing": 0,
+    "pct_gt_8": 0.0
+  },
+  "mobile-gallery": {
+    "pixels_differing": 0,
+    "pct_gt_8": 0.0
+  }
+}

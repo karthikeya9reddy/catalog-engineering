@@ -1,0 +1,5 @@
+f0e6193143aaea3c8ec166bf0b43679db4570ef0faaade4ceb513127630435fb  tests/fixtures/quality/audit/catalog.csv
+0f23d731a588eab9957e54143ae8dafa46ad0d4f9459bd621d1ce69dbfccde81  tests/fixtures/quality/audit/duplicate.csv
+cedb8ed12bfe964d66e82449c1d25df854bf7f10739c33b2c40d9ea41a233180  tests/fixtures/quality/audit/newer.csv
+b96aa34029d3adea5ba96a355554bb8278e80be8fa3043607290f732623086c7  tests/fixtures/quality/audit/shopify.csv
+867069d31e9bf302824e37a974d8751ca9c07a9daec05b5a7fd0a06270be7b81  tests/fixtures/text.xlsx

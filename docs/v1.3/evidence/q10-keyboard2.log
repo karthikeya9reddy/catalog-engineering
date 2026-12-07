@@ -1,0 +1,58 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep release audit keyboard navigation
+
+
+Running 1 test using 1 worker
+
+(node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('combobox', { name: 'Header record', exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByLabel(/Confirm selected header/)
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('button', { name: 'Import confirmed source', exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('button', { name: 'Profile current data', exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByText('Exact top values (local display)', { exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByLabel('Profile column')
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('combobox', { name: 'Column', exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('combobox', { name: 'Field role', exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByLabel('Required field')
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('button', { name: 'Run quality checks', exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByLabel('View severity (display only)')
+KEYBOARD_CONTROL locator('#quality-studio').getByText('Regenerate exact diagnostic row details', { exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByLabel('Diagnostic rule')
+KEYBOARD_CONTROL locator('#quality-studio').getByLabel('Include logical row references in this export')
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('button', { name: 'Download diagnostic detail', exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('button', { name: 'Create isolated supplier draft', exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('combobox', { name: 'Operation', exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByLabel('Data row numbers (comma-separated)')
+KEYBOARD_CONTROL locator('#quality-studio').getByLabel('Literal new value')
+KEYBOARD_CONTROL locator('#quality-studio').getByLabel('Reason', { exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('button', { name: 'Preview exact changes', exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByLabel(/I reviewed all 1 changes/)
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('button', { name: 'Apply approved changes', exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('button', { name: 'Run quality checks', exact: true })
+KEYBOARD_CONTROL locator('#quality-studio').getByRole('button', { name: 'Download derived supplier candidate (not for store import)', exact: true })
+  ✘  1 tests/e2e.spec.ts:2349:1 › quality preview: release audit keyboard navigation, accessible histogram, repair scope and candidate isolation (14.1s)
+
+
+  1) tests/e2e.spec.ts:2349:1 › quality preview: release audit keyboard navigation, accessible histogram, repair scope and candidate isolation
+
+    TimeoutError: page.waitForEvent: Timeout 10000ms exceeded while waiting for event "download"
+    =========================== logs ===========================
+    waiting for event "download"
+    ============================================================
+
+      2378 |  await key(q.getByLabel(/I reviewed all 1 changes/),'Space');await key(button('Apply approved changes'),'Enter');await expect(q.getByText(/Configured checks passed/)).toBeVisible();
+      2379 |  await key(button('Run quality checks'),'Enter');await expect(button('Download derived supplier candidate (not for store import)')).toBeEnabled();
+    > 2380 |  const [candidate]=await Promise.all([page.waitForEvent('download',{timeout:10000}),key(button('Download derived supplier candidate (not for store import)'),'Enter')]);expect(candidate.suggestedFilename()).toBe('CE_DERIVED_SUPPLIER_NOT_FOR_STORE_IMPORT.csv');
+           |                                            ^
+      2381 |  await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();
+      2382 |  await key(button('Undo'),'Enter');await expect(q.getByText(/BLOCKED — diagnostic only/)).toBeVisible();
+      2383 |  await expect(button('Download derived supplier candidate (not for store import)')).toBeDisabled();
+        at /workspace/scratch/ddc36a9ab6ec/catalog-engineering/tests/e2e.spec.ts:2380:44
+
+    Error Context: test-results/e2e-quality-preview-releas-b1dc4-ope-and-candidate-isolation/error-context.md
+
+  1 failed
+    tests/e2e.spec.ts:2349:1 › quality preview: release audit keyboard navigation, accessible histogram, repair scope and candidate isolation

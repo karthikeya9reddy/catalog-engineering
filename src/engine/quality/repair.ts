@@ -1,6 +1,6 @@
 import {evaluatePolicies} from '../intelligence/policy';
 import {canonical,csv,digest,fail,type Table} from '../data';
-import {validateSchema,repairEligible,type QualitySchema,type QualitySuite} from './schema';
+import {candidatePrerequisite,validateSchema,repairEligible,type QualitySchema,type QualitySuite} from './schema';
 import {assertQualityTable} from './profile';
 export type RepairRequest={fieldId:string;rows:number[];kind:'TRIM'|'COLLAPSE_ASCII_SPACES'|'REPLACE_EXACT_TEXT'|'SET_EXPLICIT_TEXT';value?:string;old?:string;reason:string};
 type Cell={row:number;column:number;before:string;after:string};
@@ -64,9 +64,7 @@ export async function moveRepair(d:Draft,s:QualitySchema,direction:'undo'|'redo'
 }
 export async function candidateExport(d:Draft,s:QualitySchema,suite:QualitySuite,explicit:boolean,warningsConfirmed:boolean,references?:Record<string,{table:Table;columns:string[]}>){
  if(explicit!==true)err('Explicit candidate download required');await validateDraft(d,s);
- if(!d.current.rows.length)err('Empty source cannot become a candidate');
- if(!s.uniqueKeys.some(k=>k.every(id=>s.fieldSpecs.find(f=>f.id===id)?.role==='IDENTITY')))err('Explicit identity key required before candidate export');
- if(d.current.numeric?.some(r=>r.length))err('Numeric worksheet cells may lose formatting; convert them to text in source workbook first');
+ const prerequisite=candidatePrerequisite(d.current,s);if(prerequisite)err(prerequisite);
  const analysis=evaluatePolicies({kind:'DATASET',table:d.current,schema:s,suite,references});
  if(analysis.blocked||analysis.warnings&&warningsConfirmed!==true)err('Blocking or unacknowledged quality checks');
  const content=csv([d.current.headers,...d.current.rows]);

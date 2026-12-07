@@ -118,3 +118,11 @@ export function importQualityConfig(text:string,projectId:string){
  const schema=validateSchema({...old,id:crypto.randomUUID(),revision:1,fieldSpecs:old.fieldSpecs.map(f=>({...f,id:fieldIds.get(f.id)!})),uniqueKeys:old.uniqueKeys.map(k=>k.map(f=>fieldIds.get(f)!))});
  return {schema,suite:validateQualitySuite({...suite,id:crypto.randomUUID(),revision:1,rules:suite.rules.map(r=>({...r,id:ruleIds.get(r.id)!,fieldIds:r.fieldIds.map(f=>fieldIds.get(f)!),parameters:r.kind==='MAX_INVALID_SHARE_BPS'?{...r.parameters,ruleId:ruleIds.get(String(r.parameters.ruleId))!}:r.parameters}))},schema)};
 }
+
+/** Cheap shared prerequisite check; worker still validates all draft integrity and rules. */
+export function candidatePrerequisite(table:Table,schema:QualitySchema):string|null{
+ if(!table.rows.length)return 'Empty source cannot become a candidate';
+ if(!schema.uniqueKeys.some(k=>k.every(id=>schema.fieldSpecs.find(f=>f.id===id)?.role==='IDENTITY')))return 'Explicit identity key required before candidate export';
+ if(table.numeric?.some(r=>r.length))return 'Numeric worksheet cells may lose formatting; convert them to text in source workbook first';
+ return null;
+}

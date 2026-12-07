@@ -1,0 +1,46 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep release audit: real local files
+
+
+Running 1 test using 1 worker
+
+(node:41) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+REAL_TOOL_PASS csv-inspector catalog-tool-report.json
+REAL_TOOL_PASS shopify-csv-validator catalog-tool-report.json
+  ✘  1 tests/e2e.spec.ts:2284:1 › release audit: real local files and actual downloads through every one of the sixteen public tools (7.1s)
+
+
+  1) tests/e2e.spec.ts:2284:1 › release audit: real local files and actual downloads through every one of the sixteen public tools
+
+    Error: duplicate-sku-finder
+
+    expect(locator).toBeEnabled() failed
+
+    Locator:  locator('.tool-workbench').getByRole('button', { name: 'Run analysis', exact: true })
+    Expected: enabled
+    Received: disabled
+    Timeout:  5000ms
+
+    Call log:
+      - duplicate-sku-finder locator('.tool-workbench').getByRole('button', { name: 'Run analysis', exact: true }) with timeout 5000ms
+      - waiting for locator('.tool-workbench').getByRole('button', { name: 'Run analysis', exact: true })
+        14 × locator resolved to <button disabled>Run analysis</button>
+           - unexpected value "disabled"
+
+
+      2325 |   const trust=w.getByLabel('I verified a shared exact SKU namespace');if(await trust.count())await trust.check();
+      2326 |   const desc=w.getByRole('checkbox',{name:'Description',exact:true});if(await desc.count())await desc.check();
+    > 2327 |   const run=w.getByRole('button',{name:'Run analysis',exact:true});await expect(run,id).toBeEnabled();
+           |                                                                                         ^
+      2328 |   await run.click();const report=w.getByRole('button',{name:'Download report',exact:true});await expect(report,id).toBeVisible();await expect(w.getByRole('alert'),id).toHaveCount(0);
+      2329 |   if(summary)await expect(w.getByText(summary,{exact:false}).first(),id).toBeVisible();
+      2330 |   const [file]=await Promise.all([page.waitForEvent('download'),report.click()]);const data=JSON.parse(readFileSync((await file.path())!,'utf8'));expect(Array.isArray(data.rows),id).toBe(true);
+        at /workspace/scratch/ddc36a9ab6ec/catalog-engineering/tests/e2e.spec.ts:2327:89
+
+    Error Context: test-results/e2e-release-audit-real-loc-5bb92-of-the-sixteen-public-tools/error-context.md
+
+  1 failed
+    tests/e2e.spec.ts:2284:1 › release audit: real local files and actual downloads through every one of the sixteen public tools

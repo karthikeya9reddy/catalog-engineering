@@ -1,0 +1,14 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep release audit core workspace timings:
+
+
+Running 1 test using 1 worker
+
+(node:152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+WORKSPACE_PERFORMANCE {"label":"baseline","studio":[118.28746300000012,101.61884099999997,107.87554299999965,93.88706000000002,131.1299680000002],"workflow":[130.76139599999988,151.60508599999957,111.06272500000023,163.81001599999945,118.41012899999987],"studioMedian":107.87554299999965,"workflowMedian":130.76139599999988}
+  ✓  1 tests/e2e.spec.ts:2432:1 › release audit core workspace timings: five warmed studio and workflow runs (4.5s)
+
+  1 passed (5.5s)

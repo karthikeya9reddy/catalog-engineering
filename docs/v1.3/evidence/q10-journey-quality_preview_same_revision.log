@@ -1,0 +1,13 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep quality preview: same revision
+
+
+Running 1 test using 1 worker
+
+(node:668) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e.spec.ts:2243:1 › quality preview: same revision conflict across tabs and clear all (3.0s)
+
+  1 passed (4.0s)

@@ -1,0 +1,35 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep workflow preview: keyboard review
+
+
+Running 1 test using 1 worker
+
+(node:907) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e.spec.ts:1511:1 › workflow preview: keyboard review, portable export, safe import and stale health (30.1s)
+
+
+  1) tests/e2e.spec.ts:1511:1 › workflow preview: keyboard review, portable export, safe import and stale health
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.setInputFiles: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('section[aria-labelledby="workflow-title"]').locator('fieldset').nth(1).locator('section').first().locator('input[type=file]')
+
+
+      1524 |   const slot=slotPanels.nth(i),content=Buffer.from('sku,cost\nKEYBOARD_PRIVATE_SENTINEL,'+(i?'23.00':'20.00'));
+      1525 |   hashes.push(createHash('sha256').update(content).digest('hex'));
+    > 1526 |   await slot.locator('input[type=file]').setInputFiles({name:'PRIVATE_FILENAME_901.csv',mimeType:'text/csv',buffer:content});
+           |   ^
+      1527 |   await expect(slot.getByText('1 rows parsed.')).toBeVisible();
+      1528 |   await key(slot.getByLabel('SKU',{exact:true}),'ArrowDown');await key(slot.getByLabel('COST',{exact:true}),'End');
+      1529 |   await slot.getByLabel('Identity namespace').focus();await page.keyboard.type('keyboard-fixture');
+        at /workspace/scratch/ddc36a9ab6ec/catalog-engineering/tests/e2e.spec.ts:1526:3
+
+    Error Context: test-results/e2e-workflow-preview-keybo-eb858-afe-import-and-stale-health/error-context.md
+
+  1 failed
+    tests/e2e.spec.ts:1511:1 › workflow preview: keyboard review, portable export, safe import and stale health

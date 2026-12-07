@@ -332,3 +332,22 @@ it('QBP17 malformed workbook and hostile oversized portable schema fail before a
  const first=prepareQualityConfig([],{schema,suite},0,true);
  expect(()=>prepareQualityConfig([first],{schema:{...schema,name:'changed without revision'},suite},1,true)).toThrow('content conflict');
 });
+
+it('QBP10-AC03 separate supplier identities are independent unless an explicit namespace is bound',()=>{
+ const first={...parseCSV('sku,gtin\n0007,4006381333931'),hash:'a'};
+ const second={...parseCSV('sku,gtin\n0007,5901234123457'),hash:'b'};
+ expect(identityConsistency(first,'sku','gtin')).toMatchObject({skuConflictGroups:0,collisionRows:[]});
+ expect(identityConsistency(second,'sku','gtin')).toMatchObject({skuConflictGroups:0,collisionRows:[]});
+ const explicitlyCombined={...first,rows:[...first.rows,...second.rows]};
+ expect(identityConsistency(explicitlyCombined,'sku','gtin')).toMatchObject({skuConflictGroups:1,collisionRows:[1,2]});
+});
+
+it('candidate UI preflight mirrors the mandatory worker identity and numeric prerequisites',async()=>{
+ const {candidatePrerequisite}=await import('../src/engine/quality/schema');
+ const noKey={...schema,uniqueKeys:[]};
+ expect(candidatePrerequisite(table,noKey)).toMatch(/Explicit identity key/);
+ expect(candidatePrerequisite({...table,rows:[]},schema)).toMatch(/Empty source/);
+ expect(candidatePrerequisite({...table,numeric:[[0]]},schema)).toMatch(/Numeric worksheet/);
+ expect(candidatePrerequisite(table,schema)).toBeNull();
+ await expect(candidateExport(await createDraft(table,noKey),noKey,suite,true,true)).rejects.toThrow('Explicit identity key');
+});

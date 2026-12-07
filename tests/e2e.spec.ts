@@ -1390,7 +1390,7 @@ test('workflow preview: keyboard, explicit file mappings, blocked run and respon
  await expect(panel.getByRole('alert')).toContainText('dependency order');
  const observed:string[]=[];page.on('request',r=>observed.push(r.url()+' '+(r.postData()??'')));
  const files=['sku,cost,currency\nPRIVATE_WORKFLOW_SENTINEL,20.00,USD\nA004,0.00,USD','sku,cost,currency\nPRIVATE_WORKFLOW_SENTINEL,23.00,USD\nA004,2.00,USD'];
- const slotPanels=panel.locator('fieldset').nth(1).locator('section');
+ const slotPanels=panel.getByRole('group',{name:'2. Bind and confirm files',exact:true}).locator('section');
  for(let i=0;i<2;i++){
   const slot=slotPanels.nth(i);
   await slot.locator('input[type=file]').setInputFiles({name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from(files[i])});
@@ -1469,7 +1469,7 @@ test('workflow preview: quota transaction failure preserves previously saved con
 test('workflow preview: batch jobs require separate fresh review even with identical inputs',async({page})=>{
  test.setTimeout(60000); // Two worker jobs and a separate recomputation, including browser interactions.
  await page.goto('/studio/#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
- const slots=panel.locator('fieldset').nth(1).locator('section');
+ const slots=panel.getByRole('group',{name:'2. Bind and confirm files',exact:true}).locator('section');
  for(let i=0;i<2;i++){
   const slot=slots.nth(i);
   await slot.locator('input[type=file]').setInputFiles({name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from('sku,cost\nITEM,'+(i?'23.00':'20.00'))});
@@ -1514,7 +1514,7 @@ test('workflow preview: keyboard review, portable export, safe import and stale 
  await page.goto('/studio/#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');
  test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
  await openWorkflowSettings(panel);
- const slotPanels=panel.locator('fieldset').nth(1).locator('section');
+ const slotPanels=panel.getByRole('group',{name:'2. Bind and confirm files',exact:true}).locator('section');
  const {createHash}=await import('node:crypto');
  const hashes:string[]=[];
  async function key(control:ReturnType<typeof panel.getByRole>,press='Space'){await control.focus();await page.keyboard.press(press)}
@@ -1574,7 +1574,7 @@ test('workflow preview: active parsing cancellation and bounded large review',as
  await page.goto('/studio/#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');
  test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
  await openWorkflowSettings(panel);
- const slots=panel.locator('fieldset').nth(1).locator('section');
+ const slots=panel.getByRole('group',{name:'2. Bind and confirm files',exact:true}).locator('section');
  const big=Buffer.from('sku,cost\n'+Array.from({length:10000},(_,i)=>'SKU'+i+',20.00').join('\n'));
  // Hold the actual worker request for a deterministic cancellation window; the real Worker is still created and terminated.
  await page.evaluate(()=>{const native=Worker.prototype.postMessage;
@@ -1810,7 +1810,7 @@ test('workflow preview: first-use example, explicit review and real-file isolati
  await entry.getByRole('link',{name:/Repeat a workflow/}).press('Enter');await expect(page).toHaveURL(/#workflow-studio$/);
  await panel.getByRole('button',{name:'Load workflow example'}).press('Enter');
  await expect(panel.getByText('Synthetic example active.',{exact:false})).toBeVisible();
- const slots=panel.locator('fieldset').nth(1).locator('section');
+ const slots=panel.getByRole('group',{name:'2. Bind and confirm files',exact:true}).locator('section');
  await expect(slots.nth(0).getByText('Loaded: synthetic-catalog.csv',{exact:false})).toBeVisible();
  await expect(slots.nth(1).getByText('Loaded: synthetic-supplier.csv',{exact:false})).toBeVisible();
  const confirmations=panel.getByLabel('Confirm mapping, identity, currency and unit');
@@ -2279,4 +2279,187 @@ test('quality performance evidence: five warmed duplicate SKU runs',async({page}
   if(i>0)elapsed.push(ms);await page.getByRole('button',{name:'Clear files',exact:true}).click();
  }
  const median=[...elapsed].sort((a,b)=>a-b)[2];console.log('V13_PERFORMANCE',JSON.stringify({label:process.env.CE_PERFORMANCE_EVIDENCE,rows:10000,samplesMs:elapsed,medianMs:median}));
+});
+
+test('release audit: real local files and actual downloads through every one of the sixteen public tools',async({page})=>{
+ test.setTimeout(180000);
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});
+ const unexpected:string[]=[],errors:string[]=[],logged:string[]=[];
+ page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:')||(r.url()+' '+(r.postData()??'')).includes('AUDIT_PRIVATE_20261207'))unexpected.push(r.url())});
+ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.text().includes('AUDIT_PRIVATE_20261207'))logged.push(m.type())});
+ const fixtures='tests/fixtures/quality/audit/';
+ const cases=[
+ ['csv-inspector','catalog.csv',null,'2 records · 8 columns'],
+ ['shopify-csv-validator','shopify.csv',null,''],
+ ['duplicate-sku-finder','duplicate.csv',null,'1 duplicate or blank groups'],
+ ['barcode-validator','newer.csv',null,'1 invalid or blank GTINs'],
+ ['csv-cleaner','catalog.csv',null,'1 changed cells'],
+ ['xlsx-to-csv','../..//text.xlsx',null,'1 text records converted'],
+ ['catalog-comparison','catalog.csv','newer.csv',''],
+ ['supplier-price-comparator','catalog.csv','newer.csv','1 common items compared'],
+ ['missing-data-detector','catalog.csv',null,'1 missing or blank cells'],
+ ['variant-checker','shopify.csv',null,'2 distinct variant tuples'],
+ ['schema-drift-comparator','catalog.csv','newer.csv',''],
+ ['product-identity-inspector','catalog.csv','newer.csv',''],
+ ['supplier-conflict-analyzer','catalog.csv','newer.csv',''],
+ ['cost-change-risk-scanner','catalog.csv','newer.csv',''],
+ ['variant-relationship-inspector','shopify.csv',null,'2 variant records'],
+ ['catalog-quality-report','catalog.csv',null,'']
+ ] as const;
+ for(const [id,first,second,summary] of cases){
+  await page.goto('/tools/'+id+'/');const w=page.locator('.tool-workbench');
+  const select=async(label:string,value:string)=>{const f=w.getByRole('combobox',{name:new RegExp('^'+label+'(?:$| )')});if(await f.count())await f.selectOption(value)};
+  const fill=async(label:string,value:string)=>{const f=w.getByLabel(label,{exact:true});if(await f.count())await f.fill(value)};
+  if(id==='xlsx-to-csv')await fill('XLSX worksheet name','Sheet1');
+  const source=first.endsWith('.xlsx')?{name:'local.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:readFileSync('tests/fixtures/text.xlsx')}:{name:'local.csv',mimeType:'text/csv',buffer:Buffer.from(readFileSync(fixtures+first,'utf8').replace('Padded','AUDIT_PRIVATE_20261207'))};
+  await w.getByLabel(id==='xlsx-to-csv'?'XLSX file':'First file',{exact:true}).setInputFiles(source);
+  await expect(w.getByText(/First file: .*records/),id).toBeVisible();
+  if(second){await w.getByLabel('Second file',{exact:true}).setInputFiles(fixtures+second);await expect(w.getByText(/Second file: .*records/).first(),id).toBeVisible()}
+  await select('First identity column',id==='barcode-validator'?'GTIN':'SKU');await select('Second identity column','SKU');
+  await select('First price column','Cost');await select('Second price column','Cost');
+  await select('First cost column','Cost');await select('Second cost column','Cost');
+  await select('First declared currency','USD');await select('Second declared currency','USD');
+  await fill('First cost unit','each');await fill('Second cost unit','each');
+  await fill('First declared supplier ID','supplier-a');await fill('Second declared supplier ID','supplier-a');
+  await fill('Maximum increase (basis points)','1500');
+  const trust=w.getByLabel('I verified a shared exact SKU namespace');if(await trust.count())await trust.check();
+  const desc=w.getByRole('checkbox',{name:'Description',exact:true});if(await desc.count())await desc.check();
+  const run=w.getByRole('button',{name:'Run analysis',exact:true});await expect(run,id).toBeEnabled();
+  await run.click();const report=w.getByRole('button',{name:'Download report',exact:true});await expect(report,id).toBeVisible();await expect(w.getByRole('alert'),id).toHaveCount(0);
+  if(summary)await expect(w.getByText(summary,{exact:false}).first(),id).toBeVisible();
+  const [file]=await Promise.all([page.waitForEvent('download'),report.click()]);const data=JSON.parse(readFileSync((await file.path())!,'utf8'));expect(Array.isArray(data.rows),id).toBe(true);
+  if(id==='duplicate-sku-finder')expect(data.rows).toHaveLength(1);
+  if(id==='barcode-validator')expect(data.rows.filter((r:{valid:boolean})=>!r.valid)).toHaveLength(1);
+  if(id==='supplier-price-comparator')expect(data.rows[0]).toMatchObject({key:'0007',before:'12.00',after:'15.00',delta:'3.00'});
+  if(id==='missing-data-detector')expect(data.rows).toEqual([{row:3,column:'Description',issue:'blank'}]);
+  if(id==='csv-cleaner'||id==='xlsx-to-csv'){
+   const [csvFile]=await Promise.all([page.waitForEvent('download'),w.getByRole('button',{name:'Download CSV',exact:true}).click()]);
+   expect(csvFile.suggestedFilename()).toBe('transformed-not-for-shopify.csv');
+   const csv=readFileSync((await csvFile.path())!,'utf8');
+   if(id==='csv-cleaner'){expect(csv).toContain('0007');expect(csv).toContain('AUDIT_PRIVATE_20261207');expect(csv).not.toContain(' AUDIT_PRIVATE_20261207 ')}
+   else{expect(csv).toContain('001');expect(csv).toContain('Product')}
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth),id).toBeLessThanOrEqual(390);
+  await w.getByRole('button',{name:'Clear files',exact:true}).click();await expect(report,id).toHaveCount(0);await expect(run,id).toBeDisabled();
+  console.log('REAL_TOOL_PASS',id,file.suggestedFilename());
+ }
+ expect(unexpected).toEqual([]);expect(logged).toEqual([]);expect(errors).toEqual([]);
+});
+
+test('quality preview: release audit keyboard navigation, accessible histogram, repair scope and candidate isolation',async({page})=>{
+ test.setTimeout(120000);await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/#quality-studio');
+ const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ const leaks:string[]=[];page.on('request',r=>{if((r.url()+' '+(r.postData()??'')).includes('QUALITY_LOCAL_SENTINEL_20261207')||(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:')))leaks.push('request')});
+ page.on('console',m=>{if(m.text().includes('QUALITY_LOCAL_SENTINEL_20261207'))leaks.push('console')});
+ page.on('pageerror',e=>{if(e.message.includes('QUALITY_LOCAL_SENTINEL_20261207'))leaks.push('error')});
+ // Native file picker is supplied a local fixture by Playwright; every subsequent control is operated by keyboard.
+ await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'quality.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category,cost\n001,QUALITY_LOCAL_SENTINEL_20261207,12.00\n1,,15.00')});
+ const reach=async(target:Locator)=>{await target.waitFor({state:'visible',timeout:5000});for(let i=0;i<220;i++){if(await target.evaluate(e=>e===document.activeElement))return;await page.keyboard.press('Tab')}throw Error('No keyboard path to '+target)};
+ const key=async(target:Locator,...keys:string[])=>{console.log('KEYBOARD_CONTROL',target.toString());await reach(target);for(const k of keys)await page.keyboard.press(k)};
+ const button=(name:string)=>q.getByRole('button',{name,exact:true});
+ const combo=(name:string)=>q.getByRole('combobox',{name,exact:true});
+ await key(combo('Header record'),'Home','ArrowDown');await key(q.getByLabel(/Confirm selected header/),'Space');await key(button('Import confirmed source'),'Enter');
+ await expect(q.getByText('2 rows · 3 columns · immutable source')).toBeVisible();
+ await key(button('Profile current data'),'Enter');await expect(q.getByRole('region',{name:'Column profiles'})).toBeVisible();
+ await key(q.getByText('Exact top values (local display)',{exact:true}),'Enter');await key(q.getByLabel('Profile column'),'End');
+ const histogram=q.getByRole('table',{name:'Exact histogram counts'});await expect(histogram).toBeVisible();const counts=await histogram.locator('tbody td').allTextContents();expect(counts.reduce((n,s)=>n+Number(s),0)).toBe(2);await expect(q.locator('.quality-histogram')).toHaveAttribute('aria-hidden','true');
+ await key(combo('Column'),'Home');await key(q.getByLabel('Exact unique key'),'Space');await key(combo('Column'),'ArrowDown');await expect(combo('Column')).toHaveValue('f2');await key(combo('Field role'),'End');await key(q.getByLabel('Required field'),'Space');
+ await key(button('Run quality checks'),'Enter');await expect(q.getByText(/BLOCKED — diagnostic only/)).toBeVisible();
+ const results=q.getByRole('region',{name:'Quality check results'});await expect(results.locator('tbody tr').first()).toContainText('BLOCK');
+ await key(q.getByLabel('View severity (display only)'),'End');await expect(q.getByText(/BLOCKED — diagnostic only/)).toBeVisible();
+ await key(q.getByText('Regenerate exact diagnostic row details',{exact:true}),'Enter');
+ const rule=q.getByLabel('Diagnostic rule');await key(rule,'Home');const options=await rule.locator('option').allTextContents();const index=options.indexOf('schema-f2');expect(index).toBeGreaterThan(0);for(let i=0;i<index;i++)await page.keyboard.press('ArrowDown');await expect(rule).toHaveValue('schema-f2');
+ await key(q.getByLabel('Include logical row references in this export'),'Space');
+ const [detail]=await Promise.all([page.waitForEvent('download',{timeout:10000}),key(button('Download diagnostic detail'),'Enter')]);expect(JSON.parse(readFileSync((await detail.path())!,'utf8')).detail.logicalDataRows).toEqual([2]);
+ await key(button('Create isolated supplier draft'),'Enter');await expect(q.getByText(/Revision 1. Only explicitly/)).toBeVisible();
+ await key(combo('Operation'),'End');await expect(combo('Operation')).toHaveValue('SET_EXPLICIT_TEXT');
+ await key(q.getByLabel('Data row numbers (comma-separated)'),'Control+a','2');await key(q.getByLabel('Literal new value'),'H','o','m','e');await key(q.getByLabel('Reason',{exact:true}),'F','i','x');
+ await key(button('Preview exact changes'),'Enter');const preview=q.getByRole('region',{name:'Complete repair preview'});await expect(preview.getByRole('rowheader',{name:/^2 · source 3$/})).toBeVisible();await expect(preview.locator('tbody tr')).toHaveCount(1);
+ await key(q.getByLabel(/I reviewed all 1 changes/),'Space');await key(button('Apply approved changes'),'Enter');await expect(q.getByText(/Configured checks passed/)).toBeVisible();
+ await key(button('Run quality checks'),'Enter');await expect(button('Download derived supplier candidate (not for store import)')).toBeEnabled();
+ const [candidate]=await Promise.all([page.waitForEvent('download',{timeout:10000}),key(button('Download derived supplier candidate (not for store import)'),'Enter')]);expect(candidate.suggestedFilename()).toBe('CE_DERIVED_SUPPLIER_NOT_FOR_STORE_IMPORT.csv');
+ await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();
+ await key(button('Undo'),'Enter');await expect(q.getByText(/BLOCKED — diagnostic only/)).toBeVisible();
+ await expect(button('Download derived supplier candidate (not for store import)')).toBeDisabled();
+ expect(leaks).toEqual([]);
+});
+
+test('quality preview: release audit same-origin flag-off rollback preserves opted-in quality configuration',async({page})=>{
+ const root=process.env.CE_QUALITY_BASELINE_EXPORT;test.skip(!root,'Requires known-good flag-off static export');
+ await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');await expect(q).toBeVisible();
+ await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'audit.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category\n001,Home')});
+ await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click();await expect(q.getByText('1 rows · 2 columns · immutable source')).toBeVisible();
+ await q.getByLabel('Exact unique key').check();await q.getByText('Local schema and rule library',{exact:true}).click();await q.getByLabel('Save configuration on this device',{exact:true}).check();await q.getByRole('button',{name:'Save configuration revision'}).click();await expect(q.getByText(/Configuration saved locally/)).toBeVisible();
+ await page.route('http://127.0.0.1:4173/**',async route=>{
+  const base=resolve(root!),pathname=decodeURIComponent(new URL(route.request().url()).pathname);let file=resolve(base,'.'+pathname);
+  if(!file.startsWith(base+sep)&&file!==base){await route.abort();return}
+  if(existsSync(file)&&statSync(file).isDirectory())file=resolve(file,'index.html');
+  if(!existsSync(file)){await route.fulfill({status:404,body:'Not found'});return}await route.fulfill({path:file});
+ });
+ await page.reload();await expect(q).toHaveCount(0);await page.getByRole('button',{name:'Load synthetic demo'}).click();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();
+ await page.unrouteAll();await page.reload();await expect(q).toBeVisible();
+ await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'fresh.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category\n002,New')});
+ await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click();await expect(q.getByText('1 rows · 2 columns · immutable source')).toBeVisible();
+ await q.getByText('Local schema and rule library',{exact:true}).click();await q.getByRole('button',{name:'List configurations'}).click();await expect(q.getByRole('button',{name:/saved revision 1/})).toBeVisible();
+ page.once('dialog',d=>d.accept());await q.getByRole('button',{name:/saved revision 1/}).click();await expect(q.getByLabel('Exact unique key')).toBeChecked();
+});
+
+test('release audit matched motion snapshots: opening, train and gallery matched states',async({page})=>{
+ const prefix=process.env.CE_SCREENSHOT_PREFIX;test.skip(!prefix,'Opt-in baseline/candidate capture');
+ mkdirSync('artifacts/visual',{recursive:true});
+ for(const [label,width,height] of [['desktop',1440,900],['mobile',360,800]] as const){
+  await page.setViewportSize({width,height});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/');await page.evaluate(()=>document.fonts.ready);
+  await expect(page.locator('.signature-hero')).toHaveAttribute('data-mode',/^(pointer|touch|reduced)$/);
+  await page.evaluate(()=>{for(const a of document.getAnimations())if(/opening-|letter-settle/.test((a as CSSAnimation).animationName??'')){a.pause();a.currentTime=2000}});
+  await page.screenshot({path:'artifacts/visual/'+prefix+'-'+label+'-opening.png'});
+  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+  await page.evaluate(()=>document.fonts.ready);
+  for(const [selector,name] of [['.quick-flight-stage','train'],['.instrument-gallery','gallery']] as const){
+   const section=page.locator(selector).first();await section.scrollIntoViewIfNeeded();await expect(section).toBeVisible();
+   await page.screenshot({path:'artifacts/visual/'+prefix+'-'+label+'-'+name+'.png',animations:'disabled'});
+  }
+ }
+});
+
+test('quality preview: missing candidate identity is disclosed before download',async({page})=>{
+ await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'local.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category\n001,Home')});
+ await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click();await expect(q.getByText('1 rows · 2 columns · immutable source')).toBeVisible();
+ await q.getByRole('button',{name:'Create isolated supplier draft'}).click();await q.getByRole('button',{name:'Run quality checks'}).click();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
+ await expect(q.getByText(/Candidate unavailable: Explicit identity key required/)).toBeVisible();await expect(q.getByRole('button',{name:/Download derived supplier candidate/})).toBeDisabled();await expect(q.getByRole('button',{name:'Download validated candidate report'})).toBeDisabled();
+});
+
+test('release audit core workspace timings: five warmed studio and workflow runs',async({page})=>{
+ const label=process.env.CE_PERFORMANCE_EVIDENCE;test.skip(!label,'Opt-in matched timing');
+ test.setTimeout(120000);await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/');
+ const w=page.locator('#workflow-studio');const nav=page.getByRole('navigation',{name:'Choose a way to work'});
+ const studio:number[]=[],workflow:number[]=[];
+ for(let i=0;i<6;i++){
+  await nav.getByRole('link',{name:/One-time catalog update/}).click();await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();
+  let start=performance.now();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();let elapsed=performance.now()-start;if(i)studio.push(elapsed);
+  await nav.getByRole('link',{name:/Repeat a workflow/}).click();await expect(w).toBeVisible();await w.getByRole('button',{name:'Load workflow example'}).click();await expect(w.getByText(/Synthetic example loaded|Synthetic example active/).first()).toBeVisible();
+  const confirms=w.getByLabel('Confirm mapping, identity, currency and unit');await confirms.nth(0).check();await confirms.nth(1).check();
+  start=performance.now();await w.getByRole('button',{name:'Run workflow',exact:true}).click();await expect(w.getByRole('heading',{name:/Review individual run/})).toBeVisible();elapsed=performance.now()-start;if(i)workflow.push(elapsed);
+ }
+ const median=(v:number[])=>[...v].sort((a,b)=>a-b)[2];
+ console.log('WORKSPACE_PERFORMANCE',JSON.stringify({label,studio,workflow,studioMedian:median(studio),workflowMedian:median(workflow)}));
+});
+
+test('release audit hidden document motion and bounded worker resources',async({page})=>{
+ const constrained=process.env.CE_LOW_MEMORY==='true';test.skip(!constrained,'Opt-in constrained Chromium V8 heap');
+ await page.setViewportSize({width:360,height:800});await page.goto('/');
+ const hero=page.locator('.signature-hero');await expect(hero).toHaveAttribute('data-mode',/pointer|touch/);
+ // Force the lifecycle event without relying on headless front/background tab behavior.
+ await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))});
+ const writes=await hero.evaluate(async e=>{let count=0;const o=new MutationObserver(r=>{count+=r.length});o.observe(e,{attributes:true,subtree:true,attributeFilter:['d','data-radius','data-center','data-liquid']});e.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:200,clientY:200,bubbles:true}));await new Promise(r=>setTimeout(r,250));o.disconnect();return count});
+ expect(writes).toBe(0);
+ await page.evaluate(()=>{Reflect.deleteProperty(document,'hidden');document.dispatchEvent(new Event('visibilitychange'))});
+ await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');await expect(q).toBeVisible();
+ await page.setViewportSize({width:360,height:800});
+ // 250,000 logical cells, repeated worker dispatch and cancel under a 192 MiB V8 old-space cap.
+ const csv=Array.from({length:20},(_,i)=>'f'+i).join(',')+'\n'+Array.from({length:12499},(_,i)=>Array.from({length:20},(_,j)=>String(i+j)).join(',')).join('\n');
+ await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'memory.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+ await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click();await expect(q.getByText('12499 rows · 20 columns · immutable source')).toBeVisible();
+ for(let i=0;i<3;i++){await q.getByRole('button',{name:'Profile current data'}).click();const cancel=q.getByRole('button',{name:'Cancel processing',exact:true});if(await cancel.isVisible())await cancel.click();await expect(cancel).toHaveCount(0)}
+ await q.getByRole('button',{name:'Profile current data'}).click();await expect(q.getByText(/12499 records; profile revision/)).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
