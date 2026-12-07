@@ -35,3 +35,37 @@ export const toolPresentation:Record<PublicToolId,Presentation>={
  'variant-relationship-inspector':{category:'Identity & variants',tone:'amber',symbol:'⌘',keywords:'Shopify option handle duplicate tuple relationship variants'},
  'catalog-quality-report':{category:'Data quality',tone:'mint',symbol:'▤',keywords:'quality audit report required fields missing duplicate SKU barcode variants'}
 };
+
+// Stable public navigation values; never encode user-entered search or file data.
+const categorySlugs:Record<(typeof toolCategories)[number],string>={
+ 'All tools':'all','File preparation':'files','Identity & variants':'identity','Data quality':'quality','Catalog comparison':'comparison','Supplier costs & risk':'costs'
+};
+export type DirectoryView='gallery'|'compact';
+export function directoryFragment(category:(typeof toolCategories)[number],view:DirectoryView){
+ return '#tools='+categorySlugs[category]+'&view='+view;
+}
+export function readDirectoryFragment(hash:string){
+ const params=new URLSearchParams(hash.replace(/^#/,''));
+ return {category:toolCategories.find(c=>categorySlugs[c]===params.get('tools'))??'All tools',view:params.get('view')==='compact'?'compact' as const:'gallery' as const};
+}
+export function categoryToolLink(id:PublicToolId){return '/tools/'+directoryFragment(toolPresentation[id].category,'compact')}
+
+// Plain-language distinctions for the fast list; detailed gallery copy is unchanged.
+export const toolTasks:Record<PublicToolId,string>={
+ 'csv-inspector':'See what is inside a CSV before choosing columns.',
+ 'shopify-csv-validator':'Check Shopify product CSV structure; not import approval.',
+ 'duplicate-sku-finder':'Find repeated or blank product codes in one file.',
+ 'barcode-validator':'Check numeric barcode lengths and check digits.',
+ 'csv-cleaner':'Remove extra spaces from selected nonidentity text fields.',
+ 'xlsx-to-csv':'Convert one supported Excel worksheet into a CSV.',
+ 'catalog-comparison':'Find changed, added or missing records between two catalogs.',
+ 'supplier-price-comparator':'Calculate cost differences between two files.',
+ 'missing-data-detector':'Find blanks in the required columns you choose.',
+ 'variant-checker':'Check simple product option tuples for missing or duplicate values.',
+ 'schema-drift-comparator':'Detect changed headers, field types and supplier schema declarations.',
+ 'product-identity-inspector':'Compare two files for exact identities and possible unmatched product candidates.',
+ 'supplier-conflict-analyzer':'Compare conflicting supplier offers without choosing one automatically.',
+ 'cost-change-risk-scanner':'Test proposed cost changes against your percentage or absolute limits.',
+ 'variant-relationship-inspector':'Diagnose variant relationships and conflicting Shopify-style option schemas.',
+ 'catalog-quality-report':'Run several quality checks together on one catalog.'
+};

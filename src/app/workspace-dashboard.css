@@ -52,3 +52,38 @@
  .quality-step-map>div{padding:10px 12px}
  .quality-studio .quality-step-map a{min-height:32px}
 }
+
+/* Q18: an optional quiet, scan-first directory; original gallery stays intact. */
+.directory-search-help{margin:-9px 0 0;color:var(--muted);font-size:13px}
+.directory-result{gap:12px;flex-wrap:wrap;padding-block:8px}
+.directory-result-actions,.directory-layout-options{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+main#main-content .directory-layout-options button{min-height:44px;white-space:normal;font-size:12px}
+main#main-content .directory-layout-options button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent);font-weight:700}
+.directory-compact-list{list-style:none;padding:0;margin:0;border:1px solid var(--line);background:var(--surface)}
+.directory-compact-list li+li{border-top:1px solid var(--line)}
+.directory-compact-list a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;min-height:64px;color:var(--text);text-decoration:none}
+.directory-compact-list a>span:first-child{min-width:0}
+.directory-compact-list a strong,.directory-compact-list a small{display:block;overflow-wrap:anywhere}
+.directory-compact-list a strong{font-size:16px}
+.directory-compact-list a small{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
+.directory-compact-list a:hover{background:var(--soft)}
+.directory-compact-list a:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.directory-compact-action{font-size:13px;font-weight:650;color:var(--accent);flex:none}
+.tool-breadcrumb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.tool-breadcrumb a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:760px){.directory-result-actions{width:100%}.directory-compact-list a{padding:12px;gap:8px}.directory-compact-list a strong{font-size:15px}}
+/* Remove duplicate introduction furniture, especially above the mobile fold. */
+.directory-intro{align-items:center}
+.directory-intro>p{margin:0;padding:0}
+.directory-studio-link{padding:10px 13px}
+@media(max-width:760px){
+ main#main-content .directory-head{padding-block:12px 12px;margin-bottom:12px}
+ main#main-content .directory-head h1{margin-block:8px}
+ main#main-content .directory-head .lead{margin:5px 0}
+ .directory-intro{gap:8px;margin-bottom:12px}
+ .directory-intro>p{font-size:13px}
+ .directory-studio-link{flex-direction:row;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;font-size:13px;min-height:44px;flex-wrap:wrap}
+ .directory-studio-link span{font-size:12px}
+ .tool-directory .directory-controls{gap:12px;padding:12px}
+ .directory-result{gap:6px;padding-block:6px}
+}

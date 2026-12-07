@@ -2649,3 +2649,32 @@ test('post-release audit: actual Shopify export through all Studio modes',async(
  await p.getByLabel('Original export time').fill(local(60000));await p.getByLabel('Selected product count').fill('3');await p.getByLabel('I confirm this fresh export').check();await p.getByLabel('I verified the supplier SKUs').check();await p.getByRole('button',{name:'Review Shopify preflight'}).click();await expect(p.getByText('2 proposed changes across 3 source products.')).toBeVisible();await p.getByLabel('I reviewed these exact proposed costs').check();await p.getByLabel('Re-export the same products').setInputFiles(before);await p.getByLabel('Fresh export time').fill(local(0));await p.getByLabel('I just re-exported').check();const [f]=await Promise.all([page.waitForEvent('download'),p.getByRole('button',{name:'Verify and download Shopify cost-only CSV'}).click()]);expect(f.suggestedFilename()).toBe('shopify-cost-only-update.csv');const result=parseCSV(readFileSync((await f.path())!,'utf8')),expected=parseCSV(readFileSync(after,'utf8'));const sku=result.headers.indexOf('Variant SKU'),cost=result.headers.indexOf('Cost per item'),s=expected.headers.indexOf('Variant SKU'),c=expected.headers.indexOf('Cost per item');expect(result.rows.map(r=>[r[sku],r[cost]])).toEqual([['CE-TRIAL-001','9.00'],['CE-TRIAL-002','12.50'],['CE-TRIAL-004','6.50']]);for(const row of result.rows)expect(row[cost]).toBe(expected.rows.find(x=>x[s]===row[sku])?.[c]);console.log('ACTUAL_STUDIO_PASS shopify-projection');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);expect(errors).toEqual([]);expect(external).toEqual([]);
 });
+
+test('mess-free tools: compact index, exact categories, scoped return and private search',async({page})=>{
+ await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/tools/');
+ const expected:Record<string,string[]>={
+  'File preparation':['csv-inspector','csv-cleaner','xlsx-to-csv'],
+  'Identity & variants':['duplicate-sku-finder','barcode-validator','variant-checker','product-identity-inspector','variant-relationship-inspector'],
+  'Data quality':['shopify-csv-validator','missing-data-detector','catalog-quality-report'],
+  'Catalog comparison':['catalog-comparison','schema-drift-comparator'],
+  'Supplier costs & risk':['supplier-price-comparator','supplier-conflict-analyzer','cost-change-risk-scanner']
+ };
+ await page.getByRole('button',{name:'Compact list',exact:true}).press('Enter');
+ await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','compact');
+ await expect(page.locator('.tool-cover')).toHaveCount(0);
+ for(const [category,ids] of Object.entries(expected)){
+  const links=await page.getByRole('region',{name:category,exact:true}).locator('a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
+  expect(links.sort()).toEqual(ids.map(id=>`/tools/${id}/`).sort());
+ }
+ await page.getByRole('button',{name:'Identity & variants',exact:true}).click();
+ await expect(page.getByRole('status')).toHaveText('5 of 16 tools');await page.reload();
+ await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','compact');await expect(page.getByRole('status')).toHaveText('5 of 16 tools');
+ await page.getByRole('searchbox').fill('supplier price comparator');await expect(page.getByText('No matching tools')).toBeVisible();
+ await page.getByRole('button',{name:'Search all categories'}).click();await expect(page.getByRole('status')).toHaveText('1 of 16 tools');
+ await page.getByRole('searchbox').fill('merchant-private-sentinel-917');expect(page.url()).not.toContain('merchant-private-sentinel-917');
+ await page.getByRole('button',{name:'Show all tools'}).click();await expect(page.getByRole('status')).toHaveText('16 of 16 tools');
+ await page.getByRole('link',{name:/Duplicate SKU Finder/}).click();await expect(page.getByRole('heading',{name:'Duplicate SKU Finder',exact:true})).toBeVisible();
+ await page.getByRole('link',{name:'Identity & variants tools'}).click();await expect(page.getByRole('status')).toHaveText('5 of 16 tools');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','compact');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await page.goto('/tools/#tools=unknown&view=invalid');await expect(page.getByRole('status')).toHaveText('16 of 16 tools');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
+});
