@@ -97,7 +97,7 @@ jobs:
         run: |
           NEXT_PUBLIC_CE_WORKFLOW=true NEXT_PUBLIC_CE_QUALITY=true NEXT_PUBLIC_CE_SHOPIFY_ADAPTER=true npm run build
           python3 scripts/check-export.py
-          CE_SHOPIFY_ADAPTER_EXPECTED=true npm run e2e -- --grep 'Shopify adapter release:'
+          CE_WORKFLOW_EXPECTED=true CE_QUALITY_EXPECTED=true CE_SHOPIFY_ADAPTER_EXPECTED=true npm run e2e -- --grep 'Shopify adapter release:|post-release audit: actual Shopify export through all Studio modes'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
