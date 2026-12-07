@@ -1,0 +1,5 @@
+URL handle,Title,Option1 name,Option1 value,Option2 name,Option2 value,SKU,Cost per item,Price,Inventory quantity,Description,Status
+ce-trial-shirt,CE Trial Shirt,Color,Red,Size,S,CE-TRIAL-001,10.00,40.00,7,Trial description,draft
+ce-trial-shirt,,Color,Blue,Size,M,CE-TRIAL-002,12.50,42.00,8,,
+ce-trial-mug,CE Trial Mug,Title,Default Title,,,CE-TRIAL-003,5.00,16.00,9,Trial mug description,draft
+ce-trial-untouched,CE Trial Untouched,Title,Default Title,,,CE-TRIAL-004,7.00,20.00,2,Untouched,draft
