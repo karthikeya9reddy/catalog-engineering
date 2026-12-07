@@ -62,3 +62,36 @@ describe('QBP05–06 strict schema and rule checks',()=>{
   expect(r.blocked).toBe(true);
  });
 });
+
+import {createDraft,planRepair,applyRepair,moveRepair,candidateExport} from '../src/engine/quality/repair';
+describe('QBP07–09 isolated repair gate',()=>{
+ it('applies only explicitly approved cells, supports undo and rejects stale plans',async()=>{
+  const draft=await createDraft(table,schema);
+  const p=await planRepair(draft,schema,{fieldId:'category',rows:[1],kind:'TRIM',reason:'Review spaces'});
+  expect(draft.current.rows[0][1]).toBe(' Home ');
+  await expect(applyRepair(draft,schema,p,false)).rejects.toThrow('approval');
+  const next=await applyRepair(draft,schema,p,true);
+  expect(next.current.rows[0]).toEqual(['001','Home','20.00','USD','10']);
+  expect(next.source.rows).toEqual(table.rows);
+  await expect(applyRepair(next,schema,p,true)).rejects.toThrow('stale');
+  const undo=await moveRepair(next,schema,'undo');expect(undo.current.rows).toEqual(table.rows);
+  expect((await moveRepair(undo,schema,'redo')).current.rows).toEqual(next.current.rows);
+ });
+ it('rejects protected/unknown fields, forged or oversize plans and blocked export',async()=>{
+  const d=await createDraft(table,schema);
+  await expect(planRepair(d,schema,{fieldId:'cost',rows:[1],kind:'TRIM',reason:'x'})).rejects.toThrow('protected');
+  const p=await planRepair(d,schema,{fieldId:'category',rows:[1],kind:'TRIM',reason:'x'});
+  await expect(applyRepair(d,schema,{...p,cells:[{...p.cells[0],after:'forged'}]},true)).rejects.toThrow();
+  await expect(candidateExport(d,schema,suite,true,true)).rejects.toThrow('Blocking');
+ });
+ it('generic candidate label and formula refusal',async()=>{
+  const clean={...table,rows:table.rows.slice(0,3)};
+  const d=await createDraft(clean,schema);
+  const emptySuite={...suite,rules:[]};
+  const output=await candidateExport(d,schema,emptySuite,true,true);
+  expect(output.filename).toContain('NOT_FOR_STORE_IMPORT');
+  const p=await planRepair(d,schema,{fieldId:'category',rows:[1],kind:'SET_EXPLICIT_TEXT',value:'=1+2',reason:'test'});
+  const n=await applyRepair(d,schema,p,true);
+  await expect(candidateExport(n,schema,emptySuite,true,true)).rejects.toThrow('FORMULA');
+ });
+});
