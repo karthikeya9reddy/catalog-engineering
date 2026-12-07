@@ -11,14 +11,18 @@ export function boundedReport<T extends Record<string,unknown>=Record<string,unk
 export async function hash(bytes:BufferSource){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')}
 export function canonical(v:unknown):string{if(Array.isArray(v))return '['+v.map(canonical).join(',')+']';if(v&&typeof v==='object')return '{'+Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,x])=>JSON.stringify(k)+':'+canonical(x)).join(',')+'}';return JSON.stringify(v)??'null'}
 export async function digest(v:unknown){return hash(new TextEncoder().encode(canonical(v)))}
-export function parseCSV(text:string,delimiter=',',rowCap=limits.rows):Omit<Table,'hash'>{
+export function csvRecords(text:string,delimiter=',',rowCap=limits.rows):string[][]{
  if(![',',';','\t'].includes(delimiter))fail('DIALECT','Choose comma, semicolon or tab');
  text=text.replace(/^\uFEFF/,''); const records:string[][]=[];let row:string[]=[],cell='',quoted=false,closed=false,cells=0;
  const push=()=>{if(cell.length>limits.cell)fail('CELL_LIMIT','Cell exceeds 64 KiB');row.push(cell);if(row.length>limits.cols||++cells>limits.cells)fail('TABLE_LIMIT','Too many cells');cell='';closed=false};
  const end=()=>{push();records.push(row);row=[];if(records.length>rowCap+1)fail('ROW_LIMIT','Too many records')};
  for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else{quoted=false;closed=true}}else cell+=c}else if(c===delimiter)push();else if(c==='\r'||c==='\n'){if(c==='\r'&&text[i+1]==='\n')i++;end()}else if(c==='"'&&!cell&&!closed)quoted=true;else {if(closed||c==='"')fail('CSV_QUOTE','Malformed quoting near record '+(records.length+1));cell+=c}if(cell.length>limits.cell)fail('CELL_LIMIT','Cell too large')}
- if(quoted)fail('CSV_QUOTE','Unclosed quoted field');if(row.length||cell||closed)end();const headers=records.shift();if(!headers||headers.some(h=>!h.trim())||new Set(headers).size!==headers.length)fail('HEADER','Header must exist and be unique and nonblank');records.forEach((r,i)=>{if(r.length!==headers.length)fail('RAGGED','Record '+(i+2)+' has '+r.length+' cells; expected '+headers.length)});return {headers,rows:records}
+ if(quoted)fail('CSV_QUOTE','Unclosed quoted field');if(row.length||cell||closed)end();return records
 }
+export function tableFromCSVRecords(records:string[][],headerIndex=0):Omit<Table,'hash'>{
+ if(!Number.isSafeInteger(headerIndex)||headerIndex<0||headerIndex>=records.length)fail('HEADER','Choose an existing header row');const headers=records[headerIndex],rows=records.slice(headerIndex+1);if(!headers||headers.some(h=>!h.trim())||new Set(headers).size!==headers.length)fail('HEADER','Header must exist and be unique and nonblank');rows.forEach((r,i)=>{if(r.length!==headers.length)fail('RAGGED','Record '+(i+headerIndex+2)+' has '+r.length+' cells; expected '+headers.length)});return {headers,rows}
+}
+export function parseCSV(text:string,delimiter=',',rowCap=limits.rows):Omit<Table,'hash'>{return tableFromCSVRecords(csvRecords(text,delimiter,rowCap))}
 export async function readCSV(buffer:ArrayBuffer,delimiter=',',studio=false):Promise<Table>{if(buffer.byteLength>(studio?20:10)*1024*1024)fail('FILE_LIMIT','File exceeds byte limit');const text=new TextDecoder('utf-8',{fatal:true}).decode(buffer);if(text.includes('\0'))fail('FORMAT','Unexpected binary data');return {...parseCSV(text,delimiter,studio?50000:25000),hash:await hash(buffer),byteLength:buffer.byteLength}}
 export function unsafeCell(s:string){return /^[\s\u0000-\u001f]*[=+\-@]/u.test(s)||/^[\t\r\n]/.test(s)}
 export function csv(rows:string[][],safe=true){return rows.map(row=>row.map(s=>{if(safe&&unsafeCell(s))fail('FORMULA','Formula-like value rejected; use diagnostic JSON');return '"'+s.replaceAll('"','""')+'"'}).join(',')).join('\r\n')+'\r\n'}

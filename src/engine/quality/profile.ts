@@ -1,0 +1,50 @@
+import {csvRecords,tableFromCSVRecords,hash,limits,fail,money,decimal,type Table} from '../data';
+export const QUALITY_ENABLED = process.env.NEXT_PUBLIC_CE_QUALITY === 'true';
+export const QUALITY_PARSER_VERSION=1;
+function records(buffer:ArrayBuffer,delimiter:string){
+ if(buffer.byteLength>20*1024*1024)fail('FILE_LIMIT','File exceeds Studio byte limit');
+ const text=new TextDecoder('utf-8',{fatal:true}).decode(buffer);
+ if(text.includes('\0'))fail('FORMAT','Unexpected binary data');
+ return csvRecords(text,delimiter,50000);
+}
+export function previewRecords(rows:string[][]){
+ const scored=rows.slice(0,10).map((r,i)=>({i,unique:new Set(r.filter(v=>v.trim())).size,total:r.length})).filter(r=>r.total>0&&r.unique>0);
+ const best=scored.reduce((a,b)=>b.unique*a.total>a.unique*b.total?b:a,{i:-1,unique:0,total:1});
+ return {rows:rows.slice(0,20).map(r=>r.slice(0,20)),logicalRows:rows.length,candidates:scored.filter(r=>r.unique*best.total===best.unique*r.total).map(r=>r.i),maxHeaderIndex:Math.min(19,rows.length-1),previewColumns:20};
+}
+export function inspectCSV(buffer:ArrayBuffer,delimiter:string){return previewRecords(records(buffer,delimiter))}
+export async function confirmCSV(buffer:ArrayBuffer,delimiter:string,headerIndex:number,confirmed:boolean):Promise<Table>{
+ if(confirmed!==true)fail('CONFIRM','Confirm header selection and skipped logical rows');
+ if(!Number.isInteger(headerIndex)||headerIndex<0||headerIndex>=20)fail('HEADER','Select a header from preview');
+ return {...tableFromCSVRecords(records(buffer,delimiter),headerIndex),hash:await hash(buffer),byteLength:buffer.byteLength};
+}
+export type EvidenceType='TEXT'|'DECIMAL'|'ISO_DATE'|'BOOLEAN';
+export function isoDate(s:string){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.valueOf())&&d.toISOString().slice(0,10)===s}
+export function exactAmount(s:string){try{return money(s)}catch{return undefined}}
+export function evidenceType(s:string):EvidenceType{return exactAmount(s)!==undefined?'DECIMAL':isoDate(s)?'ISO_DATE':/^(true|false)$/i.test(s)?'BOOLEAN':'TEXT'}
+export const knownIdentity=(h:string)=>/^(?:(?:merchant |supplier |variant )?sku|(?:variant )?barcode|gtin|ean|upc|handle|url handle|(?:product |variant |supplier )?id|option\d+ (?:name|value))$/i.test(h.trim());
+export function assertQualityTable(t:Table){
+ if(!t||!Array.isArray(t.headers)||!Array.isArray(t.rows)||!t.headers.length||t.headers.length>limits.cols||t.rows.length>50000||(t.rows.length+1)*t.headers.length>limits.cells||t.headers.some(h=>typeof h!=='string'||!h.trim()||h.length>limits.cell)||new Set(t.headers).size!==t.headers.length)fail('TABLE','Invalid quality table bounds or headers');
+ let units=0;for(const r of t.rows){if(!Array.isArray(r)||r.length!==t.headers.length)fail('RAGGED','Quality table row width mismatch');for(const v of r){if(typeof v!=='string'||v.length>limits.cell)fail('CELL','Invalid quality cell');units+=v.length;if(units>50*1024*1024)fail('TEXT_LIMIT','Expanded text exceeds limit')}}
+}
+const codePointCompare=(a:string,b:string)=>{const aa=Array.from(a),bb=Array.from(b);for(let i=0;i<Math.min(aa.length,bb.length);i++){const d=aa[i].codePointAt(0)!-bb[i].codePointAt(0)!;if(d)return d}return aa.length-bb.length};
+type Numeric={min:string;max:string;sum:string;mean:{numerator:string;denominator:number;scale:2};count:number;bins:number[]};
+type ColumnProfile={columnRef:string;missingCount:number|null;emptyCount:number|null;whitespaceOnlyCount:number;nonblankCount:number;typeCounts:Record<EvidenceType,number>;distinctStatus:'EXACT'|'UNAVAILABLE';distinctCount?:number;topValues?:{value:string;count:number}[];numeric?:Numeric;identity:boolean};
+export function profileTable(t:Table,identities:string[],maxDistinct=250000){
+ assertQualityTable(t);
+ const selected=new Set(identities);let remaining=Math.min(250000,Math.max(0,maxDistinct));
+ const columns:ColumnProfile[]=t.headers.map((columnRef,i)=>{
+  const identity=selected.has(columnRef)||knownIdentity(columnRef);let empty=0,spaces=0,nonblank=0,min:bigint|undefined,max:bigint|undefined,sum=0n,n=0;
+  const typeCounts={TEXT:0,DECIMAL:0,ISO_DATE:0,BOOLEAN:0};let distinct:Map<string,number>|undefined=new Map();
+  for(const row of t.rows){const v=row[i];if(v===''){empty++;continue}if(!v.trim()){spaces++;continue}nonblank++;
+   const amount=identity?undefined:exactAmount(v),type=identity?'TEXT':amount!==undefined?'DECIMAL':isoDate(v)?'ISO_DATE':/^(true|false)$/i.test(v)?'BOOLEAN':'TEXT';typeCounts[type]++;
+   if(amount!==undefined){n++;sum+=amount;min=min===undefined||amount<min?amount:min;max=max===undefined||amount>max?amount:max}
+   if(distinct){const count=distinct.get(v);if(count!==undefined)distinct.set(v,count+1);else if(distinct.size>=50000||distinct.size>=remaining){remaining-=distinct.size;distinct=undefined}else distinct.set(v,1)}
+  }
+  let numeric:Numeric|undefined;
+  if(min!==undefined&&max!==undefined){const lo=min,hi=max,bins=Array(lo===hi?1:10).fill(0) as number[];for(const r of t.rows){const v=exactAmount(r[i]);if(v!==undefined)bins[lo===hi?0:Math.min(9,Number((v-lo)*10n/(hi-lo)))]++}numeric={min:decimal(lo),max:decimal(hi),sum:decimal(sum),mean:{numerator:String(sum),denominator:n,scale:2},count:n,bins}}
+  if(distinct)remaining-=distinct.size;
+  return {columnRef,missingCount:t.sheet?null:0,emptyCount:t.sheet?null:empty,whitespaceOnlyCount:spaces,nonblankCount:nonblank,typeCounts,distinctStatus:distinct?'EXACT':'UNAVAILABLE',...(distinct?{distinctCount:distinct.size,topValues:[...distinct].sort((a,b)=>b[1]-a[1]||codePointCompare(a[0],b[0])).slice(0,20).map(([value,count])=>({value,count}))}:{}),...(numeric?{numeric}:{}),identity};
+ });
+ return {schemaVersion:1 as const,sourceDigest:t.hash,parserVersion:QUALITY_PARSER_VERSION,totalRows:t.rows.length,coverage:{rows:t.rows.length,columns:t.headers.length,missingVsEmpty:t.sheet?'UNKNOWN_PADDED_XLSX':'EXACT_CSV'},columns};
+}

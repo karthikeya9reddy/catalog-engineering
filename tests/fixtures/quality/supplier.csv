@@ -1,0 +1,6 @@
+sku,category,cost,currency,stock
+001, Home ,20.00,USD,10
+002,Home,23.00,USD,20
+1,Home  Goods,18.00,USD,5
+002,Home Goods,18.00,USD,8
+003,,0.00,USD,0
