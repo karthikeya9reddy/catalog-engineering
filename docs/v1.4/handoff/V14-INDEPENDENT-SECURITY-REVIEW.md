@@ -35,3 +35,7 @@ This records the new human review statement separately from the historical pendi
 
 ## Deployment outcome
 Production configuration save was refused because the founder's personal review did not establish independence from the project. The unsaved readiness configuration was cancelled; existing production flags, main, and prior deployment remain unchanged. Release continues to be BLOCKED pending independent reviewer evidence.
+
+## Independent reviewer sign-off, reported by founder — 2026-12-07
+
+Karthikeya identified his friend Manyatha as the reviewer, stated that he sent her the link, that she used the website and signed off. In response to the specific question whether she completed the V1.4 security checklist, reported no unresolved blocking security issues and approved production deployment, he answered yes. This is a new owner-reported independent reviewer attestation, distinct from the earlier founder self-review. Decision reported: PASS. Candidate: the V1.4 candidate identified above. No reviewer-authored report, separate signature, commands, or findings detail was supplied; none are invented. Founder release authorization remains explicit. Re-attempt production release through the original deployment controls only if approved by those controls; preserve prior deployment and rollback.
