@@ -98,11 +98,22 @@ jobs:
           NEXT_PUBLIC_CE_WORKFLOW=true NEXT_PUBLIC_CE_QUALITY=true NEXT_PUBLIC_CE_SHOPIFY_ADAPTER=true npm run build
           python3 scripts/check-export.py
           CE_WORKFLOW_EXPECTED=true CE_QUALITY_EXPECTED=true CE_SHOPIFY_ADAPTER_EXPECTED=true npm run e2e -- --grep 'Shopify adapter release:|post-release audit: actual Shopify export through all Studio modes'
+      - name: V1.4 known-good rollback baseline
+        run: |
+          git fetch --depth=1 origin 58207507f80e97396d62262c1e3d17d41ddc0caa
+          mkdir -p "$RUNNER_TEMP/ce-v14-baseline"
+          git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/ce-v14-baseline"
+          (cd "$RUNNER_TEMP/ce-v14-baseline" && npm ci --ignore-scripts && NEXT_PUBLIC_CE_WORKFLOW=true NEXT_PUBLIC_CE_QUALITY=true npm run build)
+      - name: V1.4 readiness-only fallback (not deployed)
+        run: |
+          NEXT_PUBLIC_CE_READINESS=true npm run build
+          python3 scripts/check-export.py
+          CE_READINESS_ONLY=true npx playwright test --config playwright.readiness.config.ts --grep "disabled optional workspace"
       - name: V1.4 readiness isolated preview (not deployed)
         run: |
           NEXT_PUBLIC_CE_WORKFLOW=true NEXT_PUBLIC_CE_QUALITY=true NEXT_PUBLIC_CE_READINESS=true npm run build
           python3 scripts/check-export.py
-          npx playwright test --config playwright.readiness.config.ts
+          CE_READINESS_BASELINE_EXPORT="$RUNNER_TEMP/ce-v14-baseline/out" npx playwright test --config playwright.readiness.config.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -19,3 +19,15 @@ export type Mapping=Record<string,number|null>;
 export type Selection={id:ProfileId;version:string;context:Context;mapping:Mapping};
 export function suggestions(id:ProfileId,headers:readonly string[]){return profile(id).fields.map(f=>{const matches=headers.flatMap((h,i)=>f.aliases.includes(h)?[i]:[]);return {field:f.id,matches,status:matches.length===1?'SUGGESTED':matches.length?'AMBIGUOUS':'UNMAPPED'}})}
 export function blankMapping(id:ProfileId):Mapping{return Object.fromEntries(profile(id).fields.map(f=>[f.id,null]))}
+
+/** The checked revision is pinned independently from the selectable profile.
+ * A documentation change must be explicitly reviewed before a check is re-enabled. */
+const checkedRevision='2026-12-07.1';
+const ruleSections:Record<ProfileId,Record<string,string>>={
+ google:{'id-present':'Basic product data — ID','title-present':'Basic product data — Title','description-present':'Basic product data — Description','id-unique':'Basic product data — ID','link-syntax':'Basic product data — Link','image_link-syntax':'Basic product data — Image link','availability-enum':'Price and availability — Availability','price-format':'Price and availability — Price','group-format':'Detailed product description — Item group ID'},
+ woocommerce:{'known-type':'Product CSV import schema — Type','name-present':'Product CSV import schema — Name','sku-unique':'Product CSV import schema — SKU','store_id-unique':'Product CSV import schema — ID','identity-evidence':'Product CSV import schema — SKU and ID','parent-reference':'Product CSV import schema — Parent'},
+ shopify:{'existing-validator':'Product CSV file format — columns and variant dependencies (inherited narrow validator)','overwrite-risk':'Overwriting product details using an import CSV file'},
+};
+export function ruleEvidence(id:ProfileId,ruleId:string,sourceRevision:string=profile(id).sourceRevision){
+ const p=profile(id);const section=Object.hasOwn(ruleSections[id],ruleId)?ruleSections[id][ruleId]:undefined;return {url:p.documentUrl,section:section??p.section,date:'2026-12-07',scope:p.scope,reviewed:sourceRevision===checkedRevision&&!!section}
+}

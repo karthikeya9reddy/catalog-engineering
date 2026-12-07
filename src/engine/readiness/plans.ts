@@ -11,7 +11,7 @@ export function validateSelection(v:unknown,width:number):Selection{
  if(!keys(v,['id','version','context','mapping']))return bad('Unknown selection properties');
  const p=profile(v.id);
  if(v.version!==p.profileVersion||!keys(v.context,['purpose','country','currency','language']))return bad('Unknown profile version or context');
- const c=v.context;if(!['source','overwrite','online'].includes(String(c.purpose))||typeof c.country!=='string'||!/^(?:[A-Z]{2})?$/.test(c.country)||typeof c.currency!=='string'||!/^(?:[A-Z]{3})?$/.test(c.currency)||typeof c.language!=='string'||!/^(?:[a-z]{2})?$/.test(c.language))return bad('Invalid context');
+ const c=v.context;if(typeof c.purpose!=='string'||!['source','overwrite','online'].includes(c.purpose)||typeof c.country!=='string'||!/^(?:[A-Z]{2})?$/.test(c.country)||typeof c.currency!=='string'||!/^(?:[A-Z]{3})?$/.test(c.currency)||typeof c.language!=='string'||!/^(?:[a-z]{2})?$/.test(c.language))return bad('Invalid context');
  if(!keys(v.mapping,p.fields.map(f=>f.id)))return bad('Unknown mapping fields');
  for(const i of Object.values(v.mapping))if(i!==null&&!integer(i,0,width-1))return bad('Invalid column reference');
  return {id:p.profileId,version:p.profileVersion,context:c as Context,mapping:v.mapping as Mapping};
@@ -41,3 +41,5 @@ export const listPlans=(projectId:string)=>transaction('readonly',rows=>rows.fil
 export const deletePlan=(projectId:string,id:string)=>transaction('readwrite',(rows,s)=>{for(const r of rows)if(r.projectId===projectId&&r.id===id)s.delete([r.projectId,r.id,r.revision])});
 export const clearProjectPlans=(projectId:string)=>transaction('readwrite',(rows,s)=>{for(const r of rows)if(r.projectId===projectId)s.delete([r.projectId,r.id,r.revision])});
 export const clearPlans=()=>new Promise<void>((resolve,reject)=>{const r=indexedDB.deleteDatabase(DB);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Plan deletion blocked; close other Studio tabs and retry'))});
+
+export function exportPlan(raw:unknown){const text=JSON.stringify(validatePlan(raw),null,2);if(new TextEncoder().encode(text).length>256*1024)bad('Plan exceeds 256 KiB; use shorter headers or fewer selected fields in a fresh source');return text}

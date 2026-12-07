@@ -4,3 +4,4 @@ fd674365aeb7d028dfb0b41715e8a43b7da5d80f1c74a528dc7bca3ae3bfb13e  tests/fixtures
 d7d8339472eb89880a7eba5da87860642f19f6b55a52447949cb0c0130aec076  tests/fixtures/v14/reject-plan.json
 af689b56b94af503e1b5e209a3ba430623f048d4e1d7725f54d64320bec7ef65  tests/fixtures/v14/source.csv
 e91ae9c147823a5f42d8e62f8e7ad39dde48bfa78033b377511115ebd09608ef  tests/fixtures/v14/unsafe-formula.csv
+e04d07a17e5708dcda3b43c18a8d84a01d7f0379e1ed3e41883204995c3a72e9  tests/fixtures/v14/woo-parent-conflict.csv

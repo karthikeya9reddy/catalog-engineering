@@ -1,0 +1,8 @@
+ID,Type,SKU,Name,Parent
+1,variable,P,Parent,
+2,simple,S,Simple,
+3,variation,C,Valid,P
+4,variation,B,Wrong type,S
+5,variation,D,Self,D
+6,variation,E,Absent,OUTSIDE
+7,variable,P,Duplicate parent,

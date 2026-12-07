@@ -32,3 +32,67 @@ test('readiness preview: explicit migration with real local fixture copies',asyn
  await page.getByRole('button',{name:'Rehearse snapshot comparison'}).click();await expect(page.getByText('MATCHED DIFFERENT: 1')).toBeVisible();await expect(page.getByText('MATCHED INCOMPLETE: 1')).toBeVisible();await expect(page.getByText('AMBIGUOUS: 1')).toBeVisible();await expect(page.getByText('1.00 USD',{exact:true})).toBeVisible();
  await page.getByRole('combobox',{name:'Destination portable SKU'}).selectOption('');await expect(page.getByRole('button',{name:'Download migration summary'})).toHaveCount(0);
 });
+test('readiness hardening: filter, verified handoff, no merchant network or logging, unknown worker operation',async({page})=>{
+ const requests:string[]=[],logs:string[]=[],workers:string[]=[];page.on('request',r=>requests.push(r.url()+' '+(r.postData()??'')));page.on('console',m=>logs.push(m.text()));page.on('worker',w=>workers.push(w.url()));
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/#readiness-studio');
+ await page.getByRole('button',{name:'Prepare for a channel'}).focus();await page.keyboard.press('Enter');
+ await page.getByLabel('Source CSV or XLSX').setInputFiles({name:'private.csv',mimeType:'text/csv',buffer:Buffer.from('id,title,description,link,image_link,price,availability\nPRIVATE_SENTINEL_923,Cup,Local data,https://merchant-sentinel.invalid/p,https://u:p@merchant-sentinel.invalid/a,12.00 USD,in_stock')});
+ await expect(page.getByText('1 records · 7 columns')).toBeVisible();
+ await page.getByRole('checkbox',{name:'Google Merchant Center'}).focus();await page.keyboard.press('Space');
+ await page.getByLabel('Purpose').focus();await page.keyboard.press('End');await page.keyboard.press('Enter');
+ for(const name of ['Target country','Target currency','Product language']){await page.getByRole('combobox',{name,exact:true}).focus();await page.keyboard.press('End');await page.keyboard.press('Enter')}
+ await page.getByRole('button',{name:'Use unambiguous exact-header suggestions (review below)'}).focus();await page.keyboard.press('Enter');
+ await page.getByRole('checkbox',{name:'I confirm the selected fields'}).focus();await page.keyboard.press('Space');
+ await page.getByRole('button',{name:'Run local checks'}).focus();await page.keyboard.press('Enter');await expect(page.getByText('Selected local checks completed.')).toBeVisible();
+ const downloadReport=async()=>{const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download diagnostic report'}).click()]);const stream=await d.createReadStream();const chunks:Buffer[]=[];for await(const c of stream)chunks.push(Buffer.from(c));return JSON.parse(Buffer.concat(chunks).toString())};
+ const before=await downloadReport();await page.getByLabel('Show checks (view only)').selectOption('FAIL');await expect(page.getByText('image_link-syntax',{exact:true})).toBeVisible();await expect(page.getByText('title-present',{exact:true})).toHaveCount(0);const after=await downloadReport();expect(after.runDigest).toBe(before.runDigest);expect(after.profiles).toEqual(before.profiles);
+ expect(JSON.stringify(after)).not.toContain('PRIVATE_SENTINEL_923');expect(requests.concat(logs).join('\n')).not.toMatch(/PRIVATE_SENTINEL_923|merchant-sentinel\.invalid/);
+ const reply=await page.evaluate(url=>new Promise<{type:string;safeMessage:string}>((resolve,reject)=>{const w=new Worker(url);w.onmessage=e=>{w.terminate();resolve(e.data)};w.onerror=()=>{w.terminate();reject(Error('worker launch failed'))};w.postMessage({requestId:'probe',runId:'probe',revision:1,operation:'unknown-operation',payload:{}})}),workers[0]);expect(reply.type).toBe('error');expect(reply.safeMessage).toContain('Unknown operation');
+ const snapshot=await page.locator('#readiness-studio').ariaSnapshot();expect(snapshot).toContain('status:');expect(snapshot).toContain('region "google check results"');
+ await page.getByRole('button',{name:'Review this source in Quality Studio'}).click({trial:true});page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Review this source in Quality Studio'}).click();
+ await expect(page.locator('#quality-studio').getByText('Readiness source reference verified.',{exact:false})).toBeVisible();await expect(page.locator('#quality-studio').getByText('1 rows · 7 columns · immutable source')).toBeVisible();
+ expect(requests.concat(logs).join('\n')).not.toMatch(/PRIVATE_SENTINEL_923|merchant-sentinel\.invalid/);
+});
+test('readiness hardening: cancel and edit active run, stale replies cannot re-enable downloads',async({page})=>{
+ await page.addInitScript(()=>{const Native=window.Worker;window.Worker=class extends Native{override postMessage(message:unknown,transfer?:Transferable[]|StructuredSerializeOptions){const q=message as {operation?:string};if(q.operation==='readiness'){setTimeout(()=>{try{super.postMessage(message,Array.isArray(transfer)?{transfer}:transfer)}catch{/* terminated */}},600);return}super.postMessage(message,Array.isArray(transfer)?{transfer}:transfer)}}});
+ await page.goto('/studio/#readiness-studio');await page.getByRole('button',{name:'Try synthetic example'}).click();await page.getByRole('checkbox',{name:'Google Merchant Center'}).check();await page.getByRole('button',{name:'Use unambiguous exact-header suggestions (review below)'}).click();await page.getByRole('checkbox',{name:'I confirm the selected fields'}).check();
+ await page.getByRole('button',{name:'Run local checks'}).click();const start=Date.now();await page.getByRole('button',{name:'Cancel',exact:true}).click();await expect(page.getByText('Check incomplete: canceled.',{exact:false})).toBeVisible();expect(Date.now()-start).toBeLessThan(1000);await page.waitForTimeout(800);await expect(page.getByRole('button',{name:'Download diagnostic report'})).toHaveCount(0);
+ await page.getByRole('checkbox',{name:'I confirm the selected fields'}).check();await page.getByRole('button',{name:'Run local checks'}).click();await page.getByLabel('Product title (required)').selectOption('');await page.waitForTimeout(800);await expect(page.getByRole('button',{name:'Download diagnostic report'})).toHaveCount(0);
+ await page.getByRole('checkbox',{name:'I confirm the selected fields'}).check();await page.getByRole('button',{name:'Run local checks'}).click();await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'))});await expect(page.getByText('Check incomplete: session was hidden.',{exact:false})).toBeVisible();await page.waitForTimeout(800);await expect(page.getByRole('button',{name:'Download diagnostic report'})).toHaveCount(0);
+});
+import {resolve,sep} from 'node:path';
+import {existsSync,statSync} from 'node:fs';
+test('readiness rollback: previous static build restores old routes and retains opted-in local plan',async({page})=>{
+ const root=process.env.CE_READINESS_BASELINE_EXPORT;test.skip(!root,'Requires known-good V1.3 static export');
+ await page.goto('/studio/#readiness-studio');await page.getByRole('button',{name:'Try synthetic example'}).click();await page.getByRole('checkbox',{name:'Google Merchant Center'}).check();await page.getByRole('button',{name:'Use unambiguous exact-header suggestions (review below)'}).click();await page.getByRole('checkbox',{name:'I confirm the selected fields'}).check();
+ await page.getByText('Reusable mapping plans (optional)',{exact:true}).click();await page.getByRole('checkbox',{name:'Save configuration on this device'}).check();await page.getByRole('button',{name:'Save mapping plan'}).click();await expect(page.getByRole('button',{name:'Load Merchant readiness mapping r1'})).toBeVisible();
+ await page.route('http://127.0.0.1:4173/**',async route=>{const base=resolve(root!),pathname=decodeURIComponent(new URL(route.request().url()).pathname);let file=resolve(base,'.'+pathname);if(!file.startsWith(base+sep)&&file!==base){await route.abort();return}if(existsSync(file)&&statSync(file).isDirectory())file=resolve(file,'index.html');if(!existsSync(file)){await route.fulfill({status:404,body:'Not found'});return}await route.fulfill({path:file})});
+ await page.goto('/studio/');await expect(page.locator('#readiness-studio')).toHaveCount(0);await page.getByRole('button',{name:'Load synthetic demo'}).click();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();
+ await page.goto('/tools/duplicate-sku-finder/');await expect(page.getByRole('heading',{name:'Duplicate SKU Finder',exact:true})).toBeVisible();
+ await page.unrouteAll();await page.goto('/studio/#readiness-studio');await page.getByRole('button',{name:'Try synthetic example'}).click();await page.getByText('Reusable mapping plans (optional)',{exact:true}).click();await page.getByRole('button',{name:'List saved plans'}).click();await expect(page.getByRole('button',{name:'Load Merchant readiness mapping r1'})).toBeVisible();
+});
+test('merchant goal routing: compare costs and structural-only channel preparation',async({page})=>{
+ await page.goto('/studio/#readiness-studio');const r=page.locator('#readiness-studio');
+ await r.getByRole('link',{name:'Compare supplier costs'}).click();await expect(page.getByRole('button',{name:'Load synthetic demo'})).toBeVisible();
+ await page.getByRole('navigation',{name:'Choose a way to work'}).getByRole('link',{name:/Prepare for a channel/}).click();await r.getByRole('button',{name:'Rehearse migration'}).click();
+ await r.getByLabel('Source CSV or XLSX').setInputFiles('tests/fixtures/v14/source.csv');await expect(r.getByText('Without a destination file, the matrix above is structural coverage only.')).toBeVisible();await expect(r.getByRole('button',{name:'Rehearse snapshot comparison'})).toHaveCount(0);
+ const disclosure=r.getByText('Optional: inspect channel field coverage',{exact:true});await disclosure.click();await expect(r.getByRole('checkbox',{name:'Google Merchant Center'})).toBeVisible();
+});
+test('disabled optional workspace has honest alternative',async({page})=>{
+ test.skip(process.env.CE_READINESS_ONLY!=='true','Requires readiness-only feature configuration');
+ await page.goto('/studio/#readiness-studio');const r=page.locator('#readiness-studio');await expect(r.getByText('Saved workflows unavailable in this build.')).toBeVisible();await expect(r.getByRole('link',{name:'Check a product file with quick tools'})).toBeVisible();await r.getByRole('button',{name:'Try synthetic example'}).click();await r.getByRole('checkbox',{name:'Google Merchant Center'}).check();await r.getByRole('button',{name:'Use unambiguous exact-header suggestions (review below)'}).click();await r.getByRole('checkbox',{name:'I confirm the selected fields'}).check();await r.getByRole('button',{name:'Run local checks'}).click();await expect(r.getByText('Quality Studio unavailable in this build.',{exact:false})).toBeVisible();await expect(r.getByRole('button',{name:'Review this source in Quality Studio'})).toHaveCount(0);
+});
+test('readiness keyboard-only journey from goal to diagnostic download',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/#readiness-studio');
+ const tabTo=async(locator:import('@playwright/test').Locator)=>{for(let i=0;i<160;i++){if(await locator.evaluate(e=>e===document.activeElement))return;await page.keyboard.press('Tab')}throw Error('Keyboard could not reach '+await locator.textContent())};
+ const button=(name:string)=>page.getByRole('button',{name,exact:true});
+ await tabTo(button('Prepare for a channel'));await page.keyboard.press('Enter');
+ await tabTo(button('Try synthetic example'));await page.keyboard.press('Enter');await expect(page.getByText('Synthetic example — not merchant data.')).toBeVisible();
+ const g=page.getByRole('checkbox',{name:'Google Merchant Center'});await tabTo(g);await page.keyboard.press('Space');
+ await tabTo(page.getByLabel('Purpose'));await page.keyboard.press('End');await page.keyboard.press('Enter');
+ for(const name of ['Target country','Target currency','Product language']){await tabTo(page.getByRole('combobox',{name,exact:true}));await page.keyboard.press('End');await page.keyboard.press('Enter')}
+ await tabTo(button('Use unambiguous exact-header suggestions (review below)'));await page.keyboard.press('Enter');
+ await tabTo(page.getByRole('checkbox',{name:'I confirm the selected fields'}));await page.keyboard.press('Space');
+ await tabTo(button('Run local checks'));await page.keyboard.press('Enter');await expect(page.getByText('Selected local checks completed.')).toBeVisible();
+ await tabTo(button('Download diagnostic report'));const [d]=await Promise.all([page.waitForEvent('download'),page.keyboard.press('Enter')]);expect(d.suggestedFilename()).toBe('CE_DIAGNOSTIC_NOT_FOR_IMPORT.json');
+});

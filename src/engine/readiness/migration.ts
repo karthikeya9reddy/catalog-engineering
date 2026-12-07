@@ -1,5 +1,5 @@
 import {csv,parseCSV,canonical,decimal,money,currency,fail,type Table} from '../data';
-import {validateTable,record} from './evaluate';
+import {validateTable,record,evaluateReadiness,type ReadinessRequest} from './evaluate';
 export type CompareField={kind:'text'|'money';source:number;destination:number;sourceCurrency?:number;destinationCurrency?:number};
 export type MigrationRequest={source:Table;destination:Table;sourceKey:number|number[];destinationKey:number|number[];confirmedSharedSku:boolean;fields:CompareField[]};
 type State='SOURCE_ONLY'|'DESTINATION_ONLY'|'MATCHED_IDENTICAL'|'MATCHED_DIFFERENT'|'MATCHED_INCOMPLETE'|'AMBIGUOUS'|'INVALID';
@@ -39,4 +39,13 @@ export function analysisProjection(t:Table,mapping:Record<string,number|null>,co
  const data=csv(output,true);if(new TextEncoder().encode(data).length>10*1024*1024)fail('PROJECTION','Analysis exceeds 10 MiB; choose fewer fields');
  const actual=parseCSV(data,',',50000);if(canonical([actual.headers,...actual.rows])!==canonical(output))fail('PROJECTION','Projection reparse mismatch');
  return {filename:'CE_ANALYSIS_NOT_FOR_IMPORT.csv',data,manifest:{kind:'CE_ANALYSIS_NOT_FOR_IMPORT',rows:t.rows.length,unmappedFields:entries.filter(([,i])=>i===null).map(([k])=>k),omittedColumnIndexes:t.headers.flatMap((_,i)=>entries.some(([,j])=>i===j)?[]:[i])}};
+}
+
+/** Worker recomputes the current run before allowing a non-native projection. */
+export async function verifiedProjection(q:ReadinessRequest,expected:string,consent:boolean){
+ if(consent!==true||q.selections.length!==1)fail('PROJECTION','Confirm one current mapped profile');
+ const r=await evaluateReadiness(q);
+ if(r.runDigest!==expected)fail('PROJECTION','Source, mapping or context changed; run checks again');
+ const output=analysisProjection(q.table,q.selections[0].mapping,true);
+ return {...output,manifest:{...output.manifest,runDigest:r.runDigest,sourceDigest:r.sourceDigest}};
 }

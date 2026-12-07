@@ -61,7 +61,9 @@ export function validateQualitySuite(value:unknown,schema:QualitySchema):Quality
  return structuredClone(s);
 }
 export function fieldMatches(value:string,type:FieldType){switch(type){case 'TEXT':return true;case 'DECIMAL':return exactAmount(value)!==undefined;case 'INTEGER':try{qty(value);return true}catch{return false}case 'ISO_DATE':return isoDate(value);case 'BOOLEAN':return /^(true|false)$/i.test(value)}}
-const present=(v:string|undefined):boolean=>v!==undefined&&!!v.trim();
+export const present=(v:string|undefined):boolean=>v!==undefined&&!!v.trim();
+export const literalSetContains=(v:string,values:readonly string[])=>values.includes(v);
+export function textLengthRange(v:string,min:number,max:number){const length=Array.from(v).length;return length>=min&&length<=max}
 export type QualityCheck={ruleId:string;severity:Diagnostic['severity'];status:'PASS'|'FAIL'|'NA';count:number;rows:number[];numerator:number;denominator:number;groups?:number;reason?:string;rowPreviewTruncated?:boolean};
 function check(id:string,severity:Diagnostic['severity'],rows:number[],denominator:number,reason?:string,groups?:number):QualityCheck{return {ruleId:id,severity,status:reason?'NA':rows.length?'FAIL':'PASS',count:rows.length,rows,numerator:rows.length,denominator,...(groups===undefined?{}:{groups}),...(reason?{reason}:{})}}
 export function qualityChecks(t:Table,rawSchema:QualitySchema,rawSuite:QualitySuite,refs:Record<string,{table:Table;columns:string[]}>={},detailRule?:string){
@@ -95,7 +97,7 @@ export function qualityChecks(t:Table,rawSchema:QualitySchema,rawSuite:QualitySu
   }
   const affected:number[]=[],ambiguous:number[]=[];let eligible=0;
   t.rows.forEach((row,i)=>{const vals=cs.map(c=>row[c]),v=vals[0],has=vals.every(present);if(!has&&!['REQUIRED','REQUIRED_FIELDS_TOGETHER'].includes(r.kind))return;eligible++;
-   let pass=true;switch(r.kind){case 'REQUIRED':pass=has;break;case 'FIELD_TYPE':pass=fieldMatches(v,p.type as FieldType);break;case 'VALUE_IN_SET':pass=(p.values as string[]).includes(v);break;case 'LENGTH_RANGE':{const length=Array.from(v).length;pass=length>=Number(p.min)&&length<=Number(p.max);break}case 'NUMERIC_RANGE':{const n=exactAmount(v);pass=n!==undefined&&n>=exactAmount(p.min as string)!&&n<=exactAmount(p.max as string)!;break}case 'REQUIRED_FIELDS_TOGETHER':pass=has||vals.every(v=>!present(v));break;case 'RELATION_EXISTS':{const count=reference?.get(canonical(vals))??0;if(count>1){ambiguous.push(i+1);pass=true}else pass=count===1;break}}
+   let pass=true;switch(r.kind){case 'REQUIRED':pass=has;break;case 'FIELD_TYPE':pass=fieldMatches(v,p.type as FieldType);break;case 'VALUE_IN_SET':pass=literalSetContains(v,p.values as string[]);break;case 'LENGTH_RANGE':{pass=textLengthRange(v,Number(p.min),Number(p.max));break}case 'NUMERIC_RANGE':{const n=exactAmount(v);pass=n!==undefined&&n>=exactAmount(p.min as string)!&&n<=exactAmount(p.max as string)!;break}case 'REQUIRED_FIELDS_TOGETHER':pass=has||vals.every(v=>!present(v));break;case 'RELATION_EXISTS':{const count=reference?.get(canonical(vals))??0;if(count>1){ambiguous.push(i+1);pass=true}else pass=count===1;break}}
    if(!pass)affected.push(i+1);
   });checks.push(check(r.id,r.severity,affected,eligible,eligible?undefined:'No eligible rows'));if(ambiguous.length)checks.push(check(r.id+'-ambiguous',r.severity,ambiguous,eligible));
  }
