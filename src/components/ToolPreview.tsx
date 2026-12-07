@@ -1,3 +1,4 @@
+import {SHOPIFY_ADAPTER_ENABLED} from '../engine/shopify-release-flag';
 import Link from './DocumentLink';
 import {ToolGlyph} from './ToolCover';
 import {publicToolContent as content,toolPresentation,type PublicToolId} from './tool-presentation';
@@ -6,7 +7,7 @@ type Preview={headers:string[];rows:string[][];marked:number;caption:string;kind
 /** Original, synthetic instructional specimens; never reads a user's files. */
 const previews:Record<PublicToolId,Preview>={
  'csv-inspector':{headers:['SKU','Name','Cost'],rows:[['001','Sample tee','20.00'],['002','Sample hat','15.00']],marked:0,caption:'See the shape of a catalog before changing it.',kind:'grid'},
- 'shopify-csv-validator':{headers:['Handle','Option','Cost'],rows:[['shirt','M','20.00'],['shirt','L','15.00']],marked:1,caption:'Validation only. Shopify import output is disabled.',kind:'schema'},
+ 'shopify-csv-validator':{headers:['Handle','Option','Cost'],rows:[['shirt','M','20.00'],['shirt','L','15.00']],marked:1,caption:SHOPIFY_ADAPTER_ENABLED?'Validation only. Use Studio for limited cost-only CSV export.':'Validation only. Shopify import output is disabled.',kind:'schema'},
  'duplicate-sku-finder':{headers:['Row','SKU','Name'],rows:[['01','001','One'],['02','001','Two'],['03','002','Three']],marked:1,caption:'Leading zeroes remain part of the identifier.',kind:'duplicate'},
  'barcode-validator':{headers:['SKU','Barcode','Check'],rows:[['001','4006381333931','Valid'],['002','4006381333932','Invalid']],marked:1,caption:'Detect malformed GTINs without guessing identities.',kind:'barcode'},
  'csv-cleaner':{headers:['SKU','Before','After'],rows:[['001',' Sample tee ','Sample tee'],['002',' Sample hat ','Sample hat']],marked:0,caption:'Only selected nonidentity columns are cleaned.',kind:'clean'},

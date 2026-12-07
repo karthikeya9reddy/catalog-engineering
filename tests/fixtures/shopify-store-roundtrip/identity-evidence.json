@@ -1,0 +1,15 @@
+{
+  "before": {
+    "shirt": {"product":"15612608053291","variants":["68821390721067","68821390753835"],"inventoryItems":["70853208997931","70853209030699"],"media":["47912069464107"],"imageSources":["47912069464107"],"status":"DRAFT","available":0},
+    "mug": {"product":"15612608118827","variants":["68821390884907"],"inventoryItems":["70853209161771"],"media":[],"imageSources":[],"status":"DRAFT","available":9},
+    "control": {"product":"15612608151595","variants":["68821390917675"],"inventoryItems":["70853209194539"],"media":[],"imageSources":[],"status":"DRAFT","available":0}
+  },
+  "after": {
+    "shirt": {"product":"15612608053291","variants":["68821390721067","68821390753835"],"inventoryItems":["70853208997931","70853209030699"],"media":["47912069464107"],"imageSources":["47912069464107"],"status":"DRAFT","available":0},
+    "mug": {"product":"15612608118827","variants":["68821390884907"],"inventoryItems":["70853209161771"],"media":[],"imageSources":[],"status":"DRAFT","available":9},
+    "control": {"product":"15612608151595","variants":["68821390917675"],"inventoryItems":["70853209194539"],"media":[],"imageSources":[],"status":"DRAFT","available":0}
+  },
+  "source":"Shopify GraphiQL Admin API 2026-10 read_products only, synthetic products; stock from admin product list",
+  "beforeRawSha256":"5f58f6c69ad6bd7ddb645962be0af5454006fdf28885caf189aa819a06a04da1",
+  "afterRawSha256":"bacc8ad380af0b93cc4e0242c2581a41ff6b251ce8a2c16adff2d18829e54669"
+}
