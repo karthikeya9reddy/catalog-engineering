@@ -1,3 +1,4 @@
+import "../workspace-dashboard.css";
 import { publicMetadata } from '../seo';
 import {publicToolCount} from '../../components/tool-presentation';
 import ToolDirectory from '../../components/ToolDirectory';

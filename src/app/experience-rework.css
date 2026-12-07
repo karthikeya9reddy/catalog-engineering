@@ -67,11 +67,6 @@
 .evidence-remedy span{font:600 10px monospace}
 .evidence-caption{grid-column:1/-1;margin-top:24px}
 .feature-story-actions{display:flex;flex-wrap:wrap;gap:26px;color:#ffb38e;margin-top:24px}
-.studio-shell[data-workflow-enabled=true] #workflow-studio{display:none}
-.studio-shell[data-workflow-enabled=true]:has(#workflow-studio:target) #workflow-studio{display:grid}
-.studio-shell[data-workflow-enabled=true]:has(#workflow-studio:target) :is(.workspace,.studio-starter,.studio-practice-status){display:none}
-.studio-mode-picker .panel{border:1px solid var(--line);border-radius:4px}
-.studio-shell:not(:has(#workflow-studio:target)) .studio-mode-picker a:first-child,.studio-shell:has(#workflow-studio:target) .studio-mode-picker a:last-child{background:var(--soft);border-color:var(--accent);box-shadow:inset 4px 0 var(--accent)}
 .studio-shell .workspace{grid-template-columns:minmax(155px,205px) minmax(0,1fr)}
 .studio-shell .studio-local-settings{grid-column:2}
 .studio-disclosure{border:1px solid var(--line);padding:12px;margin-block:10px;border-radius:4px;min-width:0}

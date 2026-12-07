@@ -16,7 +16,9 @@ paths.push('/studio/');
 // Use software rasterization for the static comparison so repeated mobile
 // captures do not depend on asynchronous GPU layer presentation.
 const browser = await chromium.launch({ args: ['--disable-gpu', '--disable-threaded-animation'] });
-let checked = 0;
+let checked = 0, intentional = 0;
+// Q13 founder-authorized information architecture/copy changes; all other routes remain exact.
+const changedRoutes = new Set(['/tools/','/studio/','/help/','/security/']);
 try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     // Compare static HTML/CSS separately from the real JS behavior exercised by e2e.
@@ -64,6 +66,16 @@ try {
       }
     };
     for (const path of paths) {
+      if (changedRoutes.has(path) || path.startsWith('/tools/')) {
+        const directory = 'artifacts/visual/workspace-architecture';
+        await mkdir(directory, { recursive: true });
+        const name = viewport.width + '-' + path.replace(/[^a-z0-9]+/gi, '-');
+        const previous = await screenshot(baseline + path), current = await screenshot(candidate + path);
+        await Promise.all([writeFile(directory + '/' + name + '-baseline.png',previous),writeFile(directory + '/' + name + '-candidate.png',current)]);
+        intentional++;
+        console.log('Intentional Q13 interface change captured for review: '+viewport.width+'px '+path);
+        continue;
+      }
       let identical = false;
       // A transient rasterization mismatch must not turn into a false design
       // failure. Every successful comparison still requires exact equality.
@@ -93,7 +105,7 @@ try {
       console.log(`Exact visual parity: ${viewport.width}px ${path}`);
     }
   }
-  console.log(`Visual parity: ${checked} exact screenshot comparisons passed.`);
+  console.log(`Visual parity: ${checked} exact screenshot comparisons passed; ${intentional} explicitly changed route captures saved.`);
 } finally {
   await browser.close();
 }

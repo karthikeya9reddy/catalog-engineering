@@ -1,6 +1,8 @@
 import "../quality.css";
+import "../workspace-dashboard.css";
+import WorkspaceNavigator from "../../components/WorkspaceNavigator";
 import Studio from '../../components/Studio';
 import QualityStudio from '../../components/QualityStudio';
 import WorkflowStudio from '../../components/WorkflowStudio';
 export const metadata={title:'Engineering Studio',description:'Local catalog reconciliation and guarded staging workspace.',robots:{index:false,follow:true}};
-export default function Page(){return <div className="studio-shell" data-workflow-enabled={process.env.NEXT_PUBLIC_CE_WORKFLOW === 'true'}><Studio/>{process.env.NEXT_PUBLIC_CE_QUALITY==='true'&&<QualityStudio/>}{process.env.NEXT_PUBLIC_CE_WORKFLOW === 'true'&&<WorkflowStudio/>}</div>}
+export default function Page(){const workflow=process.env.NEXT_PUBLIC_CE_WORKFLOW==='true',quality=process.env.NEXT_PUBLIC_CE_QUALITY==='true';return <WorkspaceNavigator workflow={workflow} quality={quality}><div className="catalog-update-workspace"><Studio/></div>{quality&&<QualityStudio/>}{workflow&&<WorkflowStudio/>}</WorkspaceNavigator>}

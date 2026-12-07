@@ -61,9 +61,9 @@ test('colorful homepage task shortcuts, searchable directory, and all sixteen sy
  await expect(page.getByRole('button',{name:'Particle prism'})).toHaveCount(0);
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'All tools',exact:true}).click();
  await expect(page.getByRole('status')).toHaveText('16 of 16 tools');
- await page.getByRole('button',{name:'Compare',exact:true}).click();
- await expect(page.getByRole('status')).toHaveText('5 of 16 tools');
- await page.getByRole('searchbox').fill('supplier');await expect(page.getByRole('status')).toHaveText('4 of 16 tools');
+ await page.getByRole('button',{name:'Supplier costs & risk',exact:true}).click();
+ await expect(page.getByRole('status')).toHaveText('3 of 16 tools');
+ await page.getByRole('searchbox').fill('supplier');await expect(page.getByRole('status')).toHaveText('3 of 16 tools');
  await page.getByRole('searchbox').fill('price');await expect(page.getByRole('link',{name:/Supplier Price Comparator/})).toBeVisible();
  await page.getByRole('searchbox').fill('not-a-tool');await expect(page.getByText('No matching tools')).toBeVisible();
  await page.getByRole('button',{name:'Show all tools'}).click();
@@ -103,7 +103,7 @@ test('craft polish: all sixteen routes, responsive layouts, semantic contrast an
  await expect(card).not.toHaveAttribute('data-pointer-glow','true');
  expect(await card.evaluate(e=>getComputedStyle(e).backgroundImage)).toBe('none');
  await page.mouse.move(2,2);
- await page.getByRole('button',{name:'Compare',exact:true}).click();await expect(page.getByRole('status')).toHaveText('5 of 16 tools');
+ await page.getByRole('button',{name:'Supplier costs & risk',exact:true}).click();await expect(page.getByRole('status')).toHaveText('3 of 16 tools');
  await page.emulateMedia({reducedMotion:'reduce'});await card.hover();await expect(card).not.toHaveAttribute('data-pointer-glow','true');
  await page.goto('/');await expect(page.locator('.signature-hero')).toBeVisible();
  expect(await page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toBe('none');
@@ -124,7 +124,7 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  expect(await page.evaluate(rules=>rules.filter(rule=>{const sheet=new CSSStyleSheet();sheet.replaceSync(rule);return sheet.cssRules.length===1&&sheet.cssRules[0] instanceof CSSStyleRule&&sheet.cssRules[0].style.length>0}).length,referenceRules)).toBe(activeReferenceCount);
  await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);
  const cards=page.locator('.tool-card');await expect(cards).toHaveCount(16);await expect(page.locator('.tool-cover')).toHaveCount(16);
- await page.getByRole('button',{name:'Compare',exact:true}).click();await expect(page.getByRole('status')).toHaveText('5 of 16 tools');
+ await page.getByRole('button',{name:'Supplier costs & risk',exact:true}).click();await expect(page.getByRole('status')).toHaveText('3 of 16 tools');
  await page.getByRole('searchbox').fill('Supplier Price Comparator');await expect(cards).toHaveCount(1);
  await page.getByRole('button',{name:'Preview Supplier Price Comparator'}).click();
  const preview=page.locator('.inline-preview');await expect(preview.getByRole('heading',{name:'Supplier Price Comparator'})).toBeVisible();
@@ -147,13 +147,13 @@ test('second reference pass: gallery, touch quick look, fixed comparison, scroll
  await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  await expect(page.locator('.tool-cover')).toHaveCount(16);
  expect(new Set(await page.locator('.tool-cover svg').evaluateAll(xs=>xs.map(x=>x.innerHTML))).size).toBe(16);
- await page.getByRole('button',{name:'Compare',exact:true}).click();await expect(page.getByRole('status')).toHaveText('5 of 16 tools');await expect(page.locator('.tool-cover')).toHaveCount(5);
+ await page.getByRole('button',{name:'Supplier costs & risk',exact:true}).click();await expect(page.getByRole('status')).toHaveText('3 of 16 tools');await expect(page.locator('.tool-cover')).toHaveCount(3);
  await page.getByRole('button',{name:'Preview Supplier Price Comparator'}).click();
  await expect(page.getByRole('button',{name:'Hide preview for Supplier Price Comparator'})).toHaveAttribute('aria-expanded','true');
  await expect(page.locator('.inline-preview').getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Hide preview for Supplier Price Comparator'}).click();await expect(page.locator('.inline-preview')).toHaveCount(0);
- await page.getByRole('searchbox').fill('supplier');await expect(page.getByRole('status')).toHaveText('4 of 16 tools');
- await expect(page.locator('.tool-cover')).toHaveCount(4);await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);
+ await page.getByRole('searchbox').fill('supplier');await expect(page.getByRole('status')).toHaveText('3 of 16 tools');
+ await expect(page.locator('.tool-cover')).toHaveCount(3);await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);
  await page.setViewportSize({width:360,height:800});await page.getByRole('button',{name:'Preview Supplier Price Comparator'}).click();
  await expect(page.locator('.inline-preview').getByRole('heading',{name:'Supplier Price Comparator',exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  await page.getByRole('button',{name:'Hide preview for Supplier Price Comparator'}).click();
@@ -260,12 +260,12 @@ test('V1.1 acceptance legacy tool actionable error retry and keyboard accessibil
 
 test('unified discovery: all sixteen checkpoint entries, categories, searchable previews and gallery links',async({page})=>{
  const cases=[
-  ['schema-drift-comparator','Schema Drift Comparator','Compare'],
-  ['product-identity-inspector','Product Identity Inspector','Inspect & validate'],
-  ['supplier-conflict-analyzer','Supplier Conflict Analyzer','Compare'],
-  ['cost-change-risk-scanner','Cost Change Risk Scanner','Compare'],
-  ['variant-relationship-inspector','Variant Relationship Inspector','Inspect & validate'],
-  ['catalog-quality-report','Catalog Quality Report','Inspect & validate']
+  ['schema-drift-comparator','Schema Drift Comparator','Catalog comparison'],
+  ['product-identity-inspector','Product Identity Inspector','Identity & variants'],
+  ['supplier-conflict-analyzer','Supplier Conflict Analyzer','Supplier costs & risk'],
+  ['cost-change-risk-scanner','Cost Change Risk Scanner','Supplier costs & risk'],
+  ['variant-relationship-inspector','Variant Relationship Inspector','Identity & variants'],
+  ['catalog-quality-report','Catalog Quality Report','Data quality']
  ];
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.setViewportSize({width:360,height:800});await page.goto('/');
@@ -959,9 +959,9 @@ test('engineered controls share directional fronts, semantic colors, accessible 
   await expect(title).toHaveCSS('font-weight','400');expect(await title.evaluate(e=>getComputedStyle(e).fontFamily)).toContain('Catalog Grotesk');
  }
  await page.goto('/tools/');await page.keyboard.press('Tab');
- const filter=page.getByRole('button',{name:'Compare',exact:true});await filter.focus();
+ const filter=page.getByRole('button',{name:'Supplier costs & risk',exact:true});await filter.focus();
  await expect(filter).toBeFocused();await expect(filter).toHaveCSS('outline-style','solid');
- await filter.press('Enter');await expect(filter).toHaveAttribute('aria-pressed','true');await expect(page.getByRole('status')).toHaveText('5 of 16 tools');
+ await filter.press('Enter');await expect(filter).toHaveAttribute('aria-pressed','true');await expect(page.getByRole('status')).toHaveText('3 of 16 tools');
 });
 
 test('editorial story chapters explain the product, animate inline art and keep the instrument gallery last',async({page})=>{
@@ -2188,7 +2188,7 @@ test('quality preview: summary consent and clear, safe candidate, hostile data r
  expect(unsafeRequests).toEqual([]);
  await page.getByRole('link',{name:'Return to Engineering Studio'}).click();await openStudioSettings(page);
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Clear all local data',exact:true}).click();
- await expect(q.getByRole('button',{name:'Profile current data'})).toHaveCount(0);
+ await expect(q.getByRole('button',{name:'Profile current data',includeHidden:true})).toHaveCount(0);
 });
 
 test('quality preview: save configuration and reuse on new input with explicit confirmation', async ({page})=>{
@@ -2315,6 +2315,10 @@ test('release audit: real local files and actual downloads through every one of 
   await w.getByLabel(id==='xlsx-to-csv'?'XLSX file':'First file',{exact:true}).setInputFiles(source);
   await expect(w.getByText(/First file: .*records/),id).toBeVisible();
   if(second){await w.getByLabel('Second file',{exact:true}).setInputFiles(fixtures+second);await expect(w.getByText(/Second file: .*records/).first(),id).toBeVisible()}
+  await expect(w.getByRole('group',{name:'File format settings',exact:true})).toBeVisible();
+  if(id==='supplier-price-comparator'||id==='cost-change-risk-scanner')await expect(w.getByRole('group',{name:'Product identity',exact:true})).toBeVisible();
+  if(id==='supplier-price-comparator')await expect(w.getByRole('group',{name:'Cost comparison',exact:true})).toBeVisible();
+  if(id==='cost-change-risk-scanner')for(const name of ['Cost and quantity columns','Currency and cost units','Risk limits'])await expect(w.getByRole('group',{name,exact:true})).toBeVisible();
   await select('First identity column',id==='barcode-validator'?'GTIN':'SKU');await select('Second identity column','SKU');
   await select('First price column','Cost');await select('Second price column','Cost');
   await select('First cost column','Cost');await select('Second cost column','Cost');
@@ -2378,7 +2382,7 @@ test('quality preview: release audit keyboard navigation, accessible histogram, 
  await key(q.getByLabel(/I reviewed all 1 changes/),'Space');await key(button('Apply approved changes'),'Enter');await expect(q.getByText(/Configured checks passed/)).toBeVisible();
  await key(button('Run quality checks'),'Enter');await expect(button('Download derived supplier candidate (not for store import)')).toBeEnabled();
  const [candidate]=await Promise.all([page.waitForEvent('download',{timeout:10000}),key(button('Download derived supplier candidate (not for store import)'),'Enter')]);expect(candidate.suggestedFilename()).toBe('CE_DERIVED_SUPPLIER_NOT_FOR_STORE_IMPORT.csv');
- await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();
+ await expect(page.locator('.catalog-update-workspace')).toBeHidden();await expect(page.getByRole('button',{name:'Reconcile & run checks',includeHidden:true})).toBeDisabled();
  await key(button('Undo'),'Enter');await expect(q.getByText(/BLOCKED — diagnostic only/)).toBeVisible();
  await expect(button('Download derived supplier candidate (not for store import)')).toBeDisabled();
  expect(leaks).toEqual([]);
@@ -2488,7 +2492,7 @@ test('first-use audit: new visitor discovers and uses all sixteen tools through 
 test('quality preview: first-use practice sample guides new visitor and never carries settings into real source',async({page})=>{
  await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/');
  const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
- await page.getByRole('navigation',{name:'Quality workspace'}).getByRole('link',{name:/Catalog quality assurance/i}).click();
+ await page.getByRole('navigation',{name:'Choose a way to work'}).getByRole('link',{name:/Catalog quality assurance/i}).click();
  await expect(q).toBeVisible();await expect(q.getByText('Next step: Choose a supplier file or load the practice example.')).toBeVisible();
  await q.getByRole('button',{name:'Load practice supplier'}).click();await expect(q.getByText(/Synthetic quality example active/)).toBeVisible();await expect(q.getByText(/Choose the row containing column names/)).toBeVisible();
  await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await expect(q.getByText(/Confirm the header and skipped records/)).toBeVisible();
@@ -2521,4 +2525,31 @@ test('first-use audit: tidal native animation releases on repeated reduced-motio
    await expect.poll(()=>motion.evaluate(e=>e.getAnimations().filter(a=>a.timeline?.constructor.name==='ScrollTimeline').length)).toBe(1);
   }
  }
+});
+
+test('dashboard architecture: precise groups partition all tools and filters',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/tools/');
+ const expected=[['File preparation',3],['Identity & variants',5],['Data quality',3],['Catalog comparison',2],['Supplier costs & risk',3]] as const;
+ const ids=await page.locator('.directory-category .tool-card').evaluateAll(es=>es.map(e=>e.getAttribute('href')));
+ expect(ids).toHaveLength(16);expect(new Set(ids).size).toBe(16);
+ for(const [name,count] of expected){await expect(page.getByRole('region',{name,exact:true}).locator('.tool-card')).toHaveCount(count)}
+ for(const [name,count] of expected){await page.getByRole('button',{name,exact:true}).press('Enter');await expect(page.getByRole('status')).toHaveText(count+' of 16 tools');await expect(page.locator('.directory-category')).toHaveCount(1);await page.getByRole('button',{name:'Clear filters'}).click()}
+ await page.getByRole('searchbox').fill('barcode');expect(await page.locator('.directory-category .tool-card').count()).toBeGreaterThan(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('quality preview: dashboard isolates three modes, retains session and handles reset on deep links',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/studio/');
+ const q=page.locator('#quality-studio'),w=page.locator('#workflow-studio'),up=page.locator('.catalog-update-workspace'),nav=page.getByRole('navigation',{name:'Choose a way to work'});
+ test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ await expect(page.locator('footer')).toContainText('V1.3');await expect(up).toBeVisible();await expect(q).toBeHidden();await expect(w).toBeHidden();
+ await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(up.getByText('2 rows · 8 columns')).toBeVisible();
+ await nav.getByRole('link',{name:/Catalog quality assurance/}).click();await expect(q).toBeVisible();await expect(up).toBeHidden();await expect(w).toBeHidden();await expect(nav.getByRole('link',{name:/Catalog quality assurance/})).toHaveAttribute('aria-current','page');
+ await q.getByRole('button',{name:'Load practice supplier'}).click();await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click();await expect(q.getByText('3 rows · 3 columns · immutable source')).toBeVisible();
+ await q.getByRole('link',{name:'Profile data',exact:true}).click();await expect(page).toHaveURL(/#quality-profile$/);await expect(q).toBeVisible();await q.getByRole('button',{name:'Profile current data'}).click();await expect(q.getByRole('region',{name:'Column profiles'})).toBeVisible();
+ await nav.getByRole('link',{name:/Repeat a workflow/}).click();await expect(w).toBeVisible();await expect(q).toBeHidden();await expect(up).toBeHidden();
+ await nav.getByRole('link',{name:/One-time catalog update/}).click();await expect(up.getByText('2 rows · 8 columns')).toBeVisible();
+ await nav.getByRole('link',{name:/Catalog quality assurance/}).click();await expect(q.getByRole('region',{name:'Column profiles'})).toBeVisible();
+ await q.getByRole('link',{name:'Review results',exact:true}).click();await q.getByRole('button',{name:'Reset quality session'}).click();await expect(q.getByText('Next step: Choose a supplier file or load the practice example.')).toBeVisible();await expect(up).toBeHidden();await expect(w).toBeHidden();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

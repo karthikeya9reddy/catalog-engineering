@@ -1,3 +1,4 @@
+import "../../workspace-dashboard.css";
 import { publicMetadata } from '../../seo';
 import { publicToolIds, publicToolContent, type PublicToolId } from '../../../components/tool-presentation';
 import Link from '../../../components/DocumentLink';

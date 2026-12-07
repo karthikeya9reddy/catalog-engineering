@@ -1,0 +1,54 @@
+/* Founder-approved functional hierarchy update; scoped to the tools and Studio routes.
+   Existing catalogue artwork, controls, page palette, and motion stay intact. */
+.workspace-kicker,.workspace-index{font:650 11px/1.4 ui-monospace,monospace;letter-spacing:.05em;color:var(--muted)}
+.directory-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.66fr);gap:14px;align-items:stretch;margin-block:0 18px}
+.directory-intro>div,.directory-studio-link{padding:14px 18px;border-block:1px solid var(--line)}
+.directory-intro p{margin:6px 0 0;color:var(--muted)}
+.directory-studio-link{display:flex;flex-direction:column;justify-content:center;gap:4px;background:var(--surface);color:var(--text);text-decoration:none;border:1px solid var(--line);border-left:3px solid var(--accent)}
+.directory-studio-link span{font-size:13px;color:var(--accent)}
+.directory-category{margin:0 0 32px;min-width:0}
+.directory-category>header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:0 0 10px;margin:0 0 12px}
+.directory-category>header h2{font-size:clamp(22px,2.7vw,33px);margin:0;letter-spacing:-.035em}
+.directory-category>header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.directory-category>header>span{flex:none;font:650 11px ui-monospace,monospace;color:var(--muted)}
+.workspace-dashboard{margin-block:clamp(20px,4vw,54px) 20px;min-width:0}
+.workspace-dashboard-top{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+.workspace-dashboard h1{font-weight:400;font-size:clamp(35px,5vw,66px);letter-spacing:-.06em;line-height:1.02;margin:8px 0}
+.workspace-dashboard p{margin:0;color:var(--muted);max-width:60ch}
+.workspace-tools-link{align-self:center;display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-decoration:none;font-weight:650}
+.workspace-switcher{display:grid;align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:16px}
+.workspace-switcher a{display:flex;flex-direction:column;gap:7px;min-width:0;padding:15px 17px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-decoration:none;border-radius:4px}
+.workspace-switcher a strong{font-size:clamp(17px,1.6vw,22px);letter-spacing:-.02em}
+.workspace-switcher a small{font-size:13px;color:var(--muted);line-height:1.4}
+.workspace-switcher a[aria-current=page]{background:var(--soft);border-color:var(--accent);box-shadow:inset 4px 0 var(--accent)}
+.workspace-switcher a:focus-visible,.directory-studio-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.dashboard-shell .update-workspace-head{margin-top:0;padding-top:16px}
+.dashboard-shell .update-workspace-head h2{font-size:clamp(24px,3vw,38px);margin:0 0 9px;letter-spacing:-.04em}
+.dashboard-shell #quality-studio,.dashboard-shell #workflow-studio{display:none;margin:20px auto;max-width:1200px;scroll-margin-top:92px}
+.dashboard-shell[data-active-workspace=quality] #quality-studio,.dashboard-shell[data-active-workspace=workflow] #workflow-studio,.dashboard-shell:has(#quality-studio:target,#quality-studio :target) #quality-studio,.dashboard-shell:has(#workflow-studio:target,#workflow-studio :target) #workflow-studio{display:grid}
+.dashboard-shell:is([data-active-workspace=quality],[data-active-workspace=workflow],:has(#quality-studio:target,#quality-studio :target,#workflow-studio:target,#workflow-studio :target)) .catalog-update-workspace{display:none}
+.quality-studio .quality-step-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 8px}
+.quality-step-map>div{border:1px solid var(--line);padding:12px;min-width:0}
+.quality-step-map h3{font-size:13px;margin:0 0 6px}
+.quality-step-map :is(a,span){display:block;font-size:13px;padding:7px 0;color:var(--muted);overflow-wrap:anywhere}
+.quality-step-map a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.quality-step-map a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.quality-studio .quality-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:1px solid var(--line);background:var(--line)}
+.quality-overview>div{padding:12px;background:var(--surface);min-width:0}
+.quality-overview span{display:block;font:650 11px/1.4 ui-monospace,monospace;color:var(--muted)}
+.quality-overview strong{display:block;margin-top:5px;font-size:16px;overflow-wrap:anywhere}
+.quality-fieldset[id]{scroll-margin-top:100px}
+@media(max-width:760px){.directory-intro{grid-template-columns:minmax(0,1fr)}.workspace-dashboard-top{align-items:start}.workspace-switcher{grid-template-columns:minmax(0,1fr)}.quality-studio .quality-step-map{grid-template-columns:minmax(0,1fr)}.quality-studio .quality-overview{grid-template-columns:minmax(0,1fr)}}
+.tool-workbench .tool-settings-group{grid-column:1/-1;border:1px solid var(--line);padding:12px 14px;margin:0;min-inline-size:0}
+.tool-workbench .tool-settings-group legend{padding-inline:6px;font-size:13px;font-weight:650;color:var(--text)}
+.tool-workbench .tool-settings-group label{min-width:0;overflow-wrap:anywhere}
+.tool-workbench .tool-file-grid>.tool-settings-group{margin-top:4px}
+@media(max-width:760px){.tool-workbench .tool-settings-group{padding:10px;grid-template-columns:minmax(0,1fr)}}
+.quality-workspace-layout,.quality-workspace-content{min-width:0}
+.quality-workspace-content{display:grid;gap:16px}
+@media(min-width:1050px){
+ .quality-workspace-layout{display:grid;grid-template-columns:minmax(174px,210px) minmax(0,1fr);align-items:start;gap:20px}
+ .quality-studio .quality-step-map{position:sticky;top:90px;display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
+ .quality-step-map>div{padding:10px 12px}
+ .quality-studio .quality-step-map a{min-height:32px}
+}
