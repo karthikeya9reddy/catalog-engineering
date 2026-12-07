@@ -2314,7 +2314,9 @@ test('release audit: real local files and actual downloads through every one of 
   const source=first.endsWith('.xlsx')?{name:'local.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:readFileSync('tests/fixtures/text.xlsx')}:{name:'local.csv',mimeType:'text/csv',buffer:Buffer.from(readFileSync(fixtures+first,'utf8').replace('Padded','AUDIT_PRIVATE_20261207'))};
   await w.getByLabel(id==='xlsx-to-csv'?'XLSX file':'First file',{exact:true}).setInputFiles(source);
   await expect(w.getByText(/First file: .*records/),id).toBeVisible();
+  const progress=w.getByRole('group',{name:'Tool workflow',exact:true});await expect(progress.locator('[aria-current=step]')).toHaveText(second?'01 Choose files':'02 Run analysis');
   if(second){await w.getByLabel('Second file',{exact:true}).setInputFiles(fixtures+second);await expect(w.getByText(/Second file: .*records/).first(),id).toBeVisible()}
+  await expect(progress.locator('[aria-current=step]')).toHaveText('02 Run analysis');
   await expect(w.getByRole('group',{name:'File format settings',exact:true})).toBeVisible();
   if(id==='supplier-price-comparator'||id==='cost-change-risk-scanner')await expect(w.getByRole('group',{name:'Product identity',exact:true})).toBeVisible();
   if(id==='supplier-price-comparator')await expect(w.getByRole('group',{name:'Cost comparison',exact:true})).toBeVisible();
@@ -2331,6 +2333,7 @@ test('release audit: real local files and actual downloads through every one of 
   const run=w.getByRole('button',{name:'Run analysis',exact:true});await expect(run,id).toBeEnabled();
   await run.click();const report=w.getByRole('button',{name:'Download report',exact:true});await expect(report,id).toBeVisible();await expect(w.getByRole('alert'),id).toHaveCount(0);
   if(summary)await expect(w.getByText(summary,{exact:false}).first(),id).toBeVisible();
+  await expect(progress.locator('[aria-current=step]')).toHaveText('03 Review results');
   const [file]=await Promise.all([page.waitForEvent('download'),report.click()]);const data=JSON.parse(readFileSync((await file.path())!,'utf8'));expect(Array.isArray(data.rows),id).toBe(true);
   if(id==='duplicate-sku-finder')expect(data.rows).toHaveLength(1);
   if(id==='barcode-validator')expect(data.rows.filter((r:{valid:boolean})=>!r.valid)).toHaveLength(1);
@@ -2344,7 +2347,7 @@ test('release audit: real local files and actual downloads through every one of 
    else{expect(csv).toContain('001');expect(csv).toContain('Product')}
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth),id).toBeLessThanOrEqual(390);
-  await w.getByRole('button',{name:'Clear files',exact:true}).click();await expect(report,id).toHaveCount(0);await expect(run,id).toBeDisabled();
+  await w.getByRole('button',{name:'Clear files',exact:true}).click();await expect(report,id).toHaveCount(0);await expect(run,id).toBeDisabled();await expect(progress.locator('[aria-current=step]')).toHaveText('01 Choose files');
   console.log('REAL_TOOL_PASS',id,file.suggestedFilename());
  }
  expect(unexpected).toEqual([]);expect(logged).toEqual([]);expect(errors).toEqual([]);
