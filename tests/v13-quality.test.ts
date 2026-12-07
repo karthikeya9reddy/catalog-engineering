@@ -127,3 +127,17 @@ it('quality worker dispatch rejects unsupported commands and reports without raw
  expect(JSON.stringify(r)).not.toContain('Home Goods');
  expect(r).toMatchObject({kind:'CE_QUALITY_REPORT',status:'SOURCE_DIAGNOSTIC',blocked:true});
 });
+
+import {compileRecipe,createRecipe,type Recipe} from '../src/engine/workflow/recipe';
+import {runWorkflow,type WorkflowRequest} from '../src/engine/workflow/runner';
+it('QBP13 v2 quality checks block before reconciliation and v1 rejects quality steps',async()=>{
+ const commerce={schemaVersion:1 as const,id:'commerce',revision:1,name:'Default',rules:[]};
+ const original=createRecipe('local',commerce);
+ const r:Recipe={...original,schemaVersion:2,steps:[...original.steps.slice(0,3),{id:'quality',kind:'QUALITY_CHECK',config:{slotId:original.slots[1].id,schemaRef:{id:schema.id,revision:schema.revision},suiteRef:{id:suite.id,revision:suite.revision}}},...original.steps.slice(3)]};
+ expect(()=>compileRecipe({...r,schemaVersion:1})).toThrow();
+ expect(()=>compileRecipe(r)).not.toThrow();
+ const bindings=r.slots.map(s=>({slotId:s.id,table,mapping:{sku:'sku',gtin:'',cost:'cost',quantity:'stock',trusted:true},mappingRevision:1,confirmed:true,currency:'USD',unit:'each',namespace:'merchant'}));
+ const q:WorkflowRequest={recipe:r,bindings,suite:commerce,revision:1,choices:{},exclusions:{},quality:{schema,suite}};
+ const result=await runWorkflow(q);
+ expect(result.state).toBe('BLOCKED');expect(result.steps).not.toContain('RECONCILE');expect(result.quality?.checks.blocked).toBe(true);
+});

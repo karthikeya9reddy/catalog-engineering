@@ -56,6 +56,8 @@ export async function moveRepair(d:Draft,s:QualitySchema,direction:'undo'|'redo'
 }
 export async function candidateExport(d:Draft,s:QualitySchema,suite:QualitySuite,explicit:boolean,warningsConfirmed:boolean){
  if(explicit!==true)err('Explicit candidate download required');await validateDraft(d,s);
+ if(!s.uniqueKeys.some(k=>k.every(id=>s.fieldSpecs.find(f=>f.id===id)?.role==='IDENTITY')))err('Explicit identity key required before candidate export');
+ if(d.current.numeric?.some(r=>r.length))err('Numeric worksheet cells may lose formatting; convert them to text in source workbook first');
  const analysis=qualityChecks(d.current,s,suite);
  if(analysis.blocked||analysis.warnings&&warningsConfirmed!==true)err('Blocking or unacknowledged quality checks');
  const content=csv([d.current.headers,...d.current.rows]);

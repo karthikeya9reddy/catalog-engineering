@@ -74,7 +74,8 @@ export function qualityChecks(t:Table,rawSchema:QualitySchema,rawSuite:QualitySu
   const d=[...groups.values()].filter(a=>a.length>1);if(missing.length)checks.push(check(id+'-missing','BLOCK',missing,t.rows.length));return check(id,severity,d.flat().sort((a,b)=>a-b),eligible,eligible?undefined:'No complete key',d.length);
  };
  for(const f of schema.fieldSpecs){const c=indices.get(f.id)!;if(c===-1){if(f.required)checks.push(check('schema-'+f.id,'BLOCK',[],0,'Required field unmapped'));continue}
-  const affected:number[]=[];t.rows.forEach((r,i)=>{const v=r[c];if(!present(v)?!f.allowBlank||f.required:!fieldMatches(v,f.type))affected.push(i+1)});checks.push(check('schema-'+f.id,'BLOCK',affected,t.rows.length));
+  const numericIdentity=(f.role==='IDENTITY'||knownIdentity(f.sourceColumnRef)||schema.uniqueKeys.some(k=>k.includes(f.id)));
+  const affected:number[]=[];t.rows.forEach((r,i)=>{const v=r[c];if(numericIdentity&&t.numeric?.[i]?.includes(c)||(!present(v)?!f.allowBlank||f.required:!fieldMatches(v,f.type)))affected.push(i+1)});checks.push(check('schema-'+f.id,'BLOCK',affected,t.rows.length));
  }
  schema.uniqueKeys.forEach((k,i)=>checks.push(tuple(indicesOf(k),'key-'+(i+1),'BLOCK')));
  const extra=t.headers.filter(h=>!schema.fieldSpecs.some(f=>f.sourceColumnRef===h));

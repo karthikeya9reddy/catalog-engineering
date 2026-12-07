@@ -31,6 +31,7 @@ export async function mappingDraft(profile:MappingProfile,scope:{projectId:strin
 }
 export function portableRecipe(value:Recipe){
  const r=compileRecipe(value);
+ if(r.schemaVersion!==1)error('Portable V2 recipe requires explicit quality configuration export; unsupported in this reader');
  return canonical({schemaVersion:1,kind:'CE_RECIPE',recipe:{name:r.name,slots:r.slots.map(s=>({role:s.role,...(s.supplierProfileId?{profilePlaceholder:'Select supplier mapping'}:{})})),steps:r.steps.map(s=>({kind:s.kind,config:s.config})),policyPlaceholder:'Select policy suite'},compatibility:r.engineCompatibility});
 }
 export function importRecipe(text:string,projectId:string,suite:{id:string;revision:number}){

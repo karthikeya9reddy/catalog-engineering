@@ -16,10 +16,10 @@ type Req={requestId:string;runId:string;revision:number}&({operation:'quality';p
 self.onmessage=async(e:MessageEvent<Req>)=>{const q=e.data;const base={requestId:q.requestId,runId:q.runId,revision:q.revision};try{let value;switch(q.operation){
  case 'quality':if(!QUALITY_ENABLED)fail('OPERATION','Quality preview is disabled');value=await invokeQuality(q.payload);break;
  case 'parse':{const p=q.payload;value=p.format==='xlsx'?await readXLSX(p.buffer,p.sheet,p.studio):await readCSV(p.buffer,p.delimiter,p.studio);break}
- case 'workflow-review':value=await reviewWorkflow(q.payload);break;
- case 'workflow-export':value=await exportWorkflow(q.payload);break;
- case 'workflow-report':value=await workflowReport(q.payload);break;
- case 'workflow-run':value=await runWorkflow(q.payload);break;
+ case 'workflow-review':if(!QUALITY_ENABLED&&q.payload.request.recipe.schemaVersion===2)fail('OPERATION','Quality preview is disabled');value=await reviewWorkflow(q.payload);break;
+ case 'workflow-export':if(!QUALITY_ENABLED&&q.payload.request.recipe.schemaVersion===2)fail('OPERATION','Quality preview is disabled');value=await exportWorkflow(q.payload);break;
+ case 'workflow-report':if(!QUALITY_ENABLED&&q.payload.request.recipe.schemaVersion===2)fail('OPERATION','Quality preview is disabled');value=await workflowReport(q.payload);break;
+ case 'workflow-run':if(!QUALITY_ENABLED&&q.payload.recipe.schemaVersion===2)fail('OPERATION','Quality preview is disabled');value=await runWorkflow(q.payload);break;
  case 'studio':value=await runStudio(q.payload);break;
  case 'tool':value=runTool(q.payload);break;
  case 'export':value=await staging(q.payload);break;
