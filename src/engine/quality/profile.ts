@@ -20,14 +20,14 @@ export async function confirmCSV(buffer:ArrayBuffer,delimiter:string,headerIndex
 }
 export type EvidenceType='TEXT'|'DECIMAL'|'ISO_DATE'|'BOOLEAN';
 export function isoDate(s:string){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.valueOf())&&d.toISOString().slice(0,10)===s}
-export function exactAmount(s:string){try{return money(s)}catch{return undefined}}
+export function exactAmount(s:string){if(!/^\d+(?:\.\d{1,2})?$/.test(s))return undefined;try{return money(s)}catch{return undefined}}
 export function evidenceType(s:string):EvidenceType{return exactAmount(s)!==undefined?'DECIMAL':isoDate(s)?'ISO_DATE':/^(true|false)$/i.test(s)?'BOOLEAN':'TEXT'}
 export const knownIdentity=(h:string)=>/^(?:(?:merchant |supplier |variant )?sku|(?:variant )?barcode|gtin|ean|upc|handle|url handle|(?:product |variant |supplier )?id|option\d+ (?:name|value))$/i.test(h.trim());
 export function assertQualityTable(t:Table){
  if(!t||!Array.isArray(t.headers)||!Array.isArray(t.rows)||!t.headers.length||t.headers.length>limits.cols||t.rows.length>50000||(t.rows.length+1)*t.headers.length>limits.cells||t.headers.some(h=>typeof h!=='string'||!h.trim()||h.length>limits.cell)||new Set(t.headers).size!==t.headers.length)fail('TABLE','Invalid quality table bounds or headers');
  let units=0;for(const r of t.rows){if(!Array.isArray(r)||r.length!==t.headers.length)fail('RAGGED','Quality table row width mismatch');for(const v of r){if(typeof v!=='string'||v.length>limits.cell)fail('CELL','Invalid quality cell');units+=v.length;if(units>50*1024*1024)fail('TEXT_LIMIT','Expanded text exceeds limit')}}
 }
-const codePointCompare=(a:string,b:string)=>{const aa=Array.from(a),bb=Array.from(b);for(let i=0;i<Math.min(aa.length,bb.length);i++){const d=aa[i].codePointAt(0)!-bb[i].codePointAt(0)!;if(d)return d}return aa.length-bb.length};
+const codePointCompare=(a:string,b:string)=>{let i=0,j=0;while(i<a.length&&j<b.length){const x=a.codePointAt(i)!,y=b.codePointAt(j)!;if(x!==y)return x-y;i+=x>65535?2:1;j+=y>65535?2:1}return a.length-i-(b.length-j)};
 type Numeric={min:string;max:string;sum:string;mean:{numerator:string;denominator:number;scale:2};count:number;bins:number[]};
 type ColumnProfile={columnRef:string;missingCount:number|null;emptyCount:number|null;whitespaceOnlyCount:number;nonblankCount:number;typeCounts:Record<EvidenceType,number>;distinctStatus:'EXACT'|'UNAVAILABLE';distinctCount?:number;topValues?:{value:string;count:number}[];numeric?:Numeric;identity:boolean};
 export function profileTable(t:Table,identities:string[],maxDistinct=250000){

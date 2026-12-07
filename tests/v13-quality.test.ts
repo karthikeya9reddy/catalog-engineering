@@ -119,3 +119,11 @@ it('summary comparison retains denominators and does not connect incompatible or
  expect(()=>prepareSummary([],summary,false)).toThrow('consent');
  expect(()=>prepareSummary(Array.from({length:20},(_,i)=>({...summary,id:String(i)})),summary,true)).toThrow('cap');
 });
+
+import {invokeQuality,type QualityRequest} from '../src/engine/quality/adapter';
+it('quality worker dispatch rejects unsupported commands and reports without raw rows',async()=>{
+ await expect(invokeQuality({kind:'script'} as unknown as QualityRequest)).rejects.toThrow('OPERATION');
+ const r=await invokeQuality({kind:'report',table,schema,suite});
+ expect(JSON.stringify(r)).not.toContain('Home Goods');
+ expect(r).toMatchObject({kind:'CE_QUALITY_REPORT',status:'SOURCE_DIAGNOSTIC',blocked:true});
+});
