@@ -62,7 +62,7 @@ export function validateQualitySuite(value:unknown,schema:QualitySchema):Quality
 }
 export function fieldMatches(value:string,type:FieldType){switch(type){case 'TEXT':return true;case 'DECIMAL':return exactAmount(value)!==undefined;case 'INTEGER':try{qty(value);return true}catch{return false}case 'ISO_DATE':return isoDate(value);case 'BOOLEAN':return /^(true|false)$/i.test(value)}}
 const present=(v:string|undefined):boolean=>v!==undefined&&!!v.trim();
-export type QualityCheck={ruleId:string;severity:Diagnostic['severity'];status:'PASS'|'FAIL'|'NA';count:number;rows:number[];numerator:number;denominator:number;groups?:number;reason?:string};
+export type QualityCheck={ruleId:string;severity:Diagnostic['severity'];status:'PASS'|'FAIL'|'NA';count:number;rows:number[];numerator:number;denominator:number;groups?:number;reason?:string;rowPreviewTruncated?:boolean};
 function check(id:string,severity:Diagnostic['severity'],rows:number[],denominator:number,reason?:string,groups?:number):QualityCheck{return {ruleId:id,severity,status:reason?'NA':rows.length?'FAIL':'PASS',count:rows.length,rows,numerator:rows.length,denominator,...(groups===undefined?{}:{groups}),...(reason?{reason}:{})}}
 export function qualityChecks(t:Table,rawSchema:QualitySchema,rawSuite:QualitySuite,refs:Record<string,{table:Table;columns:string[]}>={}){
  assertQualityTable(t);const schema=validateSchema(rawSchema),suite=validateQualitySuite(rawSuite,schema),checks:QualityCheck[]=[],indices=new Map(schema.fieldSpecs.map(f=>[f.id,t.headers.indexOf(f.sourceColumnRef)]));
@@ -75,7 +75,7 @@ export function qualityChecks(t:Table,rawSchema:QualitySchema,rawSuite:QualitySu
  };
  for(const f of schema.fieldSpecs){const c=indices.get(f.id)!;if(c===-1){if(f.required)checks.push(check('schema-'+f.id,'BLOCK',[],0,'Required field unmapped'));continue}
   const numericIdentity=(f.role==='IDENTITY'||knownIdentity(f.sourceColumnRef)||schema.uniqueKeys.some(k=>k.includes(f.id)));
-  const affected:number[]=[];t.rows.forEach((r,i)=>{const v=r[c];if(numericIdentity&&t.numeric?.[i]?.includes(c)||(!present(v)?!f.allowBlank||f.required:!fieldMatches(v,f.type)))affected.push(i+1)});checks.push(check('schema-'+f.id,'BLOCK',affected,t.rows.length));
+  const affected:number[]=[];t.rows.forEach((r,i)=>{const v=r[c];if(numericIdentity&&t.numeric?.[i]?.includes(c)||(!present(v)?!f.allowBlank||f.required:!fieldMatches(v,f.type)))affected.push(i+1)});checks.push(check('schema-'+f.id,'BLOCK',affected,t.rows.length,t.rows.length?undefined:'No data rows'));
  }
  schema.uniqueKeys.forEach((k,i)=>checks.push(tuple(indicesOf(k),'key-'+(i+1),'BLOCK')));
  const extra=t.headers.filter(h=>!schema.fieldSpecs.some(f=>f.sourceColumnRef===h));
@@ -98,5 +98,22 @@ export function qualityChecks(t:Table,rawSchema:QualitySchema,rawSuite:QualitySu
    if(!pass)affected.push(i+1);
   });checks.push(check(r.id,r.severity,affected,eligible,eligible?undefined:'No eligible rows'));
  }
- const failures=checks.filter(c=>c.status!=='PASS'),rows=new Set(failures.flatMap(c=>c.rows));return {checks,blocked:failures.some(c=>c.severity==='BLOCK'),warnings:failures.some(c=>c.severity==='WARN'),eventCount:failures.reduce((n,c)=>n+c.count,0),affectedRows:rows.size};
+ const failures=checks.filter(c=>c.status!=='PASS'),rows=new Set<number>();for(const c of failures)for(const r of c.rows)rows.add(r);let remaining=1000;const bounded=checks.map(c=>{const p=c.rows.slice(0,remaining);remaining-=p.length;return {...c,rows:p,rowPreviewTruncated:p.length<c.rows.length}});return {checks:bounded,blocked:failures.some(c=>c.severity==='BLOCK'),warnings:failures.some(c=>c.severity==='WARN'),eventCount:failures.reduce((n,c)=>n+c.count,0),affectedRows:rows.size};
+}
+
+/** Portable configuration never carries source rows, project identity or approvals. */
+export function portableQualityConfig(schema:QualitySchema,suite:QualitySuite){
+ const {projectId,...portable}=validateSchema(schema);void projectId;
+ return canonical({schemaVersion:1,kind:'CE_QUALITY_CONFIG',schema:portable,suite:validateQualitySuite(suite,schema)});
+}
+export function importQualityConfig(text:string,projectId:string){
+ if(new TextEncoder().encode(text).byteLength>1024*1024||!str(projectId))error('Portable configuration exceeds limit');
+ let value:unknown;try{value=JSON.parse(text)}catch{error('Malformed JSON')}
+ safeQualityJson(value,1024*1024);
+ if(!exact(value,['schemaVersion','kind','schema','suite'])||value.schemaVersion!==1||value.kind!=='CE_QUALITY_CONFIG'||!obj(value.schema)||Object.hasOwn(value.schema,'projectId'))error('Unsupported portable configuration');
+ const config=value as {schema:Record<string,unknown>;suite:unknown};
+ const old=validateSchema({...config.schema,projectId}),suite=validateQualitySuite(config.suite,old);
+ const fieldIds=new Map(old.fieldSpecs.map(f=>[f.id,crypto.randomUUID()])),ruleIds=new Map(suite.rules.map(r=>[r.id,crypto.randomUUID()]));
+ const schema=validateSchema({...old,id:crypto.randomUUID(),revision:1,fieldSpecs:old.fieldSpecs.map(f=>({...f,id:fieldIds.get(f.id)!})),uniqueKeys:old.uniqueKeys.map(k=>k.map(f=>fieldIds.get(f)!))});
+ return {schema,suite:validateQualitySuite({...suite,id:crypto.randomUUID(),revision:1,rules:suite.rules.map(r=>({...r,id:ruleIds.get(r.id)!,fieldIds:r.fieldIds.map(f=>fieldIds.get(f)!),parameters:r.kind==='MAX_INVALID_SHARE_BPS'?{...r.parameters,ruleId:ruleIds.get(String(r.parameters.ruleId))!}:r.parameters}))},schema)};
 }

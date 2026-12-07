@@ -79,6 +79,19 @@ jobs:
             curl --fail --retry 10 --retry-connrefused --retry-delay 1 "http://127.0.0.1:$port/" >/dev/null
           done
           CATALOG_BASELINE_URL=http://127.0.0.1:4174 node scripts/verify-visual-parity.mjs
+      - name: V1.3 current stable visual baseline
+        run: |
+          git fetch --depth=1 origin cf4c952953c5330b0808cd26b9127e8c1ccd8ec4
+          mkdir -p "$RUNNER_TEMP/ce-v13-baseline"
+          git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/ce-v13-baseline"
+          (cd "$RUNNER_TEMP/ce-v13-baseline" && npm ci --ignore-scripts && NEXT_PUBLIC_CE_WORKFLOW=true npm run build)
+          CE_PREVIEW_ROOT="$RUNNER_TEMP/ce-v13-baseline/out" CE_SCREENSHOT_PREFIX=v13-baseline npm run e2e -- --grep 'visual evidence:'
+      - name: V1.3 quality preview and visual evidence (not deployed)
+        run: |
+          NEXT_PUBLIC_CE_WORKFLOW=true NEXT_PUBLIC_CE_QUALITY=true npm run build
+          python3 scripts/check-export.py
+          CE_QUALITY_EXPECTED=true CE_WORKFLOW_EXPECTED=true npm run e2e -- --grep 'quality preview:'
+          CE_QUALITY_EXPECTED=true CE_SCREENSHOT_PREFIX=v13-enabled npm run e2e -- --grep 'visual evidence:'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,0 +1,56 @@
+[
+  {
+    "label": "desktop",
+    "route": "/",
+    "metrics": {
+      "domContentLoaded": 508.10000000009313,
+      "load": 837.6999999997206,
+      "transferSize": 238443
+    }
+  },
+  {
+    "label": "desktop",
+    "route": "/tools/",
+    "metrics": {
+      "domContentLoaded": 45,
+      "load": 53.09999999962747,
+      "transferSize": 85037
+    }
+  },
+  {
+    "label": "desktop",
+    "route": "/studio/",
+    "metrics": {
+      "domContentLoaded": 125.59999999962747,
+      "load": 164.39999999990687,
+      "transferSize": 25047
+    }
+  },
+  {
+    "label": "mobile",
+    "route": "/",
+    "metrics": {
+      "domContentLoaded": 41.5,
+      "load": 211.10000000009313,
+      "transferSize": 0
+    }
+  },
+  {
+    "label": "mobile",
+    "route": "/tools/",
+    "metrics": {
+      "domContentLoaded": 24.700000000186265,
+      "load": 116.79999999981374,
+      "transferSize": 0
+    }
+  },
+  {
+    "label": "mobile",
+    "route": "/studio/",
+    "metrics": {
+      "domContentLoaded": 19.100000000093132,
+      "load": 52.90000000037253,
+      "transferSize": 0
+    }
+  }
+]

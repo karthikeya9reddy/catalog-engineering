@@ -32,7 +32,7 @@ export async function executeWorkflow(request:WorkflowRequest):Promise<{run:Work
   if(schema.projectId!==recipe.projectId||schema.id!==qualityStep.config.schemaRef.id||schema.revision!==qualityStep.config.schemaRef.revision||suite.id!==qualityStep.config.suiteRef.id||suite.revision!==qualityStep.config.suiteRef.revision)fail('QUALITY','Resolve pinned quality revisions');
   const checks=qualityChecks(binding.table,schema,suite),qualityDigest=await digest({recipe,revision:request.revision,schema,suite,source:{hash:binding.table.hash,headers:binding.table.headers,rows:binding.table.rows,mapping:binding.mapping,mappingRevision:binding.mappingRevision}});
   quality={digest:qualityDigest,checks};steps.push('QUALITY_CHECK');
-  if(checks.blocked||checks.warnings&&declared.warningDigest!==qualityDigest)return {run:{state:'BLOCKED',revision:request.revision,steps,quality,message:checks.blocked?'Blocking quality checks; reconcile not run':'Acknowledge current quality warnings before reconciliation'}};
+  if(checks.blocked||checks.warnings&&declared.warningDigest!==qualityDigest)return {run:{state:'BLOCKED',revision:request.revision,steps,quality,digest:qualityDigest,message:checks.blocked?'Blocking quality checks; reconcile not run':'Acknowledge current quality warnings before reconciliation'}};
  }
 
  const transform=recipe.steps.find(s=>s.kind==='TRANSFORM_COST');

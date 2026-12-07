@@ -1,0 +1,17 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 test
+> vitest run --exclude tests/e2e.spec.ts --exclude tests/compat.spec.ts
+
+
+ RUN  v5.1.2 /workspace/scratch/ddc36a9ab6ec/catalog-engineering
+
+
+ Test Files  28 passed (28)
+      Tests  196 passed (196)
+   Start at  13:59:16
+   Duration  8.41s (tests 88%, import 6%, transform 5%, worker 1%)
+
+    Isolate  28 workers spawned · ~302ms startup each (spawn + environment, per file)
+             at least ~754ms faster with isolate: false — reuses workers across files instead of one per file
+

@@ -6,6 +6,7 @@ export function relationshipReport(child:Table,parent:Table,childColumns:string[
  if(!childColumns.length||childColumns.length!==parentColumns.length||new Set(childColumns).size!==childColumns.length||new Set(parentColumns).size!==parentColumns.length)fail('RELATION','Explicit exact tuple binding required');
  const cc=childColumns.map(h=>child.headers.indexOf(h)),pc=parentColumns.map(h=>parent.headers.indexOf(h));
  if(cc.includes(-1)||pc.includes(-1))fail('RELATION','Invalid column binding');
+ if(child.numeric?.some(r=>cc.some(c=>r.includes(c)))||parent.numeric?.some(r=>pc.some(c=>r.includes(c))))fail('NUMERIC_ID','Use text relationship identifiers');
  if(child.rows.length+parent.rows.length>100000)return {coverage:'UNAVAILABLE' as const,reason:'Endpoint budget exceeded'};
  const index=new Map<string,number>();for(const row of parent.rows){const values=pc.map(c=>row[c]);if(values.every(v=>v.trim())){const k=canonical(values);index.set(k,(index.get(k)??0)+1)}}
  const orphans:number[]=[],ambiguous:number[]=[],missing:number[]=[];let eligible=0,matched=0;
@@ -44,6 +45,23 @@ const DB='catalog-engineering-v1.3-quality';
 function open(){return new Promise<IDBDatabase>((resolve,reject)=>{const req=indexedDB.open(DB,1);let blocked=false;req.onupgradeneeded=()=>req.result.createObjectStore('summaries',{keyPath:'id'});req.onerror=()=>reject(req.error);req.onblocked=()=>{blocked=true;reject(Error('Close other Studio tabs and retry'))};req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();if(blocked)db.close();else resolve(db)}})}
 async function transact<T>(mode:IDBTransactionMode,fn:(records:QualitySummary[],store:IDBObjectStore)=>T){const db=await open();try{return await new Promise<T>((resolve,reject)=>{const tx=db.transaction('summaries',mode),store=tx.objectStore('summaries'),req=store.getAll();let result:T,reason:unknown;req.onsuccess=()=>{try{result=fn((req.result as unknown[]).map(validateSummary),store)}catch(e){reason=e;tx.abort()}};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(reason??tx.error??Error('Quality storage transaction aborted'));tx.onerror=()=>reject(tx.error)})}finally{db.close()}}
 export const saveSummary=(s:QualitySummary,consent:boolean)=>transact('readwrite',(records,store)=>{const v=prepareSummary(records,s,consent);store.add(v);return v});
-export const listSummaries=(projectId:string)=>transact('readonly',records=>records.filter(r=>r.projectId===projectId));
+export const listSummaries=(projectId:string)=>transact('readonly',records=>records.filter(r=>r.projectId===projectId).sort((a,b)=>a.capturedAt.localeCompare(b.capturedAt)));
 export const deleteSummary=(projectId:string,id:string)=>transact('readwrite',(records,store)=>{if(records.some(r=>r.projectId===projectId&&r.id===id))store.delete(id)});
 export const clearQualitySummaries=()=>new Promise<void>((resolve,reject)=>{const req=indexedDB.deleteDatabase(DB);req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Quality deletion blocked; close other Studio tabs and retry'))});
+
+/** Explicit self-reference graph; ambiguous/blank endpoints do not become edges. */
+export function relationshipCycles(t:Table,keyColumn:string,parentColumn:string){
+ assertQualityTable(t);const key=t.headers.indexOf(keyColumn),parent=t.headers.indexOf(parentColumn);
+ if(key<0||parent<0||key===parent)fail('RELATION','Choose distinct identity and parent columns');
+ if(t.numeric?.some(r=>r.includes(key)||r.includes(parent)))fail('NUMERIC_ID','Use text identity fields');
+ const index=new Map<string,number>(),duplicates=new Set<string>();
+ t.rows.forEach((r,i)=>{const k=r[key];if(k.trim()){if(index.has(k))duplicates.add(k);else index.set(k,i)}});
+ const edge=t.rows.map(r=>!r[parent].trim()||duplicates.has(r[parent])||duplicates.has(r[key])||!r[key].trim()?-1:index.get(r[parent])??-1);
+ const state=new Uint8Array(t.rows.length),cycleRows:number[]=[];let cycleCount=0;
+ for(let start=0;start<edge.length;start++){if(state[start])continue;let cur=start;const path:number[]=[],positions=new Map<number,number>();
+  while(cur>=0&&!state[cur]){state[cur]=1;positions.set(cur,path.length);path.push(cur);cur=edge[cur]}
+  if(cur>=0&&positions.has(cur)){cycleCount++;cycleRows.push(...path.slice(positions.get(cur)!).map(i=>i+1))}
+  for(const i of path)state[i]=2;
+ }
+ return {coverage:'FULL' as const,cycleRows:cycleRows.sort((a,b)=>a-b),cycleCount,ambiguousKeys:duplicates.size};
+}

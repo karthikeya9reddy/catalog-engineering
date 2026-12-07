@@ -1,0 +1,50 @@
+{
+  "desktop-hero": {
+    "dimensions": [
+      900,
+      1440
+    ],
+    "pixels_differing": 67908,
+    "pct_gt_8": 5.084413580246914
+  },
+  "desktop-tools": {
+    "dimensions": [
+      900,
+      1440
+    ],
+    "pixels_differing": 0,
+    "pct_gt_8": 0.0
+  },
+  "desktop-studio": {
+    "dimensions": [
+      900,
+      1440
+    ],
+    "pixels_differing": 415866,
+    "pct_gt_8": 29.037885802469138
+  },
+  "mobile-hero": {
+    "dimensions": [
+      800,
+      360
+    ],
+    "pixels_differing": 0,
+    "pct_gt_8": 0.0
+  },
+  "mobile-tools": {
+    "dimensions": [
+      800,
+      360
+    ],
+    "pixels_differing": 0,
+    "pct_gt_8": 0.0
+  },
+  "mobile-studio": {
+    "dimensions": [
+      800,
+      360
+    ],
+    "pixels_differing": 43918,
+    "pct_gt_8": 14.845833333333333
+  }
+}

@@ -19,7 +19,7 @@ async function validateDraft(d:Draft,s:QualitySchema){
 }
 export async function createDraft(source:Table,schema:QualitySchema):Promise<Draft>{
  assertQualityTable(source);const schemaDigest=await digest(validateSchema(schema)),sourceDigest=await tableDigest(source);
- return {source:structuredClone(source),current:structuredClone(source),sourceDigest,draftDigest:sourceDigest,schemaDigest,revision:1,undo:[],redo:[],redoDiscarded:false};
+ const immutable=structuredClone(source);return {source:immutable,current:immutable,sourceDigest,draftDigest:sourceDigest,schemaDigest,revision:1,undo:[],redo:[],redoDiscarded:false};
 }
 export async function planRepair(d:Draft,s:QualitySchema,r:RepairRequest):Promise<RepairPlan>{
  await validateDraft(d,s);const f=s.fieldSpecs.find(f=>f.id===r.fieldId);
@@ -56,6 +56,7 @@ export async function moveRepair(d:Draft,s:QualitySchema,direction:'undo'|'redo'
 }
 export async function candidateExport(d:Draft,s:QualitySchema,suite:QualitySuite,explicit:boolean,warningsConfirmed:boolean){
  if(explicit!==true)err('Explicit candidate download required');await validateDraft(d,s);
+ if(!d.current.rows.length)err('Empty source cannot become a candidate');
  if(!s.uniqueKeys.some(k=>k.every(id=>s.fieldSpecs.find(f=>f.id===id)?.role==='IDENTITY')))err('Explicit identity key required before candidate export');
  if(d.current.numeric?.some(r=>r.length))err('Numeric worksheet cells may lose formatting; convert them to text in source workbook first');
  const analysis=qualityChecks(d.current,s,suite);

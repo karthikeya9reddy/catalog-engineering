@@ -1420,7 +1420,7 @@ test('visual evidence: existing hero, directory and studio desktop/mobile',async
  for(const [label,width,height] of [['desktop',1440,900],['mobile',360,800]] as const){
   await page.setViewportSize({width,height});
   for(const [route,name] of [['/','hero'],['/tools/','tools'],['/studio/','studio']] as const){
-   await page.goto(route);await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:'artifacts/visual/'+prefix+'-'+label+'-'+name+'.png',animations:'disabled'});
+   await page.goto(route);await page.evaluate(()=>document.fonts.ready);if(name==='hero'&&label==='desktop'&&prefix.startsWith('v13-'))await expect(page.locator('.liquid-rim-light')).toHaveAttribute('d',/^M.*C.*Z$/);await page.screenshot({path:'artifacts/visual/'+prefix+'-'+label+'-'+name+'.png',animations:'disabled'});
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
    timings.push({label,route,metrics:await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;return {domContentLoaded:n.domContentLoadedEventEnd,load:n.loadEventEnd,transferSize:n.transferSize}})});
   }
@@ -2137,4 +2137,55 @@ for(const [id,summary] of realJourneyCases)test('customer journey: '+id+' — ma
  await page.reload();await expect(run).toBeDisabled();
  await page.getByRole('button',{name:'Try example & see results'}).click();await expect(page.getByRole('button',{name:'Download report'})).toBeVisible();
  expect(errors).toEqual([]);expect(external).toEqual([]);
+});
+
+test('quality preview: local import, exact checks, explicit metadata repair, undo and mobile',async({page})=>{
+ await page.goto('/studio/#quality-studio');
+ const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag is disabled');
+ const requests:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:')||r.url().includes('CE_PRIVATE_SENTINEL')||r.postData()?.includes('CE_PRIVATE_SENTINEL'))requests.push(r.url())});
+ await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});
+ await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category,cost\n001, Home ,20.00\n1,CE_PRIVATE_SENTINEL,23.00')});
+ await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');
+ await q.getByLabel(/Confirm selected header/).check();
+ await q.getByRole('button',{name:'Import confirmed source'}).click();
+ await expect(q.getByText('2 rows · 3 columns · immutable source')).toBeVisible();
+ await q.getByRole('combobox',{name:'Column',exact:true}).selectOption('f1');await q.getByLabel('Exact unique key').check();
+ await q.getByRole('combobox',{name:'Column',exact:true}).selectOption('f2');await q.getByRole('combobox',{name:'Field role',exact:true}).selectOption('SUPPLIER_METADATA');
+ await q.getByRole('button',{name:'Profile current data'}).click();
+ await expect(q.locator('[aria-label="Column profiles"]')).toBeVisible();
+ await q.getByRole('button',{name:'Create isolated supplier draft'}).click();await expect(q.getByText(/Revision 1. Only explicitly/)).toBeVisible();
+ await q.getByLabel('Reason',{exact:true}).fill('Remove surrounding spaces');
+ await q.getByRole('button',{name:'Preview exact changes'}).click();
+ await expect(q.getByText('1 changed cells. Inspect every value before approval.')).toBeVisible();
+ await expect(q.getByRole('button',{name:'Apply approved changes'})).toBeDisabled();
+ await q.getByLabel(/I reviewed all 1 changes/).check();
+ await q.getByRole('button',{name:'Apply approved changes'}).click();await expect(q.getByText(/Revision 2. Only explicitly/)).toBeVisible();
+ await q.getByRole('button',{name:'Run quality checks'}).click();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
+ await q.getByRole('button',{name:'Undo',exact:true}).click();await expect(q.getByText(/Revision 3. Only explicitly/)).toBeVisible();
+ await expect(q.getByRole('button',{name:/Download derived supplier candidate/})).toBeDisabled();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ expect(requests).toEqual([]);
+ mkdirSync('artifacts/visual',{recursive:true});await q.screenshot({path:'artifacts/visual/v13-quality-mobile.png',animations:'disabled'});
+});
+test('quality isolation: stable build does not expose new workspace',async({page})=>{
+ test.skip(process.env.CE_QUALITY_EXPECTED==='true','Flag-on workspace is intentional');await page.goto('/studio/');
+ await expect(page.locator('#quality-studio')).toHaveCount(0);await expect(page.getByRole('button',{name:'Load synthetic demo'})).toBeVisible();
+});
+
+test('quality preview: summary consent and clear, safe candidate, hostile data rendered as text',async({page})=>{
+ await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag is disabled');
+ const unsafeRequests:string[]=[];page.on('request',r=>{if(r.url().includes('CE-HOSTILE-SENTINEL')||r.postData()?.includes('CE-HOSTILE-SENTINEL'))unsafeRequests.push(r.url())});
+ await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'quality.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category\n001, Home \n1,"<img src=CE-HOSTILE-SENTINEL>"')});
+ await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();
+ await q.getByRole('button',{name:'Import confirmed source'}).click();await expect(q.getByText('2 rows · 2 columns · immutable source')).toBeVisible();
+ await q.getByRole('combobox',{name:'Column',exact:true}).selectOption('f1');await q.getByLabel('Exact unique key').check();
+ await q.getByRole('button',{name:'Run quality checks'}).click();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
+ await expect(q.getByRole('button',{name:'Save current summary'})).toBeDisabled();
+ await q.getByLabel('Save aggregate quality summaries on this device').check();await q.getByRole('button',{name:'Save current summary'}).click();await expect(q.getByText(/Aggregate snapshot saved/)).toBeVisible();
+ await q.getByRole('button',{name:'Create isolated supplier draft'}).click();await q.getByRole('button',{name:'Run quality checks'}).click();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
+ const [d]=await Promise.all([page.waitForEvent('download'),q.getByRole('button',{name:/Download derived supplier candidate/}).click()]);expect(d.suggestedFilename()).toBe('CE_DERIVED_SUPPLIER_NOT_FOR_STORE_IMPORT.csv');
+ expect(unsafeRequests).toEqual([]);
+ await page.getByRole('link',{name:'Return to Engineering Studio'}).click();await openStudioSettings(page);
+ page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Clear all local data',exact:true}).click();
+ await expect(q.getByRole('button',{name:'Profile current data'})).toHaveCount(0);
 });

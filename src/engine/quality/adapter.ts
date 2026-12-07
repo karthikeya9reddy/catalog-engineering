@@ -3,7 +3,7 @@ import {readXLSX,listXLSXSheets,inspectXLSXRows} from '../xlsx';
 import {inspectCSV,confirmCSV,profileTable,previewRecords} from './profile';
 import {qualityChecks,type QualitySchema,type QualitySuite} from './schema';
 import {createDraft,planRepair,applyRepair,moveRepair,candidateExport,type Draft,type RepairRequest,type RepairPlan} from './repair';
-import {relationshipReport} from './history';
+import {relationshipReport,relationshipCycles} from './history';
 type Input={buffer:ArrayBuffer;format:'csv'|'xlsx';sheet:string;delimiter:string};
 export type QualityRequest=
  |{kind:'inspect';input:Input}
@@ -16,6 +16,7 @@ export type QualityRequest=
  |{kind:'history';draft:Draft;schema:QualitySchema;direction:'undo'|'redo'}
  |{kind:'candidate';draft:Draft;schema:QualitySchema;suite:QualitySuite;explicit:boolean;warningsConfirmed:boolean}
  |{kind:'relationships';child:Table;parent:Table;childColumns:string[];parentColumns:string[]}
+ |{kind:'cycles';table:Table;keyColumn:string;parentColumn:string}
  |{kind:'report';table:Table;schema:QualitySchema;suite:QualitySuite;draft?:Draft};
 export async function invokeQuality(q:QualityRequest){
  switch(q.kind){
@@ -40,6 +41,7 @@ export async function invokeQuality(q:QualityRequest){
   case 'history':return moveRepair(q.draft,q.schema,q.direction);
   case 'candidate':return candidateExport(q.draft,q.schema,q.suite,q.explicit,q.warningsConfirmed);
   case 'relationships':return relationshipReport(q.child,q.parent,q.childColumns,q.parentColumns);
+  case 'cycles':return relationshipCycles(q.table,q.keyColumn,q.parentColumn);
   case 'report':{
    const analysis=qualityChecks(q.table,q.schema,q.suite);
    return {schemaVersion:1,kind:'CE_QUALITY_REPORT',status:q.draft?'DRAFT_DIAGNOSTIC':'SOURCE_DIAGNOSTIC',sourceDigest:q.table.hash,currentDigest:await digest({headers:q.table.headers,rows:q.table.rows}),schemaRevision:q.schema.revision,suiteRevision:q.suite.revision,coverage:{rows:q.table.rows.length,columns:q.table.headers.length},checks:analysis.checks.map(({rows,...rest})=>{void rows;return rest}),blocked:analysis.blocked,warnings:analysis.warnings,eventCount:analysis.eventCount,affectedRows:analysis.affectedRows,limitations:['Diagnostic only; not an approval or store import file']};

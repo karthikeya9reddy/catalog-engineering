@@ -141,3 +141,49 @@ it('QBP13 v2 quality checks block before reconciliation and v1 rejects quality s
  const result=await runWorkflow(q);
  expect(result.state).toBe('BLOCKED');expect(result.steps).not.toContain('RECONCILE');expect(result.quality?.checks.blocked).toBe(true);
 });
+
+import {relationshipCycles} from '../src/engine/quality/history';
+import {portableQualityConfig,importQualityConfig} from '../src/engine/quality/schema';
+it('finds explicit parent cycles without inferring from labels',()=>{
+ const t={...parseCSV('id,parent\nA,B\nB,A\nC,\nD,D\nE,C'),hash:'cycle'};
+ expect(relationshipCycles(t,'id','parent')).toMatchObject({coverage:'FULL',cycleRows:[1,2,4],cycleCount:2});
+});
+it('portable config regeneration leaves no project identity or approvals',()=>{
+ const text=portableQualityConfig(schema,suite);
+ expect(JSON.parse(text).schema.projectId).toBeUndefined();
+ const imported=importQualityConfig(text,'new-project');
+ expect(imported.schema.id).not.toBe(schema.id);
+ expect(imported.schema.projectId).toBe('new-project');
+ expect(imported.schema.uniqueKeys[0][0]).toBe(imported.schema.fieldSpecs[0].id);
+ expect(imported.suite.rules[1].parameters.ruleId).toBe(imported.suite.rules[0].id);
+ expect(()=>importQualityConfig('{"constructor":{}}','local')).toThrow();
+});
+
+it('retains exact counts with bounded previews and rejects malformed hostile table data',()=>{
+ const big={...table,rows:Array.from({length:1500},(_,i)=>[String(i),'','20.00','USD','0'])};
+ const r=qualityChecks(big,schema,{...suite,rules:[]});
+ expect(r.affectedRows).toBe(1500);
+ expect(r.checks.find(c=>c.ruleId==='schema-category')).toMatchObject({count:1500,rowPreviewTruncated:true});
+ expect(r.checks.reduce((n,c)=>n+c.rows.length,0)).toBeLessThanOrEqual(1000);
+ expect(()=>profileTable({...table,rows:[['1']]},[])).toThrow('RAGGED');
+});
+it('requires fresh warning acknowledgment and blocks unsupported numeric XLSX candidates',async()=>{
+ const clean={...table,rows:table.rows.slice(0,3)};
+ const d=await createDraft(clean,schema);
+ const warns={...suite,rules:[{id:'always-warning',kind:'VALUE_IN_SET' as const,severity:'WARN' as const,fieldIds:['category'],parameters:{values:['never']}}]};
+ await expect(candidateExport(d,schema,warns,true,false)).rejects.toThrow('unacknowledged');
+ const xlsx={...clean,sheet:'Sheet',numeric:[[0],[],[]]};
+ const x=await createDraft(xlsx,schema);
+ await expect(candidateExport(x,schema,{...suite,rules:[]},true,true)).rejects.toThrow('Numeric worksheet');
+});
+
+it('profiles maximum supported 2M logical table cells with exact coverage',()=>{
+ const headers=Array.from({length:40},(_,n)=>'Column '+n);
+ const row=Array.from({length:40},(_,n)=>n===0?'001':'text');
+ const t={headers,rows:Array.from({length:49999},()=>row),hash:'max-fixture'};
+ const r=profileTable(t,[headers[0]]);
+ expect(r.coverage).toMatchObject({rows:49999,columns:40});
+ expect(r.columns[0]).toMatchObject({distinctCount:1,typeCounts:{TEXT:49999}});
+ expect(r.columns[39]).toMatchObject({distinctCount:1,nonblankCount:49999});
+ expect(()=>profileTable({...t,rows:[...t.rows,row]},[])).toThrow('bounds');
+},20000);

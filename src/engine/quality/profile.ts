@@ -10,7 +10,7 @@ function records(buffer:ArrayBuffer,delimiter:string){
 export function previewRecords(rows:string[][]){
  const scored=rows.slice(0,10).map((r,i)=>({i,unique:new Set(r.filter(v=>v.trim())).size,total:r.length})).filter(r=>r.total>0&&r.unique>0);
  const best=scored.reduce((a,b)=>b.unique*a.total>a.unique*b.total?b:a,{i:-1,unique:0,total:1});
- return {rows:rows.slice(0,20).map(r=>r.slice(0,20)),logicalRows:rows.length,candidates:scored.filter(r=>r.unique*best.total===best.unique*r.total).map(r=>r.i),maxHeaderIndex:Math.min(19,rows.length-1),previewColumns:20};
+ return {rows:rows.slice(0,20).map(r=>r.slice(0,20).map(v=>v.length>1000?v.slice(0,1000)+'… [preview truncated]':v)),logicalRows:rows.length,candidates:scored.filter(r=>r.unique*best.total===best.unique*r.total).map(r=>r.i),maxHeaderIndex:Math.min(19,rows.length-1),previewColumns:20};
 }
 export function inspectCSV(buffer:ArrayBuffer,delimiter:string){return previewRecords(records(buffer,delimiter))}
 export async function confirmCSV(buffer:ArrayBuffer,delimiter:string,headerIndex:number,confirmed:boolean):Promise<Table>{
@@ -29,10 +29,10 @@ export function assertQualityTable(t:Table){
 }
 const codePointCompare=(a:string,b:string)=>{let i=0,j=0;while(i<a.length&&j<b.length){const x=a.codePointAt(i)!,y=b.codePointAt(j)!;if(x!==y)return x-y;i+=x>65535?2:1;j+=y>65535?2:1}return a.length-i-(b.length-j)};
 type Numeric={min:string;max:string;sum:string;mean:{numerator:string;denominator:number;scale:2};count:number;bins:number[]};
-type ColumnProfile={columnRef:string;missingCount:number|null;emptyCount:number|null;whitespaceOnlyCount:number;nonblankCount:number;typeCounts:Record<EvidenceType,number>;distinctStatus:'EXACT'|'UNAVAILABLE';distinctCount?:number;topValues?:{value:string;count:number}[];numeric?:Numeric;identity:boolean};
+type ColumnProfile={columnRef:string;missingCount:number|null;emptyCount:number|null;whitespaceOnlyCount:number;nonblankCount:number;typeCounts:Record<EvidenceType,number>;distinctStatus:'EXACT'|'UNAVAILABLE';distinctCount?:number;topValues?:{value:string;count:number}[];numeric?:Numeric;identity:boolean;topStatus?:'EXACT'|'UNAVAILABLE'};
 export function profileTable(t:Table,identities:string[],maxDistinct=250000){
  assertQualityTable(t);
- const selected=new Set(identities);let remaining=Math.min(250000,Math.max(0,maxDistinct));
+ const selected=new Set(identities);let remaining=Math.min(250000,Math.max(0,maxDistinct)),topBudget=1024*1024;
  const columns:ColumnProfile[]=t.headers.map((columnRef,i)=>{
   const identity=selected.has(columnRef)||knownIdentity(columnRef);let empty=0,spaces=0,nonblank=0,min:bigint|undefined,max:bigint|undefined,sum=0n,n=0;
   const typeCounts={TEXT:0,DECIMAL:0,ISO_DATE:0,BOOLEAN:0};let distinct:Map<string,number>|undefined=new Map();
@@ -43,8 +43,9 @@ export function profileTable(t:Table,identities:string[],maxDistinct=250000){
   }
   let numeric:Numeric|undefined;
   if(min!==undefined&&max!==undefined){const lo=min,hi=max,bins=Array(lo===hi?1:10).fill(0) as number[];for(const r of t.rows){const v=exactAmount(r[i]);if(v!==undefined)bins[lo===hi?0:Math.min(9,Number((v-lo)*10n/(hi-lo)))]++}numeric={min:decimal(lo),max:decimal(hi),sum:decimal(sum),mean:{numerator:String(sum),denominator:n,scale:2},count:n,bins}}
-  if(distinct)remaining-=distinct.size;
-  return {columnRef,missingCount:t.sheet?null:0,emptyCount:t.sheet?null:empty,whitespaceOnlyCount:spaces,nonblankCount:nonblank,typeCounts,distinctStatus:distinct?'EXACT':'UNAVAILABLE',...(distinct?{distinctCount:distinct.size,topValues:[...distinct].sort((a,b)=>b[1]-a[1]||codePointCompare(a[0],b[0])).slice(0,20).map(([value,count])=>({value,count}))}:{}),...(numeric?{numeric}:{}),identity};
+  let topValues:{value:string;count:number}[]|undefined;
+  if(distinct){remaining-=distinct.size;const top=[...distinct].sort((a,b)=>b[1]-a[1]||codePointCompare(a[0],b[0])).slice(0,20).map(([value,count])=>({value,count})),size=new TextEncoder().encode(JSON.stringify(top)).byteLength;if(size<=topBudget){topBudget-=size;topValues=top}}
+  return {columnRef,missingCount:t.sheet?null:0,emptyCount:t.sheet?null:empty,whitespaceOnlyCount:spaces,nonblankCount:nonblank,typeCounts,distinctStatus:distinct?'EXACT':'UNAVAILABLE',...(distinct?{distinctCount:distinct.size,topStatus:topValues?'EXACT':'UNAVAILABLE',...(topValues?{topValues}:{})}:{}),...(numeric?{numeric}:{}),identity};
  });
  return {schemaVersion:1 as const,sourceDigest:t.hash,parserVersion:QUALITY_PARSER_VERSION,totalRows:t.rows.length,coverage:{rows:t.rows.length,columns:t.headers.length,missingVsEmpty:t.sheet?'UNKNOWN_PADDED_XLSX':'EXACT_CSV'},columns};
 }
