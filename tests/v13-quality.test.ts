@@ -32,3 +32,33 @@ describe('QBP03–04 independent golden import and profile',()=>{
   expect(profileTable({...table,rows:[]},[]).columns[0].numeric).toBeUndefined();
  });
 });
+
+import {validateSchema,qualityChecks,validateQualitySuite,type QualitySchema,type QualitySuite} from '../src/engine/quality/schema';
+const schema:QualitySchema={schemaVersion:1,id:'schema',projectId:'local',revision:1,name:'Supplier',fieldSpecs:[
+ {id:'sku',role:'IDENTITY',sourceColumnRef:'sku',label:'SKU',type:'TEXT',required:true,allowBlank:false},
+ {id:'category',role:'SUPPLIER_METADATA',sourceColumnRef:'category',label:'Category',type:'TEXT',required:true,allowBlank:false},
+ {id:'cost',role:'PROTECTED',sourceColumnRef:'cost',label:'Cost',type:'DECIMAL',required:true,allowBlank:false}
+],uniqueKeys:[['sku']],extraFields:'ALLOW'};
+const suite:QualitySuite={schemaVersion:1,id:'suite',revision:1,name:'Quality',rules:[
+ {id:'category-type',kind:'VALUE_IN_SET',severity:'WARN',fieldIds:['category'],parameters:{values:['Home',' Home ','Home  Goods']}},
+ {id:'share',kind:'MAX_INVALID_SHARE_BPS',severity:'BLOCK',fieldIds:[],parameters:{ruleId:'category-type',limit:2500}}
+]};
+describe('QBP05–06 strict schema and rule checks',()=>{
+ it('counts duplicate participants separately from groups and missing required values',()=>{
+  const r=qualityChecks(table,schema,suite);
+  expect(r.checks.find(x=>x.ruleId==='key-1')).toMatchObject({status:'FAIL',count:2,groups:1});
+  expect(r.checks.find(x=>x.ruleId==='schema-category')).toMatchObject({count:1});
+  expect(r.checks.find(x=>x.ruleId==='share')).toMatchObject({status:'PASS',numerator:1,denominator:4});
+ });
+ it('rejects hostile, ambiguous and protected configurations',()=>{
+  expect(()=>validateSchema({...schema,fieldSpecs:[{...schema.fieldSpecs[0],type:'DECIMAL'}]})).toThrow();
+  expect(()=>validateSchema({...schema,fieldSpecs:[{...schema.fieldSpecs[2],role:'SUPPLIER_METADATA'}],uniqueKeys:[]})).toThrow();
+  expect(()=>validateSchema(JSON.parse(readFileSync('tests/fixtures/quality/reject-prototype.json','utf8')))).toThrow();
+  expect(()=>validateQualitySuite(JSON.parse(readFileSync('tests/fixtures/quality/reject-unknown-rule.json','utf8')),schema)).toThrow();
+ });
+ it('does not consider unmapped inputs or zero denominators valid',()=>{
+  const r=qualityChecks({...table,rows:[]},schema,suite);
+  expect(r.checks.find(x=>x.ruleId==='share')?.status).toBe('NA');
+  expect(r.blocked).toBe(true);
+ });
+});
