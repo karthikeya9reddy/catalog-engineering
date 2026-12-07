@@ -20,3 +20,15 @@ Candidate code: `9a41b60558a26d0d6e6f8b77be848ef42061f2f7` (code tree `92dc8cd11
 - Explicit confirmation of independent review and release recommendation:
 
 A completed, genuine review is required before promoting the approved candidate to main. After sign-off, recheck the branch and evidence, retain the previous deploy for rollback, enable only validated production flags, smoke-test the deployed routes and tools, and record the actual deploy outcome. Do not represent an AI self-audit or founder authorization alone as independent review.
+
+## Founder human-review attestation — 2026-12-07
+
+The founder identified himself as Karthikeya, the human reviewer, and explicitly confirmed that he personally reviewed the V1.4 security checklist, found no unresolved blocking security issues, and his decision is **PASS**. This followed his explicit instruction to deploy. The candidate identified in this handoff is 9a41b60558a26d0d6e6f8b77be848ef42061f2f7; the hosted validation remains successful (35/35 steps).
+
+- Reviewer: Karthikeya (founder; human reviewer of AI-generated work).
+- Scope: the above security checklist, as personally attested.
+- Findings: no unresolved blocking security findings, as attested.
+- Decision: PASS; explicit release authorization.
+- Limitation: reviewer-reported attestation, not an independently authored third-party report; no additional commands, findings or unauthenticated reviewer evidence invented. No claim of professional third-party certification.
+
+This records the new human review statement separately from the historical pending record; it does not rewrite the test matrix. The deployment must still preserve prior production, validated feature flags and rollback.
