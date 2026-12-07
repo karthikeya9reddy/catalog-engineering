@@ -1,0 +1,13 @@
+Matched Chromium motion snapshots against exact pre-V1.4 baseline tree 0c66a80; final code checkpoint 0fac78d. Initial screenshot compare; PNG hashes and mean absolute RGB difference retained, including unstable opening.
+v14-hardening-base-desktop-gallery.png: exact=True; mean RGB difference=0.000; baseline sha256=24255f95f4e0c2730905dbac2abb3b51e9b81a9f762c402dca948a30c30f2248; candidate sha256=24255f95f4e0c2730905dbac2abb3b51e9b81a9f762c402dca948a30c30f2248
+v14-hardening-base-desktop-opening.png: exact=False; mean RGB difference=0.687; baseline sha256=275ded1aec74edeaf40ca39c6db731d9bf31be9fd077b17cf067cf9a0c394a01; candidate sha256=bbfd9465befed39d8f260e2876505c88f3d148a1b4295c090cef9f2cac01223e
+v14-hardening-base-desktop-train.png: exact=True; mean RGB difference=0.000; baseline sha256=e1e43d05d052670b4b467b19372e869d59670ac54af4a05a7366580d1bd95556; candidate sha256=e1e43d05d052670b4b467b19372e869d59670ac54af4a05a7366580d1bd95556
+v14-hardening-base-mobile-gallery.png: exact=True; mean RGB difference=0.000; baseline sha256=2479a04d9eda0a1766698c744c0a061bb3cc4bd968adc5cb6236ccd98338ae62; candidate sha256=2479a04d9eda0a1766698c744c0a061bb3cc4bd968adc5cb6236ccd98338ae62
+v14-hardening-base-mobile-opening.png: exact=True; mean RGB difference=0.000; baseline sha256=3c3545c27e70e6abb9e13b896f50b83d9eab20576d9f7ae6c32ddf566b09721b; candidate sha256=3c3545c27e70e6abb9e13b896f50b83d9eab20576d9f7ae6c32ddf566b09721b
+v14-hardening-base-mobile-train.png: exact=True; mean RGB difference=0.000; baseline sha256=4bc5b65fc006823e81672e267ccc8c429441730bfdc74652e41a4d727d653694; candidate sha256=4bc5b65fc006823e81672e267ccc8c429441730bfdc74652e41a4d727d653694
+Desktop opening initial retry remained raster-unstable (baseline itself differed across runs). Second method uses one browser/context, network idle, eager image decode, font readiness, opening and letter-settle timelines paused at currentTime=2000 ms, 350 ms settle, viewport 1440x900. Two pairs captured, first mismatch, second exact. All four captures retained in scratch. No home/hero/animation/typography source changes.
+baseline.png 794ce88cc29c30c80ccbfb8e40d2af11374a21d3b10cb343b568aaef2a281a19
+baseline2.png 4e3adc82acb18de684041cc7c903fec1e571caa0120db9b3d5fc2c759d93b90c
+candidate.png 0711629a0c223f2d05ea1a3e4cc0918ec5047d4e356627050a8db7a79409ad55
+candidate2.png 4e3adc82acb18de684041cc7c903fec1e571caa0120db9b3d5fc2c759d93b90c
+Second paired desktop opening capture exact; first pair not exact. Earlier mobile opening, desktop/mobile train and gallery exact. This is matched-state visual evidence, not a claim of universal frame-level raster identity or comprehensive cross-browser certification.
