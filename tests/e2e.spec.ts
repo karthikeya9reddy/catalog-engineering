@@ -6,12 +6,12 @@ async function openStudioSettings(page:Page){await openDetails(page.locator('.st
 async function openWorkflowSettings(panel:Locator){for(const selector of ['.workflow-advanced','.workflow-library','.workflow-batch'])await openDetails(panel.locator(selector))}
 test('Studio synthetic demo, guarded staging, stale review and no external requests',async({page})=>{
  const unexpected:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))unexpected.push(r.url())});
- await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await page.getByLabel('I reviewed this exact run').check();const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download generic staging CSV'}).click()]);expect(file.suggestedFilename()).toBe('STAGING-NOT-FOR-SHOPIFY.csv');await page.getByLabel('Max increase').fill('1499');await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Release blocked or no changes')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await openStudioSettings(page);await page.getByLabel('Project name').fill('Synthetic test project');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Synthetic test project'})).toBeVisible();await page.getByRole('button',{name:'Synthetic test project'}).click();await expect(page.getByText('Settings restored.')).toBeVisible();await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();page.once('dialog',d=>d.accept());await openStudioSettings(page);await page.getByRole('button',{name:'Clear all local data'}).click();await expect(page.getByRole('button',{name:'Synthetic test project'})).toHaveCount(0);expect(unexpected).toEqual([]);
+ await page.goto('/studio/?controls=all');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await page.getByLabel('I reviewed this exact run').check();const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download generic staging CSV'}).click()]);expect(file.suggestedFilename()).toBe('STAGING-NOT-FOR-SHOPIFY.csv');await page.getByLabel('Max increase').fill('1499');await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Release blocked or no changes')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await openStudioSettings(page);await page.getByLabel('Project name').fill('Synthetic test project');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Synthetic test project'})).toBeVisible();await page.getByRole('button',{name:'Synthetic test project'}).click();await expect(page.getByText('Settings restored.')).toBeVisible();await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();page.once('dialog',d=>d.accept());await openStudioSettings(page);await page.getByRole('button',{name:'Clear all local data'}).click();await expect(page.getByRole('button',{name:'Synthetic test project'})).toHaveCount(0);expect(unexpected).toEqual([]);
 });
 test('public tools, real uploaded file, all SEO pages and mobile layout',async({page,request})=>{
- await page.goto('/tools/');const links=await page.locator('main .cards a').evaluateAll(as=>as.map(a=>a.getAttribute('href')!));expect(links).toHaveLength(16);
+ await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');const links=await page.locator('main .cards a').evaluateAll(as=>as.map(a=>a.getAttribute('href')!));expect(links).toHaveLength(16);
  for(const link of links){const r=await request.get(link);expect(r.ok()).toBeTruthy();expect(await r.text()).toContain('canonical')}
- await page.setViewportSize({width:360,height:780});await page.goto('/tools/duplicate-sku-finder/');await page.getByLabel('First file').setInputFiles({name:'sample.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\n001,One\n001,Two\n1,Three')});await page.getByLabel('First identity column').selectOption('SKU');await page.getByRole('button',{name:'Run analysis'}).click();await expect(page.getByText('1 duplicate or blank groups')).toBeVisible();await expect(page.getByRole('cell',{name:'001',exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await page.setViewportSize({width:360,height:780});await page.goto('/tools/duplicate-sku-finder/?controls=all');await page.getByLabel('First file').setInputFiles({name:'sample.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\n001,One\n001,Two\n1,Three')});await page.getByLabel('First identity column').selectOption('SKU');await page.getByRole('button',{name:'Run analysis'}).click();await expect(page.getByText('1 duplicate or blank groups')).toBeVisible();await expect(page.getByRole('cell',{name:'001',exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  const sitemap=await (await request.get('/sitemap.xml')).text();expect(sitemap).not.toContain('/studio/');expect(sitemap).toContain('/tools/duplicate-sku-finder/');expect((await request.get('/studio/')).headers()['x-robots-tag']).toContain('noindex')
 });
 test('premium scenes, pointer reveal, carousel, scroll reversibility and keyboard',async({page})=>{
@@ -32,12 +32,12 @@ test('premium scenes, pointer reveal, carousel, scroll reversibility and keyboar
 test('Shopify current dialect stays diagnostic only; dark and reduced motion work',async({page})=>{
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
  await page.setViewportSize({width:390,height:844});
- await page.goto('/tools/shopify-csv-validator/');
+ await page.goto('/tools/shopify-csv-validator/?controls=all');
  await page.getByLabel('First file').setInputFiles({name:'sample-shopify.csv',mimeType:'text/csv',buffer:Buffer.from('URL handle,Title,Option1 name,Option1 value,SKU,Cost per item\nexample,Sample,Size,M,001,20.00\nexample,Sample,Size,M,001,=1+1')});
  await page.getByRole('button',{name:'Run analysis'}).click();
  await expect(page.getByText(/Current headings · 2 records · 3 diagnostic issues; NOT import-ready/)).toBeVisible();
  await expect(page.getByRole('cell',{name:'Duplicate variant tuple'})).toBeVisible();
- await page.goto('/studio/');
+ await page.goto('/studio/?controls=all');
  await expect(page.getByText(/Shopify.*disabled/i).first()).toBeVisible();
  await page.goto('/');await expect(page.getByRole('heading',{name:'Catalog Engineering',level:1,exact:true})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
  await page.screenshot({path:'artifacts/premium-motion/mobile-dark.png',fullPage:true});
@@ -61,6 +61,7 @@ test('colorful homepage task shortcuts, searchable directory, and all sixteen sy
  await expect(page.getByRole('button',{name:'Particle prism'})).toHaveCount(0);
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'All tools',exact:true}).click();
  await expect(page.getByRole('status')).toHaveText('16 of 16 tools');
+ await page.getByRole('button',{name:'Illustrated gallery',exact:true}).click();
  await page.getByRole('button',{name:'Supplier costs & risk',exact:true}).click();
  await expect(page.getByRole('status')).toHaveText('3 of 16 tools');
  await page.getByRole('searchbox').fill('supplier');await expect(page.getByRole('status')).toHaveText('3 of 16 tools');
@@ -70,8 +71,8 @@ test('colorful homepage task shortcuts, searchable directory, and all sixteen sy
  await expect(page.getByRole('status')).toHaveText('16 of 16 tools');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  const links=await page.locator('main .cards a').evaluateAll(as=>as.map(a=>a.getAttribute('href')!));
- for(const href of links){await page.goto(href);await page.getByRole('button',{name:'Load example'}).click();await expect(page.getByText(/Synthetic example loaded/)).toBeVisible();await expect(page.getByRole('button',{name:'Run analysis'})).toBeEnabled();await page.getByRole('button',{name:'Run analysis'}).click();await expect(page.getByRole('button',{name:'Download report'})).toBeVisible();await expect(page.locator('.tool-workbench').getByRole('alert')).toHaveCount(0)}
- await page.goto('/tools/catalog-comparison/');await page.getByRole('button',{name:'Load example'}).click();await expect(page.getByText(/Synthetic example loaded/)).toBeVisible();
+ for(const href of links){await page.goto(href+'?controls=all');await page.getByRole('button',{name:'Load example'}).click();await expect(page.getByText(/Synthetic example loaded/)).toBeVisible();await expect(page.getByRole('button',{name:'Run analysis'})).toBeEnabled();await page.getByRole('button',{name:'Run analysis'}).click();await expect(page.getByRole('button',{name:'Download report'})).toBeVisible();await expect(page.locator('.tool-workbench').getByRole('alert')).toHaveCount(0)}
+ await page.goto('/tools/catalog-comparison/?controls=all');await page.getByRole('button',{name:'Load example'}).click();await expect(page.getByText(/Synthetic example loaded/)).toBeVisible();
  await page.getByLabel('First file').setInputFiles({name:'real.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\nReal,Product')});await expect(page.getByText(/Synthetic example loaded/)).toHaveCount(0);await expect(page.getByRole('button',{name:'Run analysis'})).toBeDisabled();expect(external).toEqual([]);
 });
 
@@ -98,7 +99,7 @@ test('craft polish: all sixteen routes, responsive layouts, semantic contrast an
   }
  }
  await page.emulateMedia({colorScheme:'light',reducedMotion:'no-preference'});await page.setViewportSize({width:1440,height:900});
- await page.goto('/tools/');await expect(page.getByRole('link',{name:'All tools',exact:true})).toHaveAttribute('aria-current','page');
+ await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');await expect(page.getByRole('link',{name:'All tools',exact:true})).toHaveAttribute('aria-current','page');
  const card=page.locator('.tool-card').first();await card.hover();
  await expect(card).not.toHaveAttribute('data-pointer-glow','true');
  expect(await card.evaluate(e=>getComputedStyle(e).backgroundImage)).toBe('none');
@@ -115,7 +116,7 @@ test('craft polish: all sixteen routes, responsive layouts, semantic contrast an
 
 test('recording-derived interactions: stable preview, chapter index, control states and document isolation',async({page})=>{
  const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
- await page.setViewportSize({width:1440,height:900});await page.goto('/tools/');
+ await page.setViewportSize({width:1440,height:900});await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  const referenceRules=[...readFileSync('src/app/reference.css','utf8').matchAll(/\/\* CE-R\d{3} — [^\n]+ \*\/\n([^\n]+)\n/g)].map(m=>m[1]);
  // The ledger preserves all historical details, including intentionally retired rules.
  const activeReferenceCount=readFileSync('docs/REFERENCE-DETAILS.md','utf8').split('\n').filter(line=>line.startsWith('| CE-R')&&line.endsWith('| Active |')).length;
@@ -135,7 +136,7 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  await page.locator('.workflow-stage').focus();await page.locator('.workflow-stage').press('Home');await page.locator('.workflow-stage').press('ArrowRight');await page.locator('.workflow-stage').press('ArrowRight');await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Compare');await expect(page.locator('.workflow-progress')).toHaveCount(0);await expect(page.locator('.workflow-row .workflow-label')).toHaveCount(5);await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Compare');await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveCSS('visibility','visible');await expect.poll(()=>page.locator('.workflow-row:not([data-current=true]) .workflow-band').evaluateAll(nodes=>nodes.every(n=>Number(getComputedStyle(n).opacity)<.03))).toBe(true);
  await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen')).toHaveAttribute('data-flipped','true');await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await expect(page.locator('.specimen-registration')).toHaveCount(0);
  await page.goto('/help/');const info=page.getByRole('navigation',{name:'On this page'});await info.getByRole('link').first().click();await expect(page.locator('.info-section:target')).toBeVisible();
- await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});await page.setViewportSize({width:360,height:800});await page.goto('/tools/');
+ await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});await page.setViewportSize({width:360,height:800});await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);await page.getByRole('button',{name:'Preview CSV Inspector'}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  expect(await page.locator('.preview-body').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
  expect(errors).toEqual([]);expect(external).toEqual([]);
@@ -143,7 +144,7 @@ test('recording-derived interactions: stable preview, chapter index, control sta
 
 test('second reference pass: gallery, touch quick look, fixed comparison, scroll progress and keyboard carousel',async({page})=>{
  const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
- await page.setViewportSize({width:1440,height:900});await page.goto('/tools/');
+ await page.setViewportSize({width:1440,height:900});await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  await expect(page.locator('.tool-cover')).toHaveCount(16);
  expect(new Set(await page.locator('.tool-cover svg').evaluateAll(xs=>xs.map(x=>x.innerHTML))).size).toBe(16);
@@ -173,7 +174,7 @@ test('second reference pass: gallery, touch quick look, fixed comparison, scroll
 
 test('V1.1 Studio policy, lineage, history and clear-all remain local',async({page})=>{
  const offOrigin:string[]=[],errors:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))offOrigin.push(r.url())});page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).press('Enter');await expect(page.getByText('2 rows · 8 columns')).toBeVisible();
+ await page.goto('/studio/?controls=all');await page.getByRole('button',{name:'Load synthetic demo'}).press('Enter');await expect(page.getByText('2 rows · 8 columns')).toBeVisible();
  await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByText(/Advanced policy suite/).press('Enter');await page.getByRole('button',{name:'Duplicate suite'}).press('Enter');const [suiteFile]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export suite',exact:true}).press('Enter')]);expect(JSON.parse(readFileSync((await suiteFile.path())!,'utf8')).schemaVersion).toBe(1);await page.getByLabel('Limit (integer) / field / currency').fill('0');await page.getByRole('button',{name:'Add run-scoped rule'}).press('Enter');await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Release blocked or no changes')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();
  const suite=JSON.parse(await page.getByRole('textbox',{name:'Suite JSON (edit parameters, scopes, or remove rules)'}).inputValue());suite.rules=[];await page.getByRole('textbox',{name:'Suite JSON (edit parameters, scopes, or remove rules)'}).fill(JSON.stringify(suite));await page.getByRole('button',{name:'Apply suite revision'}).press('Enter');await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Eligible for fresh review')).toBeVisible();await page.getByText('Field lineage and policy results').press('Enter');await expect(page.getByRole('region',{name:'Changed field lineage'})).toBeVisible();
  await openStudioSettings(page);await page.getByLabel('Project name').fill('V11 synthetic');await page.getByLabel('I reviewed this exact run').check();expect(await page.evaluate(async()=>await indexedDB.databases())).toEqual([]);await page.getByText('Reviewed-run history (optional)').press('Enter');await expect(page.getByRole('button',{name:'Save reviewed summary'})).toBeDisabled();await page.getByLabel('I choose to save reviewed history locally.').check();await page.getByRole('button',{name:'Save reviewed summary'}).press('Enter');await expect(page.getByText('1 / 20 records')).toBeVisible();await expect(page.getByRole('button',{name:'Save reviewed detail'})).toBeDisabled();await page.getByLabel('I also consent to saving changed-field evidence').check();await page.getByRole('button',{name:'Save reviewed detail'}).press('Enter');await expect(page.getByText('2 / 20 records')).toBeVisible();
@@ -185,7 +186,7 @@ test('V1.1 Studio policy, lineage, history and clear-all remain local',async({pa
 
 test('V1.1 explicit matching, conflict batch and stale review',async({page})=>{
  const offOrigin:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))offOrigin.push(r.url())});
- await page.goto('/studio/');await page.getByLabel('Baseline CSV/XLSX').setInputFiles({name:'base.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title,Brand,Model,Cost\nA,USB C Cable 2m,Acme,C2,20')});await expect(page.getByText('1 rows · 5 columns')).toBeVisible();await page.getByLabel('Supplier files').setInputFiles({name:'sup.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title,Brand,Model,Cost\nSUP,USB C Cable 2m,Acme,C2,23')});await expect(page.getByText('1 rows · 5 columns')).toHaveCount(2);await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Release blocked or no changes')).toBeVisible();await page.getByText('Explainable identity suggestions').press('Enter');const fields=page.getByRole('region',{name:'Catalog Intelligence review'}).locator('fieldset');
+ await page.goto('/studio/?controls=all');await page.getByLabel('Baseline CSV/XLSX').setInputFiles({name:'base.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title,Brand,Model,Cost\nA,USB C Cable 2m,Acme,C2,20')});await expect(page.getByText('1 rows · 5 columns')).toBeVisible();await page.getByLabel('Supplier files').setInputFiles({name:'sup.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title,Brand,Model,Cost\nSUP,USB C Cable 2m,Acme,C2,23')});await expect(page.getByText('1 rows · 5 columns')).toHaveCount(2);await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Release blocked or no changes')).toBeVisible();await page.getByText('Explainable identity suggestions').press('Enter');const fields=page.getByRole('region',{name:'Catalog Intelligence review'}).locator('fieldset');
  for(const field of ['title','brand','model'])for(let i=0;i<2;i++)await fields.nth(i).getByRole('combobox',{name:field,exact:true}).selectOption(field[0].toUpperCase()+field.slice(1));
  await page.getByRole('button',{name:'Find advisory candidates'}).press('Enter');await expect(page.getByText(/100 points/)).toBeVisible();const [suggestions]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download suggestion diagnostics'}).press('Enter')]);expect(readFileSync((await suggestions.path())!,'utf8')).toContain('SUP');await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await page.getByRole('radio').check();await expect(page.getByRole('button',{name:'Confirm this candidate & rerun'})).toBeDisabled();await page.getByLabel('I verified both product and variant identity.').check();await page.getByLabel('Verification reason').fill('Verified SKU and variant with synthetic fixture');await page.getByLabel('Separately save a verified crosswalk JSON').check();const [crosswalkDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Confirm this candidate & rerun'}).press('Enter')]);const verified=JSON.parse(readFileSync((await crosswalkDownload.path())!,'utf8'));expect(verified.crosswalk).toEqual({SUP:'A'});expect(verified.save).toBe(true);await expect(page.getByText(/Verified crosswalk applied/)).toBeVisible();await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Eligible for fresh review')).toBeVisible();
  await page.getByLabel('I reviewed this exact run').check();await page.getByLabel('Max increase').fill('1499');await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Release blocked or no changes')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await page.getByLabel('Max increase').fill('1500');await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Eligible for fresh review')).toBeVisible();await page.getByLabel('I reviewed this exact run').check();await page.getByRole('combobox',{name:'SKU / identifier',exact:true}).nth(1).selectOption('Title');await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toHaveCount(0);await expect(page.getByRole('button',{name:'Verified crosswalk (0)'})).toBeVisible();await page.getByRole('combobox',{name:'SKU / identifier',exact:true}).nth(1).selectOption('SKU');await page.getByLabel('Baseline CSV/XLSX').setInputFiles({name:'new-base.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title,Brand,Model,Cost\nA,USB C Cable 2m,Acme,C2,20')});await expect(page.getByText('1 rows · 5 columns')).toHaveCount(2);await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toHaveCount(0);expect(offOrigin).toEqual([]);
@@ -193,34 +194,34 @@ test('V1.1 explicit matching, conflict batch and stale review',async({page})=>{
 
 test('V1.1 six free intelligence tools, sample results, reports and 360px routes',async({page,request})=>{
  const bad:string[]=[],errors:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))bad.push(r.url())});page.on('pageerror',e=>errors.push(e.message));
- await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/tools/');
+ await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  const hrefs=['schema-drift-comparator','product-identity-inspector','supplier-conflict-analyzer','cost-change-risk-scanner','variant-relationship-inspector','catalog-quality-report'].map(id=>'/tools/'+id+'/');await expect(page.locator('.tool-card')).toHaveCount(16);for(const href of hrefs)await expect(page.locator('.tool-card').filter({has:page.locator('h3')}).and(page.locator('[href='+JSON.stringify(href)+']')).first()).toBeVisible();const sitemap=await (await request.get('/sitemap.xml')).text();expect(sitemap.match(/<loc>/g)).toHaveLength(21);
- for(const href of hrefs){await page.goto(href);await expect(page.locator('main h1')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);const r=await request.get(href);expect(r.ok()).toBeTruthy();expect(await r.text()).toContain('canonical');expect(sitemap).toContain(href);
+ for(const href of hrefs){await page.goto(href+'?controls=all');await expect(page.locator('main h1')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);const r=await request.get(href);expect(r.ok()).toBeTruthy();expect(await r.text()).toContain('canonical');expect(sitemap).toContain(href);
  await page.getByRole('button',{name:'Load example'}).press('Enter');await expect(page.getByText(/Synthetic example loaded/)).toBeVisible();await page.getByRole('button',{name:'Run analysis'}).press('Enter');await expect(page.getByRole('button',{name:'Download report'})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth),href).toBeLessThanOrEqual(360);const [f]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download report'}).press('Enter')]);const report=JSON.parse(readFileSync((await f.path())!,'utf8'));expect(report.kind).toBe('DIAGNOSTIC_NOT_FOR_IMPORT');expect(report.rows.length).toBeGreaterThan(0);expect(report).not.toHaveProperty('download');}
  expect(bad).toEqual([]);expect(errors).toEqual([]);
 });
 
 test('V1.1 batch decisions and undo are revision-bound',async({page})=>{
- await page.goto('/studio/');await page.getByLabel('Baseline CSV/XLSX').setInputFiles({name:'base.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\nA,20')});await expect(page.getByText('1 rows · 2 columns')).toBeVisible();await page.getByLabel('Supplier files').setInputFiles([{name:'s1.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost,Quantity\nA,22,10')},{name:'s2.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost,Quantity\nA,23,20')}]);await expect(page.getByText('1 rows · 3 columns')).toHaveCount(2);for(const check of await page.getByLabel('I verified this SKU uses the merchant namespace').all())await check.check();await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Release blocked or no changes')).toBeVisible();await page.getByText('Supplier conflict review and batch decisions').press('Enter');await page.getByRole('button',{name:'Show offer alternatives'}).press('Enter');await expect(page.getByRole('region',{name:'Supplier alternatives'})).toBeVisible();await expect(page.getByRole('region',{name:'Supplier alternatives'}).locator('tbody tr')).toHaveCount(2);
+ await page.goto('/studio/?controls=all');await page.getByLabel('Baseline CSV/XLSX').setInputFiles({name:'base.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\nA,20')});await expect(page.getByText('1 rows · 2 columns')).toBeVisible();await page.getByLabel('Supplier files').setInputFiles([{name:'s1.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost,Quantity\nA,22,10')},{name:'s2.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost,Quantity\nA,23,20')}]);await expect(page.getByText('1 rows · 3 columns')).toHaveCount(2);for(const check of await page.getByLabel('I verified this SKU uses the merchant namespace').all())await check.check();await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Release blocked or no changes')).toBeVisible();await page.getByText('Supplier conflict review and batch decisions').press('Enter');await page.getByRole('button',{name:'Show offer alternatives'}).press('Enter');await expect(page.getByRole('region',{name:'Supplier alternatives'})).toBeVisible();await expect(page.getByRole('region',{name:'Supplier alternatives'}).locator('tbody tr')).toHaveCount(2);
  await page.getByRole('button',{name:'Preview exclude all clean unmatched'}).press('Enter');await expect(page.getByText(/Only eligible conflicts or clean unmatched rows may be batch reviewed/)).toBeVisible();await expect(page.getByRole('button',{name:'Apply batch decision'})).toHaveCount(0);await page.getByRole('button',{name:'Preview keep all unresolved conflicts'}).press('Enter');await expect(page.getByText('1 eligible variants to keep.')).toBeVisible();await expect(page.getByRole('button',{name:'Apply batch decision'})).toBeDisabled();await page.getByLabel('Batch reason').fill('Keep verified baseline');await page.getByLabel('Confirm exactly 1 entries').check();await page.getByRole('button',{name:'Apply batch decision'}).press('Enter');await expect(page.getByText('Batch decision recorded.')).toBeVisible();await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Release blocked or no changes')).toBeVisible();await page.getByText('Supplier conflict review and batch decisions').press('Enter');await page.getByRole('button',{name:'Undo last batch (new revision)'}).press('Enter');await expect(page.getByText('Undo created a new revision.')).toBeVisible();await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Select a supplier offer or keep baseline')).toBeVisible();
 });
 
 test('V1.1 two-tab clear invalidates approval and discloses blocked deletion',async({page})=>{
- await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();await openStudioSettings(page);await page.getByLabel('Project name').fill('Two tabs');await page.getByLabel('I reviewed this exact run').check();await page.getByText('Reviewed-run history (optional)').click();await page.getByLabel('I choose to save reviewed history locally.').check();await page.getByRole('button',{name:'Save reviewed summary'}).click();await expect(page.getByText('1 / 20 records')).toBeVisible();
- const tab=await page.context().newPage();await tab.goto('/studio/');await tab.getByRole('button',{name:'Load synthetic demo'}).click();await expect(tab.getByText('2 rows · 8 columns')).toBeVisible();await tab.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(tab.getByText('Eligible for fresh review')).toBeVisible();await tab.getByLabel('I reviewed this exact run').check();await tab.evaluate(async()=>{const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('catalog-engineering-v1.1-history',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});(window as unknown as {heldDB:IDBDatabase}).heldDB=db});
+ await page.goto('/studio/?controls=all');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();await openStudioSettings(page);await page.getByLabel('Project name').fill('Two tabs');await page.getByLabel('I reviewed this exact run').check();await page.getByText('Reviewed-run history (optional)').click();await page.getByLabel('I choose to save reviewed history locally.').check();await page.getByRole('button',{name:'Save reviewed summary'}).click();await expect(page.getByText('1 / 20 records')).toBeVisible();
+ const tab=await page.context().newPage();await tab.goto('/studio/?controls=all');await tab.getByRole('button',{name:'Load synthetic demo'}).click();await expect(tab.getByText('2 rows · 8 columns')).toBeVisible();await tab.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(tab.getByText('Eligible for fresh review')).toBeVisible();await tab.getByLabel('I reviewed this exact run').check();await tab.evaluate(async()=>{const db=await new Promise<IDBDatabase>((resolve,reject)=>{const r=indexedDB.open('catalog-engineering-v1.1-history',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});(window as unknown as {heldDB:IDBDatabase}).heldDB=db});
  page.once('dialog',d=>d.accept());await openStudioSettings(page);await page.getByRole('button',{name:'Clear all local data'}).click();await expect(page.getByText(/Local deletion incomplete/)).toBeVisible();await expect(tab.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();await expect(tab.getByLabel('I reviewed this exact run')).toHaveCount(0);
  await tab.evaluate(()=>{(window as unknown as {heldDB:IDBDatabase}).heldDB.close()});page.once('dialog',d=>d.accept());await openStudioSettings(page);await page.getByRole('button',{name:'Clear all local data'}).click();await expect.poll(()=>page.evaluate(async()=>!(await indexedDB.databases()).some(d=>d.name==='catalog-engineering-v1.1-history'))).toBe(true);
 });
 
 test('V1.1 hostile strings stay text and cancellation prevents stale output',async({page})=>{
  const requests:string[]=[],errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()!=='GET'||!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:')||r.url().includes('PRIVATE_MARKER'))requests.push(r.url())});
- await page.setViewportSize({width:360,height:800});await page.goto('/tools/catalog-quality-report/');await page.getByLabel('First file').setInputFiles({name:'PRIVATE_MARKER.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,<img src=x onerror=alert(1)>\n001,<script>PRIVATE_MARKER</script>')});await expect(page.getByText('First file: 1 records · 2 columns')).toBeVisible();await page.getByRole('combobox',{name:'First SKU (optional)'}).selectOption('SKU');await page.getByRole('checkbox',{name:'<img src=x onerror=alert(1)>'}).check();await page.getByRole('button',{name:'Run analysis'}).click();await expect(page.getByText('Required <img src=x onerror=alert(1)>')).toBeVisible();expect(await page.locator('main img').count()).toBe(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await page.setViewportSize({width:360,height:800});await page.goto('/tools/catalog-quality-report/?controls=all');await page.getByLabel('First file').setInputFiles({name:'PRIVATE_MARKER.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,<img src=x onerror=alert(1)>\n001,<script>PRIVATE_MARKER</script>')});await expect(page.getByText('First file: 1 records · 2 columns')).toBeVisible();await page.getByRole('combobox',{name:'First SKU (optional)'}).selectOption('SKU');await page.getByRole('checkbox',{name:'<img src=x onerror=alert(1)>'}).check();await page.getByRole('button',{name:'Run analysis'}).click();await expect(page.getByText('Required <img src=x onerror=alert(1)>')).toBeVisible();expect(await page.locator('main img').count()).toBe(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  await page.getByRole('button',{name:'Clear files'}).click();const big='SKU,Description\n'+Array.from({length:25000},(_,i)=>String(i)+','+'X'.repeat(300)).join('\n');await page.getByLabel('First file').setInputFiles({name:'large.csv',mimeType:'text/csv',buffer:Buffer.from(big)});const cancel=page.getByRole('button',{name:'Cancel processing'});const start=Date.now();await cancel.click({timeout:3000});await expect(page.getByText('Canceled; nothing applied.')).toBeVisible();expect(Date.now()-start).toBeLessThan(1000);await expect(page.getByRole('button',{name:'Run analysis'})).toBeDisabled();await expect(page.getByRole('button',{name:'Download report'})).toHaveCount(0);expect(requests).toEqual([]);expect(errors).toEqual([]);
 });
 
 test('V1.1 acceptance profile lifecycle, denied storage and portable backup',async({page})=>{
  const offOrigin:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))offOrigin.push(r.url())});
- await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await openStudioSettings(page);await page.getByLabel('Project name').fill('Project A');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Project A',exact:true})).toBeVisible();await openStudioSettings(page);await page.getByLabel('Project name').fill('Project B');await page.getByLabel('Max increase').fill('2000');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Project B',exact:true})).toBeVisible();
+ await page.goto('/studio/?controls=all');await page.getByRole('button',{name:'Load synthetic demo'}).click();await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await openStudioSettings(page);await page.getByLabel('Project name').fill('Project A');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Project A',exact:true})).toBeVisible();await openStudioSettings(page);await page.getByLabel('Project name').fill('Project B');await page.getByLabel('Max increase').fill('2000');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'Project B',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Project A',exact:true}).click();await expect(page.getByLabel('Max increase')).toHaveValue('1500');await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();const [f]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Back up settings'}).click()]);const profile=JSON.parse(readFileSync((await f.path())!,'utf8'));expect(profile.project).toBe('Project A');expect(profile.sources).toHaveLength(2);expect(profile).not.toHaveProperty('approval');expect(JSON.stringify(profile)).not.toContain('A001');
  await page.getByLabel('Restore settings JSON').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...profile,schemaVersion:2}))});await expect(page.getByText('Invalid or unsupported profile schema')).toBeVisible();await openStudioSettings(page);await page.getByRole('button',{name:'List saved projects'}).click();await expect(page.getByRole('button',{name:'Project A',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Project B',exact:true})).toBeVisible();await page.getByRole('button',{name:'Project A',exact:true}).locator('..').getByRole('button',{name:'Delete',exact:true}).click();await expect(page.getByRole('button',{name:'Project A',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Project B',exact:true})).toBeVisible();
  await page.getByLabel('Restore settings JSON').setInputFiles({name:'settings.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(profile))});await expect(page.getByText('Settings restored.')).toBeVisible();await expect(page.getByLabel('Project name')).toHaveValue('Project A');await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();let confirmation='';page.once('dialog',d=>{confirmation=d.message();void d.accept()});await page.getByLabel('Supplier files').setInputFiles({name:'new-supplier.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,GTIN,Cost,Quantity\nA001,4006381333931,23,12')});await expect(page.getByText('1 rows · 4 columns')).toBeVisible();expect(confirmation).toContain('Verify supplier identity again');await expect(page.getByLabel('I verified this SKU uses the merchant namespace')).not.toBeChecked();
@@ -230,32 +231,32 @@ test('V1.1 acceptance profile lifecycle, denied storage and portable backup',asy
 test('V1.1 acceptance actual V1 artifact same-origin profile upgrade and rollback',async({page})=>{
  const path=process.env.CATALOG_V1_STATIC;test.skip(!path,'Set CATALOG_V1_STATIC to the retained V1 baseline artifact');const root=resolve(path!);
  let version='v1';await page.route('http://127.0.0.1:4173/**',async route=>{if(version!=='v1')return route.continue();const url=new URL(route.request().url());let local=resolve(root,'.'+decodeURIComponent(url.pathname));if(!local.startsWith(root+sep)&&local!==root)return route.abort();if(existsSync(local)&&statSync(local).isDirectory())local=resolve(local,'index.html');if(!existsSync(local))return route.fulfill({status:404,body:'Not found'});await route.fulfill({path:local})});
- await page.goto('/studio/');await openStudioSettings(page);await expect(page.getByRole('heading',{name:'Local projects'})).toBeVisible();await expect(page.getByLabel('Enable optional Catalog Intelligence')).toHaveCount(0);await openStudioSettings(page);await page.getByLabel('Project name').fill('V1 portable rollback');await page.getByLabel('Max increase').fill('1800');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'V1 portable rollback',exact:true})).toBeVisible();
+ await page.goto('/studio/?controls=all');await openStudioSettings(page);await expect(page.getByRole('heading',{name:'Local projects'})).toBeVisible();await expect(page.getByLabel('Enable optional Catalog Intelligence')).toHaveCount(0);await openStudioSettings(page);await page.getByLabel('Project name').fill('V1 portable rollback');await page.getByLabel('Max increase').fill('1800');await page.getByRole('button',{name:'Save settings on device'}).click();await expect(page.getByRole('button',{name:'V1 portable rollback',exact:true})).toBeVisible();
  version='v11';await page.reload();await expect(page.getByLabel('Enable optional Catalog Intelligence')).toBeVisible();await openStudioSettings(page);await page.getByRole('button',{name:'List saved projects'}).click();await page.getByRole('button',{name:'V1 portable rollback',exact:true}).click();await expect(page.getByLabel('Max increase')).toHaveValue('1800');await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();await page.getByLabel('Max increase').fill('1900');await page.getByRole('button',{name:'Save settings on device'}).click();await expect.poll(()=>page.evaluate(()=>new Promise<string>((resolve,reject)=>{const req=indexedDB.open('catalog-engineering-v1',1);req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction('profiles','readonly'),get=tx.objectStore('profiles').get('V1 portable rollback');get.onsuccess=()=>resolve(get.result?.threshold);tx.oncomplete=()=>db.close();get.onerror=()=>reject(get.error)}}))).toBe('1900');
  version='v1';await page.reload();await expect(page.getByLabel('Enable optional Catalog Intelligence')).toHaveCount(0);await openStudioSettings(page);await page.getByRole('button',{name:'List saved projects'}).click();await page.getByRole('button',{name:'V1 portable rollback',exact:true}).click();await expect(page.getByLabel('Max increase')).toHaveValue('1900');await expect(page.getByRole('button',{name:'Reconcile & run checks'})).toBeDisabled();
 });
 
 test('V1.1 acceptance schema profile revision download and restore invalidates approval',async({page})=>{
  const outside:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))outside.push(r.url())});
- await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).press('Enter');await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Eligible for fresh review')).toBeVisible();await page.getByLabel('I reviewed this exact run').check();await page.getByText('Schema and variant diagnostics').press('Enter');await page.getByLabel('Declared supplier identity').fill('Supplier A');await page.getByLabel('Declared cost unit').fill('each');await page.getByRole('button',{name:'Create schema descriptor'}).press('Enter');const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download schema descriptor (counts only)'}).press('Enter')]);const descriptor=JSON.parse(readFileSync((await file.path())!,'utf8'));expect(descriptor.revision).toBe(1);expect(descriptor).not.toHaveProperty('rows');
+ await page.goto('/studio/?controls=all');await page.getByRole('button',{name:'Load synthetic demo'}).press('Enter');await expect(page.getByText('2 rows · 8 columns')).toBeVisible();await page.getByLabel('Enable optional Catalog Intelligence').check();await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Eligible for fresh review')).toBeVisible();await page.getByLabel('I reviewed this exact run').check();await page.getByText('Schema and variant diagnostics').press('Enter');await page.getByLabel('Declared supplier identity').fill('Supplier A');await page.getByLabel('Declared cost unit').fill('each');await page.getByRole('button',{name:'Create schema descriptor'}).press('Enter');const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download schema descriptor (counts only)'}).press('Enter')]);const descriptor=JSON.parse(readFileSync((await file.path())!,'utf8'));expect(descriptor.revision).toBe(1);expect(descriptor).not.toHaveProperty('rows');
  await page.getByLabel('Compare prior descriptor JSON').setInputFiles({name:'prior.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...descriptor,revision:7}))});await expect(page.getByRole('region',{name:'Schema drift'})).toBeVisible();await page.getByLabel('Also download the new schema profile revision').check();const [revision]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Confirm reviewed drift / require new review'}).press('Enter')]);const saved=JSON.parse(readFileSync((await revision.path())!,'utf8'));expect(saved.revision).toBe(8);await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toHaveCount(0);
  await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Eligible for fresh review')).toBeVisible();await expect(page.getByRole('button',{name:'Download generic staging CSV'})).toBeDisabled();await page.getByText('Schema and variant diagnostics').press('Enter');await page.getByLabel('Declared supplier identity').fill('Supplier A');await page.getByLabel('Declared cost unit').fill('each');await page.getByRole('button',{name:'Create schema descriptor'}).press('Enter');await page.getByLabel('Compare prior descriptor JSON').setInputFiles({name:'saved.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});await expect(page.getByRole('cell',{name:'UNCHANGED',exact:true})).toBeVisible();await page.getByRole('button',{name:'Inspect baseline variant relationships'}).press('Enter');const [variant]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download variant report'}).press('Enter')]);expect(JSON.parse(readFileSync((await variant.path())!,'utf8'))).toBeTruthy();expect(outside).toEqual([]);
 });
 
 test('V1.1 acceptance virtualized report windows and keyboard paging',async({page})=>{
- await page.goto('/tools/variant-relationship-inspector/');await page.getByLabel('First file').setInputFiles({name:'variants.csv',mimeType:'text/csv',buffer:Buffer.from('Handle,Title,Option1 Name,Option1 Value\n'+Array.from({length:125},()=> 'a,A,Size,M').join('\n'))});await expect(page.getByText('First file: 125 records · 4 columns')).toBeVisible();await page.getByRole('button',{name:'Run analysis'}).click();const region=page.locator('.intelligence-virtual-report');await expect(region).toBeVisible();expect(await region.locator('tbody .report-window-row').count()).toBeLessThanOrEqual(12);await expect(region.getByRole('button',{name:'View row 1',exact:true})).toBeVisible();await region.getByRole('button',{name:'View row 1',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.getByRole('region',{name:'Report row 1'})).toBeVisible();await page.getByRole('button',{name:'Close row evidence'}).click();
+ await page.goto('/tools/variant-relationship-inspector/?controls=all');await page.getByLabel('First file').setInputFiles({name:'variants.csv',mimeType:'text/csv',buffer:Buffer.from('Handle,Title,Option1 Name,Option1 Value\n'+Array.from({length:125},()=> 'a,A,Size,M').join('\n'))});await expect(page.getByText('First file: 125 records · 4 columns')).toBeVisible();await page.getByRole('button',{name:'Run analysis'}).click();const region=page.locator('.intelligence-virtual-report');await expect(region).toBeVisible();expect(await region.locator('tbody .report-window-row').count()).toBeLessThanOrEqual(12);await expect(region.getByRole('button',{name:'View row 1',exact:true})).toBeVisible();await region.getByRole('button',{name:'View row 1',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.getByRole('region',{name:'Report row 1'})).toBeVisible();await page.getByRole('button',{name:'Close row evidence'}).click();
  await region.evaluate(el=>{el.scrollTop=2000});await expect(region.getByRole('button',{name:'View row 1',exact:true})).toHaveCount(0);expect(await region.locator('tbody .report-window-row').count()).toBeLessThanOrEqual(12);await page.getByRole('button',{name:'Next',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.getByText('51–100 of 124')).toBeVisible();await expect(region.getByRole('button',{name:'View row 51',exact:true})).toBeVisible();await page.getByRole('button',{name:'Previous',exact:true}).focus();await page.keyboard.press('Enter');await expect(page.getByText('1–50 of 124')).toBeVisible();
 });
 
 test('V1.1 acceptance 100k Studio rows are bounded and report is diagnostic',async({page})=>{
- test.setTimeout(60000);const outside:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))outside.push(r.url())});await page.goto('/studio/');
+ test.setTimeout(60000);const outside:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))outside.push(r.url())});await page.goto('/studio/?controls=all');
  const source=(supplier:boolean)=>'SKU,Cost\n'+Array.from({length:50000},(_,i)=>'ID'+i+','+(supplier&&i===0?'21':'20')).join('\n');
  await page.getByLabel('Baseline CSV/XLSX').setInputFiles({name:'baseline-50k.csv',mimeType:'text/csv',buffer:Buffer.from(source(false))});await expect(page.getByText('50000 rows · 2 columns')).toHaveCount(1,{timeout:15000});await page.getByLabel('Supplier files').setInputFiles({name:'sup-50k.csv',mimeType:'text/csv',buffer:Buffer.from(source(true))});await expect(page.getByText('50000 rows · 2 columns')).toHaveCount(2,{timeout:15000});await page.getByLabel('I verified this SKU uses the merchant namespace').check();await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible({timeout:20000});expect(await page.locator('#review tbody tr').count()).toBeLessThanOrEqual(100);await page.getByRole('button',{name:'Next',exact:true}).focus();await page.keyboard.press('Enter');expect(await page.locator('#review tbody tr').count()).toBeLessThanOrEqual(100);await expect(page.locator('#review').getByText('ID100',{exact:true})).toBeVisible();
  await page.getByLabel('Max increase').fill('0');await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Release blocked or no changes')).toBeVisible({timeout:20000});const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download diagnostic report'}).click()]);expect(d.suggestedFilename()).toMatch(/diagnostic/);const report=JSON.parse(readFileSync((await d.path())!,'utf8'));expect(report.schemaVersion).toBe(1);expect(report.canExport).toBe(false);expect(report.counts).toEqual({total:50000,ready:0,unchanged:49999,conflict:0,blocked:1});expect(outside).toEqual([]);
 });
 
 test('V1.1 acceptance legacy tool actionable error retry and keyboard accessibility smoke',async({page})=>{
- await page.setViewportSize({width:360,height:800});await page.goto('/tools/duplicate-sku-finder/');await page.getByLabel('First file').setInputFiles({name:'invalid.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\n001')});await expect(page.getByText(/RAGGED: Record 2/)).toBeVisible();await page.getByLabel('First file').setInputFiles({name:'valid.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\n001,A\n001,B')});await expect(page.getByText(/2 records, 2 columns/)).toBeVisible();await page.getByLabel('First identity column').selectOption('SKU');await page.getByRole('button',{name:'Run analysis'}).focus();await page.keyboard.press('Enter');await expect(page.getByText('1 duplicate or blank groups')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await page.setViewportSize({width:360,height:800});await page.goto('/tools/duplicate-sku-finder/?controls=all');await page.getByLabel('First file').setInputFiles({name:'invalid.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\n001')});await expect(page.getByText(/RAGGED: Record 2/)).toBeVisible();await page.getByLabel('First file').setInputFiles({name:'valid.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\n001,A\n001,B')});await expect(page.getByText(/2 records, 2 columns/)).toBeVisible();await page.getByLabel('First identity column').selectOption('SKU');await page.getByRole('button',{name:'Run analysis'}).focus();await page.keyboard.press('Enter');await expect(page.getByText('1 duplicate or blank groups')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
 test('unified discovery: all sixteen checkpoint entries, categories, searchable previews and gallery links',async({page})=>{
@@ -279,7 +280,7 @@ test('unified discovery: all sixteen checkpoint entries, categories, searchable 
   await expect(link).toHaveAttribute('href','/tools/'+id+'/');
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
- await ring.getByRole('link',{name:/View all 16 tools/}).click();
+ await ring.getByRole('link',{name:/View all 16 tools/}).click();await page.getByRole('button',{name:'Illustrated gallery',exact:true}).click();
  await expect(page.getByRole('status')).toHaveText('16 of 16 tools');
  for(const [id,title,category] of cases){
   await page.getByRole('button',{name:category,exact:true}).click();
@@ -318,9 +319,9 @@ test('paper ink identity: desktop color preference parity, original covers and n
   await page.screenshot({path:'artifacts/premium-motion/editorial-'+colorScheme+'.png'});
  }
  expect(appearances[0]).toEqual(appearances[1]);
- await page.goto('/tools/');
+ await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  await expect(page.locator('.tool-cover')).toHaveCount(16);
- await page.goto('/studio/');
+ await page.goto('/studio/?controls=all');
  await expect(page.locator('.related-tools a')).toHaveCount(6);
 });
 
@@ -472,7 +473,7 @@ test('crafted instruments share artwork, alternate demonstrations, and preserve 
  });expect(alternates).toBe(true);
  const diagram=await page.locator('.quick-grid [data-glyph=csv-inspector] svg').evaluate(e=>e.innerHTML);
  expect(await page.locator('.instrument-rail [data-cover=csv-inspector] svg').evaluate(e=>e.innerHTML)).toBe(diagram);
- await page.goto('/tools/');
+ await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  await expect(page.locator('.directory-cards .tool-cover')).toHaveCount(16);
  expect(await page.locator('.directory-cards [data-cover=csv-inspector] svg').evaluate(e=>e.innerHTML)).toBe(diagram);
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:360,height:800});await page.goto('/');
@@ -483,7 +484,7 @@ test('crafted instruments share artwork, alternate demonstrations, and preserve 
 
 test('instrument artwork has task-specific motion in directory and homepage card contexts',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
- await page.goto('/tools/');
+ await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  const index=page.locator('.directory-cards .tool-card').filter({hasText:'Barcode Validator'});
  await index.hover();
  await expect(index.locator('.diagram-scan')).toHaveCSS('animation-name','instrument-scan');
@@ -528,7 +529,7 @@ test('editorial browsing avoids accidental selections without blocking tool data
  await expect(page.locator('.signature-type').first()).toHaveCSS('user-select','none');
  await expect(page.locator('.quick-card').first()).toHaveCSS('user-select','none');
  await expect(page.locator('.navigation-dock')).toHaveCSS('user-select','none');
- await page.goto('/tools/csv-inspector/');
+ await page.goto('/tools/csv-inspector/?controls=all');
  const fields=page.locator('input,textarea,select');
  expect(await fields.count()).toBeGreaterThan(0);
  expect(await fields.evaluateAll(es=>es.every(e=>getComputedStyle(e).userSelect!=='none'))).toBe(true);
@@ -584,11 +585,11 @@ test('paper palette is exact and the composited tidal background moves reversibl
  await page.evaluate(()=>window.scrollTo(0,0));await expect.poll(read).toBe('0.0000');
  await expect.poll(transform).toBe(initialTransform);
  expect(await fold.evaluate(e=>getComputedStyle(e).backgroundImage)).toBe(initialFold);
- await page.goto('/tools/');await expect(page.locator('.tool-cover')).toHaveCount(16);await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);
+ await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');await expect(page.locator('.tool-cover')).toHaveCount(16);await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);
  await expect(page.locator('.top .button')).toHaveCount(0);
  await expect(page.locator('.top .logo')).toHaveCSS('background-color','rgb(36, 36, 33)');
  expect(new Set(await page.locator('.directory-cards .tool-cover').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor))).size).toBe(5);
- await page.goto('/studio/');await expect(field).toHaveCount(1);
+ await page.goto('/studio/?controls=all');await expect(field).toHaveCount(1);
  await expect(field).toHaveAttribute('data-field-driver','native');
  await page.emulateMedia({reducedMotion:'reduce'});await expect(tide.first()).toHaveCSS('transition-duration','0s');
  await expect(layers.first()).toHaveCSS('transform','none');
@@ -928,7 +929,7 @@ test('floating navigation dock and plain scrollbar keep every destination access
 
 test('engineered controls share directional fronts, semantic colors, accessible state and editorial type',async({page,request})=>{
  await page.setViewportSize({width:1440,height:900});
- await page.goto('/tools/csv-inspector/');
+ await page.goto('/tools/csv-inspector/?controls=all');
  const logo=page.locator('.top .logo img');
  await expect(logo).toBeVisible();await expect(logo).toHaveAttribute('src','/favicon.svg');
  expect((await request.get('/favicon.svg')).ok()).toBe(true);
@@ -958,7 +959,7 @@ test('engineered controls share directional fronts, semantic colors, accessible 
   await page.goto(path);const title=page.locator('main h1');
   await expect(title).toHaveCSS('font-weight','400');expect(await title.evaluate(e=>getComputedStyle(e).fontFamily)).toContain('Catalog Grotesk');
  }
- await page.goto('/tools/');await page.keyboard.press('Tab');
+ await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');await page.keyboard.press('Tab');
  const filter=page.getByRole('button',{name:'Supplier costs & risk',exact:true});await filter.focus();
  await expect(filter).toBeFocused();await expect(filter).toHaveCSS('outline-style','solid');
  await filter.press('Enter');await expect(filter).toHaveAttribute('aria-pressed','true');await expect(page.getByRole('status')).toHaveText('3 of 16 tools');
@@ -1080,7 +1081,7 @@ test('75 percent navigation dock scales proportionately without clipping',async(
 
 
 test('illustrated tool worlds have sixteen unique symbols and responsive hover motion',async({page})=>{
- await page.setViewportSize({width:1440,height:900});await page.goto('/tools/');
+ await page.setViewportSize({width:1440,height:900});await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  const worlds=page.locator('.directory-cards .world-svg');await expect(worlds).toHaveCount(16);
  expect(new Set(await worlds.evaluateAll(es=>es.map(e=>e.getAttribute('data-illustrated-tool')))).size).toBe(16);
  expect(new Set(await worlds.evaluateAll(es=>es.map(e=>e.getAttribute('data-world-motion')))).size).toBe(16);
@@ -1108,14 +1109,14 @@ test('normal page navigation has no transition overlay, keeps tools accessible, 
  }
  expect(errors).toEqual([]);
  await page.emulateMedia({reducedMotion:'reduce'});
- await page.setViewportSize({width:360,height:800});await page.goto('/tools/');
+ await page.setViewportSize({width:360,height:800});await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  await expect(page.locator('.page-entrance')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
 
 test('comparison pagination preserves evidence fields that first appear after row 100',async({page})=>{
- await page.goto('/tools/catalog-comparison/');
+ await page.goto('/tools/catalog-comparison/?controls=all');
  const first='SKU,Name\n'+Array.from({length:100},(_,i)=>'missing'+i+',Old').join('\n')+'\nmatch,Before';
  const second='SKU,Name\nmatch,After';
  await page.getByLabel('First file').setInputFiles({name:'first.csv',mimeType:'text/csv',buffer:Buffer.from(first)});
@@ -1197,7 +1198,7 @@ test('cinematic opening finishes and releases temporary compositor hints on the 
  await expect(hero).toHaveAttribute('data-opening','true');await expect(art).toHaveCSS('animation-duration','6.52s');
  await expect(hero).not.toHaveAttribute('data-opening','true',{timeout:10000});
  await expect(art).toHaveCSS('will-change','auto');
- await page.goto('/tools/');await expect(page.locator('.page-entrance,.signature-hero')).toHaveCount(0);
+ await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');await expect(page.locator('.page-entrance,.signature-hero')).toHaveCount(0);
  expect(await page.evaluate(()=>document.getAnimations().some(a=>/opening-|letter-settle/.test((a as CSSAnimation).animationName||'')))).toBe(false);
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
  await expect(hero).not.toHaveAttribute('data-opening','true');
@@ -1205,7 +1206,7 @@ test('cinematic opening finishes and releases temporary compositor hints on the 
 });
 
 test('audit: real intelligence files cannot inherit synthetic currency, unit, identity or risk declarations',async({page})=>{
- await page.goto('/tools/cost-change-risk-scanner/');
+ await page.goto('/tools/cost-change-risk-scanner/?controls=all');
  const run=page.getByRole('button',{name:'Run analysis',exact:true});
  await page.getByRole('button',{name:'Load example'}).click();await expect(run).toBeEnabled();
  await page.getByLabel('Maximum increase (basis points)').fill('');await expect(run).toBeDisabled();
@@ -1218,7 +1219,7 @@ test('audit: real intelligence files cannot inherit synthetic currency, unit, id
 });
 
 test('audit: changing Studio identity mapping requires renewed namespace confirmation',async({page})=>{
- await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();
+ await page.goto('/studio/?controls=all');await page.getByRole('button',{name:'Load synthetic demo'}).click();
  const verified=page.getByLabel('I verified this SKU uses the merchant namespace');await expect(verified).toBeChecked();
  await page.getByLabel('SKU / identifier').last().selectOption('GTIN');await expect(verified).not.toBeChecked();
  await page.getByLabel('SKU / identifier').last().selectOption('SKU');await verified.check();
@@ -1234,7 +1235,7 @@ test('audit: changing Studio identity mapping requires renewed namespace confirm
 });
 
 test('audit: unsupported file extension fails with actionable retry; preview remains bounded',async({page})=>{
- await page.goto('/tools/duplicate-sku-finder/');const input=page.getByLabel('First file',{exact:true});
+ await page.goto('/tools/duplicate-sku-finder/?controls=all');const input=page.getByLabel('First file',{exact:true});
  await input.setInputFiles({name:'not-a-csv.txt',mimeType:'text/plain',buffer:Buffer.from('SKU\n001')});
  await expect(page.getByRole('alert').filter({hasText:'Choose a CSV or XLSX file'})).toBeVisible();
  const sku='A'.repeat(6000);await input.setInputFiles({name:'data.csv',mimeType:'text/csv',buffer:Buffer.from('SKU\n'+sku+'\n'+sku)});
@@ -1352,7 +1353,7 @@ test.describe('classic scrollbar without a gutter',()=>{
   await expect.poll(()=>thumb.evaluate(el=>el.getBoundingClientRect().top)).toBe(0);
   await page.mouse.wheel(0,600);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(400);
   await expect.poll(()=>thumb.evaluate(el=>Math.abs(el.getBoundingClientRect().top-scrollY/(document.documentElement.scrollHeight-innerHeight)*(innerHeight-el.getBoundingClientRect().height)))).toBeLessThanOrEqual(1);
-  await page.goto('/tools/');await expect(rail).toBeVisible();
+  await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');await expect(rail).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.clientWidth)).toBe(1280);
   await page.emulateMedia({forcedColors:'active'});
   await expect(rail).toBeHidden();await expect(page.locator('html')).not.toHaveCSS('scrollbar-width','none');
@@ -1380,7 +1381,7 @@ test('initial HTML eliminates the desktop gutter before hydration; no-script fal
 
 test('workflow preview: keyboard, explicit file mappings, blocked run and responsive layout',async({page})=>{
  await page.setViewportSize({width:360,height:800});
- await page.goto('/studio/#workflow-studio');
+ await page.goto('/studio/?controls=all#workflow-studio');
  const panel=page.locator('section[aria-labelledby="workflow-title"]');
  test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
  await openWorkflowSettings(panel);
@@ -1429,14 +1430,14 @@ test('visual evidence: existing hero, directory and studio desktop/mobile',async
 });
 
 test('workflow preview: recipe config consent, revision collision and clear across tabs',async({page,context})=>{
- await page.goto('/studio/#workflow-studio');
+ await page.goto('/studio/?controls=all#workflow-studio');
  const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
  await openWorkflowSettings(panel);
  const save=panel.getByRole('button',{name:'Save recipe configuration'});
  await expect(save).toBeDisabled();
  await panel.getByLabel('Save configuration on this device',{exact:false}).check();
  await save.click();await expect(panel.getByRole('alert')).toContainText('Configuration saved');
- const second=await context.newPage();await second.goto('/studio/#workflow-studio');
+ const second=await context.newPage();await second.goto('/studio/?controls=all#workflow-studio');
  const other=second.locator('section[aria-labelledby="workflow-title"]');await openWorkflowSettings(other);
  await other.getByRole('button',{name:'List saved revisions'}).click();
  await other.getByRole('button',{name:'Supplier catalog workflow revision 1',exact:true}).click();
@@ -1454,7 +1455,7 @@ test('workflow preview: recipe config consent, revision collision and clear acro
 });
 
 test('workflow preview: quota transaction failure preserves previously saved configuration',async({page})=>{
- await page.goto('/studio/#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ await page.goto('/studio/?controls=all#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
  await openWorkflowSettings(panel);
  await panel.getByLabel('Save configuration on this device',{exact:false}).check();
  await panel.getByRole('button',{name:'Save recipe configuration'}).click();await expect(panel.getByRole('alert')).toContainText('Configuration saved');
@@ -1468,7 +1469,7 @@ test('workflow preview: quota transaction failure preserves previously saved con
 
 test('workflow preview: batch jobs require separate fresh review even with identical inputs',async({page})=>{
  test.setTimeout(60000); // Two worker jobs and a separate recomputation, including browser interactions.
- await page.goto('/studio/#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
+ await page.goto('/studio/?controls=all#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
  const slots=panel.getByRole('group',{name:'2. Bind and confirm files',exact:true}).locator('section');
  for(let i=0;i<2;i++){
   const slot=slots.nth(i);
@@ -1496,7 +1497,7 @@ test('workflow preview: batch jobs require separate fresh review even with ident
 });
 
 test('workflow preview: explicit same-origin supplier comparison handoff',async({page,context})=>{
- await page.goto('/tools/supplier-price-comparator/');
+ await page.goto('/tools/supplier-price-comparator/?controls=all');
  await page.getByRole('button',{name:'Load example'}).click();await page.getByRole('button',{name:'Run analysis'}).click();
  const send=page.getByRole('button',{name:'Send inputs to Workflow Studio (local draft)'});
  test.skip(!await send.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
@@ -1511,7 +1512,7 @@ test('workflow preview: explicit same-origin supplier comparison handoff',async(
 test('workflow preview: keyboard review, portable export, safe import and stale health',async({page,context})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  const observed:string[]=[];page.on('request',r=>observed.push(r.url()+' '+(r.postData()??'')));
- await page.goto('/studio/#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');
+ await page.goto('/studio/?controls=all#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');
  test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
  await openWorkflowSettings(panel);
  const slotPanels=panel.getByRole('group',{name:'2. Bind and confirm files',exact:true}).locator('section');
@@ -1560,7 +1561,7 @@ test('workflow preview: keyboard review, portable export, safe import and stale 
  await panel.getByRole('button',{name:'Queue current bindings'}).click();
  await expect(panel.getByRole('cell',{name:'QUEUED',exact:true})).toBeVisible();
  await page.close();
- const reopened=await context.newPage();await reopened.goto('/studio/#workflow-studio');
+ const reopened=await context.newPage();await reopened.goto('/studio/?controls=all#workflow-studio');
  const fresh=reopened.locator('section[aria-labelledby="workflow-title"]');
  await expect(fresh.getByText('1 rows parsed.')).toHaveCount(0);
  await expect(fresh.getByRole('cell',{name:'QUEUED',exact:true})).toHaveCount(0);
@@ -1571,7 +1572,7 @@ test('workflow preview: keyboard review, portable export, safe import and stale 
 test('workflow preview: active parsing cancellation and bounded large review',async({page},testInfo)=>{
  test.setTimeout(90000);
  await page.setViewportSize({width:360,height:800});
- await page.goto('/studio/#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');
+ await page.goto('/studio/?controls=all#workflow-studio');const panel=page.locator('section[aria-labelledby="workflow-title"]');
  test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow development flag is false');
  await openWorkflowSettings(panel);
  const slots=panel.getByRole('group',{name:'2. Bind and confirm files',exact:true}).locator('section');
@@ -1633,7 +1634,7 @@ test('workflow preview: active parsing cancellation and bounded large review',as
 test('workflow preview: old static build rollback preserves old Studio and new configuration',async({page})=>{
  const baselineRoot=process.env.CE_BASELINE_EXPORT;
  test.skip(!baselineRoot,'Original static build required for rollback test');
- await page.goto('/studio/#workflow-studio');
+ await page.goto('/studio/?controls=all#workflow-studio');
  const panel=page.locator('section[aria-labelledby="workflow-title"]');
  await expect(panel).toBeVisible();await openWorkflowSettings(panel);
  await panel.getByLabel('Recipe name').fill('Rollback configuration');
@@ -1669,7 +1670,7 @@ test('V1.1 public hardening: reviewed catalog and history data never enters netw
  const traffic:string[]=[];const errors:string[]=[];
  context.on('request',r=>traffic.push(r.url()+' '+(r.postData()??'')+' '+JSON.stringify(r.headers())));
  page.on('pageerror',e=>errors.push(e.message));
- await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/?controls=all');
  const key='V11_PRIVATE_ROW_SENTINEL_84217',base=Buffer.from('SKU,Cost,Title\n'+key+',20.00,Private title 98723'),supplier=Buffer.from('SKU,Cost,Title\n'+key+',23.00,Private title 98723');
  const {createHash}=await import('node:crypto');const hash=(v:Buffer)=>createHash('sha256').update(v).digest('hex');
  const privateValues=[key,'Private title 98723','SECRET_BASE_84217.csv','SECRET_SUPPLIER_84217.csv',hash(base),hash(supplier),'PRIVATE_PROJECT_84217'];
@@ -1714,7 +1715,7 @@ test('V1.1 public hardening: reviewed catalog and history data never enters netw
 
 test('V1.1 public hardening: real IndexedDB history cap and atomic quota rollback',async({page})=>{
  test.setTimeout(120000);
- await page.goto('/studio/');await page.getByLabel('Enable optional Catalog Intelligence').check();
+ await page.goto('/studio/?controls=all');await page.getByLabel('Enable optional Catalog Intelligence').check();
  await openStudioSettings(page);await page.getByLabel('Project name').fill('Capacity fixture');await page.getByText('Reviewed-run history (optional)').press('Enter');
  await page.getByLabel('I choose to save reviewed history locally.').check();await page.getByLabel('I also consent to saving changed-field evidence').check();
  const details=Array.from({length:60},(_,i)=>({variantKey:String(i)+'x'.repeat(65000),field:'cost',before:'2000',after:'2300',sourceRef:{source:'synthetic-supplier',hash:'a'.repeat(64),row:i+2,column:'Cost',raw:'23.00',typed:'2300'},ruleIds:['MAX_INCREASE_BPS'],decisionReason:'Synthetic capacity fixture'}));
@@ -1747,10 +1748,10 @@ test('V1.1 public hardening: real IndexedDB history cap and atomic quota rollbac
 });
 
 test('workflow preview: scoped configuration clearing preserves V1.1 live review in both tabs',async({page,context})=>{
- await page.goto('/studio/');
+ await page.goto('/studio/?controls=all');
  const workflow=page.locator('section[aria-labelledby="workflow-title"]');
  test.skip(!await workflow.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow flag is false');
- const second=await context.newPage();await second.goto('/studio/');
+ const second=await context.newPage();await second.goto('/studio/?controls=all');
  for(const tab of [page,second]){await tab.getByRole('button',{name:'Load synthetic demo'}).click();await expect(tab.getByText('2 rows · 8 columns')).toBeVisible();await tab.getByLabel('Enable optional Catalog Intelligence').check();await tab.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(tab.getByText('Eligible for fresh review')).toBeVisible();await tab.getByLabel('I reviewed this exact run').check()}
  for(const tab of [page,second]){await tab.getByRole('link',{name:/Repeat a workflow/}).click();await openWorkflowSettings(tab.locator('#workflow-studio'))}
  await workflow.getByLabel('Save configuration on this device',{exact:false}).check();
@@ -1763,7 +1764,7 @@ test('workflow preview: scoped configuration clearing preserves V1.1 live review
 });
 
 test('V1.1 public hardening: actual intelligence desktop and mobile control visuals',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/?controls=all');
  await page.getByRole('button',{name:'Load synthetic demo'}).press('Enter');await expect(page.getByText('2 rows · 8 columns')).toBeVisible();
  await page.getByLabel('Enable optional Catalog Intelligence').press('Space');
  await page.getByRole('button',{name:'Reconcile & run checks'}).press('Enter');await expect(page.getByText('Eligible for fresh review')).toBeVisible();
@@ -1794,7 +1795,7 @@ test('first-use guidance: tool and Studio explain the next missing action',async
  await expect(page.getByText('Next step: Choose the second file to compare.')).toBeVisible();
  await page.getByLabel('Second file').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\n001,23.00')});
  await expect(page.getByText('Next step: Select the identity column in both files.')).toBeVisible();
- await page.getByRole('button',{name:'Load example',exact:true}).press('Enter');await expect(page.getByRole('button',{name:'Run analysis'})).toBeEnabled();
+ await page.getByRole('button',{name:'01 Choose files',exact:true}).press('Enter');await page.getByRole('button',{name:'Load example',exact:true}).press('Enter');await expect(page.getByRole('button',{name:'Run analysis'})).toBeEnabled();
  await page.getByRole('button',{name:'Run analysis'}).press('Enter');await expect(page.getByRole('heading',{name:'Review your results'})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  await page.goto('/studio/');await expect(page.getByText('Next step: Choose your current catalog or load the synthetic demo.')).toBeVisible();
@@ -1803,7 +1804,7 @@ test('first-use guidance: tool and Studio explain the next missing action',async
 });
 
 test('workflow preview: first-use example, explicit review and real-file isolation',async({page})=>{
- await page.setViewportSize({width:360,height:800});await page.goto('/studio/');
+ await page.setViewportSize({width:360,height:800});await page.goto('/studio/?controls=all');
  const panel=page.locator('section[aria-labelledby="workflow-title"]');test.skip(!await panel.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow feature flag is false');
  const entry=page.getByRole('navigation',{name:'Choose a way to work'});
  await expect(entry.getByRole('link',{name:/One-time catalog update/})).toBeVisible();
@@ -1833,7 +1834,7 @@ test('workflow preview: first-use example, explicit review and real-file isolati
 });
 
 test('first-use guidance: one-time Studio never mixes synthetic and user files',async({page})=>{
- await page.goto('/studio/');await page.getByRole('button',{name:'Load synthetic demo'}).click();
+ await page.goto('/studio/?controls=all');await page.getByRole('button',{name:'Load synthetic demo'}).click();
  await expect(page.getByText('Synthetic catalog example active.',{exact:false})).toBeVisible();
  await page.getByRole('button',{name:'Reconcile & run checks'}).click();await expect(page.getByText('Eligible for fresh review')).toBeVisible();
  await page.getByLabel('Supplier files').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\nREAL-01,3.00')});
@@ -1845,7 +1846,7 @@ test('first-use guidance: one-time Studio never mixes synthetic and user files',
 });
 
 test('first-use instant practice results use the real tool engine on all sixteen routes',async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.goto('/tools/');
+ await page.setViewportSize({width:390,height:844});await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  const hrefs=await page.locator('.tool-card').evaluateAll(es=>es.map(e=>e.getAttribute('href')!));expect(hrefs).toHaveLength(16);
  for(const href of hrefs){
   await page.goto(href);
@@ -1859,9 +1860,9 @@ test('first-use instant practice results use the real tool engine on all sixteen
  }
  await page.goto('/tools/duplicate-sku-finder/');
  await page.getByRole('button',{name:'Try example & see results',exact:true}).click();await expect(page.locator('#tool-result')).toBeVisible();
- await page.getByLabel('First file',{exact:true}).setInputFiles({name:'real.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\n009,Hat')});
+ await page.getByRole('button',{name:'01 Choose files',exact:true}).click();await page.getByLabel('First file',{exact:true}).setInputFiles({name:'real.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Name\n009,Hat')});
  await expect(page.locator('#tool-result')).toHaveCount(0);await expect(page.getByRole('button',{name:'Run analysis'})).toBeDisabled();
- await page.locator('.tool-input-preview summary').click();await expect(page.getByRole('region',{name:'First input preview'}).getByRole('cell',{name:'009',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'01 Choose files',exact:true}).click();await page.locator('.tool-input-preview summary').click();await expect(page.getByRole('region',{name:'First input preview'}).getByRole('cell',{name:'009',exact:true})).toBeVisible();
 });
 
 test('capability artwork stays in distinct lanes and price theme reverses on native scroll',async({page})=>{
@@ -1897,7 +1898,7 @@ test('capability artwork stays in distinct lanes and price theme reverses on nat
 });
 
 test('experience rework: first-use modes isolate options and preserve a live one-time draft',async({page})=>{
- await page.goto('/studio/');const workflow=page.locator('#workflow-studio');
+ await page.goto('/studio/?controls=all');const workflow=page.locator('#workflow-studio');
  test.skip(!await workflow.count()&&process.env.CE_WORKFLOW_EXPECTED!=='true','Workflow flag off');
  await expect(workflow).toBeHidden();
  await expect(page.locator('#guard').getByLabel('Cost multiplier (fraction)')).toBeHidden();
@@ -2076,7 +2077,7 @@ for(const [id,summary] of realJourneyCases)test('customer journey: '+id+' — ma
  const errors:string[]=[],external:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:4173/'))external.push(r.url())});
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
- await page.goto('/tools/');
+ await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  await page.getByRole('searchbox').fill(id.replaceAll('-',' '));
  const tool=page.locator('main .tool-card[href="/tools/'+id+'/"]');
  await expect(tool).toBeVisible();await tool.click();
@@ -2140,7 +2141,7 @@ for(const [id,summary] of realJourneyCases)test('customer journey: '+id+' — ma
 });
 
 test('quality preview: local import, exact checks, explicit metadata repair, undo and mobile',async({page})=>{
- await page.goto('/studio/#quality-studio');
+ await page.goto('/studio/?controls=all#quality-studio');
  const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag is disabled');
  const requests:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:')||r.url().includes('CE_PRIVATE_SENTINEL')||r.postData()?.includes('CE_PRIVATE_SENTINEL'))requests.push(r.url())});
  await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});
@@ -2168,12 +2169,12 @@ test('quality preview: local import, exact checks, explicit metadata repair, und
  mkdirSync('artifacts/visual',{recursive:true});await q.screenshot({path:'artifacts/visual/v13-quality-mobile.png',animations:'disabled'});
 });
 test('quality isolation: stable build does not expose new workspace',async({page})=>{
- test.skip(process.env.CE_QUALITY_EXPECTED==='true','Flag-on workspace is intentional');await page.goto('/studio/');
+ test.skip(process.env.CE_QUALITY_EXPECTED==='true','Flag-on workspace is intentional');await page.goto('/studio/?controls=all');
  await expect(page.locator('#quality-studio')).toHaveCount(0);await expect(page.getByRole('button',{name:'Load synthetic demo'})).toBeVisible();
 });
 
 test('quality preview: summary consent and clear, safe candidate, hostile data rendered as text',async({page})=>{
- await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag is disabled');
+ await page.goto('/studio/?controls=all#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag is disabled');
  const unsafeRequests:string[]=[];page.on('request',r=>{if(r.url().includes('CE-HOSTILE-SENTINEL')||r.postData()?.includes('CE-HOSTILE-SENTINEL'))unsafeRequests.push(r.url())});
  await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'quality.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category\n001, Home \n1,"<img src=CE-HOSTILE-SENTINEL>"')});
  await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();
@@ -2192,7 +2193,7 @@ test('quality preview: summary consent and clear, safe candidate, hostile data r
 });
 
 test('quality preview: save configuration and reuse on new input with explicit confirmation', async ({page})=>{
- await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ await page.goto('/studio/?controls=all#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
  const upload=async (csv:string)=>{await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click()};
  await upload('sku,category\n001,Home');
  await expect(q.getByText('1 rows · 2 columns · immutable source')).toBeVisible();
@@ -2206,7 +2207,7 @@ test('quality preview: save configuration and reuse on new input with explicit c
 });
 
 test('quality preview: keyboard checks, regeneration, read-only report and view filter isolation',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/?controls=all#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
  const requests:string[]=[];page.on('request',r=>{if((r.url()+' '+(r.postData()??'')).includes('PRIVATE_SENTINEL_V13'))requests.push(r.url())});
  await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category\n001,PRIVATE_SENTINEL_V13\n1,')});
  await q.getByRole('combobox',{name:'Header record',exact:true}).focus();await page.keyboard.press('ArrowDown');await q.getByLabel(/Confirm selected header/).focus();await page.keyboard.press('Space');
@@ -2228,7 +2229,7 @@ test('quality preview: keyboard checks, regeneration, read-only report and view 
 });
 
 test('quality preview: v2 recipe quality warning approval and batch recheck',async({page})=>{
- await page.goto('/studio/#workflow-studio');const q=page.locator('#quality-studio'),w=page.locator('#workflow-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ await page.goto('/studio/?controls=all#workflow-studio');const q=page.locator('#quality-studio'),w=page.locator('#workflow-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
  await w.getByRole('button',{name:'Load workflow example'}).click();await expect(w.getByText(/Synthetic example loaded/)).toBeVisible();
  await w.getByText('Customize recipe (optional)',{exact:true}).click();
  const config={schemaVersion:1,kind:'CE_QUALITY_CONFIG',schema:{schemaVersion:1,id:'test-schema',revision:1,name:'Pinned quality test',fieldSpecs:[{id:'sku',role:'IDENTITY',sourceColumnRef:'SKU',label:'SKU',type:'TEXT',required:true,allowBlank:false}],uniqueKeys:[['sku']],extraFields:'ALLOW'},suite:{schemaVersion:1,id:'test-suite',revision:1,name:'Rules',rules:[{id:'warning',kind:'VALUE_IN_SET',severity:'WARN',fieldIds:['sku'],parameters:{values:['never-match']}}]}};
@@ -2241,10 +2242,10 @@ test('quality preview: v2 recipe quality warning approval and batch recheck',asy
 });
 
 test('quality preview: same revision conflict across tabs and clear all',async({page,context})=>{
- await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ await page.goto('/studio/?controls=all#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
  const upload=async (p:typeof page)=>{const v=p.locator('#quality-studio');await v.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category\n001,Home')});await v.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await v.getByLabel(/Confirm selected header/).check();await v.getByRole('button',{name:'Import confirmed source'}).click();await expect(v.getByText('1 rows · 2 columns · immutable source')).toBeVisible();await v.getByText('Local schema and rule library',{exact:true}).click();await v.getByLabel('Save configuration on this device',{exact:true}).check();return v};
  await upload(page);await q.getByRole('button',{name:'Save configuration revision'}).click();await expect(q.getByText(/Configuration saved locally/)).toBeVisible();
- const other=await context.newPage();await other.goto('/studio/#quality-studio');const q2=await upload(other);await q2.getByRole('button',{name:'List configurations'}).click();await expect(q2.getByRole('button',{name:/saved revision 1/})).toBeVisible();other.once('dialog',d=>d.accept());await q2.getByRole('button',{name:/saved revision 1/}).click();
+ const other=await context.newPage();await other.goto('/studio/?controls=all#quality-studio');const q2=await upload(other);await q2.getByRole('button',{name:'List configurations'}).click();await expect(q2.getByRole('button',{name:/saved revision 1/})).toBeVisible();other.once('dialog',d=>d.accept());await q2.getByRole('button',{name:/saved revision 1/}).click();
  await Promise.all([q.getByRole('button',{name:'Save configuration revision'}).click(),q2.getByRole('button',{name:'Save configuration revision'}).click()]);
  await expect.poll(async()=>[await q.innerText(),await q2.innerText()].filter(x=>x.includes('Revision conflict')).length).toBe(1);
  await q.getByRole('button',{name:'List configurations'}).click();await expect(q.getByRole('button',{name:/saved revision 2/})).toBeVisible();await expect(q.getByRole('button',{name:/saved revision 3/})).toHaveCount(0);
@@ -2257,7 +2258,7 @@ test('quality preview: same revision conflict across tabs and clear all',async({
 });
 
 test('quality preview: cancel large profile, replace source, no stale results or default persistence',async({page})=>{
- await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ await page.goto('/studio/?controls=all#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
  const csv=Array.from({length:40},(_,i)=>'column'+i).join(',')+'\n'+Array.from({length:49999},(_,i)=>Array.from({length:40},(_,j)=>String(i+j)).join(',')).join('\n');
  const upload=async (text:string)=>{await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'quality.csv',mimeType:'text/csv',buffer:Buffer.from(text)});await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click()};
  await upload(csv);await expect(q.getByText('49999 rows · 40 columns · immutable source')).toBeVisible({timeout:30000});
@@ -2270,7 +2271,7 @@ test('quality preview: cancel large profile, replace source, no stale results or
 
 test('quality performance evidence: five warmed duplicate SKU runs',async({page})=>{
  test.skip(!process.env.CE_PERFORMANCE_EVIDENCE,'Opt-in comparative timing');
- await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:1280,height:800});await page.goto('/tools/duplicate-sku-finder/');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:1280,height:800});await page.goto('/tools/duplicate-sku-finder/?controls=all');
  const csv='SKU,Name\n'+Array.from({length:10000},(_,i)=>String(i%5000)+',Product '+i).join('\n');
  const elapsed:number[]=[];
  for(let i=0;i<6;i++){
@@ -2307,16 +2308,16 @@ test('release audit: real local files and actual downloads through every one of 
  ['catalog-quality-report','catalog.csv',null,'']
  ] as const;
  for(const [id,first,second,summary] of cases){
-  await page.goto('/tools/'+id+'/');const w=page.locator('.tool-workbench');
+  await page.goto('/tools/'+id+'/?controls=all');const w=page.locator('.tool-workbench');
   const select=async(label:string,value:string)=>{const f=w.getByRole('combobox',{name:new RegExp('^'+label+'(?:$| )')});if(await f.count())await f.selectOption(value)};
   const fill=async(label:string,value:string)=>{const f=w.getByLabel(label,{exact:true});if(await f.count())await f.fill(value)};
   if(id==='xlsx-to-csv')await fill('XLSX worksheet name','Sheet1');
   const source=first.endsWith('.xlsx')?{name:'local.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:readFileSync('tests/fixtures/text.xlsx')}:{name:'local.csv',mimeType:'text/csv',buffer:Buffer.from(readFileSync(fixtures+first,'utf8').replace('Padded','AUDIT_PRIVATE_20261207'))};
   await w.getByLabel(id==='xlsx-to-csv'?'XLSX file':'First file',{exact:true}).setInputFiles(source);
   await expect(w.getByText(/First file: .*records/),id).toBeVisible();
-  const progress=w.getByRole('group',{name:'Tool workflow',exact:true});await expect(progress.locator('[aria-current=step]')).toHaveText(second?'01 Choose files':'02 Run analysis');
+  const progress=w.getByRole('group',{name:'Tool workflow',exact:true});await expect(progress.locator('[aria-current=step]')).toHaveText(second?'01 Choose files':'02 Confirm & run');
   if(second){await w.getByLabel('Second file',{exact:true}).setInputFiles(fixtures+second);await expect(w.getByText(/Second file: .*records/).first(),id).toBeVisible()}
-  await expect(progress.locator('[aria-current=step]')).toHaveText('02 Run analysis');
+  await expect(progress.locator('[aria-current=step]')).toHaveText('02 Confirm & run');
   await expect(w.getByRole('group',{name:'File format settings',exact:true})).toBeVisible();
   if(id==='supplier-price-comparator'||id==='cost-change-risk-scanner')await expect(w.getByRole('group',{name:'Product identity',exact:true})).toBeVisible();
   if(id==='supplier-price-comparator')await expect(w.getByRole('group',{name:'Cost comparison',exact:true})).toBeVisible();
@@ -2354,7 +2355,7 @@ test('release audit: real local files and actual downloads through every one of 
 });
 
 test('quality preview: release audit keyboard navigation, accessible histogram, repair scope and candidate isolation',async({page})=>{
- test.setTimeout(120000);await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/#quality-studio');
+ test.setTimeout(120000);await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/?controls=all#quality-studio');
  const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
  const leaks:string[]=[];page.on('request',r=>{if((r.url()+' '+(r.postData()??'')).includes('QUALITY_LOCAL_SENTINEL_20261207')||(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:')))leaks.push('request')});
  page.on('console',m=>{if(m.text().includes('QUALITY_LOCAL_SENTINEL_20261207'))leaks.push('console')});
@@ -2393,7 +2394,7 @@ test('quality preview: release audit keyboard navigation, accessible histogram, 
 
 test('quality preview: release audit same-origin flag-off rollback preserves opted-in quality configuration',async({page})=>{
  const root=process.env.CE_QUALITY_BASELINE_EXPORT;test.skip(!root,'Requires known-good flag-off static export');
- await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');await expect(q).toBeVisible();
+ await page.goto('/studio/?controls=all#quality-studio');const q=page.locator('#quality-studio');await expect(q).toBeVisible();
  await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'audit.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category\n001,Home')});
  await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click();await expect(q.getByText('1 rows · 2 columns · immutable source')).toBeVisible();
  await q.getByLabel('Exact unique key').check();await q.getByText('Local schema and rule library',{exact:true}).click();await q.getByLabel('Save configuration on this device',{exact:true}).check();await q.getByRole('button',{name:'Save configuration revision'}).click();await expect(q.getByText(/Configuration saved locally/)).toBeVisible();
@@ -2429,7 +2430,7 @@ test('release audit matched motion snapshots: opening, train and gallery matched
 });
 
 test('quality preview: missing candidate identity is disclosed before download',async({page})=>{
- await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ await page.goto('/studio/?controls=all#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
  await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'local.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category\n001,Home')});
  await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click();await expect(q.getByText('1 rows · 2 columns · immutable source')).toBeVisible();
  await q.getByRole('button',{name:'Create isolated supplier draft'}).click();await q.getByRole('button',{name:'Run quality checks'}).click();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
@@ -2438,7 +2439,7 @@ test('quality preview: missing candidate identity is disclosed before download',
 
 test('release audit core workspace timings: five warmed studio and workflow runs',async({page})=>{
  const label=process.env.CE_PERFORMANCE_EVIDENCE;test.skip(!label,'Opt-in matched timing');
- test.setTimeout(120000);await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/');
+ test.setTimeout(120000);await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/?controls=all');
  const w=page.locator('#workflow-studio');const nav=page.getByRole('navigation',{name:'Choose a way to work'});
  const studio:number[]=[],workflow:number[]=[];
  for(let i=0;i<6;i++){
@@ -2461,7 +2462,7 @@ test('release audit hidden document motion and bounded worker resources',async({
  const writes=await hero.evaluate(async e=>{let count=0;const o=new MutationObserver(r=>{count+=r.length});o.observe(e,{attributes:true,subtree:true,attributeFilter:['d','data-radius','data-center','data-liquid']});e.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:200,clientY:200,bubbles:true}));await new Promise(r=>setTimeout(r,250));o.disconnect();return count});
  expect(writes).toBe(0);
  await page.evaluate(()=>{Reflect.deleteProperty(document,'hidden');document.dispatchEvent(new Event('visibilitychange'))});
- await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');await expect(q).toBeVisible();
+ await page.goto('/studio/?controls=all#quality-studio');const q=page.locator('#quality-studio');await expect(q).toBeVisible();
  await page.setViewportSize({width:360,height:800});
  // 250,000 logical cells, repeated worker dispatch and cancel under a 192 MiB V8 old-space cap.
  const csv=Array.from({length:20},(_,i)=>'f'+i).join(',')+'\n'+Array.from({length:12499},(_,i)=>Array.from({length:20},(_,j)=>String(i+j)).join(',')).join('\n');
@@ -2493,7 +2494,7 @@ test('first-use audit: new visitor discovers and uses all sixteen tools through 
 });
 
 test('quality preview: first-use practice sample guides new visitor and never carries settings into real source',async({page})=>{
- await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/');
+ await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/?controls=all');
  const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
  await page.getByRole('navigation',{name:'Choose a way to work'}).getByRole('link',{name:/Catalog quality assurance/i}).click();
  await expect(q).toBeVisible();await expect(q.getByText('Next step: Choose a supplier file or load the practice example.')).toBeVisible();
@@ -2531,7 +2532,7 @@ test('first-use audit: tidal native animation releases on repeated reduced-motio
 });
 
 test('dashboard architecture: precise groups partition all tools and filters',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/tools/');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  const expected=[['File preparation',3],['Identity & variants',5],['Data quality',3],['Catalog comparison',2],['Supplier costs & risk',3]] as const;
  const ids=await page.locator('.directory-category .tool-card').evaluateAll(es=>es.map(e=>e.getAttribute('href')));
  expect(ids).toHaveLength(16);expect(new Set(ids).size).toBe(16);
@@ -2542,7 +2543,7 @@ test('dashboard architecture: precise groups partition all tools and filters',as
 });
 
 test('quality preview: dashboard isolates three modes, retains session and handles reset on deep links',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/studio/');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});await page.goto('/studio/?controls=all');
  const q=page.locator('#quality-studio'),w=page.locator('#workflow-studio'),up=page.locator('.catalog-update-workspace'),nav=page.getByRole('navigation',{name:'Choose a way to work'});
  test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
  await expect(page.locator('footer')).toContainText('V1.3');await expect(up).toBeVisible();await expect(q).toBeHidden();await expect(w).toBeHidden();
@@ -2560,7 +2561,7 @@ test('quality preview: dashboard isolates three modes, retains session and handl
 test('Shopify preflight preview: guarded local review, fresh source, diagnostics only',async({page})=>{
  test.skip(process.env.CE_SHOPIFY_PREFLIGHT_EXPECTED!=='true','Explicit diagnostic preview build only');
  const offOrigin:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))offOrigin.push(r.url())});
- await page.goto('/studio/');const panel=page.getByRole('region',{name:'Shopify cost-update preflight (QA preview)'});
+ await page.goto('/studio/?controls=all');const panel=page.getByRole('region',{name:'Shopify cost-update preflight (QA preview)'});
  await expect(panel).toBeVisible();const baseline=readFileSync(new URL('./fixtures/shopify-store-roundtrip/export.csv',import.meta.url));
  await panel.getByLabel('Shopify baseline CSV').setInputFiles({name:'baseline.csv',mimeType:'text/csv',buffer:baseline});await panel.getByLabel('Supplier cost CSV').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\nCE-TRIAL-001,9.25\nCE-TRIAL-002,12.50\nCE-TRIAL-003,0.00\n')});
  await panel.getByLabel('Target shop domain').fill('qa-example.myshopify.com');await panel.getByLabel('Shop currency').selectOption('INR');const now=new Date();const time=new Date(now.getTime()-now.getTimezoneOffset()*60000-60000).toISOString().slice(0,16);await panel.getByLabel('Original export time').fill(time);await panel.getByLabel('Selected product count').fill('3');await panel.getByLabel('I confirm this fresh export').check();await panel.getByLabel('I verified the supplier SKUs').check();await panel.getByRole('button',{name:'Review Shopify preflight'}).click();await expect(panel.getByText('2 proposed changes across 3 source products.')).toBeVisible();
@@ -2571,7 +2572,7 @@ test('Shopify preflight preview: guarded local review, fresh source, diagnostics
 test('Shopify adapter release: verified cost-only download, stale source blocked, no network',async({page})=>{
  test.skip(process.env.CE_SHOPIFY_ADAPTER_EXPECTED!=='true','Explicit candidate build only');
  const offOrigin:string[]=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))offOrigin.push(r.url())});
- await page.goto('/studio/');await page.getByRole('link',{name:'Shopify cost-only import →'}).click();const panel=page.getByRole('region',{name:'Shopify cost-only import',exact:true});await expect(panel).toBeVisible();
+ await page.goto('/studio/?controls=all');await page.getByRole('link',{name:'Shopify cost-only import →'}).click();const panel=page.getByRole('region',{name:'Shopify cost-only import',exact:true});await expect(panel).toBeVisible();
  const baseline=readFileSync(new URL('./fixtures/shopify-store-roundtrip/export.csv',import.meta.url)),expected=readFileSync(new URL('./fixtures/shopify-store-roundtrip/expected.csv',import.meta.url),'utf8');
  await panel.getByLabel('Shopify baseline CSV').setInputFiles({name:'baseline.csv',mimeType:'text/csv',buffer:baseline});await panel.getByLabel('Supplier cost CSV').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Cost\nCE-TRIAL-001,9.25\nCE-TRIAL-002,12.50\nCE-TRIAL-003,0.00\n')});
  await panel.getByLabel('Target shop domain').fill('qa-example.myshopify.com');await panel.getByLabel('Shop currency').selectOption('INR');const time=new Date();const localTime=(offset:number)=>new Date(time.getTime()-time.getTimezoneOffset()*60000-offset).toISOString().slice(0,16);
@@ -2590,7 +2591,7 @@ test('post-release audit: actual Shopify export and workbook through all sixteen
  const ids=['csv-inspector','shopify-csv-validator','duplicate-sku-finder','barcode-validator','csv-cleaner','xlsx-to-csv','catalog-comparison','supplier-price-comparator','missing-data-detector','variant-checker','schema-drift-comparator','product-identity-inspector','supplier-conflict-analyzer','cost-change-risk-scanner','variant-relationship-inspector','catalog-quality-report'] as const;
  const paired=new Set(['catalog-comparison','supplier-price-comparator','schema-drift-comparator','product-identity-inspector','supplier-conflict-analyzer','cost-change-risk-scanner']);
  for(const id of ids){
-  await page.goto('/tools/'+id+'/');const w=page.locator('.tool-workbench');
+  await page.goto('/tools/'+id+'/?controls=all');const w=page.locator('.tool-workbench');
   const select=async(label:string,value:string)=>{const f=w.getByRole('combobox',{name:new RegExp('^'+label+'(?:$| )')});if(await f.count())await f.selectOption(value)};
   const fill=async(label:string,value:string)=>{const f=w.getByLabel(label,{exact:true});if(await f.count())await f.fill(value)};
   if(id==='xlsx-to-csv')await fill('XLSX worksheet name','Shopify export');
@@ -2629,7 +2630,7 @@ test('post-release audit: actual Shopify export through all Studio modes',async(
  const {parseCSV,csv}=await import('../src/engine/data');
  const extract=(path:string,name:string)=>{const table=parseCSV(readFileSync(path,'utf8')),id=table.headers.indexOf('Variant SKU'),cost=table.headers.indexOf('Cost per item');return {name,mimeType:'text/csv',buffer:Buffer.from(csv([['SKU','Cost'],...table.rows.map(r=>[r[id],r[cost]])],false))}};
  const baselineExtract=extract(before,'actual-before-costs.csv'),supplierExtract=extract(after,'actual-after-costs.csv');
- await page.goto('/studio/');const nav=page.getByRole('navigation',{name:'Choose a way to work'});
+ await page.goto('/studio/?controls=all');const nav=page.getByRole('navigation',{name:'Choose a way to work'});
  await page.getByLabel('Baseline CSV/XLSX').setInputFiles(before);await expect(page.getByText('4 rows · 51 columns')).toBeVisible();await page.getByLabel('Supplier files (up to 5)').setInputFiles(after);await expect(page.getByText('4 rows · 51 columns')).toHaveCount(2);
  for(const field of await page.getByRole('combobox',{name:'SKU / identifier',exact:true}).all())await field.selectOption('Variant SKU');
  for(const field of await page.getByRole('combobox',{name:'Cost',exact:true}).all())await field.selectOption('Cost per item');
@@ -2651,7 +2652,7 @@ test('post-release audit: actual Shopify export through all Studio modes',async(
 });
 
 test('mess-free tools: compact index, exact categories, scoped return and private search',async({page})=>{
- await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/tools/');
+ await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  const expected:Record<string,string[]>={
   'File preparation':['csv-inspector','csv-cleaner','xlsx-to-csv'],
   'Identity & variants':['duplicate-sku-finder','barcode-validator','variant-checker','product-identity-inspector','variant-relationship-inspector'],
@@ -2676,5 +2677,5 @@ test('mess-free tools: compact index, exact categories, scoped return and privat
  await page.getByRole('link',{name:/Duplicate SKU Finder/}).click();await expect(page.getByRole('heading',{name:'Duplicate SKU Finder',exact:true})).toBeVisible();
  await page.getByRole('link',{name:'Identity & variants tools'}).click();await expect(page.getByRole('status')).toHaveText('5 of 16 tools');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','compact');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
- await page.goto('/tools/#tools=unknown&view=invalid');await expect(page.getByRole('status')).toHaveText('16 of 16 tools');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
+ await page.goto('/tools/#tools=unknown&view=invalid');await expect(page.getByRole('status')).toHaveText('16 of 16 tools');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','compact');
 });

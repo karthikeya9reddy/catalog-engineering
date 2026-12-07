@@ -25,7 +25,7 @@ test('normal navigation, real CSV processing and no third-party requests in each
 });
 test('mobile reduced motion, sixteen tools and keyboard navigation',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:360,height:780});
- await page.goto('/tools/');
+ await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  await expect(page.locator('.tool-card')).toHaveCount(16);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  await expect(page.locator('.page-entrance')).toHaveCount(0);
@@ -33,7 +33,7 @@ test('mobile reduced motion, sixteen tools and keyboard navigation',async({page}
  await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/security\/$/);
 });
 test('optional Catalog Quality Studio is isolated or usable with keyboard and reduced motion',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:360,height:780});await page.goto('/studio/');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:360,height:780});await page.goto('/studio/?controls=all');
  const q=page.locator('#quality-studio');
  if(process.env.CE_QUALITY_EXPECTED!=='true'){await expect(q).toHaveCount(0);return}
  const mode=page.getByRole('navigation',{name:'Choose a way to work'}).getByRole('link',{name:/Catalog quality assurance/});

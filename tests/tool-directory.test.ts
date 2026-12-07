@@ -9,7 +9,7 @@ describe('categorized public tool directory',()=>{
  });
  it('round trips only stable public category and display values, with safe defaults',()=>{
   for(const category of toolCategories)for(const view of ['gallery','compact'] as const)expect(readDirectoryFragment(directoryFragment(category,view))).toEqual({category,view});
-  expect(readDirectoryFragment('#tools=invalid&view=unknown&search=private')).toEqual({category:'All tools',view:'gallery'});
+  expect(readDirectoryFragment('#tools=invalid&view=unknown&search=private')).toEqual({category:'All tools',view:'compact'});
   for(const id of publicToolIds)expect(readDirectoryFragment(new URL(categoryToolLink(id),'https://example.test').hash)).toEqual({category:toolPresentation[id].category,view:'compact'});
  });
 });

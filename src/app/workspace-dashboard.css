@@ -111,3 +111,77 @@ main#main-content .directory-layout-options button[aria-pressed=true]{border-col
 .merchant-task-finder p,.merchant-tool-guide p,.merchant-workspace-help{margin-block:6px}
 .merchant-tool-guide ul{padding-inline-start:20px}
 .merchant-workspace-help{font-size:14px;color:var(--muted)}
+
+/* V1.4 interaction architecture — intentional tools/Studio-only layout change. */
+main#main-content :is(.tool-workbench,.studio-shell) [hidden]{display:none!important}
+.journey-navigation{display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.tool-workbench .journey-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+main#main-content .journey-steps button{min-width:0;min-height:48px;white-space:normal;overflow-wrap:anywhere;text-align:left;font-size:13px;line-height:1.4;padding:9px;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--text)}
+main#main-content .journey-steps button[aria-current=step]{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 -3px var(--accent);font-weight:700}
+main#main-content .journey-steps button:disabled{opacity:.55}
+main#main-content .journey-mode{align-self:flex-end;font-size:12px;min-height:44px;padding:8px 12px;background:transparent}
+.tool-workbench .journey-panel{min-width:0;outline-offset:4px;gap:14px}
+.journey-panel:focus-visible{outline:2px solid var(--accent)}
+.tool-workbench .journey-primary{padding-top:12px;border-top:1px solid var(--line)}
+.journey-primary>button:first-child{min-width:min(100%,220px);min-height:48px}
+.journey-utilities{justify-content:flex-end;gap:8px}
+main#main-content .journey-utilities>button{min-height:44px;font-size:13px}
+.tool-workbench .sample-callout{display:flex;align-items:center;flex-wrap:wrap;border:1px solid var(--line);padding:14px}
+.tool-workbench .sample-callout>div{flex:1 1 220px}
+.tool-workbench .sample-callout button{flex:0 1 auto}
+.tool-workbench .tool-file-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+/* A compact list is the working directory. Gallery is still available on demand. */
+.directory-compact-list a strong{font-size:16px;font-weight:650}
+.directory-compact-list a small{font-size:13px}
+.directory-compact-action{border:1px solid var(--line);border-radius:4px;padding:7px 10px;min-width:55px;text-align:center}
+.directory-controls .filter-group{gap:6px}
+.workspace-nav-lead{padding-top:14px;font-weight:650;color:var(--text)!important}
+.workspace-switcher{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px;margin:8px 0 12px}
+.workspace-switcher a{padding:10px 12px;gap:4px;min-height:90px}
+.workspace-switcher a strong{font-size:16px;letter-spacing:-.01em}
+.workspace-switcher a small{font-size:12px}
+.workspace-switcher .workspace-index{font-size:10px}
+.workspace-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.studio-stage-rail{display:flex;gap:7px;flex-direction:column;align-items:stretch}
+main#main-content .studio-stage-rail .stage-link{text-align:left;min-height:44px;white-space:normal;font-size:14px;padding:10px 12px}
+.studio-stage-rail .stage-link[aria-current=step]{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent);background:var(--soft)}
+.studio-stage-rail .stage-link:disabled{opacity:.55}
+.studio-stage-rail .small{font-size:12px}
+.dashboard-shell .studio-section,.dashboard-shell .quality-fieldset{min-width:0}
+.dashboard-shell .quality-step-map a[aria-current=step]{font-weight:700;color:var(--text);padding-inline:6px;border-left:3px solid var(--accent);background:var(--soft)}
+.journey-next-link{justify-self:start;min-height:44px;margin-top:10px}
+.dashboard-shell .workflow-input-disclosure{border:1px solid var(--line);padding:12px 14px}
+.dashboard-shell .workflow-input-disclosure>summary,.readiness-source>summary{font-size:16px;font-weight:650;cursor:pointer}
+.readiness-goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+main#main-content .readiness-goals button{min-height:48px;font-size:15px;white-space:normal;background:transparent;color:var(--text);border:1px solid var(--line)}
+main#main-content .readiness-goals button[aria-pressed=true]{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 -3px var(--accent)}
+.readiness-utility-links{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;font-size:13px}
+.readiness-utility-links a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.readiness-source{border:1px solid var(--line);padding:12px 14px}
+.readiness-source>summary{padding-block:4px}
+@media(max-width:760px){
+ .workspace-switcher{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workspace-switcher a{padding:10px;min-height:92px}
+ .workspace-switcher a strong{font-size:14px}
+ .workspace-switcher a small{font-size:11px}
+ .journey-steps button b{display:block}
+ .dashboard-shell .workspace{display:flex;flex-direction:column}
+ .studio-stage-rail{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .studio-stage-rail h3,.studio-stage-rail p{grid-column:1/-1;margin:0}
+ .studio-stage-rail .small{grid-column:auto}
+ .dashboard-shell .studio-section{width:100%}
+}
+
+/* Shopify preflight is a distinct task, not a second workbench shown beneath an update. */
+.dashboard-shell:not([data-expert-controls=true]):not([data-shopify-active=true]) #shopify-preflight{display:none}
+.dashboard-shell[data-shopify-active=true]:not([data-expert-controls=true]) .catalog-update-workspace>:not(#shopify-preflight){display:none!important}
+.tool-workbench .journey-panel:empty{display:none}
+.tool-workbench .file-format-disclosure{grid-column:1/-1;border:1px solid var(--line);padding:10px 12px}
+.tool-workbench .file-format-disclosure summary{font-weight:600;cursor:pointer}
+.tool-workbench .journey-next{padding:12px 14px;margin:0;border-left:3px solid var(--accent);background:var(--soft);color:var(--text)}
+@media(max-width:760px){
+ .dashboard-shell .quality-step-map{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .quality-step-map>div{padding:6px}
+ .quality-step-map h3{font-size:11px}
+ .quality-step-map :is(a,span){font-size:12px;padding-block:8px}
+}

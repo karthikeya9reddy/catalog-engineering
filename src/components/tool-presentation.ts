@@ -46,7 +46,7 @@ export function directoryFragment(category:(typeof toolCategories)[number],view:
 }
 export function readDirectoryFragment(hash:string){
  const params=new URLSearchParams(hash.replace(/^#/,''));
- return {category:toolCategories.find(c=>categorySlugs[c]===params.get('tools'))??'All tools',view:params.get('view')==='compact'?'compact' as const:'gallery' as const};
+ return {category:toolCategories.find(c=>categorySlugs[c]===params.get('tools'))??'All tools',view:params.get('view')==='gallery'?'gallery' as const:'compact' as const};
 }
 export function categoryToolLink(id:PublicToolId){return '/tools/'+directoryFragment(toolPresentation[id].category,'compact')}
 
