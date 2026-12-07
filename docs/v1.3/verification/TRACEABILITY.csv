@@ -25,7 +25,7 @@ QBP05-AC02,QBP05,Q03,Identity field specified DECIMAL,Reject schema,PASS,v13-qua
 QBP05-AC03,QBP05,Q03,Protected field mislabeled metadata,Role registry prevents repair bypass,PASS,v13-quality.test.ts: cost as metadata rejects,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP05-AC04,QBP05,Q03,Required field not mapped,Blocking diagnostic,NOT_RUN,,
 QBP05-AC05,QBP05,Q03,Duplicate field IDs or dangling key refs,Reject atomically,NOT_RUN,,
-QBP05-AC06,QBP05,Q03,Import valid portable schema,"New draft local IDs, no raw data or approvals",NOT_RUN,,
+QBP05-AC06,QBP05,Q03,Import valid portable schema,"New draft local IDs, no raw data or approvals",PASS,"Portable config round-trip regenerates schema, field and rule IDs; project removed and unsafe constructor rejected",Q08.md; tests/v13-quality.test.ts; evidence/ce-v13-reuse-browser.log
 QBP06-AC01,QBP06,Q03,Category required fixture,One missing row failure,NOT_RUN,,
 QBP06-AC02,QBP06,Q03,Unique SKU fixture,"2 affected rows,1 duplicate group",PASS,"v13-quality.test.ts: 2 participants, 1 group",docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP06-AC03,QBP06,Q03,Threshold equals boundary,Inclusive exact result,NOT_RUN,,
@@ -63,7 +63,7 @@ QBP11-AC02,QBP11,Q05,Save summary with consent,"Aggregate counts only, no source
 QBP11-AC03,QBP11,Q05,1/5 invalid vs 2/10 invalid,0 percentage-point difference; both denominators,PASS,v13-quality.test.ts: exact rational 0 percentage points 1/5 to 2/10,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP11-AC04,QBP11,Q05,Changed schema or rule revision,"Noncomparable, no trend",PASS,v13-quality.test.ts: changed revision noncomparable,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP11-AC05,QBP11,Q05,Zero denominator,"NA, no connecting trend line",NOT_RUN,,
-QBP11-AC06,QBP11,Q05,Import summary,"New IDs, imported/unverified label, never approval",NOT_RUN,,
+QBP11-AC06,QBP11,Q05,Import summary,"New IDs, imported/unverified label, never approval",PASS,"Portable summary test regenerates ID, labels IMPORTED_UNVERIFIED, rejects forged approval",Q08.md; tests/v13-quality.test.ts; evidence/ce-v13-reuse-browser.log
 QBP11-AC07,QBP11,Q05,Quota or count cap,"Prior records intact, no silent eviction",NOT_RUN,,
 QBP12-AC01,QBP12,Q06,Multiple issues same row,Events and distinct affected rows displayed separately,NOT_RUN,,
 QBP12-AC02,QBP12,Q06,Blockers present,Prioritized and navigable; no suppression,NOT_RUN,,
@@ -100,7 +100,7 @@ QBP17-AC05,QBP17,Q08,Clear all across tabs,Clear or explicitly report blocked de
 QBP17-AC06,QBP17,Q08,Storage quota/revision race,Atomic failure; previous records intact,NOT_RUN,,
 QBP17-AC07,QBP17,Q08,Dependency and headers review,Evidence and resolved mandatory findings,PASS,No production dependency changes; npm audit --omit=dev --audit-level=high found 0 vulnerabilities; static CSP and headers reviewed,Q08.md; evidence/ce-v13-audit.log
 QBP18-AC01,QBP18,Q08,All mandatory evidence,"Record commit, command, expected/actual, fixture hash and result",BLOCKED,Mandatory evidence incomplete,docs/v1.3/Q08.md
-QBP18-AC02,QBP18,Q08,Failed mandatory gate,Block affected release; safe tested flag-off only for optional features,NOT_RUN,,
+QBP18-AC02,QBP18,Q08,Failed mandatory gate,Block affected release; safe tested flag-off only for optional features,PASS,Flag-off and flag-on static builds; flag-off browser quality isolation and five inherited journeys; incomplete release blocked,Q08.md; tests/v13-quality.test.ts; evidence/ce-v13-reuse-browser.log
 QBP18-AC03,QBP18,Q08,Rollback static build,Previous features/config accessible; no destructive migration,NOT_RUN,,
 QBP18-AC04,QBP18,Q08,Shopify proof unavailable,Cost-only adapter OFF; no new import claims,PASS,Shopify flag OFF; unchanged code and guards,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP18-AC05,QBP18,Q08,No authorization for target,No deployment,PASS,No public deployment or main change,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3

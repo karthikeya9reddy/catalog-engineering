@@ -2189,3 +2189,17 @@ test('quality preview: summary consent and clear, safe candidate, hostile data r
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Clear all local data',exact:true}).click();
  await expect(q.getByRole('button',{name:'Profile current data'})).toHaveCount(0);
 });
+
+test('quality preview: save configuration and reuse on new input with explicit confirmation', async ({page})=>{
+ await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ const upload=async (csv:string)=>{await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click()};
+ await upload('sku,category\n001,Home');
+ await expect(q.getByText('1 rows · 2 columns · immutable source')).toBeVisible();
+ await q.getByLabel('Exact unique key').check();
+ await q.getByText('Local schema and rule library',{exact:true}).click();
+ await expect(q.getByRole('button',{name:'Save configuration revision'})).toBeDisabled();await q.getByLabel('Save configuration on this device',{exact:true}).check();
+ await q.getByRole('button',{name:'Save configuration revision'}).click();await expect(q.getByText(/Configuration saved locally/)).toBeVisible();await expect(q.getByRole('button',{name:/saved revision 1/})).toBeVisible();
+ await q.getByLabel(/Retain schema and rules for the next source/).check();page.once('dialog',d=>d.accept());await upload('sku,category\n001,Home\n1,Home');
+ await expect(q.getByText('2 rows · 2 columns · immutable source')).toBeVisible();await expect(q.getByLabel('Exact unique key')).toBeChecked();
+ await q.getByRole('button',{name:'Run quality checks'}).click();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
+});

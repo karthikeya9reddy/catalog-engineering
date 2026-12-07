@@ -187,3 +187,23 @@ it('profiles maximum supported 2M logical table cells with exact coverage',()=>{
  expect(r.columns[39]).toMatchObject({distinctCount:1,nonblankCount:49999});
  expect(()=>profileTable({...t,rows:[...t.rows,row]},[])).toThrow('bounds');
 },20000);
+
+import {prepareQualityConfig,type ConfigRecord,portableSummary,importSummary} from '../src/engine/quality/config';
+it('local configuration revisions are opt-in, atomic, capped and cannot restore stale approval',()=>{
+ const incoming={schema,suite};
+ expect(()=>prepareQualityConfig([],incoming,0,false)).toThrow('consent');
+ const first=prepareQualityConfig([],incoming,0,true);
+ expect(first.storageRevision).toBe(1);expect(first.schema).toEqual(schema);
+ expect(()=>prepareQualityConfig([first],incoming,0,true)).toThrow('Revision conflict');
+ const second=prepareQualityConfig([first],{schema:{...schema,revision:2},suite},1,true);
+ expect(second.storageRevision).toBe(2);
+ const records:ConfigRecord[]=Array.from({length:20},(_,i)=>({...first,storageRevision:i+1,key:String(i)}));
+ expect(()=>prepareQualityConfig(records,incoming,20,true)).toThrow('cap');
+});
+it('portable summaries are new unverified evidence, never approval',()=>{
+ const text=portableSummary(summary);
+ const imported=importSummary(text,'new-project');
+ expect(imported).toMatchObject({verification:'IMPORTED_UNVERIFIED',summary:{projectId:'new-project'}});
+ expect(imported.summary.id).not.toBe(summary.id);
+ expect(()=>importSummary(JSON.stringify({...JSON.parse(text),approval:true}),'new-project')).toThrow();
+});
