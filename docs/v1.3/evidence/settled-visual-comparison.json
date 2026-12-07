@@ -1,0 +1,26 @@
+{
+  "desktop-hero": {
+    "pixels_differing": 0,
+    "pct_gt_8": 0.0
+  },
+  "desktop-tools": {
+    "pixels_differing": 0,
+    "pct_gt_8": 0.0
+  },
+  "desktop-studio": {
+    "pixels_differing": 415866,
+    "pct_gt_8": 29.037885802469138
+  },
+  "mobile-hero": {
+    "pixels_differing": 0,
+    "pct_gt_8": 0.0
+  },
+  "mobile-tools": {
+    "pixels_differing": 0,
+    "pct_gt_8": 0.0
+  },
+  "mobile-studio": {
+    "pixels_differing": 43918,
+    "pct_gt_8": 14.845833333333333
+  }
+}

@@ -1,0 +1,33 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep quality isolation:
+
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:29] "GET / HTTP/1.1" 200 -
+
+Running 1 test using 1 worker
+
+(node:154) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /studio/ HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/3byb8zcnpf027.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/3zh183sqa5mnm.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/1t76rd1wqkltp.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/1oyrxi90x4jw8.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/2calkpd6he3mz.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/turbopack-2lihmh2pdnr2x.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/0fpxyg17o3wgu.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/06u3fo34cc4ga.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/12zzghlqdi8c5.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/1gkjd04fj97y5.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/03tg-c_1b814b.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/0e66gxm81vyq6.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/360bxbpzcj_yl.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /_next/static/chunks/293thwatwbn8b.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /editorial/chromatic-veil.webp HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /fonts/catalog-grotesk-regular.woff HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /fonts/catalog-grotesk-bold.woff HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:09:31] "GET /favicon.svg HTTP/1.1" 200 -
+  ✓  1 tests/e2e.spec.ts:2170:1 › quality isolation: stable build does not expose new workspace (346ms)
+
+  1 passed (2.2s)

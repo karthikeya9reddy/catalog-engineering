@@ -1,0 +1,44 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep visual evidence:
+
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:30] "GET / HTTP/1.1" 200 -
+
+Running 1 test using 1 worker
+
+(node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET / HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /_next/static/chunks/1oyrxi90x4jw8.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /_next/static/chunks/3byb8zcnpf027.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /_next/static/chunks/0fpxyg17o3wgu.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /_next/static/chunks/06u3fo34cc4ga.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /_next/static/chunks/2calkpd6he3mz.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /_next/static/chunks/1t76rd1wqkltp.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /_next/static/chunks/turbopack-2lihmh2pdnr2x.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /_next/static/chunks/12zzghlqdi8c5.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /_next/static/chunks/1gkjd04fj97y5.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /_next/static/chunks/14p8t4xuzz6hp.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /_next/static/chunks/1tab-kez_7vh1.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /editorial/chromatic-field.webp HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /editorial/chromatic-veil.webp HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /hero/wave.webp HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /hero/catalog.webp HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /editorial/inspect.webp HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /editorial/validate.webp HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /editorial/duplicate.webp HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /editorial/compare.webp HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /favicon.svg HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /fonts/catalog-grotesk-regular.woff HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:33] "GET /fonts/catalog-grotesk-bold.woff HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:34] "GET /tools/ HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:34] "GET /_next/static/chunks/3y9y6rp6wjv-u.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:35] "GET /studio/ HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:35] "GET /_next/static/chunks/2wu8ffzf827v3.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:35] "GET /_next/static/chunks/1qy78uyc9w18b.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:35] "GET /_next/static/chunks/1md90xuk8vtaj.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:07:35] "GET /_next/static/chunks/44vpsntt6zhz-.js HTTP/1.1" 200 -
+  ✓  1 tests/e2e.spec.ts:1416:1 › visual evidence: existing hero, directory and studio desktop/mobile (4.5s)
+
+  1 passed (6.9s)

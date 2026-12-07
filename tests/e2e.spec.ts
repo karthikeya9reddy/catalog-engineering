@@ -1420,7 +1420,7 @@ test('visual evidence: existing hero, directory and studio desktop/mobile',async
  for(const [label,width,height] of [['desktop',1440,900],['mobile',360,800]] as const){
   await page.setViewportSize({width,height});
   for(const [route,name] of [['/','hero'],['/tools/','tools'],['/studio/','studio']] as const){
-   await page.goto(route);await page.evaluate(()=>document.fonts.ready);if(name==='hero'&&label==='desktop'&&prefix.startsWith('v13-'))await expect(page.locator('.liquid-rim-light')).toHaveAttribute('d',/^M.*C.*Z$/);await page.screenshot({path:'artifacts/visual/'+prefix+'-'+label+'-'+name+'.png',animations:'disabled'});
+   await page.goto(route);await page.evaluate(()=>document.fonts.ready);if(name==='hero'&&label==='desktop'&&prefix?.startsWith('v13-'))await expect(page.locator('.liquid-rim-light')).toHaveAttribute('d',/^M.*C.*Z$/);await page.screenshot({path:'artifacts/visual/'+prefix+'-'+label+'-'+name+'.png',animations:'disabled'});
    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
    timings.push({label,route,metrics:await page.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;return {domContentLoaded:n.domContentLoadedEventEnd,load:n.loadEventEnd,transferSize:n.transferSize}})});
   }
