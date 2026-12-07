@@ -1,0 +1,20 @@
+Local Chromium 158.0.8127.0, candidate 20df461a76efae1faf60039d32dfd2f521f7ebc6 vs exact local pre-V1.4 0c66a80 (production equivalent). Static full-page PNG comparison, JavaScript disabled, reduced motion, 1440x900 and 390x844.
+First trial home failed equality (desktop lazy image not decoded; mobile rasterization mismatch). Directory and duplicate SKU route equal at both sizes. Home retry explicitly set images eager, awaited all image.decode() and document.fonts.ready and 350ms settle; equivalent rendered PNG at both sizes. No changes to homepage or motion source. This does not independently verify all animations or production visual parity; full inherited CI remains required.
+{"width":1440,"path":"/tools/","exactPng":true,"bytes":[1042458,1042458]}
+{"width":1440,"path":"/tools/duplicate-sku-finder/","exactPng":true,"bytes":[509257,509257]}
+{"width":390,"path":"/tools/","exactPng":true,"bytes":[508923,508923]}
+{"width":390,"path":"/tools/duplicate-sku-finder/","exactPng":true,"bytes":[217207,217207]}
+{"width":1440,"path":"/","exactPng":true,"bytes":[3194864,3194864]}
+{"width":390,"path":"/","exactPng":true,"bytes":[1032585,1032585]}
+278abc4ac53e27025a5f03dffd08189aec8ec463a47368da0c761c88fa94367c  1440---baseline.png
+278abc4ac53e27025a5f03dffd08189aec8ec463a47368da0c761c88fa94367c  1440---candidate.png
+91cdf1905459b20d86cddb7da19c35be1e9b94a080e48d18fac9a8be43b56729  1440--tools--baseline.png
+91cdf1905459b20d86cddb7da19c35be1e9b94a080e48d18fac9a8be43b56729  1440--tools--candidate.png
+96bcef5e24abc94f109fcaed84aa6b7c763408400962d0776380f527beb095d3  1440--tools-duplicate-sku-finder--baseline.png
+96bcef5e24abc94f109fcaed84aa6b7c763408400962d0776380f527beb095d3  1440--tools-duplicate-sku-finder--candidate.png
+01aa1b69ca32d31ca48856092c88c11a17798ab48ab31e3ad99983f7429fdba1  390---baseline.png
+01aa1b69ca32d31ca48856092c88c11a17798ab48ab31e3ad99983f7429fdba1  390---candidate.png
+1075b26f8a4cfeeb70f351efc4db6b59b34a747fe93f575b7162d25d7b5758f6  390--tools--baseline.png
+1075b26f8a4cfeeb70f351efc4db6b59b34a747fe93f575b7162d25d7b5758f6  390--tools--candidate.png
+b091855e2a26bded85b37b317f967d1fb677c1645377fe0232c8b25e9f49ed56  390--tools-duplicate-sku-finder--baseline.png
+b091855e2a26bded85b37b317f967d1fb677c1645377fe0232c8b25e9f49ed56  390--tools-duplicate-sku-finder--candidate.png
