@@ -1,5 +1,5 @@
-import {clearPlans} from '../engine/readiness/plans';
 'use client';
+import {clearPlans} from '../engine/readiness/plans';
 import {SHOPIFY_ADAPTER_ENABLED,SHOPIFY_PREFLIGHT_ENABLED} from '../engine/shopify-release-flag';
 import StudioSourcePreview from './StudioSourcePreview';
 import {useEffect,useRef,useState} from 'react';

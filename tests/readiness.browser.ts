@@ -1,0 +1,17 @@
+import {test,expect} from '@playwright/test';
+test('readiness preview: synthetic local checks, report, keyboard and mobile',async({page},info)=>{
+ const requests:string[]=[];page.on('request',r=>requests.push(r.url()));
+ await page.setViewportSize({width:360,height:800});await page.goto('/studio/#readiness-studio');await expect(page.getByRole('heading',{name:'What are you trying to do?'})).toBeVisible();
+ await page.getByRole('button',{name:'Try synthetic example'}).focus();await page.keyboard.press('Enter');await expect(page.getByText('Synthetic example — not merchant data.')).toBeVisible();
+ await page.getByRole('checkbox',{name:'Google Merchant Center'}).check();
+ await page.getByLabel('Purpose').selectOption('online');await page.getByLabel('country',{exact:true}).selectOption('US');await page.getByLabel('currency',{exact:true}).selectOption('USD');await page.getByLabel('language',{exact:true}).selectOption('en');
+ await page.getByRole('button',{name:'Use unambiguous exact-header suggestions (review below)'}).click();
+ await page.getByRole('checkbox',{name:'I confirm the selected fields'}).check();await page.getByRole('button',{name:'Run local checks'}).click();
+ await expect(page.getByText('Selected local checks completed.')).toBeVisible();await expect(page.getByText('External requirements are not verified.')).toBeVisible();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download diagnostic report'}).click()]);expect(download.suggestedFilename()).toBe('CE_DIAGNOSTIC_NOT_FOR_IMPORT.json');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect(requests.some(r=>r.includes('example.invalid')||r.includes('javascript:alert'))).toBe(false);
+ await page.screenshot({path:info.outputPath('readiness-mobile.png'),fullPage:true,animations:'disabled'});
+ await page.getByLabel('Product title (required)').selectOption('');await expect(page.getByRole('button',{name:'Download diagnostic report'})).toHaveCount(0);
+ await page.getByLabel('Source CSV or XLSX').setInputFiles({name:'merchant.csv',mimeType:'text/csv',buffer:Buffer.from('sku,title\nSECRET_SENTINEL,Actual product')});await expect(page.getByText('Synthetic example — not merchant data.')).toHaveCount(0);expect(requests.some(r=>r.includes('SECRET_SENTINEL'))).toBe(false);
+});

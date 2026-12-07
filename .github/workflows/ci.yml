@@ -98,6 +98,11 @@ jobs:
           NEXT_PUBLIC_CE_WORKFLOW=true NEXT_PUBLIC_CE_QUALITY=true NEXT_PUBLIC_CE_SHOPIFY_ADAPTER=true npm run build
           python3 scripts/check-export.py
           CE_WORKFLOW_EXPECTED=true CE_QUALITY_EXPECTED=true CE_SHOPIFY_ADAPTER_EXPECTED=true npm run e2e -- --grep 'Shopify adapter release:|post-release audit: actual Shopify export through all Studio modes'
+      - name: V1.4 readiness isolated preview (not deployed)
+        run: |
+          NEXT_PUBLIC_CE_WORKFLOW=true NEXT_PUBLIC_CE_QUALITY=true NEXT_PUBLIC_CE_READINESS=true npm run build
+          python3 scripts/check-export.py
+          npx playwright test --config playwright.readiness.config.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:

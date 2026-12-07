@@ -12,6 +12,7 @@ export function rehearse(q:MigrationRequest){
  const keyValid=(t:Table,i:number)=>valid(t,i)&&!/^((store|product|variant)[ _-]*)?id$/i.test(t.headers[i]);
  if(!keyValid(s,q.sourceKey)||!keyValid(d,q.destinationKey)||!Array.isArray(q.fields)||q.fields.length<1||q.fields.length>25)fail('MIGRATION','Select portable identity and comparable fields');
  for(const f of q.fields)if(!valid(s,f.source)||!valid(d,f.destination)||!['text','money'].includes(f.kind)||f.kind==='money'&&(!valid(s,f.sourceCurrency)||!valid(d,f.destinationCurrency)))fail('MIGRATION','Invalid comparative mapping');
+ if(q.fields.some(f=>f.kind==='money'&&(/cost|wholesale/i.test(s.headers[f.source])||/cost|wholesale/i.test(d.headers[f.destination]))))fail('MIGRATION','Known cost column cannot be compared as retail price');
  const rows:MigrationRow[]=[],counts:Record<State,number>={SOURCE_ONLY:0,DESTINATION_ONLY:0,MATCHED_IDENTICAL:0,MATCHED_DIFFERENT:0,MATCHED_INCOMPLETE:0,AMBIGUOUS:0,INVALID:0};
  const add=(status:State,si:number[],di:number[],differences:MigrationRow['differences']=[],unknown:number[]=[])=>{counts[status]++;if(rows.length<1000)rows.push({status,sourceRows:si.map(i=>record(s,i)),destinationRows:di.map(i=>record(d,i)),differences,unknown})};
  const index=(t:Table,k:number,side:'source'|'destination')=>{const m=new Map<string,number[]>();t.rows.forEach((r,i)=>{const v=r[k];if(!v||!v.trim()||t.numeric?.[i]?.includes(k)){add('INVALID',side==='source'?[i]:[],side==='destination'?[i]:[]);return}const a=m.get(v)??[];a.push(i);m.set(v,a)});return m};
@@ -31,9 +32,9 @@ export type MigrationResult=ReturnType<typeof rehearse>;
 export function analysisProjection(t:Table,mapping:Record<string,number|null>,consent:boolean){
  validateTable(t);if(consent!==true)fail('PROJECTION','Confirm non-import analysis download');
  const entries=Object.entries(mapping);if(!entries.length||entries.length>=100||entries.some(([k,i])=>!/^([a-z][a-z0-9_]{0,50})$/.test(k)||i!==null&&(!Number.isInteger(i)||i<0||i>=t.headers.length)))fail('PROJECTION','Invalid analysis mapping');
- const headers=['CE_ANALYSIS_SOURCE_RECORD',...entries.map(([k])=>'CE_ANALYSIS_'+k.toUpperCase())];
- if(new Set(headers).size!==headers.length||(t.rows.length+1)*headers.length>2_000_000)fail('PROJECTION','Projection exceeds table limits');
- const output=[headers,...t.rows.map((r,i)=>[String(record(t,i)),...entries.map(([,j])=>j===null?'':r[j])])];
+ const headers=['CE_ANALYSIS_SOURCE_RECORD',...entries.flatMap(([k])=>['CE_ANALYSIS_'+k.toUpperCase(),'CE_ANALYSIS_STATUS_'+k.toUpperCase()])];
+ if(headers.length>100||new Set(headers).size!==headers.length||(t.rows.length+1)*headers.length>2_000_000)fail('PROJECTION','Projection exceeds table limits');
+ const output=[headers,...t.rows.map((r,i)=>[String(record(t,i)),...entries.flatMap(([,j])=>[j===null?'':r[j],j===null?'UNMAPPED':r[j]===''?'MISSING':'VALUE'])])];
  const data=csv(output,true);if(new TextEncoder().encode(data).length>10*1024*1024)fail('PROJECTION','Analysis exceeds 10 MiB; choose fewer fields');
  const actual=parseCSV(data,',',50000);if(canonical([actual.headers,...actual.rows])!==canonical(output))fail('PROJECTION','Projection reparse mismatch');
  return {filename:'CE_ANALYSIS_NOT_FOR_IMPORT.csv',data,manifest:{kind:'CE_ANALYSIS_NOT_FOR_IMPORT',rows:t.rows.length,unmappedFields:entries.filter(([,i])=>i===null).map(([k])=>k),omittedColumnIndexes:t.headers.flatMap((_,i)=>entries.some(([,j])=>i===j)?[]:[i])}};

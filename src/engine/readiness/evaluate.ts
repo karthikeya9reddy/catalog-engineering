@@ -14,12 +14,13 @@ export function checkBudget(rows:number,rules:number){if(rules>300||rows*rules>5
 export async function evaluateReadiness(q:ReadinessRequest){
  const {table:t}=q;validateTable(t);safeQualityJson({selections:q.selections,excluded:q.excluded,revision:q.revision});if(q.confirmed!==true||!Number.isSafeInteger(q.revision)||q.revision<0||!Array.isArray(q.selections)||q.selections.length<1||q.selections.length>3)fail('READINESS','Confirm one to three profile mappings');
  const selections=q.selections.map(s=>validateSelection(s,t.headers.length));if(new Set(selections.map(s=>s.id)).size!==selections.length)fail('READINESS','Duplicate profile');
+ for(const s of selections){for(const f of ['price','retail_price']){const i=s.mapping[f];if(i!==null&&i!==undefined&&/cost|wholesale/i.test(t.headers[i]))fail('READINESS','Known cost column cannot be mapped as retail price')}}
  if(!Array.isArray(q.excluded)||new Set(q.excluded).size!==q.excluded.length||q.excluded.some(i=>!Number.isInteger(i)||i<0||i>=t.headers.length)||selections.some(s=>Object.values(s.mapping).some(i=>i!==null&&q.excluded.includes(i))))fail('READINESS','Invalid exclusions');
  checkBudget(t.rows.length,selections.length*20);
  const results=selections.map(s=>{
   const p=profile(s.id),checks:Check[]=[],affected=new Set<number>();let events=0;
   const evidence={url:p.documentUrl,section:p.section,date:'2026-12-07'};
-  const add=(ruleId:string,field:string,status:Status,checked:number,failed:number,unknown:number,rows:number[],reason:string)=>{events+=failed;rows.forEach(r=>affected.add(r));checks.push({ruleId,field,status,checked,failed,unknown,rows:rows.slice(0,1000),reason,evidence})};
+  const add=(ruleId:string,field:string,status:Status,checked:number,failed:number,unknown:number,rows:number[],reason:string)=>{events+=failed;rows.forEach(r=>{if(r>1)affected.add(r)});checks.push({ruleId,field,status,checked,failed,unknown,rows:rows.slice(0,1000),reason,evidence})};
   const unknown=(id:string,f:string,reason:string)=>add(id,f,'UNKNOWN',0,0,t.rows.length,[],reason);
   const test=(id:string,f:string,fn:(v:string,i:number)=>boolean,reason:string)=>{
    const index=s.mapping[f];if(index===null||index===undefined){unknown(id,f,'Confirm the source column for this field');return}
@@ -41,10 +42,10 @@ export async function evaluateReadiness(q:ReadinessRequest){
    duplicates('id');for(const f of ['link','image_link'])test(f+'-syntax',f,safeUrl,'Absolute HTTP(S) URL syntax only; no fetch');
    test('availability-enum','availability',v=>['in_stock','out_of_stock','preorder','backorder'].includes(v),'Use an explicit documented availability value');
    if(scoped)test('price-format','price',v=>{const m=/^(\d+(?:\.\d{1,2})?) USD$/.exec(v);if(!m)return false;try{money(m[1]);return true}catch{return false}},'Expected exact supported amount followed by USD; no currency conversion');else unknown('price-format','price','Currency context not supported');
-   unknown('variant-context','item_group_id','Variant/category conditions, group consistency and additional attributes require external or explicit context');
+   if(s.mapping.item_group_id!==null)unknown('variant-context','item_group_id','Variant-group attributes and consistency are not implemented');
   }else if(s.id==='woocommerce'){
    if(s.context.purpose!=='source')unknown('scope','context','Only source snapshot diagnostics supported');
-   test('known-type','type',v=>['simple','variable','variation'].includes(v),'Only simple, variable and variation rows covered; other types unsupported');
+   test('known-type','type',v=>['simple','variable','variation'].includes(v),'Only simple, variable and variation rows covered; other types outside this subset');
    test('name-present','title',v=>!!v.trim(),'Product name absent');
    if(s.mapping.sku!==null)duplicates('sku');if(s.mapping.store_id!==null)duplicates('store_id');
    const identityRows:number[]=[];t.rows.forEach((_,i)=>{if(!value(t,i,s.mapping.sku)&&!value(t,i,s.mapping.store_id))identityRows.push(record(t,i))});
