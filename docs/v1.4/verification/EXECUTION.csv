@@ -1,0 +1,99 @@
+case_id,status,actual,evidence
+MBP01-AC01,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP01-AC02,PASS,"Actual route inventory and static export; 16 public tools, prior Studio workspaces unchanged",tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP01-AC03,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP01-AC04,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP02-AC01,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP02-AC02,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP02-AC03,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP02-AC04,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP03-AC01,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP03-AC02,PASS,rejects unknown profiles and does not guess aliases; empty/missing/incorrect revision test,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP03-AC03,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP03-AC04,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP03-AC05,PASS,"rejects hostile, unknown or stale config",tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP04-AC01,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP04-AC02,PASS,WooCommerce ambiguity and version uncertainty; Shopify overwrite damage warning,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP04-AC03,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP04-AC04,PASS,WooCommerce version status UNKNOWN,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP04-AC05,PASS,migration rejects store-local keys,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP04-AC06,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP05-AC01,PASS,locally passing Google row still has external unknowns,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP05-AC02,PASS,golden Google local failures and unsafe URL syntax,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP05-AC03,PASS,golden Google local failures,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP05-AC04,PASS,exact duplicate Google IDs and unknown variant context,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP05-AC05,PASS,exact duplicate Google IDs identify all involved rows,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP05-AC06,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP06-AC01,PASS,static registry ambiguous suggestions,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP06-AC02,PASS,full 50k-row bounded Google check and rejects inappropriate mapping,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP06-AC03,PASS,preserves exact golden keys,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP06-AC04,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP06-AC05,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP06-AC06,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP07-AC01,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP07-AC02,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP07-AC03,PASS,imports a draft with fresh ID and detects drift,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP07-AC04,PASS,imports a draft with fresh ID and detects drift,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP07-AC05,PASS,"rejects hostile, unknown or stale config",tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP07-AC06,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP08-AC01,PASS,locally passing Google row still has external unknowns,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP08-AC02,PASS,"empty, missing mapping, incorrect revision and unsupported profile never pass",tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP08-AC03,PASS,"empty, missing mapping, incorrect revision and unsupported profile never pass",tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP08-AC04,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP08-AC05,PASS,golden Google distinct affected rows and events,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP08-AC06,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP09-AC01,PASS,independent profiles and explicit loss; no fourth profile,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP09-AC02,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP09-AC03,PASS,independent profiles and explicit loss,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP09-AC04,PASS,exact duplicate Google IDs and unknown variant context,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP09-AC05,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP10-AC01,PASS,requires explicit exact shared identity,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP10-AC02,PASS,fixture classifications and exact monetary delta,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP10-AC03,PASS,fixture classifications: matched incomplete,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP10-AC04,PASS,fixture source/destination-only,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP10-AC05,PASS,fixture all 3 participating DUP references,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP10-AC06,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP10-AC07,PASS,"migration rejects store-local keys, absent equality",tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP11-AC01,PASS,non-import projection preserves rows,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP11-AC02,PASS,projection loss manifest omittedColumnIndexes,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP11-AC03,PASS,formula fixture rejected,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP11-AC04,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP11-AC05,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP11-AC06,PASS,projection reparse and exact row order,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP12-AC01,PASS,summary contains external unknowns; local scope,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP12-AC02,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP12-AC03,PASS,summary contains no raw cell values,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP12-AC04,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP12-AC05,PASS,stale revisions rejected,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP12-AC06,PASS,imported diagnostic verification is unverified,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP13-AC01,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP13-AC02,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP13-AC03,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP13-AC04,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP13-AC05,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP13-AC06,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP14-AC01,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP14-AC02,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP14-AC03,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP14-AC04,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP14-AC05,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP14-AC06,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP15-AC01,PASS,checkBudget and no fourth profile,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP15-AC02,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP15-AC03,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP15-AC04,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP15-AC05,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP15-AC06,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP16-AC01,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP16-AC02,PASS,strict prototype guard,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP16-AC03,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP16-AC04,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP16-AC05,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP16-AC06,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP16-AC07,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP17-AC01,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP17-AC02,PASS,flag OFF; no production release; independent review outstanding,tests/v14-readiness.test.ts; M08.md; static checker where applicable
+MBP17-AC03,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP17-AC04,BLOCKED,Required browser / human / release gate evidence unavailable locally; partial unit baseline is not full case evidence,M08.md; CI preview gate
+MBP17-AC05,NOT_RUN,No complete case-specific acceptance evidence at this checkpoint,M08.md
+MBP17-AC06,PASS,No production deploy or main promotion,tests/v14-readiness.test.ts; M08.md; static checker where applicable

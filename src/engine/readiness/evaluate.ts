@@ -7,7 +7,7 @@ export type Status='PASS_CHECKED'|'FAIL'|'UNKNOWN'|'NOT_APPLICABLE';
 export type Check={ruleId:string;field:string;status:Status;checked:number;failed:number;unknown:number;rows:number[];reason:string;evidence:{url:string;section:string;date:string}};
 export type ReadinessRequest={table:Table;selections:Selection[];excluded:number[];revision:number;confirmed:boolean};
 export function validateTable(t:Table){if(!t||!Array.isArray(t.headers)||!Array.isArray(t.rows)||t.headers.length<1||t.headers.length>limits.cols||t.rows.length>50000||(t.rows.length+1)*t.headers.length>limits.cells||new Set(t.headers).size!==t.headers.length||t.headers.some(h=>typeof h!=='string'||!h.trim()||h.length>limits.cell)||t.rows.some(r=>!Array.isArray(r)||r.length!==t.headers.length||r.some(x=>typeof x!=='string'||x.length>limits.cell)))fail('READINESS','Invalid source table or resource limit');}
-export const safeUrl=(s:string)=>{if(!/^https?:\/\//i.test(s)||/[\s\u0000-\u001f\u007f\\]/u.test(s))return false;try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)&&!!u.hostname&&!u.username&&!u.password}catch{return false}};
+export const safeUrl=(s:string)=>{if(!/^https?:\/\/[^/?#@]+(?:[/?#]|$)/i.test(s)||/[\s\u0000-\u001f\u007f\\]/u.test(s))return false;try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)&&!!u.hostname&&!u.username&&!u.password}catch{return false}};
 export function value(t:Table,r:number,index:number|null|undefined){return index===null||index===undefined?undefined:t.rows[r][index]}
 export const record=(t:Table,i:number)=>t.sourceCoordinates?.dataRecords[i]??i+2;
 export function checkBudget(rows:number,rules:number){if(rules>300||rows*rules>5_000_000)fail('READINESS_LIMIT','Choose fewer profiles or split the source; no partial check performed')}
@@ -20,7 +20,7 @@ export async function evaluateReadiness(q:ReadinessRequest){
  const results=selections.map(s=>{
   const p=profile(s.id),checks:Check[]=[],affected=new Set<number>();let events=0;
   const evidence={url:p.documentUrl,section:p.section,date:'2026-12-07'};
-  const add=(ruleId:string,field:string,status:Status,checked:number,failed:number,unknown:number,rows:number[],reason:string)=>{events+=failed;rows.forEach(r=>{if(r>1)affected.add(r)});checks.push({ruleId,field,status,checked,failed,unknown,rows:rows.slice(0,1000),reason,evidence})};
+  const add=(ruleId:string,field:string,status:Status,checked:number,failed:number,unknown:number,rows:number[],reason:string)=>{events+=failed;rows.forEach(r=>{if(r>1)affected.add(r)});checks.push({ruleId,field,status,checked,failed,unknown,rows:rows.slice(0,1000),reason,evidence:{...evidence,section:s.id==='google'?(field==='price'||field==='availability'?'Price and availability':field==='item_group_id'?'Detailed product description / Item group ID':'Basic product data'):evidence.section}})};
   const unknown=(id:string,f:string,reason:string)=>add(id,f,'UNKNOWN',0,0,t.rows.length,[],reason);
   const test=(id:string,f:string,fn:(v:string,i:number)=>boolean,reason:string)=>{
    const index=s.mapping[f];if(index===null||index===undefined){unknown(id,f,'Confirm the source column for this field');return}
@@ -42,7 +42,7 @@ export async function evaluateReadiness(q:ReadinessRequest){
    duplicates('id');for(const f of ['link','image_link'])test(f+'-syntax',f,safeUrl,'Absolute HTTP(S) URL syntax only; no fetch');
    test('availability-enum','availability',v=>['in_stock','out_of_stock','preorder','backorder'].includes(v),'Use an explicit documented availability value');
    if(scoped)test('price-format','price',v=>{const m=/^(\d+(?:\.\d{1,2})?) USD$/.exec(v);if(!m)return false;try{money(m[1]);return true}catch{return false}},'Expected exact supported amount followed by USD; no currency conversion');else unknown('price-format','price','Currency context not supported');
-   if(s.mapping.item_group_id!==null)unknown('variant-context','item_group_id','Variant-group attributes and consistency are not implemented');
+   if(s.mapping.item_group_id!==null){test('group-format','item_group_id',v=>v===''||v.length<=50,'Nonblank group IDs must fit the documented length; grouping semantics unverified');unknown('variant-context','item_group_id','Variant group consistency and required distinguishing attributes need additional evidence');}
   }else if(s.id==='woocommerce'){
    if(s.context.purpose!=='source')unknown('scope','context','Only source snapshot diagnostics supported');
    test('known-type','type',v=>['simple','variable','variation'].includes(v),'Only simple, variable and variation rows covered; other types outside this subset');

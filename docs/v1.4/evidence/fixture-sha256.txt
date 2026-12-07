@@ -1,0 +1,6 @@
+fcda435ffd9625f13082a176737b45ae13abc741362355d48084eaba728e1446  tests/fixtures/v14/destination.csv
+7e117b3fdae7d229865dc8eb11afff0e8debbdf6951ee968f012fddc25ba3f8a  tests/fixtures/v14/duplicate-header.csv
+fd674365aeb7d028dfb0b41715e8a43b7da5d80f1c74a528dc7bca3ae3bfb13e  tests/fixtures/v14/google-sample.csv
+d7d8339472eb89880a7eba5da87860642f19f6b55a52447949cb0c0130aec076  tests/fixtures/v14/reject-plan.json
+af689b56b94af503e1b5e209a3ba430623f048d4e1d7725f54d64320bec7ef65  tests/fixtures/v14/source.csv
+e91ae9c147823a5f42d8e62f8e7ad39dde48bfa78033b377511115ebd09608ef  tests/fixtures/v14/unsafe-formula.csv
