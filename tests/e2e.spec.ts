@@ -938,6 +938,7 @@ test('engineered controls share directional fronts, semantic colors, accessible 
  await expect(run).toBeDisabled();
  const fronts=()=>sample.evaluate(e=>['::before','::after'].map(p=>getComputedStyle(e,p).clipPath));
  expect((await fronts()).every(p=>p.startsWith('circle(0px'))).toBe(true);
+ await expect(sample).toBeEnabled();await sample.scrollIntoViewIfNeeded();
  const box=(await sample.boundingBox())!;
  await page.mouse.move(box.x-3,box.y+box.height*.75);await page.mouse.move(box.x+3,box.y+box.height*.75);
  await expect.poll(()=>sample.evaluate(e=>parseFloat(getComputedStyle(e).getPropertyValue('--control-x')))).toBeLessThan(10);
@@ -2081,6 +2082,10 @@ for(const [id,summary] of realJourneyCases)test('customer journey: '+id+' — ma
  await page.getByRole('searchbox').fill(id.replaceAll('-',' '));
  const tool=page.locator('main .tool-card[href="/tools/'+id+'/"]');
  await expect(tool).toBeVisible();await tool.click();
+ // The default flow intentionally hides premature run actions. Use the explicit
+ // expert view for this inherited, simultaneous-input export/recovery regression.
+ await expect(page.getByRole('button',{name:'Run analysis',exact:true})).toBeHidden();
+ await page.getByRole('button',{name:'Show all controls'}).click();
  await expect(page.getByRole('button',{name:'Run analysis',exact:true})).toBeDisabled();
  const run=page.getByRole('button',{name:'Run analysis',exact:true}),input=page.getByLabel(id==='xlsx-to-csv'?'XLSX file':'First file',{exact:true});
  const file=(name:string,data:string)=>({name,mimeType:'text/csv',buffer:Buffer.from(data)});
@@ -2135,7 +2140,8 @@ for(const [id,summary] of realJourneyCases)test('customer journey: '+id+' — ma
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
  await page.getByRole('button',{name:'Clear files'}).click();await expect(run).toBeDisabled();await expect(page.locator('#tool-result')).toHaveCount(0);
- await page.reload();await expect(run).toBeDisabled();
+ await page.reload();await expect(run).toBeHidden();
+ await page.getByRole('button',{name:'Show all controls'}).click();await expect(run).toBeDisabled();
  await page.getByRole('button',{name:'Try example & see results'}).click();await expect(page.getByRole('button',{name:'Download report'})).toBeVisible();
  expect(errors).toEqual([]);expect(external).toEqual([]);
 });
@@ -2480,13 +2486,14 @@ test('first-use audit: new visitor discovers and uses all sixteen tools through 
  await page.getByRole('searchbox').fill('duplicate');await expect(page.getByRole('link',{name:/Duplicate SKU Finder/})).toBeVisible();
  await page.getByRole('searchbox').fill('nonsuchtool');await expect(page.getByText('No matching tools')).toBeVisible();
  await page.getByRole('button',{name:'Show all tools'}).click();await expect(page.getByRole('status')).toHaveText('16 of 16 tools');
- const hrefs=await page.locator('main .tool-card').evaluateAll(es=>es.map(e=>e.getAttribute('href')!));expect(hrefs).toHaveLength(16);
+ await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','compact');
+ const hrefs=await page.locator('main .directory-compact-list a').evaluateAll(es=>es.map(e=>e.getAttribute('href')!));expect(hrefs).toHaveLength(16);
  for(const href of hrefs){
-  const link=page.locator('main .tool-card').filter({has:page.locator('h3')}).and(page.locator('[href='+JSON.stringify(href)+']')).first();await expect(link,href).toBeVisible();await link.click();
+  const link=page.locator('main .directory-compact-list a').and(page.locator('[href='+JSON.stringify(href)+']')).first();await expect(link,href).toBeVisible();await link.click();
   const work=page.locator('.tool-workbench');await expect(work.getByText(/Next step: Choose the first file or load the example/),href).toBeVisible();
   await work.getByRole('button',{name:'Try example & see results',exact:true}).click();await expect(work.getByRole('button',{name:'Download report',exact:true}),href).toBeVisible();await expect(work.getByRole('alert'),href).toHaveCount(0);
   await work.getByRole('link',{name:'Go to result ↓'}).click();await expect(work.locator('#tool-result')).toBeInViewport();
-  await work.getByRole('button',{name:'Clear files',exact:true}).click();await expect(work.getByRole('button',{name:'Run analysis',exact:true})).toBeDisabled();
+  await work.getByRole('button',{name:'Clear files',exact:true}).click();await expect(work.getByRole('button',{name:'Run analysis',exact:true})).toBeHidden();await expect(work.locator('[aria-current=step]')).toHaveText('01 Choose files');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth),href).toBeLessThanOrEqual(390);
   console.log('FIRST_VISIT_TOOL_PASS',href);await nav.getByRole('link',{name:'All tools',exact:true}).click();await expect(page.getByRole('status')).toHaveText('16 of 16 tools');
  }

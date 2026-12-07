@@ -17,8 +17,11 @@ export default function ToolDirectory(){
  const {category,view}=readDirectoryFragment(useSyncExternalStore(subscribe,snapshot,serverSnapshot));
  const select=(nextCategory:typeof category,nextView:DirectoryView)=>{window.history.replaceState(window.history.state,'',directoryFragment(nextCategory,nextView));window.dispatchEvent(new Event(directoryEvent));setExpanded(null)};
  const setCategory=(next:typeof category)=>select(next,view);
- const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
- const searched=allIds.filter(id=>{const meta=toolPresentation[id],item=content[id];return terms.every(q=>(item.title+' '+item.description+' '+meta.category+' '+meta.keywords+' '+toolTasks[id]+' '+merchantGuidance[id].goal).toLowerCase().includes(q))});
+ const normalized=query.trim().toLowerCase().replace(/\s+/g,' ');
+ const terms=normalized.split(' ').filter(Boolean);
+ // An exact tool name is a direct lookup, not a broad description search.
+ const exact=allIds.filter(id=>content[id].title.toLowerCase()===normalized);
+ const searched=exact.length?exact:allIds.filter(id=>{const meta=toolPresentation[id],item=content[id];return terms.every(q=>(item.title+' '+item.description+' '+meta.category+' '+meta.keywords+' '+toolTasks[id]+' '+merchantGuidance[id].goal).toLowerCase().includes(q))});
  const matches=searched.filter(id=>category==='All tools'||toolPresentation[id].category===category);
  const groups=toolCategories.filter(c=>c!=='All tools').map(c=>({category:c,ids:matches.filter(id=>toolPresentation[id].category===c)})).filter(g=>g.ids.length);
  const clear=()=>{setQuery('');setCategory('All tools');setExpanded(null)};
