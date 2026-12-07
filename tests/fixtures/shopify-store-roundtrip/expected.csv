@@ -1,0 +1,4 @@
+Handle,Title,Body (HTML),Vendor,Product Category,Type,Tags,Published,Option1 Name,Option1 Value,Option2 Name,Option2 Value,Option3 Name,Option3 Value,Variant SKU,Variant Grams,Variant Price,Variant Compare At Price,Variant Requires Shipping,Variant Taxable,Variant Barcodes,Variant Weight Unit,Cost per item,Status
+ce-trial-shirt,CE Trial Shirt,<p>Synthetic adapter QA shirt description</p>,CE Synthetic,,,,false,Color,Red,Size,S,,,CE-TRIAL-001,0.0,40.00,45.00,true,true,gtin:4006381333931,kg,9.25,draft
+ce-trial-shirt,,,,,,,,,Blue,,M,,,CE-TRIAL-002,0.0,42.00,46.00,true,true,gtin:5901234123457,kg,12.50,
+ce-trial-mug,CE Trial Mug,<p>Synthetic adapter QA mug description</p>,CE Synthetic,,,,false,Title,Default Title,,,,,CE-TRIAL-003,0.0,16.00,19.00,true,true,gtin:5012345678900,kg,0.00,draft
