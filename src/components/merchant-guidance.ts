@@ -19,3 +19,19 @@ export const merchantGuidance:Record<PublicToolId,Guide>={
  'supplier-conflict-analyzer':{goal:'Find different supplier offers for the same product',inputs:'Two offers; verified matching keys, cost columns, actual currencies and units.',next:'Investigate conflicting offers and confirm the supplier facts independently. The diagnostic does not choose a winner.'},
  'cost-change-risk-scanner':{goal:'Flag supplier cost increases outside my limits',inputs:'Two comparable files, verified keys, cost columns, currencies, units and your allowed increase.',next:'Review flagged increases and unknown comparisons. Confirm comparable currency and units; adjust a limit only if it reflects your actual policy.'}
 };
+
+/** Map only known diagnostic codes; preserve original evidence and never guess the cause. */
+export function merchantRecovery(error:string):string{
+ const code=error.match(/^(?:Error: )?([A-Z_]+):/)?.[1];
+ switch(code){
+  case 'HEADER':return 'Open a copy of the file and check that the first row contains distinct, nonblank column names. For Excel, confirm the exact worksheet. Export the corrected copy and try again.';
+  case 'RAGGED':return 'Review the indicated record for extra or missing separators. Export a consistent table with the same columns in every record.';
+  case 'CSV_QUOTE':return 'Check the indicated record for unclosed or misplaced quotation marks. Export again from the original spreadsheet app instead of editing CSV syntax by hand.';
+  case 'DIALECT':return 'Choose the delimiter actually used by the exported file (comma, semicolon or tab), then reopen the file.';
+  case 'FILE_LIMIT':case 'ROW_LIMIT':case 'TABLE_LIMIT':case 'CELL_LIMIT':case 'REPORT_LIMIT':return 'Use a smaller working copy or process separate, appropriate portions. Keep identity groups intact and do not interpret partial checks as whole-catalog coverage.';
+  case 'COLUMN':return 'Select an existing column with the correct meaning. If the expected column is absent, correct the export rather than guessing.';
+  case 'IDENTITY':return 'Review blank or repeated product identifiers with your supplier or source system before comparing. Do not merge or discard records automatically.';
+  case 'FORMULA':return 'Use the diagnostic report to investigate the value. Do not enable spreadsheet formulas or circumvent export protections.';
+  default:return 'Review the reported reason and the file or settings. If unsure, try the practice example or consult the workflow guide before retrying.';
+ }
+}

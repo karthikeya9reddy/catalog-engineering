@@ -40,7 +40,8 @@ test('readiness: synthetic mapping, clear next step and limited diagnostic inter
 test('invalid input gives recovery guidance and a corrected file works',async({page})=>{
  await page.goto('/tools/csv-inspector/');
  await page.getByLabel('First file',{exact:true}).setInputFiles({name:'broken.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,SKU\nA,B')});
- await expect(page.getByRole('alert')).toContainText('Correct the file or settings, then retry.');
+ await expect(page.getByText('Correct the file or settings, then retry. No changes were made to source files.')).toBeVisible();
+ await expect(page.getByText(/distinct, nonblank column names/)).toBeVisible();
  await page.getByLabel('First file',{exact:true}).setInputFiles({name:'correct.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title\nA,Hat')});
  await expect(page.getByRole('button',{name:'Run analysis'})).toBeEnabled();
  await page.getByRole('button',{name:'Run analysis'}).click();

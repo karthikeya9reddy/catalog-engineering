@@ -28,3 +28,6 @@ Customer interviews and usage pilots, hands-on competitor benchmark, exact Shopi
 
 ## Run the implemented preview
 Node 24, then `npm ci`, `npm run dev`. Validation: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `python3 scripts/check-export.py`, `npm run e2e` (install Playwright Chromium first). See docs/DEPLOYMENT.md for Cloudflare Pages and Google Search Console. See verification/RELEASE-GATES.md for actual evidence and outstanding gates.
+
+## Permanent merchant usability requirement
+Every release, including V1.4 fixes and future versions, must follow the merchant usability gate in AGENTS.md. See docs/v1.4/USABILITY-RELEASE.md for implementation scope, evidence, human verification and rollback.

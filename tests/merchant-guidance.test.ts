@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {merchantGuidance} from '../src/components/merchant-guidance';
+import {merchantGuidance,merchantRecovery} from '../src/components/merchant-guidance';
 import {publicToolIds} from '../src/components/tool-presentation';
 describe('merchant task and recovery guidance',()=>{
  it('covers every existing tool exactly once with distinct goals and actionable instructions',()=>{
@@ -12,4 +12,10 @@ describe('merchant task and recovery guidance',()=>{
   expect(merchantGuidance['product-identity-inspector'].next).toMatch(/do not automatically merge/);
   expect(merchantGuidance['barcode-validator'].next).toMatch(/does not prove/);
  });
+});
+
+it('gives code-specific recovery without pretending to know an unrecognized cause',()=>{
+ expect(merchantRecovery('Error: HEADER: Header must exist')).toContain('distinct, nonblank column names');
+ expect(merchantRecovery('IDENTITY: Duplicate key')).toContain('Do not merge');
+ expect(merchantRecovery('REALLY_UNKNOWN: opaque')).toContain('Review the reported reason');
 });
