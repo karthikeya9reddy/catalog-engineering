@@ -1,0 +1,13 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep paper palette is exact
+
+
+Running 1 test using 1 worker
+
+(node:342) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e.spec.ts:563:1 › paper palette is exact and the composited tidal background moves reversibly (1.9s)
+
+  1 passed (3.1s)

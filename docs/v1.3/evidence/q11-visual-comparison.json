@@ -1,0 +1,82 @@
+[
+  {
+    "device": "desktop",
+    "view": "hero",
+    "reference": "v13-settled-baseline",
+    "candidate": "v13-q11-final",
+    "changed_pixels_pct": 0.0,
+    "pixels_over_8_pct": 0.0
+  },
+  {
+    "device": "desktop",
+    "view": "tools",
+    "reference": "v13-settled-baseline",
+    "candidate": "v13-q11-final",
+    "changed_pixels_pct": 0.0,
+    "pixels_over_8_pct": 0.0
+  },
+  {
+    "device": "desktop",
+    "view": "train",
+    "reference": "q10-baseline",
+    "candidate": "q11-candidate",
+    "changed_pixels_pct": 0.0,
+    "pixels_over_8_pct": 0.0
+  },
+  {
+    "device": "desktop",
+    "view": "gallery",
+    "reference": "q10-baseline",
+    "candidate": "q11-candidate",
+    "changed_pixels_pct": 0.0,
+    "pixels_over_8_pct": 0.0
+  },
+  {
+    "device": "desktop",
+    "view": "opening",
+    "reference": "q10-baseline",
+    "candidate": "q11-candidate",
+    "changed_pixels_pct": 30.0252,
+    "pixels_over_8_pct": 0.4772
+  },
+  {
+    "device": "mobile",
+    "view": "hero",
+    "reference": "v13-settled-baseline",
+    "candidate": "v13-q11-final",
+    "changed_pixels_pct": 0.0,
+    "pixels_over_8_pct": 0.0
+  },
+  {
+    "device": "mobile",
+    "view": "tools",
+    "reference": "v13-settled-baseline",
+    "candidate": "v13-q11-final",
+    "changed_pixels_pct": 0.0,
+    "pixels_over_8_pct": 0.0
+  },
+  {
+    "device": "mobile",
+    "view": "train",
+    "reference": "q10-baseline",
+    "candidate": "q11-candidate",
+    "changed_pixels_pct": 0.0,
+    "pixels_over_8_pct": 0.0
+  },
+  {
+    "device": "mobile",
+    "view": "gallery",
+    "reference": "q10-baseline",
+    "candidate": "q11-candidate",
+    "changed_pixels_pct": 0.0,
+    "pixels_over_8_pct": 0.0
+  },
+  {
+    "device": "mobile",
+    "view": "opening",
+    "reference": "q10-baseline",
+    "candidate": "q11-candidate",
+    "changed_pixels_pct": 2.0125,
+    "pixels_over_8_pct": 1.4354
+  }
+]

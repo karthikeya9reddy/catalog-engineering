@@ -1,0 +1,12 @@
+{
+  "requests": 512,
+  "concurrency": 16,
+  "route_and_asset_paths": 45,
+  "errors": 0,
+  "wall_seconds": 1.571,
+  "median_ms": 9.144,
+  "p95_ms": 29.433,
+  "bytes_served": 21808490,
+  "export_bytes": 4341292,
+  "javascript_css_gzip_bytes": 387352
+}

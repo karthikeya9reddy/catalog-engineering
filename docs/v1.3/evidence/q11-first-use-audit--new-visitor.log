@@ -1,0 +1,29 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep first-use audit: new visitor
+
+
+Running 1 test using 1 worker
+
+(node:36) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+FIRST_VISIT_TOOL_PASS /tools/csv-inspector/
+FIRST_VISIT_TOOL_PASS /tools/shopify-csv-validator/
+FIRST_VISIT_TOOL_PASS /tools/duplicate-sku-finder/
+FIRST_VISIT_TOOL_PASS /tools/barcode-validator/
+FIRST_VISIT_TOOL_PASS /tools/csv-cleaner/
+FIRST_VISIT_TOOL_PASS /tools/xlsx-to-csv/
+FIRST_VISIT_TOOL_PASS /tools/catalog-comparison/
+FIRST_VISIT_TOOL_PASS /tools/supplier-price-comparator/
+FIRST_VISIT_TOOL_PASS /tools/missing-data-detector/
+FIRST_VISIT_TOOL_PASS /tools/variant-checker/
+FIRST_VISIT_TOOL_PASS /tools/schema-drift-comparator/
+FIRST_VISIT_TOOL_PASS /tools/product-identity-inspector/
+FIRST_VISIT_TOOL_PASS /tools/supplier-conflict-analyzer/
+FIRST_VISIT_TOOL_PASS /tools/cost-change-risk-scanner/
+FIRST_VISIT_TOOL_PASS /tools/variant-relationship-inspector/
+FIRST_VISIT_TOOL_PASS /tools/catalog-quality-report/
+  ✓  1 tests/e2e.spec.ts:2467:1 › first-use audit: new visitor discovers and uses all sixteen tools through actual navigation (12.9s)
+
+  1 passed (15.7s)

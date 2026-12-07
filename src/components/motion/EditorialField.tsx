@@ -19,8 +19,18 @@ export default function EditorialField(){
   let frame=0,x=0,y=0,paintedX=NaN,paintedY=NaN,phase=0,target=0,last=0,extent=1,paintedProgress=NaN;
   let width=0,height=0,native:Animation|undefined,lastTransform='',initial=true;
   const round=(n:number)=>Math.round(n*10)/10;
+  // This node owns only the editorial native scroll animation. Detach its
+  // effect as well as canceling it: a pending compositor animation must not
+  // survive a preference change, rapid resize, or route cleanup.
+  function stopTimeline(){
+   const owned=native;native=undefined;
+   if(owned){owned.cancel();owned.effect=null}
+   if(typeof ScrollTimeline==='function')for(const animation of motion.getAnimations()){
+    if(animation.timeline instanceof ScrollTimeline){animation.cancel();animation.effect=null}
+   }
+  }
   function startTimeline(){
-   native?.cancel();native=undefined;
+   stopTimeline();
    if(typeof ScrollTimeline==='function'&&enabled()){
     try{native=motion.animate(fieldFrames(width,height),{timeline:new ScrollTimeline({source:document.scrollingElement??document.documentElement,axis:'block'}),duration:'auto',easing:'linear',fill:'both'})}
     catch{native=undefined}
@@ -43,7 +53,7 @@ export default function EditorialField(){
   function queue(){if(enabled()&&!frame)frame=requestMotionFrame(draw)}
   function scroll(){const next=clamp(window.scrollY/extent);if(next===target&&!initial)return;initial=false;target=next;queue()}
   function measure(){
-   if(!enabled())return;
+   if(!enabled()){stopTimeline();return}
    extent=Math.max(1,document.documentElement.scrollHeight-innerHeight);
    const w=innerWidth,h=innerHeight;
    if(w!==width||h!==height){width=w;height=h;startTimeline();initial=true;lastTransform=''}
@@ -57,7 +67,7 @@ export default function EditorialField(){
   function leave(){if(x===0&&y===0)return;x=0;y=0;queue()}
   function reset(){
    cancelMotionFrame(frame);frame=0;last=0;x=0;y=0;phase=0;paintedX=paintedY=paintedProgress=NaN;
-   native?.cancel();native=undefined;delete el!.dataset.fieldDriver;width=height=0;lastTransform='';initial=true;
+   stopTimeline();delete el!.dataset.fieldDriver;width=height=0;lastTransform='';initial=true;
    for(const name of ['--field-x','--field-y','--field-progress'])el!.style.removeProperty(name);
    motion.style.removeProperty('transform');
    if(enabled())measure();
@@ -67,7 +77,7 @@ export default function EditorialField(){
   window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',measure,{passive:true});
   document.addEventListener('visibilitychange',reset);reduced.addEventListener('change',reset);fine.addEventListener('change',reset);
   reset();
-  return()=>{cancelMotionFrame(frame);native?.cancel();resize.disconnect();window.removeEventListener('pointermove',pointer);document.documentElement.removeEventListener('pointerleave',leave);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',measure);document.removeEventListener('visibilitychange',reset);reduced.removeEventListener('change',reset);fine.removeEventListener('change',reset)};
+  return()=>{cancelMotionFrame(frame);stopTimeline();resize.disconnect();window.removeEventListener('pointermove',pointer);document.documentElement.removeEventListener('pointerleave',leave);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',measure);document.removeEventListener('visibilitychange',reset);reduced.removeEventListener('change',reset);fine.removeEventListener('change',reset)};
  },[]);
  return <div className="editorial-field" ref={field} aria-hidden="true">
   <div className="field-motion">

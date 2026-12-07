@@ -1,0 +1,14 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep hero exit frame budget
+
+
+Running 1 test using 1 worker
+
+(node:886) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+HERO_EXIT_FRAME_COST {"native":{"samples":119,"p95IntervalMs":33.29999999999973,"medianIntervalMs":16.699999999999818,"mainThreadMsPerFrame":4.1085416666666665,"scriptMsPerFrame":0.28756666666666664,"styleMsPerFrame":1.7421333333333329,"layoutMsPerFrame":0.0008083333333333322},"fallback":{"samples":119,"p95IntervalMs":33.40000000000009,"medianIntervalMs":16.700000000000045,"mainThreadMsPerFrame":5.030924999999999,"scriptMsPerFrame":0.3177166666666666,"styleMsPerFrame":1.8512583333333332,"layoutMsPerFrame":0}}
+  ✓  1 tests/e2e.spec.ts:1951:1 › hero exit frame budget: native scroll matches fallback geometry and avoids inherited paint writes (8.0s)
+
+  1 passed (9.1s)

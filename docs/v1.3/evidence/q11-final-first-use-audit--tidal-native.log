@@ -1,0 +1,13 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep first-use audit: tidal native
+
+
+Running 1 test using 1 worker
+
+(node:384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e.spec.ts:2509:1 › first-use audit: tidal native animation releases on repeated reduced-motion changes and route switches (4.5s)
+
+  1 passed (5.6s)

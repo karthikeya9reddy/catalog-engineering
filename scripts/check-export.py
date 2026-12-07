@@ -70,4 +70,11 @@ for file in pages:
 headers=(root/'_headers').read_text()
 for directive in ('nosniff','frame-ancestors','object-src','form-action','Cross-Origin-Resource-Policy','X-DNS-Prefetch-Control'):
     assert directive in headers,directive
+# Only Next-generated immutable assets receive long browser caching, not route HTML
+# or unversioned public art/fonts; reject any dynamic server bundle in the static export.
+assert '/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable' in headers
+assert not (root/'api').exists() and not (root/'functions').exists()
+static_files=list((root/'_next/static').rglob('*'))
+assert any(p.is_file() and p.suffix=='.js' for p in static_files)
+assert not any(p.is_file() and p.stat().st_size>25*1024*1024 for p in root.rglob('*')), 'Static asset exceeds Pages single-file limit'
 print(f'Static output checked: {len(pages)} HTML files, canonical URLs, 16 tools, all local asset/link references, unique IDs, no intro markup, Studio noindex, security headers.')

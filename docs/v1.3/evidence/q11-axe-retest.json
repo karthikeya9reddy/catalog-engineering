@@ -1,0 +1,156 @@
+[
+  {
+    "label": "desktop",
+    "width": 1440,
+    "height": 900,
+    "version": "4.11.1",
+    "passes": 23,
+    "violations": [
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "description": "Ensure touch targets have sufficient size and space",
+        "nodes": [
+          {
+            "target": [
+              ".quality-fieldset:nth-child(6) > details:nth-child(9) > summary"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size because it is partially obscured (smallest space is 1247.8px by 16.7px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 0px instead of at least 24px."
+          }
+        ]
+      }
+    ],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "targets": [
+          [
+            "#quality-studio > .actions > .secondary:nth-child(2)"
+          ],
+          [
+            "button[type=\"button\"]"
+          ],
+          [
+            ".quality-fieldset:nth-child(5) > button"
+          ],
+          [
+            ".quality-profile-detail > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(6) > details:nth-child(6) > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(6) > .actions > .secondary"
+          ],
+          [
+            ".quality-fieldset:nth-child(6) > details:nth-child(9) > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(7) > button"
+          ],
+          [
+            ".quality-fieldset:nth-child(8) > .actions > button:nth-child(1)"
+          ],
+          [
+            ".quality-fieldset:nth-child(8) > .actions > .secondary"
+          ],
+          [
+            ".quality-fieldset:nth-child(8) > details > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(9) > button"
+          ],
+          [
+            ".quality-fieldset:nth-child(10) > details:nth-child(5) > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(10) > details:nth-child(6) > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(10) > details:nth-child(7) > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(11) > .actions > .secondary"
+          ]
+        ]
+      }
+    ],
+    "documentWidth": 1440
+  },
+  {
+    "label": "mobile",
+    "width": 360,
+    "height": 800,
+    "version": "4.11.1",
+    "passes": 23,
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "targets": [
+          [
+            "#quality-studio > .actions > .secondary:nth-child(2)"
+          ],
+          [
+            "button[type=\"button\"]"
+          ],
+          [
+            ".quality-fieldset:nth-child(5) > button"
+          ],
+          [
+            "div[aria-label=\"Column profiles\"] > table > tbody > tr:nth-child(3) > td:nth-child(5)"
+          ],
+          [
+            "tr:nth-child(3) > td:nth-child(6)"
+          ],
+          [
+            "tr:nth-child(3) > td:nth-child(7)"
+          ],
+          [
+            "tr:nth-child(3) > td:nth-child(8)"
+          ],
+          [
+            ".quality-profile-detail > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(6) > details:nth-child(6) > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(6) > .actions > .secondary"
+          ],
+          [
+            ".quality-fieldset:nth-child(6) > details:nth-child(9) > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(7) > button"
+          ],
+          [
+            ".quality-fieldset:nth-child(8) > .actions > button:nth-child(1)"
+          ],
+          [
+            ".quality-fieldset:nth-child(8) > .actions > .secondary"
+          ],
+          [
+            ".quality-fieldset:nth-child(8) > details > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(9) > button"
+          ],
+          [
+            ".quality-fieldset:nth-child(10) > details:nth-child(5) > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(10) > details:nth-child(6) > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(10) > details:nth-child(7) > summary"
+          ],
+          [
+            ".quality-fieldset:nth-child(11) > .actions > .secondary"
+          ]
+        ]
+      }
+    ],
+    "documentWidth": 360
+  }
+]

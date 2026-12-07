@@ -2463,3 +2463,62 @@ test('release audit hidden document motion and bounded worker resources',async({
  for(let i=0;i<3;i++){await q.getByRole('button',{name:'Profile current data'}).click();const cancel=q.getByRole('button',{name:'Cancel processing',exact:true});if(await cancel.isVisible())await cancel.click();await expect(cancel).toHaveCount(0)}
  await q.getByRole('button',{name:'Profile current data'}).click();await expect(q.getByText(/12499 records; profile revision/)).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('first-use audit: new visitor discovers and uses all sixteen tools through actual navigation',async({page})=>{
+ test.setTimeout(180000);await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
+ const errors:string[]=[],external:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173/')&&!r.url().startsWith('blob:'))external.push(r.url())});
+ await page.goto('/');const nav=page.getByRole('navigation',{name:'Main navigation'});
+ await nav.getByRole('link',{name:'All tools',exact:true}).click();await expect(page.getByRole('status')).toHaveText('16 of 16 tools');
+ await page.getByRole('searchbox').fill('duplicate');await expect(page.getByRole('link',{name:/Duplicate SKU Finder/})).toBeVisible();
+ await page.getByRole('searchbox').fill('nonsuchtool');await expect(page.getByText('No matching tools')).toBeVisible();
+ await page.getByRole('button',{name:'Show all tools'}).click();await expect(page.getByRole('status')).toHaveText('16 of 16 tools');
+ const hrefs=await page.locator('main .tool-card').evaluateAll(es=>es.map(e=>e.getAttribute('href')!));expect(hrefs).toHaveLength(16);
+ for(const href of hrefs){
+  const link=page.locator('main .tool-card').filter({has:page.locator('h3')}).and(page.locator('[href='+JSON.stringify(href)+']')).first();await expect(link,href).toBeVisible();await link.click();
+  const work=page.locator('.tool-workbench');await expect(work.getByText(/Next step: Choose the first file or load the example/),href).toBeVisible();
+  await work.getByRole('button',{name:'Try example & see results',exact:true}).click();await expect(work.getByRole('button',{name:'Download report',exact:true}),href).toBeVisible();await expect(work.getByRole('alert'),href).toHaveCount(0);
+  await work.getByRole('link',{name:'Go to result ↓'}).click();await expect(work.locator('#tool-result')).toBeInViewport();
+  await work.getByRole('button',{name:'Clear files',exact:true}).click();await expect(work.getByRole('button',{name:'Run analysis',exact:true})).toBeDisabled();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth),href).toBeLessThanOrEqual(390);
+  console.log('FIRST_VISIT_TOOL_PASS',href);await nav.getByRole('link',{name:'All tools',exact:true}).click();await expect(page.getByRole('status')).toHaveText('16 of 16 tools');
+ }
+ expect(external).toEqual([]);expect(errors).toEqual([]);
+});
+
+test('quality preview: first-use practice sample guides new visitor and never carries settings into real source',async({page})=>{
+ await page.setViewportSize({width:360,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/');
+ const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ await page.getByRole('navigation',{name:'Quality workspace'}).getByRole('link',{name:/Catalog quality assurance/i}).click();
+ await expect(q).toBeVisible();await expect(q.getByText('Next step: Choose a supplier file or load the practice example.')).toBeVisible();
+ await q.getByRole('button',{name:'Load practice supplier'}).click();await expect(q.getByText(/Synthetic quality example active/)).toBeVisible();await expect(q.getByText(/Choose the row containing column names/)).toBeVisible();
+ await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await expect(q.getByText(/Confirm the header and skipped records/)).toBeVisible();
+ await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click();await expect(q.getByText('3 rows · 3 columns · immutable source')).toBeVisible();
+ await q.getByRole('button',{name:'Profile current data'}).click();await expect(q.getByRole('region',{name:'Column profiles'})).toBeVisible();
+ await q.getByLabel('Exact unique key').check();await q.getByRole('combobox',{name:'Column',exact:true}).selectOption('f2');await q.getByLabel('Required field').check();
+ await q.getByRole('button',{name:'Run quality checks'}).click();await expect(q.getByText(/BLOCKED — diagnostic only/)).toBeVisible();
+ await q.getByLabel(/Retain schema and rules for the next source/).check();
+ await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'real.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Category,Cost\nREAL-001,New,5.00')});
+ await expect(q.getByText(/Synthetic quality example active/)).toHaveCount(0);await expect(q.getByText(/BLOCKED — diagnostic only/)).toHaveCount(0);
+ await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click();
+ await expect(q.getByText('1 rows · 3 columns · immutable source')).toBeVisible();await expect(q.getByLabel('Exact unique key')).not.toBeChecked();await expect(q.getByLabel(/Retain schema and rules for the next source/)).not.toBeChecked();
+ await q.getByRole('button',{name:'Run quality checks'}).click();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await q.getByRole('button',{name:'Reset quality session'}).click();await expect(q.getByText('Next step: Choose a supplier file or load the practice example.')).toBeVisible();
+});
+
+test('first-use audit: tidal native animation releases on repeated reduced-motion changes and route switches',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ for(const path of ['/','/tools/','/studio/']){
+  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto(path);
+  const field=page.locator('.editorial-field'),motion=field.locator('.field-motion');
+  await expect(field).toHaveAttribute('data-field-driver','native');
+  for(let i=0;i<3;i++){
+   await page.evaluate(()=>scrollTo(0,Math.min(600,document.documentElement.scrollHeight-innerHeight)));
+   await page.emulateMedia({reducedMotion:'reduce'});
+   await expect.poll(()=>motion.evaluate(e=>({live:e.getAnimations().filter(a=>a.timeline?.constructor.name==='ScrollTimeline').length,identity:getComputedStyle(e).transform==='none'||new DOMMatrixReadOnly(getComputedStyle(e).transform).isIdentity}))).toEqual({live:0,identity:true});
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   await expect(field).toHaveAttribute('data-field-driver','native');
+   await expect.poll(()=>motion.evaluate(e=>e.getAnimations().filter(a=>a.timeline?.constructor.name==='ScrollTimeline').length)).toBe(1);
+  }
+ }
+});
