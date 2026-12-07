@@ -2193,7 +2193,7 @@ test('quality preview: summary consent and clear, safe candidate, hostile data r
  await q.getByRole('button',{name:'Create isolated supplier draft'}).click();await q.getByRole('button',{name:'Run quality checks'}).click();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
  const [d]=await Promise.all([page.waitForEvent('download'),q.getByRole('button',{name:/Download derived supplier candidate/}).click()]);expect(d.suggestedFilename()).toBe('CE_DERIVED_SUPPLIER_NOT_FOR_STORE_IMPORT.csv');
  expect(unsafeRequests).toEqual([]);
- await page.getByRole('link',{name:'Return to Engineering Studio'}).click();await openStudioSettings(page);
+ await page.getByRole('navigation',{name:'Choose a way to work'}).getByRole('link',{name:/One-time catalog update/}).click();await openStudioSettings(page);
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Clear all local data',exact:true}).click();
  await expect(q.getByRole('button',{name:'Profile current data',includeHidden:true})).toHaveCount(0);
 });
@@ -2259,7 +2259,7 @@ test('quality preview: same revision conflict across tabs and clear all',async({
  await page.evaluate(()=>{const add=IDBObjectStore.prototype.add;IDBObjectStore.prototype.add=function(...args){if(this.name==='configs')throw new DOMException('Synthetic quota fault','QuotaExceededError');return add.apply(this,args)}});
  await q.getByRole('button',{name:'Save configuration revision'}).click();await expect(q.getByText(/QuotaExceededError/)).toBeVisible();
  await q.getByRole('button',{name:'List configurations'}).click();await expect(q.getByRole('button',{name:/saved revision 1/})).toBeVisible();await expect(q.getByRole('button',{name:/saved revision 2/})).toBeVisible();await expect(q.getByRole('button',{name:/saved revision 3/})).toHaveCount(0);
- await page.getByRole('link',{name:'Return to Engineering Studio'}).click();await openStudioSettings(page);page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear all local data',exact:true}).click();
+ await page.getByRole('navigation',{name:'Choose a way to work'}).getByRole('link',{name:/One-time catalog update/}).click();await openStudioSettings(page);page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear all local data',exact:true}).click();
  await expect(q2.getByRole('button',{name:'Profile current data'})).toHaveCount(0);await expect(q2.getByText('Local quality session cleared.')).toBeVisible();await other.close();
 });
 
