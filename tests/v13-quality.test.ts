@@ -95,3 +95,27 @@ describe('QBP07–09 isolated repair gate',()=>{
   await expect(candidateExport(n,schema,emptySuite,true,true)).rejects.toThrow('FORMULA');
  });
 });
+
+import {listXLSXSheets,inspectXLSXRows,readXLSX} from '../src/engine/xlsx';
+it('uses the inherited workbook reader for explicit sheet listing and preview',async()=>{
+ const b=Uint8Array.from(readFileSync('tests/fixtures/text.xlsx')).buffer;
+ const names=await listXLSXSheets(b,true);expect(names.length).toBeGreaterThan(0);
+ const p=await inspectXLSXRows(b,names[0],true),t=await readXLSX(b,names[0],true);
+ expect(p.rows[0]).toEqual(t.headers);
+ await expect(readXLSX(b,'not a sheet',true)).rejects.toThrow('SHEET');
+});
+
+import {relationshipReport,summaryDelta,validateSummary,prepareSummary,type QualitySummary} from '../src/engine/quality/history';
+it('relationship diagnostics are exact, namespace-bound and distinguish orphan and ambiguity',()=>{
+ const parent={...parseCSV('key,label\nP1,Same\nP2,Same\nP2,Same'),hash:'p'},child={...parseCSV('parent\nP1\nP999\nP2'),hash:'c'};
+ expect(relationshipReport(child,parent,['parent'],['key'])).toMatchObject({orphans:[2],ambiguous:[3],matched:1,eligible:3});
+});
+const summary:QualitySummary={schemaVersion:1,id:'one',projectId:'project',capturedAt:'2026-12-07T00:00:00.000Z',sourceDigest:'a'.repeat(64),scopeSignature:'b'.repeat(64),parserVersion:1,schemaId:'s',schemaRevision:1,suiteId:'q',suiteRevision:1,engineVersion:1,kind:'SOURCE',coverage:'FULL',rowCount:5,metrics:[{metricId:'invalid',definitionVersion:1,numerator:1,denominator:5,status:'MEASURED'}],diagnosticCounts:{BLOCK:1,WARN:0,INFO:0}};
+it('summary comparison retains denominators and does not connect incompatible or unknown results',()=>{
+ const newer={...summary,id:'two',rowCount:10,metrics:[{...summary.metrics[0],numerator:2,denominator:10}]};
+ expect(summaryDelta(summary,newer,'invalid')).toMatchObject({status:'COMPARABLE',numerator:'0',denominator:'50'});
+ expect(summaryDelta(summary,{...newer,schemaRevision:2},'invalid').status).toBe('NONCOMPARABLE');
+ expect(()=>validateSummary({...summary,raw:['private']})).toThrow();
+ expect(()=>prepareSummary([],summary,false)).toThrow('consent');
+ expect(()=>prepareSummary(Array.from({length:20},(_,i)=>({...summary,id:String(i)})),summary,true)).toThrow('cap');
+});
