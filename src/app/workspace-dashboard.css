@@ -102,3 +102,12 @@ main#main-content .directory-layout-options button[aria-pressed=true]{border-col
 .readiness-workspace *{min-width:0}
 .readiness-workspace .actions>*{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .readiness-workspace .readiness-table th,.readiness-workspace .readiness-table td{white-space:normal;overflow-wrap:anywhere}
+
+/* V1.4 usability: compact optional guidance, no changes to gallery or homepage motion. */
+.merchant-task-finder{margin-block:0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:4px}
+.merchant-task-finder summary{cursor:pointer;font-weight:600}
+.merchant-task-finder label{display:grid;gap:6px;max-width:100%}
+.merchant-task-finder select{width:100%;min-width:0}
+.merchant-task-finder p,.merchant-tool-guide p,.merchant-workspace-help{margin-block:6px}
+.merchant-tool-guide ul{padding-inline-start:20px}
+.merchant-workspace-help{font-size:14px;color:var(--muted)}

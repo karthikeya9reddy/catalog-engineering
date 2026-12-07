@@ -114,6 +114,8 @@ jobs:
           NEXT_PUBLIC_CE_WORKFLOW=true NEXT_PUBLIC_CE_QUALITY=true NEXT_PUBLIC_CE_READINESS=true npm run build
           python3 scripts/check-export.py
           CE_READINESS_BASELINE_EXPORT="$RUNNER_TEMP/ce-v14-baseline/out" npx playwright test --config playwright.readiness.config.ts
+      - name: Mandatory merchant usability browser journeys
+        run: npx playwright test --config playwright.usability.config.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
