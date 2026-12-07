@@ -91,6 +91,7 @@ jobs:
           NEXT_PUBLIC_CE_WORKFLOW=true NEXT_PUBLIC_CE_QUALITY=true npm run build
           python3 scripts/check-export.py
           CE_QUALITY_EXPECTED=true CE_WORKFLOW_EXPECTED=true npm run e2e -- --grep 'quality preview:'
+          CE_QUALITY_EXPECTED=true npx playwright test --config playwright.compat.config.ts --grep 'optional Catalog Quality Studio'
           CE_QUALITY_EXPECTED=true CE_SCREENSHOT_PREFIX=v13-enabled npm run e2e -- --grep 'visual evidence:'
       - uses: actions/upload-artifact@v4
         if: always()

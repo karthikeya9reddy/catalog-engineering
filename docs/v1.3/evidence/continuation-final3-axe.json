@@ -1,0 +1,148 @@
+[
+  {
+    "label": "desktop",
+    "width": 1440,
+    "height": 900,
+    "version": "4.11.1",
+    "passes": 23,
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "targets": [
+          [
+            "#quality-studio > .actions > .secondary:nth-child(2)"
+          ],
+          [
+            "fieldset:nth-child(5) > button"
+          ],
+          [
+            ".quality-profile-detail > summary"
+          ],
+          [
+            "fieldset:nth-child(6) > details:nth-child(6) > summary"
+          ],
+          [
+            "fieldset:nth-child(6) > .actions > .secondary"
+          ],
+          [
+            "details:nth-child(9) > summary"
+          ],
+          [
+            "fieldset:nth-child(7) > button"
+          ],
+          [
+            "fieldset:nth-child(8) > .actions > button:nth-child(1)"
+          ],
+          [
+            "fieldset:nth-child(8) > .actions > .secondary"
+          ],
+          [
+            "fieldset:nth-child(8) > details > summary"
+          ],
+          [
+            "fieldset:nth-child(9) > button"
+          ],
+          [
+            "fieldset:nth-child(10) > details:nth-child(5) > summary"
+          ],
+          [
+            "fieldset:nth-child(10) > details:nth-child(6) > summary"
+          ],
+          [
+            "fieldset:nth-child(10) > details:nth-child(7) > summary"
+          ],
+          [
+            "fieldset:nth-child(11) > .actions > .secondary"
+          ]
+        ]
+      }
+    ],
+    "documentWidth": 1440
+  },
+  {
+    "label": "mobile",
+    "width": 360,
+    "height": 800,
+    "version": "4.11.1",
+    "passes": 23,
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "targets": [
+          [
+            "#quality-studio > .actions > .secondary:nth-child(2)"
+          ],
+          [
+            "fieldset:nth-child(5) > button"
+          ],
+          [
+            "div[aria-label=\"Column profiles\"] > table > tbody > tr:nth-child(1) > td:nth-child(5)"
+          ],
+          [
+            "tr:nth-child(1) > td:nth-child(6)"
+          ],
+          [
+            "tr:nth-child(1) > td:nth-child(7)"
+          ],
+          [
+            "tr:nth-child(1) > td:nth-child(8)"
+          ],
+          [
+            "div[aria-label=\"Column profiles\"] > table > tbody > tr:nth-child(3) > td:nth-child(5)"
+          ],
+          [
+            "tr:nth-child(3) > td:nth-child(6)"
+          ],
+          [
+            "tr:nth-child(3) > td:nth-child(7)"
+          ],
+          [
+            "tr:nth-child(3) > td:nth-child(8)"
+          ],
+          [
+            ".quality-profile-detail > summary"
+          ],
+          [
+            "fieldset:nth-child(6) > details:nth-child(6) > summary"
+          ],
+          [
+            "fieldset:nth-child(6) > .actions > .secondary"
+          ],
+          [
+            "details:nth-child(9) > summary"
+          ],
+          [
+            "fieldset:nth-child(7) > button"
+          ],
+          [
+            "fieldset:nth-child(8) > .actions > button:nth-child(1)"
+          ],
+          [
+            "fieldset:nth-child(8) > .actions > .secondary"
+          ],
+          [
+            "fieldset:nth-child(8) > details > summary"
+          ],
+          [
+            "fieldset:nth-child(9) > button"
+          ],
+          [
+            "fieldset:nth-child(10) > details:nth-child(5) > summary"
+          ],
+          [
+            "fieldset:nth-child(10) > details:nth-child(6) > summary"
+          ],
+          [
+            "fieldset:nth-child(10) > details:nth-child(7) > summary"
+          ],
+          [
+            "fieldset:nth-child(11) > .actions > .secondary"
+          ]
+        ]
+      }
+    ],
+    "documentWidth": 360
+  }
+]

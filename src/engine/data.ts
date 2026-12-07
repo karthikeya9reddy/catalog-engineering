@@ -1,4 +1,5 @@
-export type Table={headers:string[];rows:string[][];hash:string;sheet?:string;numeric?:number[][];byteLength?:number;uncompressedBytes?:number};
+export type SourceCoordinates={coordinate:'CSV_LOGICAL_RECORD'|'XLSX_PHYSICAL_ROW';headerRecord:number;dataRecords:number[];delimiter?:string};
+export type Table={headers:string[];rows:string[][];hash:string;sheet?:string;numeric?:number[][];byteLength?:number;uncompressedBytes?:number;sourceCoordinates?:SourceCoordinates};
 export type Diagnostic={code:string;severity:'BLOCK'|'WARN'|'INFO';source:string;row:number;field:string;message:string;remedy:string};
 export const limits={bytes:10*1024*1024,rows:25000,cols:100,cell:65536,cells:2_000_000};
 export function fail(code:string,message:string):never{throw new Error(code+': '+message)}

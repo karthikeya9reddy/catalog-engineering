@@ -32,3 +32,14 @@ test('mobile reduced motion, sixteen tools and keyboard navigation',async({page}
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Security',exact:true}).focus();
  await page.keyboard.press('Enter');await expect(page).toHaveURL(/\/security\/$/);
 });
+test('optional Catalog Quality Studio is isolated or usable with keyboard and reduced motion',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:360,height:780});await page.goto('/studio/');
+ const q=page.locator('#quality-studio');
+ if(process.env.CE_QUALITY_EXPECTED!=='true'){await expect(q).toHaveCount(0);return}
+ await expect(q).toBeVisible();
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'quality.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category,cost\n001, Home ,2.00\n1,Other,3.00')});
+ await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).press('Enter');
+ await expect(q.getByText('2 rows · 3 columns · immutable source')).toBeVisible();await q.getByRole('button',{name:'Profile current data'}).press('Enter');await expect(q.getByLabel('Column profiles')).toBeVisible();
+ await q.getByRole('button',{name:'Run quality checks'}).press('Enter');await expect(q.getByText(/Configured checks passed/)).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);expect(errors).toEqual([]);
+});

@@ -5,99 +5,99 @@ QBP01-AC03,QBP01,Q01,325 inherited cases,Map to real commands/results; unverifie
 QBP01-AC04,QBP01,Q01,Desktop/mobile visual and performance baseline,"Capture current hero, opening, train, gallery and Studio evidence",NOT_RUN,,
 QBP02-AC01,QBP02,Q01,Same source existing tool vs new adapter,Canonical parse output matches,PASS,v13-quality.test.ts: confirmed header-zero CSV exactly equals inherited readCSV,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP02-AC02,QBP02,Q01,Unsupported worker message,Reject without execution,PASS,v13-quality.test.ts: invokeQuality unknown command rejects,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP02-AC03,QBP02,Q01,Edit source during profile worker,Abort old request and discard stale reply,NOT_RUN,,
+QBP02-AC03,QBP02,Q01,Edit source during profile worker,Abort old request and discard stale reply,PASS,Chromium max profile cancel and replace; no stale result.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP02-AC04,QBP02,Q01,Optional feature disabled,Existing workflows unchanged,PASS,"Flag-disabled static build: Quality absent, guarded Studio and public tool smoke passed",Q08.md; evidence/ce-v13-flagoff-e2e.log
 QBP03-AC01,QBP03,Q02,CSV with preamble and proposed header,Show candidate and ignored row count; explicit selection,PASS,v13-quality.test.ts: explicit preamble confirmation,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP03-AC02,QBP03,Q02,XLSX multiple supported sheets,"Require explicit sheet selection, obey caps",NOT_RUN,,
+QBP03-AC02,QBP03,Q02,XLSX multiple supported sheets,"Require explicit sheet selection, obey caps",PASS,parser-motion-hardening.test.ts explicit multisheet XLSX and physical row provenance.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP03-AC03,QBP03,Q02,Duplicate or empty headers,Flag and require supported correction; no silent rename,PASS,v13-quality.test.ts: duplicate header rejects,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP03-AC04,QBP03,Q02,001 vs 1,Preserve distinct raw text values,PASS,v13-quality.test.ts: 001 and 1 preserved,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP03-AC05,QBP03,Q02,Malformed quoted or short record,Reject or expose inherited missing-cell semantics,PASS,v13-quality.test.ts: ragged CSV rejects,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP03-AC06,QBP03,Q02,Unsupported encoding/archive/remote URL,Safe error; no new fetch or execution,NOT_RUN,,
+QBP03-AC06,QBP03,Q02,Unsupported encoding/archive/remote URL,Safe error; no new fetch or execution,PASS,QBP03–04 encoding/quote rejection and QBP17 malformed archive tests.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP04-AC01,QBP04,Q02,Supplier category fixture,"4 nonblank,1 empty,4 distinct,0 missing",PASS,v13-quality.test.ts: category exact count,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP04-AC02,QBP04,Q02,Fixture cost column,min 0 max 23 sum 79 mean 15.8,PASS,v13-quality.test.ts: exact cost min/max/sum/rational mean,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP04-AC03,QBP04,Q02,Identity 001 and 1,Identity remains TEXT; no numeric conversion,PASS,v13-quality.test.ts: identity TEXT,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP04-AC04,QBP04,Q02,Missing vs empty vs spaces,"Disjoint counts, or explicit unknown if parser cannot distinguish",NOT_RUN,,
+QBP04-AC04,QBP04,Q02,Missing vs empty vs spaces,"Disjoint counts, or explicit unknown if parser cannot distinguish",PASS,QBP03–04 distinguishes missing/empty/space; XLSX unknown.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP04-AC05,QBP04,Q02,Constant numeric column,Single inclusive bin,PASS,v13-quality.test.ts: constant single bin,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP04-AC06,QBP04,Q02,Distinct index budget exhausted,"Distinct/top values unavailable, other metrics still valid",PASS,"v13-quality.test.ts: distinct budget exhausted, no exact count",docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP04-AC07,QBP04,Q02,Zero rows,"NA ratios, no fabricated 100 percent",NOT_RUN,,
-QBP05-AC01,QBP05,Q03,Composite tuple with delimiter-like characters,Canonical encoding avoids collision,NOT_RUN,,
+QBP04-AC07,QBP04,Q02,Zero rows,"NA ratios, no fabricated 100 percent",PASS,QBP03–04 explicit zero rows.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP05-AC01,QBP05,Q03,Composite tuple with delimiter-like characters,Canonical encoding avoids collision,PASS,QBP05 canonical composite key delimiter fixture.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP05-AC02,QBP05,Q03,Identity field specified DECIMAL,Reject schema,PASS,v13-quality.test.ts: identity DECIMAL rejects,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP05-AC03,QBP05,Q03,Protected field mislabeled metadata,Role registry prevents repair bypass,PASS,v13-quality.test.ts: cost as metadata rejects,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP05-AC04,QBP05,Q03,Required field not mapped,Blocking diagnostic,NOT_RUN,,
-QBP05-AC05,QBP05,Q03,Duplicate field IDs or dangling key refs,Reject atomically,NOT_RUN,,
+QBP05-AC04,QBP05,Q03,Required field not mapped,Blocking diagnostic,PASS,QBP05 required unmapped fails closed.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP05-AC05,QBP05,Q03,Duplicate field IDs or dangling key refs,Reject atomically,PASS,QBP05 dangling/duplicate field IDs rejected.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP05-AC06,QBP05,Q03,Import valid portable schema,"New draft local IDs, no raw data or approvals",PASS,"Portable config round-trip regenerates schema, field and rule IDs; project removed and unsafe constructor rejected",Q08.md; tests/v13-quality.test.ts; evidence/ce-v13-reuse-browser.log
-QBP06-AC01,QBP06,Q03,Category required fixture,One missing row failure,NOT_RUN,,
+QBP06-AC01,QBP06,Q03,Category required fixture,One missing row failure,PASS,QBP06 exact missing category.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP06-AC02,QBP06,Q03,Unique SKU fixture,"2 affected rows,1 duplicate group",PASS,"v13-quality.test.ts: 2 participants, 1 group",docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP06-AC03,QBP06,Q03,Threshold equals boundary,Inclusive exact result,NOT_RUN,,
-QBP06-AC04,QBP06,Q03,Invalid share 1/5 at 2000 bps,Exact PASS at inclusive maximum,NOT_RUN,,
+QBP06-AC03,QBP06,Q03,Threshold equals boundary,Inclusive exact result,PASS,QBP06 inclusive exact threshold.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP06-AC04,QBP06,Q03,Invalid share 1/5 at 2000 bps,Exact PASS at inclusive maximum,PASS,QBP06 exact 1/5 share at 2000 bps.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP06-AC05,QBP06,Q03,Zero denominator or missing required reference,NA; blocking NA stops,PASS,v13-quality.test.ts: zero eligible denominator blocks,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP06-AC06,QBP06,Q03,Unknown rule or user regex/code,Reject,PASS,v13-quality.test.ts: unknown rule rejects,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP06-AC07,QBP06,Q03,Mandatory rule downgrade attempt,Reject; system rule intact,NOT_RUN,,
+QBP06-AC07,QBP06,Q03,Mandatory rule downgrade attempt,Reject; system rule intact,PASS,QBP06 mandatory IDs and namespaces.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP07-AC01,QBP07,Q04,TRIM category row 1,Proposal only until explicitly approved,PASS,v13-quality.test.ts and Chromium repair journey: proposal only,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP07-AC02,QBP07,Q04,SKU or cost patch request,Reject regardless of user role label,PASS,v13-quality.test.ts: protected cost repair rejects,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP07-AC03,QBP07,Q04,Unknown/unmapped field,Ineligible,NOT_RUN,,
-QBP07-AC04,QBP07,Q04,Same normalized descriptive label,Explain grouping; no identity merge,NOT_RUN,,
-QBP07-AC05,QBP07,Q04,Plan over 10k cells or replacement bytes cap,Reject entire plan; no hidden subset,NOT_RUN,,
+QBP07-AC03,QBP07,Q04,Unknown/unmapped field,Ineligible,PASS,QBP07–08 unrecognized field denied.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP07-AC04,QBP07,Q04,Same normalized descriptive label,Explain grouping; no identity merge,PASS,QBP07–08 whitespace groups never merge.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP07-AC05,QBP07,Q04,Plan over 10k cells or replacement bytes cap,Reject entire plan; no hidden subset,PASS,QBP07–08 oversize/atomic rejection.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP07-AC06,QBP07,Q04,Selected filter differs from planned scope,"Show exact plan rows, do not mutate filter silently",NOT_RUN,,
-QBP08-AC01,QBP08,Q04,Approve row 1 TRIM and row 3 collapse,Two exact approved edits; all other cells unchanged,NOT_RUN,,
+QBP08-AC01,QBP08,Q04,Approve row 1 TRIM and row 3 collapse,Two exact approved edits; all other cells unchanged,PASS,QBP07–08 and QBP09 approved edits; unaffected cells preserved.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP08-AC02,QBP08,Q04,Source changes after preview,Reject stale patch,PASS,v13-quality.test.ts: stale plan rejects,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP08-AC03,QBP08,Q04,One operation invalid in a multi-cell plan,No partial commit,NOT_RUN,,
+QBP08-AC03,QBP08,Q04,One operation invalid in a multi-cell plan,No partial commit,PASS,QBP07–08 atomic invalid plan rejection.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP08-AC04,QBP08,Q04,Undo then redo,Restore and reapply exact values; new revisions,PASS,v13-quality.test.ts and Chromium repair journey: exact undo/redo,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP08-AC05,QBP08,Q04,Undo then different edit,Redo branch discarded with notice,NOT_RUN,,
-QBP08-AC06,QBP08,Q04,Undo budget reached,Explicit discard/new session required; no silent history loss,NOT_RUN,,
-QBP08-AC07,QBP08,Q04,Apply successful patch,Re-run affected rules; invalidate current evidence,NOT_RUN,,
-QBP09-AC01,QBP09,Q04,Source bytes after repair,Identical source hash,NOT_RUN,,
+QBP08-AC05,QBP08,Q04,Undo then different edit,Redo branch discarded with notice,PASS,QBP07–08 branches redo.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP08-AC06,QBP08,Q04,Undo budget reached,Explicit discard/new session required; no silent history loss,PASS,QBP08 history cap fails without eviction.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP08-AC07,QBP08,Q04,Apply successful patch,Re-run affected rules; invalidate current evidence,PASS,"Chromium keyboard journey applies and undoes, exact checks recomputed; candidate approval invalidated.",docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP09-AC01,QBP09,Q04,Source bytes after repair,Identical source hash,PASS,QBP09 raw source bytes unchanged.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP09-AC02,QBP09,Q04,Blocking schema/rule or structural failure,Diagnostics only,PASS,v13-quality.test.ts: blocking checks reject candidate,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP09-AC03,QBP09,Q04,Protected field changed or row removed,Reject candidate even if custom rules pass,NOT_RUN,,
+QBP09-AC03,QBP09,Q04,Protected field changed or row removed,Reject candidate even if custom rules pass,PASS,QBP09 removed row; protected mutation refused.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP09-AC04,QBP09,Q04,Formula-like metadata value,Inherited unsafe-cell guard rejects candidate,PASS,v13-quality.test.ts: formula rejection,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP09-AC05,QBP09,Q04,Clean validated candidate,Filename and manifest clearly NOT_FOR_STORE_IMPORT,PASS,v13-quality.test.ts and Chromium candidate journey: explicit NOT_FOR_STORE_IMPORT,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP09-AC06,QBP09,Q04,Attempt Shopify route or automatic input promotion,Reject; separate fresh user-selected input required,NOT_RUN,,
 QBP10-AC01,QBP10,Q05,P999 child missing exact reference,One orphan with explicit binding,PASS,v13-quality.test.ts: P999 orphan explicit,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP10-AC02,QBP10,Q05,Two parent rows same label different keys,"Remain distinct, no merge",NOT_RUN,,
+QBP10-AC02,QBP10,Q05,Two parent rows same label different keys,"Remain distinct, no merge",PASS,"QBP10 reference keys remain distinct, labels not merged.",docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP10-AC03,QBP10,Q05,Same SKU across separate suppliers,Not global duplicate without shared namespace,NOT_RUN,,
 QBP10-AC04,QBP10,Q05,Exact parent key duplicated,Ambiguous reference diagnostic,PASS,v13-quality.test.ts: duplicate parent ambiguity,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP10-AC05,QBP10,Q05,Explicit parent cycle,Cycle reported without guessing or deleting,PASS,v13-quality.test.ts: two explicit cycles,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP10-AC06,QBP10,Q05,Index/edge cap exceeded,Partial/unavailable declared; no full graph claims,NOT_RUN,,
-QBP11-AC01,QBP11,Q05,Default profile run,No history persisted,NOT_RUN,,
-QBP11-AC02,QBP11,Q05,Save summary with consent,"Aggregate counts only, no source rows/names/top values",NOT_RUN,,
+QBP10-AC06,QBP10,Q05,Index/edge cap exceeded,Partial/unavailable declared; no full graph claims,PASS,QBP10 edge cap reports partial coverage.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP11-AC01,QBP11,Q05,Default profile run,No history persisted,PASS,Chromium large cancel and replace checks no default IndexedDB.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP11-AC02,QBP11,Q05,Save summary with consent,"Aggregate counts only, no source rows/names/top values",PASS,Chromium explicit summary consent; downloaded result excludes raw values and scope label.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP11-AC03,QBP11,Q05,1/5 invalid vs 2/10 invalid,0 percentage-point difference; both denominators,PASS,v13-quality.test.ts: exact rational 0 percentage points 1/5 to 2/10,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP11-AC04,QBP11,Q05,Changed schema or rule revision,"Noncomparable, no trend",PASS,v13-quality.test.ts: changed revision noncomparable,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP11-AC05,QBP11,Q05,Zero denominator,"NA, no connecting trend line",NOT_RUN,,
+QBP11-AC05,QBP11,Q05,Zero denominator,"NA, no connecting trend line",PASS,QBP11 zero denominator NA.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP11-AC06,QBP11,Q05,Import summary,"New IDs, imported/unverified label, never approval",PASS,"Portable summary test regenerates ID, labels IMPORTED_UNVERIFIED, rejects forged approval",Q08.md; tests/v13-quality.test.ts; evidence/ce-v13-reuse-browser.log
-QBP11-AC07,QBP11,Q05,Quota or count cap,"Prior records intact, no silent eviction",NOT_RUN,,
-QBP12-AC01,QBP12,Q06,Multiple issues same row,Events and distinct affected rows displayed separately,NOT_RUN,,
+QBP11-AC07,QBP11,Q05,Quota or count cap,"Prior records intact, no silent eviction",PASS,QBP11 cap; Chromium synthetic quota failure preserves prior revisions.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP12-AC01,QBP12,Q06,Multiple issues same row,Events and distinct affected rows displayed separately,PASS,QBP12 overlapping issue events vs distinct rows.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP12-AC02,QBP12,Q06,Blockers present,Prioritized and navigable; no suppression,NOT_RUN,,
-QBP12-AC03,QBP12,Q06,Partial coverage,Visible scope/limits; no pass claim for unknown,NOT_RUN,,
-QBP12-AC04,QBP12,Q06,View filter active,No implicit change to patch or export scope,NOT_RUN,,
-QBP12-AC05,QBP12,Q06,Current draft edited,Old indicators invalidated and recomputed,NOT_RUN,,
+QBP12-AC03,QBP12,Q06,Partial coverage,Visible scope/limits; no pass claim for unknown,PASS,QBP12 partial status for missing reference with limited coverage.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP12-AC04,QBP12,Q06,View filter active,No implicit change to patch or export scope,PASS,Chromium keyboard checks filter is display-only; diagnostic detail retains exact affected row.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP12-AC05,QBP12,Q06,Current draft edited,Old indicators invalidated and recomputed,PASS,Chromium keyboard journey regenerated checks after apply/undo.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP13-AC01,QBP13,Q06,V1 recipe schemaVersion 1,Compile/run unchanged,PASS,"Inherited 182 unit regressions pass, schemaVersion 1 recipes unchanged",docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP13-AC02,QBP13,Q06,Valid v2 quality step,Checks before reconcile using pinned schema/suite,NOT_RUN,,
-QBP13-AC03,QBP13,Q06,"Missing ref, duplicate step, or wrong placement",Compile rejects,NOT_RUN,,
+QBP13-AC02,QBP13,Q06,Valid v2 quality step,Checks before reconcile using pinned schema/suite,PASS,QBP13 v2 pinned checks before reconciliation; Chromium V2 recipe/batch.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP13-AC03,QBP13,Q06,"Missing ref, duplicate step, or wrong placement",Compile rejects,PASS,QBP13 invalid placement/ref/duplicate rejection.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP13-AC04,QBP13,Q06,Blocking rule FAIL/NA,"Stop before reconcile, diagnostics available",PASS,v13-quality.test.ts: quality block before reconciliation,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP13-AC05,QBP13,Q06,WARN acknowledged then suite revised,Fresh acknowledgment required,NOT_RUN,,
-QBP13-AC06,QBP13,Q06,Recipe attempts automatic repair or imported execution,Reject unknown step,NOT_RUN,"Inherited compiler rejects unknown v1 step, V2 automatic repair specifically not independently tested",Q08.md
+QBP13-AC05,QBP13,Q06,WARN acknowledged then suite revised,Fresh acknowledgment required,PASS,QBP13 warning provenance invalidation; Chromium batch recheck.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP13-AC06,QBP13,Q06,Recipe attempts automatic repair or imported execution,Reject unknown step,PASS,QBP13 unknown auto-repair step rejected.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP14-AC01,QBP14,Q06,Blocked source,SOURCE_DIAGNOSTIC status,PASS,v13-quality.test.ts: blocked source SOURCE_DIAGNOSTIC,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP14-AC02,QBP14,Q06,Valid derived draft,"DRAFT_CANDIDATE_VALIDATED only after gate, not Shopify-ready",NOT_RUN,,
+QBP14-AC02,QBP14,Q06,Valid derived draft,"DRAFT_CANDIDATE_VALIDATED only after gate, not Shopify-ready",PASS,QBP14 gated report plus Chromium safe candidate journey.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP14-AC03,QBP14,Q06,Summary report,No raw data or confidential examples by default,PASS,v13-quality.test.ts: summary export no raw example string,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP14-AC04,QBP14,Q06,Opted detail,Correct provenance and escaped text; no script or unsafe formula,NOT_RUN,,
-QBP14-AC05,QBP14,Q06,Import forged report,Read-only unverified evidence; never approval,NOT_RUN,,
+QBP14-AC04,QBP14,Q06,Opted detail,Correct provenance and escaped text; no script or unsafe formula,PASS,QBP14 detail regenerated and physical row mapping; Chromium source coordinates and hostile text inert.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP14-AC05,QBP14,Q06,Import forged report,Read-only unverified evidence; never approval,PASS,QBP14 forged import; Chromium read-only report.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP15-AC01,QBP15,Q07,Keyboard-only workflow,"Import, filter, configure, preview, approve, undo and navigate",NOT_RUN,,
 QBP15-AC02,QBP15,Q07,360px mobile viewport,No global horizontal overflow; table scroll usable,PASS,Chromium 360px quality journey no global overflow,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
-QBP15-AC03,QBP15,Q07,Reduced-motion preference,No essential interaction depends on animation,NOT_RUN,,
+QBP15-AC03,QBP15,Q07,Reduced-motion preference,No essential interaction depends on animation,PASS,Chromium reduced-motion keyboard and repair journey.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP15-AC04,QBP15,Q07,Chart or relationship graph,Equivalent accessible table view and labels,NOT_RUN,,
 QBP15-AC05,QBP15,Q07,All 16 tool URLs and existing Studio/Guard/workflow,No route or current core action regression,NOT_RUN,,
 QBP15-AC06,QBP15,Q07,Existing hero/opening/train/gallery screenshots,No unintended visual or animation design changes,NOT_RUN,,
-QBP16-AC01,QBP16,Q07,Max supported file/row/cell fixture,"Bounded processing, honest coverage, no silent truncation",NOT_RUN,,
-QBP16-AC02,QBP16,Q07,Cancel active profile/index,Target UI <=1s; stale responses excluded,NOT_RUN,,
+QBP16-AC01,QBP16,Q07,Max supported file/row/cell fixture,"Bounded processing, honest coverage, no silent truncation",PASS,QBP04 2M cell unit and Chromium max-profile fixture.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP16-AC02,QBP16,Q07,Cancel active profile/index,Target UI <=1s; stale responses excluded,PASS,Chromium cancellation assertion <=1s; new file replaces source.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP16-AC03,QBP16,Q07,Five warmed baseline comparison,Resolve or explicitly accept >20% median regression,NOT_RUN,,
 QBP16-AC04,QBP16,Q07,Distinct budget exhaustion,Only optional metrics stopped; original workflows intact,PASS,v13-quality.test.ts: distinct budget exhaustion; counts preserved,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP16-AC05,QBP16,Q07,Low-memory/hidden-tab/offscreen,Release temporary handles; no needless animation work,NOT_RUN,,
-QBP17-AC01,QBP17,Q08,Malformed archive or oversized JSON,Reject under applicable caps,NOT_RUN,,
+QBP17-AC01,QBP17,Q08,Malformed archive or oversized JSON,Reject under applicable caps,PASS,QBP17 malformed archive/oversized JSON rejected.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP17-AC02,QBP17,Q08,Nested constructor/prototype key,"Reject safely, no pollution",PASS,v13-quality.test.ts: prototype/constructor rejected,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP17-AC03,QBP17,Q08,HTML/script/URL in raw data,"Render text, no execution/fetch",PASS,Chromium hostile HTML case: inert text no request,docs/v1.3/Q08.md; docs/v1.3/evidence/; local a3468fd; Node 24.22.3
 QBP17-AC04,QBP17,Q08,Unique merchant-data sentinel in browser network/logs,No leak,NOT_RUN,,
-QBP17-AC05,QBP17,Q08,Clear all across tabs,Clear or explicitly report blocked deletion,NOT_RUN,,
-QBP17-AC06,QBP17,Q08,Storage quota/revision race,Atomic failure; previous records intact,NOT_RUN,,
+QBP17-AC05,QBP17,Q08,Clear all across tabs,Clear or explicitly report blocked deletion,PASS,Chromium across tabs clear-all.,docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
+QBP17-AC06,QBP17,Q08,Storage quota/revision race,Atomic failure; previous records intact,PASS,"Chromium conflicting same revision and injected quota error, prior state intact.",docs/v1.3/Q09-continuation.md; docs/v1.3/evidence/continuation-*; tests/v13-quality.test.ts; tests/e2e.spec.ts
 QBP17-AC07,QBP17,Q08,Dependency and headers review,Evidence and resolved mandatory findings,PASS,No production dependency changes; npm audit --omit=dev --audit-level=high found 0 vulnerabilities; static CSP and headers reviewed,Q08.md; evidence/ce-v13-audit.log
 QBP18-AC01,QBP18,Q08,All mandatory evidence,"Record commit, command, expected/actual, fixture hash and result",BLOCKED,Mandatory evidence incomplete,docs/v1.3/Q08.md
 QBP18-AC02,QBP18,Q08,Failed mandatory gate,Block affected release; safe tested flag-off only for optional features,PASS,Flag-off and flag-on static builds; flag-off browser quality isolation and five inherited journeys; incomplete release blocked,Q08.md; tests/v13-quality.test.ts; evidence/ce-v13-reuse-browser.log

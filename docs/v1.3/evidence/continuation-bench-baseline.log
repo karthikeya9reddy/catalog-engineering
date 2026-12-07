@@ -1,0 +1,36 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep quality performance evidence:
+
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:18] "GET / HTTP/1.1" 200 -
+
+Running 1 test using 1 worker
+
+(node:33) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /tools/duplicate-sku-finder/ HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/1t76rd1wqkltp.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/2calkpd6he3mz.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/0fpxyg17o3wgu.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/06u3fo34cc4ga.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/3byb8zcnpf027.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/1oyrxi90x4jw8.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/turbopack-2lihmh2pdnr2x.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/12zzghlqdi8c5.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/1gkjd04fj97y5.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/44vpsntt6zhz-.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/3ov-sbyp4zgi3.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/1dm-ynvy456_-.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /editorial/chromatic-veil.webp HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /favicon.svg HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /fonts/catalog-grotesk-regular.woff HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /fonts/catalog-grotesk-bold.woff HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/turbopack-3siov2lwcdv1a.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/2wu8ffzf827v3.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:35:21] "GET /_next/static/chunks/1b6q9t_71rwaa.js HTTP/1.1" 200 -
+V13_PERFORMANCE {"label":"baseline","rows":10000,"samplesMs":[349.75599799999986,262.828761,342.6305769999999,486.15370900000016,287.5570039999998],"medianMs":342.6305769999999}
+  ✓  1 tests/e2e.spec.ts:2271:1 › quality performance evidence: five warmed duplicate SKU runs (2.6s)
+
+  1 passed (5.2s)

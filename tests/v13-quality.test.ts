@@ -207,3 +207,128 @@ it('portable summaries are new unverified evidence, never approval',()=>{
  expect(imported.summary.id).not.toBe(summary.id);
  expect(()=>importSummary(JSON.stringify({...JSON.parse(text),approval:true}),'new-project')).toThrow();
 });
+
+import {createQualityReport,importQualityReport} from '../src/engine/quality/report';
+import {identityConsistency} from '../src/engine/quality/history';
+import {metadataGroups} from '../src/engine/quality/repair';
+import {pinQuality,portableQualityRecipe,importQualityRecipe,resolvedQuality} from '../src/engine/workflow/quality-config';
+import {digest} from '../src/engine/data';
+describe('remaining blueprint acceptance fixtures',()=>{
+ it('QBP03–04 rejects unsupported encoding/quote, differentiates missing/empty/space, zero rows',async()=>{
+  expect(()=>inspectCSV(Uint8Array.of(0xff,0xfe).buffer,',')).toThrow();
+  expect(()=>inspectCSV(bytes('a,b\n"bad'),',')).toThrow('CSV_QUOTE');
+  const t={...parseCSV('x\n""\n" "\n007'),hash:'test'};
+  expect(profileTable(t,[]).columns[0]).toMatchObject({missingCount:0,emptyCount:1,whitespaceOnlyCount:1,nonblankCount:1});
+  expect(profileTable({...t,sheet:'S',numeric:[[],[],[]]},[]).columns[0]).toMatchObject({missingCount:null,emptyCount:null});
+  expect(profileTable({...t,rows:[]},[]).columns[0]).toMatchObject({nonblankDenominator:0,nonblankCount:0});
+ });
+ it('QBP05 canonical composite keys, required unmapped, dangling/duplicate fields fail closed',()=>{
+  const t={...parseCSV(readFileSync('tests/fixtures/quality/acceptance-tuples.csv','utf8')),hash:'fixture'};
+  const fields=['part','group'].map(id=>({...schema.fieldSpecs[0],id,sourceColumnRef:id,label:id}));
+  const s={...schema,fieldSpecs:fields,uniqueKeys:[['part','group']]};
+  expect(qualityChecks(t,s,{...suite,rules:[]}).checks.find(c=>c.ruleId==='key-1')).toMatchObject({count:2,groups:1,rows:[2,3]});
+  expect(qualityChecks({...t,headers:['other',...t.headers.slice(1,-1),'wrong']},s,{...suite,rules:[]}).checks.find(c=>c.ruleId==='schema-group')).toMatchObject({status:'NA',severity:'BLOCK'});
+  expect(()=>validateSchema({...s,fieldSpecs:[fields[0],fields[0]]})).toThrow();
+  expect(()=>validateSchema({...s,uniqueKeys:[['unknown']]})).toThrow();
+ });
+ it('QBP06 required count, exact inclusive boundaries and mandatory namespaces',()=>{
+  const t={...parseCSV('sku,category,cost\n001,A,0.00\n1,A,1.01\n2,,2.00\n3,A,3.00\n4,A,4.00'),hash:'fixture'};
+  const rules:QualitySuite={...suite,rules:[{id:'required-category',kind:'REQUIRED',severity:'WARN',fieldIds:['category'],parameters:{}},{id:'range',kind:'NUMERIC_RANGE',severity:'WARN',fieldIds:['cost'],parameters:{min:'0.00',max:'3.00'}},{id:'limit',kind:'MAX_INVALID_SHARE_BPS',severity:'BLOCK',fieldIds:[],parameters:{ruleId:'range',limit:2000}}]};
+  const r=qualityChecks(t,schema,rules);expect(r.checks.find(c=>c.ruleId==='required-category')).toMatchObject({count:1,rows:[3]});expect(r.checks.find(c=>c.ruleId==='range')).toMatchObject({count:1,rows:[5]});expect(r.checks.find(c=>c.ruleId==='limit')).toMatchObject({status:'PASS',numerator:1,denominator:5});
+  expect(()=>validateQualitySuite({...rules,rules:[{...rules.rules[0],id:'schema-category',severity:'INFO'}]},schema)).toThrow();
+ });
+ it('QBP07–08 groups labels but never merges, rejects unknown and oversize operations atomically, branches redo',async()=>{
+  const t={...parseCSV(readFileSync('tests/fixtures/quality/acceptance-tuples.csv','utf8')),hash:'fixture'};
+  expect(metadataGroups(t,schema,'category')).toMatchObject({totalGroups:1,groups:[{normalized:'Home',totalRows:2,totalVariants:2}]});
+  expect(()=>metadataGroups(t,schema,'sku')).toThrow('eligible');
+  const d=await createDraft(t,schema);
+  await expect(planRepair(d,schema,{fieldId:'unknown',kind:'TRIM',rows:[1],reason:'test'})).rejects.toThrow('protected');
+  await expect(planRepair(d,schema,{fieldId:'category',kind:'TRIM',rows:Array.from({length:10001},(_,i)=>i+1),reason:'test'})).rejects.toThrow('scope');
+  await expect(planRepair(d,schema,{fieldId:'category',kind:'REPLACE_EXACT_TEXT',rows:[1,2],old:' Home ',value:'Home',reason:'test'})).rejects.toThrow('mismatch');
+  expect(d.current.rows).toEqual(t.rows);
+  const p=await planRepair(d,schema,{fieldId:'category',kind:'TRIM',rows:[1],reason:'test'}),a=await applyRepair(d,schema,p,true);
+  const p2=await planRepair(a,schema,{fieldId:'category',kind:'COLLAPSE_ASCII_SPACES',rows:[3],reason:'test'}),b=await applyRepair(a,schema,p2,true);
+  expect(b.current.rows.map(r=>r[1])).toEqual(['Home','Home','Home Goods','','Other']);expect(b.source.rows).toEqual(t.rows);
+  const undo=await moveRepair(b,schema,'undo'),p3=await planRepair(undo,schema,{fieldId:'category',kind:'SET_EXPLICIT_TEXT',rows:[3],value:'House',reason:'test'}),branch=await applyRepair(undo,schema,p3,true);
+  expect(branch.redoDiscarded).toBe(true);await expect(moveRepair(branch,schema,'redo')).rejects.toThrow('No revision');
+ });
+ it('QBP08 history cap rejects without eviction and forgery cannot bypass approval',async()=>{
+  const t={...parseCSV('sku,category,cost\n001,A,1.00'),hash:'f'};
+  let d=await createDraft(t,schema);
+  for(let i=0;i<20;i++){const p=await planRepair(d,schema,{fieldId:'category',rows:[1],kind:'SET_EXPLICIT_TEXT',value:'label '+i,reason:'test'});d=await applyRepair(d,schema,p,true)}
+  const p=await planRepair(d,schema,{fieldId:'category',rows:[1],kind:'SET_EXPLICIT_TEXT',value:'overflow',reason:'test'});
+  await expect(applyRepair(d,schema,p,true)).rejects.toThrow('Undo budget');expect(d.undo.length).toBe(20);
+  const current={...d.current,rows:[['001','forged','1.00']]};const draftDigest=await digest({hash:current.hash,headers:current.headers,rows:current.rows,sheet:null,numeric:null});
+  await expect(candidateExport({...d,current,draftDigest},schema,{...suite,rules:[]},true,true)).rejects.toThrow('Unapproved');
+  const protectedTable={...current,rows:[['002','label 19','1.00']]},protectedDigest=await digest({hash:protectedTable.hash,headers:protectedTable.headers,rows:protectedTable.rows,sheet:null,numeric:null});
+  await expect(candidateExport({...d,current:protectedTable,draftDigest:protectedDigest},schema,{...suite,rules:[]},true,true)).rejects.toThrow('Protected');
+ });
+ it('QBP10 exact references remain scoped, distinguish cardinality and ambiguous keys, reject numeric identifiers',()=>{
+  const parent={...parseCSV(readFileSync('tests/fixtures/quality/acceptance-references.csv','utf8')),hash:'p'},child={...parseCSV('sku\n001\n1\n2\n2\nP999'),hash:'c'};
+  expect(relationshipReport(child,parent,['sku'],['key'])).toMatchObject({matched:2,orphans:[5],ambiguous:[3,4],cardinality:{oneToOne:2,manyToMany:1}});
+  const s={...schema,fieldSpecs:[schema.fieldSpecs[0]],uniqueKeys:[]},q:QualitySuite={...suite,rules:[{id:'relation',kind:'RELATION_EXISTS',severity:'BLOCK',fieldIds:['sku'],parameters:{referenceId:'parents'}}]};
+  const r=qualityChecks(child,s,q,{parents:{table:parent,columns:['key']}});expect(r.checks.find(c=>c.ruleId==='relation')).toMatchObject({rows:[5]});expect(r.checks.find(c=>c.ruleId==='relation-ambiguous')).toMatchObject({rows:[3,4]});
+  expect(qualityChecks(child,s,q).coverage).toBe('PARTIAL');
+  expect(qualityChecks({...child,numeric:[[0],[],[],[],[]]},s,q,{parents:{table:parent,columns:['key']}}).checks.find(c=>c.ruleId==='relation')?.status).toBe('NA');
+  expect(identityConsistency({...parseCSV('sku,barcode\n001,00012345600012\n1,00012345600012'),hash:'g'},'sku','barcode')).toMatchObject({gtinConflictGroups:1,collisionRows:[1,2]});
+ });
+ it('QBP11 zero denominators explicitly NA and cap preserves existing snapshots',()=>{
+  const zero={...summary,id:'zero',rowCount:0,metrics:[{...summary.metrics[0],status:'NA' as const,numerator:0,denominator:0}]};
+  expect(summaryDelta(summary,zero,'invalid').status).toBe('NA');const prior=Array.from({length:20},(_,i)=>({...summary,id:String(i)}));
+  expect(()=>prepareSummary(prior,summary,true)).toThrow('cap');expect(prior.length).toBe(20);
+ });
+ it('QBP12 distinguishes overlapping events from unique rows and reports unavailable coverage',()=>{
+  const t={...parseCSV('sku,category,cost\n001,,1.00'),hash:'f'},q:QualitySuite={...suite,rules:[{id:'required',kind:'REQUIRED',severity:'BLOCK',fieldIds:['category'],parameters:{}},{id:'optional-ref',kind:'RELATION_EXISTS',severity:'INFO',fieldIds:['sku'],parameters:{referenceId:'absent'}}]};
+  const r=qualityChecks(t,schema,q);expect(r).toMatchObject({eventCount:2,affectedRows:1,coverage:'PARTIAL',blocked:true});
+ });
+ it('QBP14 regenerated detail exceeds display limit safely; portable report never grants approval',async()=>{
+  const t=await readCSV(bytes('sku,category,cost\n'+Array.from({length:1500},(_,i)=>i+',,1.00').join('\n')),',',true);
+  const q={...suite,rules:[]};const r=await createQualityReport({table:t,schema,suite:q,detail:{ruleId:'schema-category',page:1,consent:true}});
+  expect(r.detail).toMatchObject({totalRows:1500,logicalDataRows:Array.from({length:500},(_,i)=>i+1001)});expect(importQualityReport(JSON.stringify(r)).verification).toBe('IMPORTED_UNVERIFIED');
+  await expect(createQualityReport({table:t,schema,suite:q,detail:{ruleId:'schema-category',page:0,consent:false}})).rejects.toThrow('consent');
+  expect(()=>importQualityReport(JSON.stringify({...r,approval:true}))).toThrow('Invalid report');
+  expect(()=>importQualityReport(' '.repeat(1024*1024+1))).toThrow('1 MiB');
+  const clean=await readCSV(bytes('sku,category,cost\n001,A,1.00'),',',true),d=await createDraft(clean,schema);
+  expect((await createQualityReport({table:d.current,schema,suite:q,draft:d,candidate:true})).status).toBe('DRAFT_CANDIDATE_VALIDATED');
+  await expect(createQualityReport({table:t,schema,suite:q,draft:d,candidate:true})).rejects.toThrow('Current draft');
+ });
+ it('QBP13 valid v2 pin, portable config fresh IDs, warnings require fresh provenance, invalid placement and auto repair reject',async()=>{
+  const commerce={schemaVersion:1 as const,id:'commerce',revision:1,name:'Default',rules:[]},q:QualitySuite={...suite,rules:[{id:'warning',kind:'VALUE_IN_SET',severity:'WARN',fieldIds:['category'],parameters:{values:['different']}}]};
+  const r0=createRecipe('local',commerce),r=pinQuality(r0,r0.slots[1].id,{schema,suite:q});
+  const imp=importQualityRecipe(portableQualityRecipe(r,{schema,suite:q}),'other',commerce);expect(resolvedQuality(imp.recipe,imp.config)).toBe(true);expect(imp.config.schema.id).not.toBe(schema.id);
+  const step=r.steps.find(s=>s.kind==='QUALITY_CHECK')!;
+  expect(()=>compileRecipe({...r,steps:[...r.steps,step]})).toThrow();
+  expect(()=>compileRecipe({...r,steps:[...r.steps.filter(s=>s.kind!=='QUALITY_CHECK'),{...step,id:'other'}]})).toThrow();
+  expect(()=>compileRecipe({...r,steps:r.steps.map(s=>s.kind==='QUALITY_CHECK'?{...s,kind:'AUTO_REPAIR'}:s)})).toThrow();
+  const t=await readCSV(bytes('sku,category,cost\n001,A,1.00'),',',true);
+  const bindings=r.slots.map(s=>({slotId:s.id,table:t,mapping:{sku:'sku',gtin:'',cost:'cost',quantity:'',trusted:true},mappingRevision:1,confirmed:true,currency:'USD',unit:'each',namespace:'same'}));
+  const request:WorkflowRequest={recipe:r,bindings,suite:commerce,revision:1,choices:{},exclusions:{},quality:{schema,suite:q}};
+  const a=await runWorkflow(request);expect(a.steps).not.toContain('RECONCILE');expect(a.quality?.checks.warnings).toBe(true);
+  const approved={...request,revision:2,quality:{schema,suite:q,warningDigest:a.quality?.digest}};
+  const b=await runWorkflow(approved);expect(b.steps).toContain('RECONCILE');
+  const altered={...approved,bindings:bindings.map(x=>({...x,mappingRevision:2}))};expect((await runWorkflow(altered)).steps).not.toContain('RECONCILE');
+  const revised={...q,revision:2},newRecipe=pinQuality(r,r.slots[1].id,{schema,suite:revised});
+  expect((await runWorkflow({...approved,recipe:newRecipe,quality:{schema,suite:revised,warningDigest:a.quality?.digest}})).steps).not.toContain('RECONCILE');
+  await expect(runWorkflow({...request,quality:undefined})).rejects.toThrow('pinned');
+ });
+});
+it('QBP10 edge budget is explicitly partial, exact counts are not a full graph',()=>{
+ const t={headers:['key'],rows:Array.from({length:501},()=>['P']),hash:'x'};
+ expect(relationshipReport(t,t,['key'],['key'])).toMatchObject({coverage:'PARTIAL',conceptualEdges:251001,ambiguous:Array.from({length:501},(_,i)=>i+1)});
+});
+it('QBP09 raw source bytes stay unchanged through auto-rechecked repair, no candidate for removed row',async()=>{
+ const buffer=bytes('sku,category,cost\n001, A ,1.00'),original=Uint8Array.from(new Uint8Array(buffer)),t=await readCSV(buffer,',',true),d=await createDraft(t,schema);
+ const p=await planRepair(d,schema,{fieldId:'category',rows:[1],kind:'TRIM',reason:'test'}),q={...suite,rules:[]};
+ const updated=await invokeQuality({kind:'apply-checked',draft:d,schema,suite:q,plan:p,approved:true});
+ expect(updated).toMatchObject({draft:{source:t,current:{rows:[['001','A','1.00']]}},checks:{blocked:false}});
+ expect(new Uint8Array(buffer)).toEqual(original);expect((await readCSV(buffer,',',true)).hash).toBe(t.hash);
+ const current={...d.current,rows:[]},draftDigest=await digest({hash:current.hash,headers:current.headers,rows:current.rows,sheet:null,numeric:null});
+ await expect(candidateExport({...d,current,draftDigest},schema,q,true,true)).rejects.toThrow('Structure');
+});
+it('QBP17 malformed workbook and hostile oversized portable schema fail before any processing',async()=>{
+ await expect(listXLSXSheets(bytes('not a ZIP archive'),true)).rejects.toThrow();
+ await expect(readXLSX(Uint8Array.from(readFileSync('tests/fixtures/formula.xlsx')).buffer,'Sheet1',true)).rejects.toThrow();
+ expect(()=>importQualityConfig(' '.repeat(1024*1024+1),'local')).toThrow('limit');
+ const first=prepareQualityConfig([],{schema,suite},0,true);
+ expect(()=>prepareQualityConfig([first],{schema:{...schema,name:'changed without revision'},suite},1,true)).toThrow('content conflict');
+});

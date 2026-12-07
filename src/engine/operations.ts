@@ -1,7 +1,8 @@
 import {inspectVariants} from './intelligence/variants';
 import {validateDescriptor,type Descriptor} from './intelligence/drift';
 import {fieldLineage} from './intelligence/lineage';
-import {evaluateSuite,validateSuite,type Suite} from './intelligence/suite';
+import {validateSuite,type Suite} from './intelligence/suite';
+import {evaluatePolicies} from './intelligence/policy';
 import {diagnoseShopify} from './shopify';
 import {col,currency,csv,decimal,digest,duplicates,fail,gtin,money,qty,unique,variants,unsafeCell,boundedReport,type Table} from './data';
 export type Mapping={sku:string;gtin:string;cost:string;quantity:string;trusted:boolean};
@@ -46,7 +47,7 @@ export async function runStudio(input:StudioInput){
  const suite=input.intelligence?validateSuite(input.intelligence.suite):undefined;
  const lineage=suite?fieldLineage(input,reviews):undefined;
  if(lineage)for(const error of lineage.errors)issue('LINEAGE',error.message,baseline.id,error.row);
- const policies=suite&&lineage?evaluateSuite(suite,input,reviews,issues,lineage.records):undefined;
+ const policies=suite&&lineage?evaluatePolicies({kind:'COMMERCE',suite,input,reviews,issues,lineage:lineage.records}):undefined;
  if(policies)for(const p of policies)if(p.status!=='PASS'&&p.severity!=='INFO')issue('CUSTOM_'+p.kind,p.ruleId+': '+p.status+' — '+p.remedy,baseline.id,1,p.severity);
  const runDigest=await digest({version:1,input:{...input,baseline:{...baseline,table:{hash:baseline.table.hash}},suppliers:suppliers.map(s=>({...s,table:{hash:s.table.hash}}))},reviews,issues});
  return {schemaVersion:1,digest:runDigest,counts,issues,reviews,...(lineage&&policies?{intelligence:{schemaVersion:1,lineage,policies:policies.map(p=>({...p,runDigest}))}}:{}),rules:{maxIncreaseBps:thresholdBps,maxAbsoluteDelta: absoluteDelta||null,multiplier,offset,currency:input.currency,protectedFields:'All except proposed cost'},canExport:counts.ready>0&&!issues.some(i=>i.severity==='BLOCK')};

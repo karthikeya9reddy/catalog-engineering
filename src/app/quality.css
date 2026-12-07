@@ -6,3 +6,16 @@
 .quality-studio code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .quality-studio fieldset:disabled { opacity: 0.85; }
 .quality-studio input, .quality-studio select, .quality-studio textarea { min-width: 0; max-width: 100%; }
+/* Quality-only editorial split view; never applied to the public motion surfaces. */
+.quality-studio .quality-profile-split { display:grid; grid-template-columns:minmax(0, 1.65fr) minmax(0, 1fr); gap:16px; align-items:start; }
+.quality-studio .quality-profile-detail { min-width:0; border:1px solid var(--line); padding:12px; overflow-wrap:anywhere; }
+.quality-studio .quality-histogram { display:flex; gap:3px; height:88px; border-bottom:1px solid var(--text); padding-top:4px; margin-block:12px; }
+.quality-studio .quality-histogram > div { flex:1; min-width:0; display:flex; align-items:end; background:var(--soft); }
+.quality-studio .quality-histogram span { width:100%; background:var(--accent); }
+.quality-studio .quality-trend { display:grid; grid-template-columns:max-content 1fr; gap:8px 12px; align-items:center; }
+.quality-studio .quality-trend meter { width:100%; min-width:0; }
+.quality-studio :is(button,a,summary,input,select,textarea,[tabindex]):focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.quality-studio .quality-fieldset label, .quality-studio .quality-fieldset p { overflow-wrap:anywhere; }
+@media (max-width: 760px) { .quality-studio .quality-profile-split { grid-template-columns:minmax(0,1fr); } }
+
+.quality-studio summary { min-height: 32px; padding-block: 6px; cursor: pointer; scroll-margin-block: 80px; }

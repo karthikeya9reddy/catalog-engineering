@@ -101,3 +101,19 @@ describe('liquid physics latency and refresh-rate stability',()=>{
   expect(s.radius.value).toBeLessThan(1);expect(liquidPath(s)).not.toMatch(/NaN|Infinity/);
  });
 });
+
+import {invokeQuality} from '../src/engine/quality/adapter';
+it('QBP03 explicit multi-sheet worksheet selection and header confirmation',async()=>{
+ const buffer=zip({
+  'xl/workbook.xml':'<workbook xmlns:r="urn:r"><sheets><sheet name="North" r:id="r1"/><sheet name="South" r:id="r2"/></sheets></workbook>',
+  'xl/_rels/workbook.xml.rels':'<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/><Relationship Id="r2" Target="worksheets/sheet2.xml"/></Relationships>',
+  'xl/worksheets/sheet1.xml':'<worksheet><sheetData><row r="1">'+cell('A1','SKU')+'</row><row r="2">'+cell('A2','001')+'</row></sheetData></worksheet>',
+  'xl/worksheets/sheet2.xml':'<worksheet><sheetData><row r="1">'+cell('A1','Preamble')+'</row><row r="4">'+cell('A4','SKU')+'</row><row r="8">'+cell('A8','1')+'</row></sheetData></worksheet>'
+ });
+ const input={buffer,format:'xlsx' as const,sheet:'',delimiter:','};
+ expect(await invokeQuality({kind:'inspect',input})).toEqual({sheets:['North','South'],preview:null});
+ await expect(invokeQuality({kind:'confirm',input,headerIndex:0,confirmed:true})).rejects.toThrow('SHEET');
+ const selected={...input,sheet:'South'};
+ expect(await invokeQuality({kind:'inspect',input:selected})).toMatchObject({preview:{logicalRows:3,rows:[['Preamble'],['SKU'],['1']]}});
+ expect(await invokeQuality({kind:'confirm',input:selected,headerIndex:1,confirmed:true})).toMatchObject({headers:['SKU'],rows:[['1']],sheet:'South',sourceCoordinates:{coordinate:'XLSX_PHYSICAL_ROW',headerRecord:4,dataRecords:[8]}});
+});

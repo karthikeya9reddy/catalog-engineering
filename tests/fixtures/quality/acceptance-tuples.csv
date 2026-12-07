@@ -1,0 +1,6 @@
+sku,category,cost,part,group
+001, Home ,20.00,A|B,C
+1,Home,0.00,A,B|C
+2,Home  Goods,23.00,A,B|C
+3,,16.00,D,E
+4,Other,20.00,F,G

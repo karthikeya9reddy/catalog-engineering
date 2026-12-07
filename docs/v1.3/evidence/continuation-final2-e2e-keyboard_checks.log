@@ -1,0 +1,79 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> catalog-engineering@1.1.0-rc.1 e2e
+> playwright test --grep quality preview: keyboard checks
+
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:36:58] "GET / HTTP/1.1" 200 -
+
+Running 1 test using 1 worker
+
+(node:158) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /studio/ HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/3byb8zcnpf027.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/1t76rd1wqkltp.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/0a253n057h04s.css HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/2calkpd6he3mz.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/0fpxyg17o3wgu.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/1oyrxi90x4jw8.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/turbopack-2lihmh2pdnr2x.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/06u3fo34cc4ga.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/12zzghlqdi8c5.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/1gkjd04fj97y5.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/07s_t4o25uapc.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/2i1-19zgitrbn.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/1gashpuioh0n6.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/00zdxji2132pu.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /editorial/chromatic-veil.webp HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /fonts/catalog-grotesk-regular.woff HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /fonts/catalog-grotesk-bold.woff HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /favicon.svg HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/turbopack-2gwf0uap3ff4s.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/2i1-19zgitrbn.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/00zdxji2132pu.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/0iisikdgoi1f1.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/turbopack-2lihmh2pdnr2x.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/turbopack-2gwf0uap3ff4s.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/2i1-19zgitrbn.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/00zdxji2132pu.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/0iisikdgoi1f1.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/turbopack-2lihmh2pdnr2x.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/turbopack-2gwf0uap3ff4s.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/2i1-19zgitrbn.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/00zdxji2132pu.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/0iisikdgoi1f1.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:00] "GET /_next/static/chunks/turbopack-2lihmh2pdnr2x.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:01] "GET /_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:01] "GET /_next/static/chunks/turbopack-2gwf0uap3ff4s.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:01] "GET /_next/static/chunks/2i1-19zgitrbn.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:01] "GET /_next/static/chunks/00zdxji2132pu.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:01] "GET /_next/static/chunks/0iisikdgoi1f1.js HTTP/1.1" 304 -
+[WebServer] 127.0.0.1 - - [07/Dec/2026 14:37:01] "GET /_next/static/chunks/turbopack-2lihmh2pdnr2x.js HTTP/1.1" 304 -
+  ✘  1 tests/e2e.spec.ts:2208:1 › quality preview: keyboard checks, regeneration, read-only report and view filter isolation (30.1s)
+
+
+  1) tests/e2e.spec.ts:2208:1 › quality preview: keyboard checks, regeneration, read-only report and view filter isolation
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('#quality-studio').getByLabel('Operation', { exact: true })
+
+
+      2220 |  await q.getByRole('combobox',{name:'Field role',exact:true}).selectOption('SUPPLIER_METADATA');
+      2221 |  await q.getByRole('button',{name:'Create isolated supplier draft'}).press('Enter');await expect(q.getByText(/Revision 1. Only explicitly/)).toBeVisible();
+    > 2222 |  await q.getByLabel('Operation',{exact:true}).selectOption('SET_EXPLICIT_TEXT');await q.getByLabel('Data row numbers (comma-separated)').fill('2');await q.getByLabel('Literal new value').fill('Home');await q.getByLabel('Reason',{exact:true}).fill('Explicit selected row');
+           |                                               ^
+      2223 |  await q.getByRole('button',{name:'Preview exact changes'}).press('Enter');
+      2224 |  await expect(q.getByLabel('Complete repair preview').getByRole('rowheader',{name:/^2 · source 3$/})).toBeVisible();await q.getByLabel(/I reviewed all 1 changes/).focus();await page.keyboard.press('Space');await q.getByRole('button',{name:'Apply approved changes'}).press('Enter');
+      2225 |  await expect(q.getByText(/Checks regenerated/)).toBeVisible();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
+        at /workspace/scratch/ddc36a9ab6ec/catalog-engineering/tests/e2e.spec.ts:2222:47
+
+    Error Context: test-results/e2e-quality-preview-keyboa-27413-t-and-view-filter-isolation/error-context.md
+
+  1 failed
+    tests/e2e.spec.ts:2208:1 › quality preview: keyboard checks, regeneration, read-only report and view filter isolation

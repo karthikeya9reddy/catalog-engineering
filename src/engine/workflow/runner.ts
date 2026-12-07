@@ -1,11 +1,13 @@
-import {qualityChecks,validateSchema,validateQualitySuite,type QualitySchema,type QualitySuite} from '../quality/schema';
+import {evaluatePolicies} from '../intelligence/policy';
+import type {References} from '../quality/report';
+import {type qualityChecks,validateSchema,validateQualitySuite,type QualitySchema,type QualitySuite} from '../quality/schema';
 import {digest,fail,type Table} from '../data';
 import type {Mapping,StudioInput} from '../operations';
 import {validateSuite,type Suite} from '../intelligence/suite';
 import {workflowReconcile,WORKFLOW_ENGINE_VERSION,WORKFLOW_ADAPTER_VERSION,type StudioResult} from './adapter';
 import {compileRecipe,type Recipe,type StepKind} from './recipe';
 export type Binding={slotId:string;table:Table;mapping?:Mapping;mappingRevision?:number;confirmed:boolean;currency:string;unit:string;namespace:string};
-export type WorkflowRequest={recipe:Recipe;bindings:Binding[];suite:Suite;revision:number;choices:Record<string,string>;exclusions:Record<string,string>;decisionReasons?:Record<string,string>;quality?:{schema:QualitySchema;suite:QualitySuite;warningDigest?:string}};
+export type WorkflowRequest={recipe:Recipe;bindings:Binding[];suite:Suite;revision:number;choices:Record<string,string>;exclusions:Record<string,string>;decisionReasons?:Record<string,string>;quality?:{schema:QualitySchema;suite:QualitySuite;warningDigest?:string;references?:References}};
 export type WorkflowState='WAITING_MAPPING'|'WAITING_REVIEW'|'BLOCKED'|'FAILED';
 export type WorkflowResult={state:WorkflowState;revision:number;steps:StepKind[];digest?:string;sourceRecords?:number;result?:StudioResult;message?:string;quality?:{digest:string;checks:ReturnType<typeof qualityChecks>}};
 export async function executeWorkflow(request:WorkflowRequest):Promise<{run:WorkflowResult;input?:StudioInput}>{
@@ -30,7 +32,10 @@ export async function executeWorkflow(request:WorkflowRequest):Promise<{run:Work
   if(!binding||!declared)fail('QUALITY','Resolve pinned quality configuration before reconciliation');
   const schema=validateSchema(declared.schema),suite=validateQualitySuite(declared.suite,schema);
   if(schema.projectId!==recipe.projectId||schema.id!==qualityStep.config.schemaRef.id||schema.revision!==qualityStep.config.schemaRef.revision||suite.id!==qualityStep.config.suiteRef.id||suite.revision!==qualityStep.config.suiteRef.revision)fail('QUALITY','Resolve pinned quality revisions');
-  const checks=qualityChecks(binding.table,schema,suite),qualityDigest=await digest({recipe,revision:request.revision,schema,suite,source:{hash:binding.table.hash,headers:binding.table.headers,rows:binding.table.rows,mapping:binding.mapping,mappingRevision:binding.mappingRevision}});
+  const checks=evaluatePolicies({kind:'DATASET',table:binding.table,schema,suite,references:declared.references});
+  const refDigests=new Map<Table,string>(),referenceEvidence=[];
+  for(const rule of suite.rules.filter(r=>r.kind==='RELATION_EXISTS')){const id=String(rule.parameters.referenceId),r=declared.references&&Object.hasOwn(declared.references,id)?declared.references[id]:undefined;if(!r)continue;let hash=refDigests.get(r.table);if(!hash){hash=await digest(r.table);refDigests.set(r.table,hash)}referenceEvidence.push({id,hash,columns:r.columns})}
+  const qualityDigest=await digest({recipe,schema,suite,references:referenceEvidence,bindings:ordered.map(b=>({slotId:b.slotId,hash:b.table.hash,mapping:b.mapping,mappingRevision:b.mappingRevision,currency:b.currency,unit:b.unit,namespace:b.namespace})),source:{hash:binding.table.hash,headers:binding.table.headers,rows:binding.table.rows,mapping:binding.mapping,mappingRevision:binding.mappingRevision}});
   quality={digest:qualityDigest,checks};steps.push('QUALITY_CHECK');
   if(checks.blocked||checks.warnings&&declared.warningDigest!==qualityDigest)return {run:{state:'BLOCKED',revision:request.revision,steps,quality,digest:qualityDigest,message:checks.blocked?'Blocking quality checks; reconcile not run':'Acknowledge current quality warnings before reconciliation'}};
  }

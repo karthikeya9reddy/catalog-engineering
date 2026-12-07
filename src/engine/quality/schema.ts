@@ -44,7 +44,7 @@ export function validateQualitySuite(value:unknown,schema:QualitySchema):Quality
  if(!exact(value,['schemaVersion','id','revision','name','rules'])||value.schemaVersion!==1||!str(value.id)||!str(value.name)||!int(value.revision)||!value.revision||!Array.isArray(value.rules)||value.rules.length>100)error('Invalid suite');
  const s=value as QualitySuite,prior=new Map<string,QualityRule>(),fields=new Set(schema.fieldSpecs.map(f=>f.id));
  for(const r of s.rules){
-  if(!exact(r,['id','kind','severity','fieldIds','parameters'])||!str(r.id)||prior.has(r.id)||/^(schema-|key-|extra-fields)/.test(r.id)||!qualityKinds.includes(r.kind)||!['BLOCK','WARN','INFO'].includes(r.severity)||!Array.isArray(r.fieldIds)||r.fieldIds.length>100||new Set(r.fieldIds).size!==r.fieldIds.length||r.fieldIds.some(f=>!fields.has(f))||!obj(r.parameters))error('Unknown or invalid quality rule');
+  if(!exact(r,['id','kind','severity','fieldIds','parameters'])||!str(r.id)||prior.has(r.id)||/^(schema-|key-|extra-fields)/.test(r.id)||/-(missing|ambiguous)$/.test(r.id)||!qualityKinds.includes(r.kind)||!['BLOCK','WARN','INFO'].includes(r.severity)||!Array.isArray(r.fieldIds)||r.fieldIds.length>100||new Set(r.fieldIds).size!==r.fieldIds.length||r.fieldIds.some(f=>!fields.has(f))||!obj(r.parameters))error('Unknown or invalid quality rule');
   const p=r.parameters;
   if(r.kind==='MAX_INVALID_SHARE_BPS'){if(r.fieldIds.length||!exact(p,['limit','ruleId'])||!int(p.limit,10000)||typeof p.ruleId!=='string'||!['FIELD_TYPE','VALUE_IN_SET','LENGTH_RANGE','NUMERIC_RANGE'].includes(prior.get(p.ruleId)?.kind??''))error('Invalid prior field rule reference')}
   else{
@@ -64,8 +64,9 @@ export function fieldMatches(value:string,type:FieldType){switch(type){case 'TEX
 const present=(v:string|undefined):boolean=>v!==undefined&&!!v.trim();
 export type QualityCheck={ruleId:string;severity:Diagnostic['severity'];status:'PASS'|'FAIL'|'NA';count:number;rows:number[];numerator:number;denominator:number;groups?:number;reason?:string;rowPreviewTruncated?:boolean};
 function check(id:string,severity:Diagnostic['severity'],rows:number[],denominator:number,reason?:string,groups?:number):QualityCheck{return {ruleId:id,severity,status:reason?'NA':rows.length?'FAIL':'PASS',count:rows.length,rows,numerator:rows.length,denominator,...(groups===undefined?{}:{groups}),...(reason?{reason}:{})}}
-export function qualityChecks(t:Table,rawSchema:QualitySchema,rawSuite:QualitySuite,refs:Record<string,{table:Table;columns:string[]}>={}){
+export function qualityChecks(t:Table,rawSchema:QualitySchema,rawSuite:QualitySuite,refs:Record<string,{table:Table;columns:string[]}>={},detailRule?:string){
  assertQualityTable(t);const schema=validateSchema(rawSchema),suite=validateQualitySuite(rawSuite,schema),checks:QualityCheck[]=[],indices=new Map(schema.fieldSpecs.map(f=>[f.id,t.headers.indexOf(f.sourceColumnRef)]));
+ let relationBudget=500000;
  const indicesOf=(ids:string[])=>ids.map(id=>indices.get(id)??-1);
  const tuple=(cs:number[],id:string,severity:Diagnostic['severity'])=>{
   if(cs.includes(-1))return check(id,severity,[],0,'Required mapping unavailable');
@@ -88,17 +89,17 @@ export function qualityChecks(t:Table,rawSchema:QualitySchema,rawSuite:QualitySu
   let reference:Map<string,number>|undefined;
   if(r.kind==='RELATION_EXISTS'){
    const ref=Object.hasOwn(refs,String(p.referenceId))?refs[String(p.referenceId)]:undefined;
-   if(!ref||ref.columns.length!==cs.length){checks.push(check(r.id,r.severity,[],0,'Explicit reference unavailable'));continue}assertQualityTable(ref.table);
-   const rc=ref.columns.map(c=>ref.table.headers.indexOf(c));if(rc.includes(-1)){checks.push(check(r.id,r.severity,[],0,'Reference mapping unavailable'));continue}
+   if(!ref||ref.columns.length!==cs.length||new Set(ref.columns).size!==ref.columns.length){checks.push(check(r.id,r.severity,[],0,'Explicit reference unavailable'));continue}assertQualityTable(ref.table);if(ref.table.rows.length+t.rows.length>relationBudget){checks.push(check(r.id,r.severity,[],0,'Reference index budget exceeded'));continue}relationBudget-=ref.table.rows.length+t.rows.length;
+   const rc=ref.columns.map(c=>ref.table.headers.indexOf(c));if(rc.includes(-1)||ref.table.numeric?.some(row=>rc.some(c=>row.includes(c)))||t.numeric?.some(row=>cs.some(c=>row.includes(c)))){checks.push(check(r.id,r.severity,[],0,'Reference mapping unavailable or numeric identity'));continue}
    reference=new Map();for(const row of ref.table.rows){const vals=rc.map(c=>row[c]);if(vals.every(present)){const key=canonical(vals);reference.set(key,(reference.get(key)??0)+1)}}
   }
-  const affected:number[]=[];let eligible=0;
+  const affected:number[]=[],ambiguous:number[]=[];let eligible=0;
   t.rows.forEach((row,i)=>{const vals=cs.map(c=>row[c]),v=vals[0],has=vals.every(present);if(!has&&!['REQUIRED','REQUIRED_FIELDS_TOGETHER'].includes(r.kind))return;eligible++;
-   let pass=true;switch(r.kind){case 'REQUIRED':pass=has;break;case 'FIELD_TYPE':pass=fieldMatches(v,p.type as FieldType);break;case 'VALUE_IN_SET':pass=(p.values as string[]).includes(v);break;case 'LENGTH_RANGE':{const length=Array.from(v).length;pass=length>=Number(p.min)&&length<=Number(p.max);break}case 'NUMERIC_RANGE':{const n=exactAmount(v);pass=n!==undefined&&n>=exactAmount(p.min as string)!&&n<=exactAmount(p.max as string)!;break}case 'REQUIRED_FIELDS_TOGETHER':pass=has||vals.every(v=>!present(v));break;case 'RELATION_EXISTS':pass=reference?.get(canonical(vals))===1;break}
+   let pass=true;switch(r.kind){case 'REQUIRED':pass=has;break;case 'FIELD_TYPE':pass=fieldMatches(v,p.type as FieldType);break;case 'VALUE_IN_SET':pass=(p.values as string[]).includes(v);break;case 'LENGTH_RANGE':{const length=Array.from(v).length;pass=length>=Number(p.min)&&length<=Number(p.max);break}case 'NUMERIC_RANGE':{const n=exactAmount(v);pass=n!==undefined&&n>=exactAmount(p.min as string)!&&n<=exactAmount(p.max as string)!;break}case 'REQUIRED_FIELDS_TOGETHER':pass=has||vals.every(v=>!present(v));break;case 'RELATION_EXISTS':{const count=reference?.get(canonical(vals))??0;if(count>1){ambiguous.push(i+1);pass=true}else pass=count===1;break}}
    if(!pass)affected.push(i+1);
-  });checks.push(check(r.id,r.severity,affected,eligible,eligible?undefined:'No eligible rows'));
+  });checks.push(check(r.id,r.severity,affected,eligible,eligible?undefined:'No eligible rows'));if(ambiguous.length)checks.push(check(r.id+'-ambiguous',r.severity,ambiguous,eligible));
  }
- const failures=checks.filter(c=>c.status!=='PASS'),rows=new Set<number>();for(const c of failures)for(const r of c.rows)rows.add(r);let remaining=1000;const bounded=checks.map(c=>{const p=c.rows.slice(0,remaining);remaining-=p.length;return {...c,rows:p,rowPreviewTruncated:p.length<c.rows.length}});return {checks:bounded,blocked:failures.some(c=>c.severity==='BLOCK'),warnings:failures.some(c=>c.severity==='WARN'),eventCount:failures.reduce((n,c)=>n+c.count,0),affectedRows:rows.size};
+ const failures=checks.filter(c=>c.status!=='PASS'),rows=new Set<number>();for(const c of failures)for(const r of c.rows)rows.add(r);let remaining=1000;const bounded=checks.map(c=>{const p=c.ruleId===detailRule?c.rows:c.rows.slice(0,remaining);if(c.ruleId!==detailRule)remaining-=p.length;return {...c,rows:p,rowPreviewTruncated:p.length<c.rows.length}});return {checks:bounded,coverage:checks.some(c=>c.status==='NA')?'PARTIAL' as const:'FULL' as const,blocked:failures.some(c=>c.severity==='BLOCK'),warnings:failures.some(c=>c.severity==='WARN'),eventCount:failures.reduce((n,c)=>n+c.count,0),affectedRows:rows.size};
 }
 
 /** Portable configuration never carries source rows, project identity or approvals. */

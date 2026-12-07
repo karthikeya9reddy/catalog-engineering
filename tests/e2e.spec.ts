@@ -2181,7 +2181,8 @@ test('quality preview: summary consent and clear, safe candidate, hostile data r
  await q.getByRole('combobox',{name:'Column',exact:true}).selectOption('f1');await q.getByLabel('Exact unique key').check();
  await q.getByRole('button',{name:'Run quality checks'}).click();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
  await expect(q.getByRole('button',{name:'Save current summary'})).toBeDisabled();
- await q.getByLabel('Save aggregate quality summaries on this device').check();await q.getByRole('button',{name:'Save current summary'}).click();await expect(q.getByText(/Aggregate snapshot saved/)).toBeVisible();
+ await q.getByLabel('Supplier scope (local comparison label)').fill('Synthetic supplier');await q.getByLabel('Save aggregate quality summaries on this device').check();await q.getByRole('button',{name:'Save current summary'}).click();await expect(q.getByText(/Aggregate snapshot saved/)).toBeVisible();
+ const [summaryFile]=await Promise.all([page.waitForEvent('download'),q.getByRole('button',{name:'Export summary'}).click()]);const saved=JSON.parse(readFileSync((await summaryFile.path())!,'utf8'));expect(JSON.stringify(saved)).not.toMatch(/Home|CE-HOSTILE-SENTINEL|quality.csv|Synthetic supplier/);expect(saved.summary.rowCount).toBe(2);
  await q.getByRole('button',{name:'Create isolated supplier draft'}).click();await q.getByRole('button',{name:'Run quality checks'}).click();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
  const [d]=await Promise.all([page.waitForEvent('download'),q.getByRole('button',{name:/Download derived supplier candidate/}).click()]);expect(d.suggestedFilename()).toBe('CE_DERIVED_SUPPLIER_NOT_FOR_STORE_IMPORT.csv');
  expect(unsafeRequests).toEqual([]);
@@ -2202,4 +2203,80 @@ test('quality preview: save configuration and reuse on new input with explicit c
  await q.getByLabel(/Retain schema and rules for the next source/).check();page.once('dialog',d=>d.accept());await upload('sku,category\n001,Home\n1,Home');
  await expect(q.getByText('2 rows · 2 columns · immutable source')).toBeVisible();await expect(q.getByLabel('Exact unique key')).toBeChecked();
  await q.getByRole('button',{name:'Run quality checks'}).click();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
+});
+
+test('quality preview: keyboard checks, regeneration, read-only report and view filter isolation',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ const requests:string[]=[];page.on('request',r=>{if((r.url()+' '+(r.postData()??'')).includes('PRIVATE_SENTINEL_V13'))requests.push(r.url())});
+ await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category\n001,PRIVATE_SENTINEL_V13\n1,')});
+ await q.getByRole('combobox',{name:'Header record',exact:true}).focus();await page.keyboard.press('ArrowDown');await q.getByLabel(/Confirm selected header/).focus();await page.keyboard.press('Space');
+ await q.getByRole('button',{name:'Import confirmed source'}).focus();await page.keyboard.press('Enter');await expect(q.getByText('2 rows · 2 columns · immutable source')).toBeVisible();
+ await q.getByRole('combobox',{name:'Column',exact:true}).selectOption('f2');await q.getByLabel('Required field').focus();await page.keyboard.press('Space');await q.getByRole('button',{name:'Run quality checks'}).focus();await page.keyboard.press('Enter');await expect(q.getByText(/BLOCKED — diagnostic only/)).toBeVisible();
+ await q.getByLabel('View severity (display only)').selectOption('INFO');await expect(q.getByText(/BLOCKED — diagnostic only/)).toBeVisible();
+ await q.getByText('Regenerate exact diagnostic row details',{exact:true}).focus();await page.keyboard.press('Enter');await q.getByLabel('Diagnostic rule').selectOption('schema-f2');await q.getByLabel('Include logical row references in this export').focus();await page.keyboard.press('Space');
+ const [download]=await Promise.all([page.waitForEvent('download'),q.getByRole('button',{name:'Download diagnostic detail'}).press('Enter')]);const path=await download.path();const fs=await import('node:fs/promises');const report=JSON.parse(await fs.readFile(path!,'utf8'));
+ expect(report.detail.logicalDataRows).toEqual([2]);expect(JSON.stringify(report)).not.toContain('PRIVATE_SENTINEL_V13');
+ await q.getByLabel('Import read-only quality report').setInputFiles({name:'report.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...report,status:'DRAFT_CANDIDATE_VALIDATED'}))});await expect(q.getByText(/IMPORTED_UNVERIFIED.*no approval/)).toBeVisible();
+ await q.getByRole('combobox',{name:'Field role',exact:true}).selectOption('SUPPLIER_METADATA');
+ await q.getByRole('button',{name:'Create isolated supplier draft'}).press('Enter');await expect(q.getByText(/Revision 1. Only explicitly/)).toBeVisible();
+ await q.getByLabel('Operation',{exact:true}).selectOption('SET_EXPLICIT_TEXT');await q.getByLabel('Data row numbers (comma-separated)').fill('2');await q.getByLabel('Literal new value').fill('Home');await q.getByLabel('Reason',{exact:true}).fill('Explicit selected row');
+ await q.getByRole('button',{name:'Preview exact changes'}).press('Enter');
+ await expect(q.getByRole('region',{name:'Complete repair preview'}).getByRole('rowheader',{name:/^2 · source 3$/})).toBeVisible();await q.getByLabel(/I reviewed all 1 changes/).focus();await page.keyboard.press('Space');await q.getByRole('button',{name:'Apply approved changes'}).press('Enter');
+ await expect(q.getByText(/Checks regenerated/)).toBeVisible();await expect(q.getByText(/Configured checks passed/)).toBeVisible();
+ await q.getByRole('button',{name:'Undo',exact:true}).press('Enter');await expect(q.getByText(/BLOCKED — diagnostic only/)).toBeVisible();await expect(q.getByRole('button',{name:'Apply approved changes'})).toHaveCount(0);
+ expect(requests).toEqual([]);
+});
+
+test('quality preview: v2 recipe quality warning approval and batch recheck',async({page})=>{
+ await page.goto('/studio/#workflow-studio');const q=page.locator('#quality-studio'),w=page.locator('#workflow-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ await w.getByRole('button',{name:'Load workflow example'}).click();await expect(w.getByText(/Synthetic example loaded/)).toBeVisible();
+ await w.getByText('Customize recipe (optional)',{exact:true}).click();
+ const config={schemaVersion:1,kind:'CE_QUALITY_CONFIG',schema:{schemaVersion:1,id:'test-schema',revision:1,name:'Pinned quality test',fieldSpecs:[{id:'sku',role:'IDENTITY',sourceColumnRef:'SKU',label:'SKU',type:'TEXT',required:true,allowBlank:false}],uniqueKeys:[['sku']],extraFields:'ALLOW'},suite:{schemaVersion:1,id:'test-suite',revision:1,name:'Rules',rules:[{id:'warning',kind:'VALUE_IN_SET',severity:'WARN',fieldIds:['sku'],parameters:{values:['never-match']}}]}};
+ await w.getByLabel('Import quality configuration JSON').setInputFiles({name:'quality.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(config))});await expect(w.getByText(/Pinned quality test · schema revision/)).toBeVisible();
+ const confirms=w.getByLabel('Confirm mapping, identity, currency and unit');await confirms.nth(0).check();await confirms.nth(1).check();
+ await w.getByRole('button',{name:'Run workflow',exact:true}).click();await expect(w.getByRole('button',{name:'Acknowledge current quality warnings and rerun'})).toBeVisible();
+ await w.getByRole('button',{name:'Acknowledge current quality warnings and rerun'}).click();await expect(w.getByRole('heading',{name:/Review individual run/})).toBeVisible();
+ await w.getByText('Batch Center (optional)',{exact:true}).click();await w.getByRole('button',{name:'Queue current bindings'}).click();await w.getByRole('button',{name:'Start queue'}).click();await expect(w.getByText('Latest job: BLOCKED',{exact:false})).toBeVisible();
+ await w.getByText('Saved recipes and settings (optional)',{exact:true}).click();const [d]=await Promise.all([page.waitForEvent('download'),w.getByRole('button',{name:'Download configuration JSON'}).click()]);const fs=await import('node:fs/promises');const data=JSON.parse(await fs.readFile((await d.path())!,'utf8'));expect(data.kind).toBe('CE_QUALITY_RECIPE');expect(JSON.stringify(data)).not.toContain('warningDigest');
+});
+
+test('quality preview: same revision conflict across tabs and clear all',async({page,context})=>{
+ await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ const upload=async (p:typeof page)=>{const v=p.locator('#quality-studio');await v.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category\n001,Home')});await v.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await v.getByLabel(/Confirm selected header/).check();await v.getByRole('button',{name:'Import confirmed source'}).click();await expect(v.getByText('1 rows · 2 columns · immutable source')).toBeVisible();await v.getByText('Local schema and rule library',{exact:true}).click();await v.getByLabel('Save configuration on this device',{exact:true}).check();return v};
+ await upload(page);await q.getByRole('button',{name:'Save configuration revision'}).click();await expect(q.getByText(/Configuration saved locally/)).toBeVisible();
+ const other=await context.newPage();await other.goto('/studio/#quality-studio');const q2=await upload(other);await q2.getByRole('button',{name:'List configurations'}).click();await expect(q2.getByRole('button',{name:/saved revision 1/})).toBeVisible();other.once('dialog',d=>d.accept());await q2.getByRole('button',{name:/saved revision 1/}).click();
+ await Promise.all([q.getByRole('button',{name:'Save configuration revision'}).click(),q2.getByRole('button',{name:'Save configuration revision'}).click()]);
+ await expect.poll(async()=>[await q.innerText(),await q2.innerText()].filter(x=>x.includes('Revision conflict')).length).toBe(1);
+ await q.getByRole('button',{name:'List configurations'}).click();await expect(q.getByRole('button',{name:/saved revision 2/})).toBeVisible();await expect(q.getByRole('button',{name:/saved revision 3/})).toHaveCount(0);
+ page.once('dialog',d=>d.accept());await q.getByRole('button',{name:/saved revision 2/}).click();
+ await page.evaluate(()=>{const add=IDBObjectStore.prototype.add;IDBObjectStore.prototype.add=function(...args){if(this.name==='configs')throw new DOMException('Synthetic quota fault','QuotaExceededError');return add.apply(this,args)}});
+ await q.getByRole('button',{name:'Save configuration revision'}).click();await expect(q.getByText(/QuotaExceededError/)).toBeVisible();
+ await q.getByRole('button',{name:'List configurations'}).click();await expect(q.getByRole('button',{name:/saved revision 1/})).toBeVisible();await expect(q.getByRole('button',{name:/saved revision 2/})).toBeVisible();await expect(q.getByRole('button',{name:/saved revision 3/})).toHaveCount(0);
+ await page.getByRole('link',{name:'Return to Engineering Studio'}).click();await openStudioSettings(page);page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Clear all local data',exact:true}).click();
+ await expect(q2.getByRole('button',{name:'Profile current data'})).toHaveCount(0);await expect(q2.getByText('Local quality session cleared.')).toBeVisible();await other.close();
+});
+
+test('quality preview: cancel large profile, replace source, no stale results or default persistence',async({page})=>{
+ await page.goto('/studio/#quality-studio');const q=page.locator('#quality-studio');test.skip(!await q.count()&&process.env.CE_QUALITY_EXPECTED!=='true','Quality flag disabled');
+ const csv=Array.from({length:40},(_,i)=>'column'+i).join(',')+'\n'+Array.from({length:49999},(_,i)=>Array.from({length:40},(_,j)=>String(i+j)).join(',')).join('\n');
+ const upload=async (text:string)=>{await q.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'quality.csv',mimeType:'text/csv',buffer:Buffer.from(text)});await q.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');await q.getByLabel(/Confirm selected header/).check();await q.getByRole('button',{name:'Import confirmed source'}).click()};
+ await upload(csv);await expect(q.getByText('49999 rows · 40 columns · immutable source')).toBeVisible({timeout:30000});
+ await q.getByRole('button',{name:'Profile current data'}).click();
+ const cancel=q.getByRole('button',{name:'Cancel processing',exact:true});await expect(cancel).toBeVisible();const start=Date.now();await cancel.click();await expect(cancel).toHaveCount(0);expect(Date.now()-start).toBeLessThan(1000);
+ await upload('sku,category\n001,New');await expect(q.getByText('1 rows · 2 columns · immutable source')).toBeVisible();
+ await q.getByRole('button',{name:'Profile current data'}).click();await expect(q.getByText(/1 records; profile revision/)).toBeVisible();await expect(q.getByText(/49999 records; profile revision/)).toHaveCount(0);
+ const databases=await page.evaluate(async()=>typeof indexedDB.databases==='function'?(await indexedDB.databases()).map(d=>d.name):[]);expect(databases.filter(n=>n?.startsWith('catalog-engineering-v1.3-quality'))).toEqual([]);
+});
+
+test('quality performance evidence: five warmed duplicate SKU runs',async({page})=>{
+ test.skip(!process.env.CE_PERFORMANCE_EVIDENCE,'Opt-in comparative timing');
+ await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:1280,height:800});await page.goto('/tools/duplicate-sku-finder/');
+ const csv='SKU,Name\n'+Array.from({length:10000},(_,i)=>String(i%5000)+',Product '+i).join('\n');
+ const elapsed:number[]=[];
+ for(let i=0;i<6;i++){
+  const start=performance.now();await page.getByLabel('First file').setInputFiles({name:'benchmark.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+  await page.getByLabel('First identity column').selectOption('SKU');await page.getByRole('button',{name:'Run analysis',exact:true}).click();await expect(page.getByText('5000 duplicate or blank groups')).toBeVisible({timeout:30000});const ms=performance.now()-start;
+  if(i>0)elapsed.push(ms);await page.getByRole('button',{name:'Clear files',exact:true}).click();
+ }
+ const median=[...elapsed].sort((a,b)=>a-b)[2];console.log('V13_PERFORMANCE',JSON.stringify({label:process.env.CE_PERFORMANCE_EVIDENCE,rows:10000,samplesMs:elapsed,medianMs:median}));
 });

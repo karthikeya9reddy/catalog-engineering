@@ -1,4 +1,5 @@
-import {canonical,fail,type Table} from '../data';
+import {qualityStorageEpoch,assertQualityStorageEpoch} from './storage-epoch';
+import {canonical,fail,gtin,type Table} from '../data';
 import {assertQualityTable} from './profile';
 import {safeQualityJson} from './schema';
 export function relationshipReport(child:Table,parent:Table,childColumns:string[],parentColumns:string[]){
@@ -9,9 +10,11 @@ export function relationshipReport(child:Table,parent:Table,childColumns:string[
  if(child.numeric?.some(r=>cc.some(c=>r.includes(c)))||parent.numeric?.some(r=>pc.some(c=>r.includes(c))))fail('NUMERIC_ID','Use text relationship identifiers');
  if(child.rows.length+parent.rows.length>100000)return {coverage:'UNAVAILABLE' as const,reason:'Endpoint budget exceeded'};
  const index=new Map<string,number>();for(const row of parent.rows){const values=pc.map(c=>row[c]);if(values.every(v=>v.trim())){const k=canonical(values);index.set(k,(index.get(k)??0)+1)}}
- const orphans:number[]=[],ambiguous:number[]=[],missing:number[]=[];let eligible=0,matched=0;
- child.rows.forEach((row,i)=>{const values=cc.map(c=>row[c]);if(!values.every(v=>v.trim())){missing.push(i+1);return}eligible++;const count=index.get(canonical(values))??0;if(count===0)orphans.push(i+1);else if(count>1)ambiguous.push(i+1);else matched++});
- return {coverage:'FULL' as const,orphans,ambiguous,missing,eligible,matched,parentDuplicateGroups:[...index.values()].filter(n=>n>1).length};
+ const orphans:number[]=[],ambiguous:number[]=[],missing:number[]=[];let eligible=0,matched=0;const childCounts=new Map<string,number>();
+ child.rows.forEach((row,i)=>{const values=cc.map(c=>row[c]);if(!values.every(v=>v.trim())){missing.push(i+1);return}eligible++;const key=canonical(values);childCounts.set(key,(childCounts.get(key)??0)+1);const count=index.get(key)??0;if(count===0)orphans.push(i+1);else if(count>1)ambiguous.push(i+1);else matched++});
+ let conceptualEdges=0;const cardinality={oneToOne:0,oneToMany:0,manyToOne:0,manyToMany:0};
+ for(const [key,n] of childCounts){const p=index.get(key)??0;if(!p)continue;conceptualEdges+=n*p;cardinality[n===1?p===1?'oneToOne':'oneToMany':p===1?'manyToOne':'manyToMany']++}
+ return {coverage:conceptualEdges>250000?'PARTIAL' as const:'FULL' as const,...(conceptualEdges>250000?{reason:'Conceptual edge budget exceeded; no complete graph is available'}:{}),conceptualEdges,orphans,ambiguous,missing,eligible,matched,cardinality,parentDuplicateGroups:[...index.values()].filter(n=>n>1).length};
 }
 type Metric={metricId:string;definitionVersion:number;numerator:number;denominator:number;status:'MEASURED'|'NA'};
 export type QualitySummary={schemaVersion:1;id:string;projectId:string;capturedAt:string;sourceDigest:string;scopeSignature:string;parserVersion:number;schemaId:string;schemaRevision:number;suiteId:string;suiteRevision:number;engineVersion:number;kind:'SOURCE'|'DRAFT';coverage:'FULL'|'PARTIAL';rowCount:number;metrics:Metric[];diagnosticCounts:{BLOCK:number;WARN:number;INFO:number}};
@@ -44,7 +47,7 @@ export function prepareSummary(records:QualitySummary[],raw:QualitySummary,conse
 const DB='catalog-engineering-v1.3-quality';
 function open(){return new Promise<IDBDatabase>((resolve,reject)=>{const req=indexedDB.open(DB,1);let blocked=false;req.onupgradeneeded=()=>req.result.createObjectStore('summaries',{keyPath:'id'});req.onerror=()=>reject(req.error);req.onblocked=()=>{blocked=true;reject(Error('Close other Studio tabs and retry'))};req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();if(blocked)db.close();else resolve(db)}})}
 async function transact<T>(mode:IDBTransactionMode,fn:(records:QualitySummary[],store:IDBObjectStore)=>T){const db=await open();try{return await new Promise<T>((resolve,reject)=>{const tx=db.transaction('summaries',mode),store=tx.objectStore('summaries'),req=store.getAll();let result:T,reason:unknown;req.onsuccess=()=>{try{result=fn((req.result as unknown[]).map(validateSummary),store)}catch(e){reason=e;tx.abort()}};tx.oncomplete=()=>resolve(result);tx.onabort=()=>reject(reason??tx.error??Error('Quality storage transaction aborted'));tx.onerror=()=>reject(tx.error)})}finally{db.close()}}
-export const saveSummary=(s:QualitySummary,consent:boolean)=>transact('readwrite',(records,store)=>{const v=prepareSummary(records,s,consent);store.add(v);return v});
+export const saveSummary=(s:QualitySummary,consent:boolean,epoch=qualityStorageEpoch(s.projectId))=>transact('readwrite',(records,store)=>{assertQualityStorageEpoch(epoch,s.projectId);const v=prepareSummary(records,s,consent);store.add(v);return v});
 export const listSummaries=(projectId:string)=>transact('readonly',records=>records.filter(r=>r.projectId===projectId).sort((a,b)=>a.capturedAt.localeCompare(b.capturedAt)));
 export const deleteSummary=(projectId:string,id:string)=>transact('readwrite',(records,store)=>{if(records.some(r=>r.projectId===projectId&&r.id===id))store.delete(id)});
 export const clearQualitySummaries=()=>new Promise<void>((resolve,reject)=>{const req=indexedDB.deleteDatabase(DB);req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Quality deletion blocked; close other Studio tabs and retry'))});
@@ -64,4 +67,14 @@ export function relationshipCycles(t:Table,keyColumn:string,parentColumn:string)
   for(const i of path)state[i]=2;
  }
  return {coverage:'FULL' as const,cycleRows:cycleRows.sort((a,b)=>a-b),cycleCount,ambiguousKeys:duplicates.size};
+}
+
+/** Exact identity consistency within one explicitly scoped dataset, never across suppliers. */
+export function identityConsistency(t:Table,skuColumn:string,gtinColumn:string){
+ assertQualityTable(t);const sku=t.headers.indexOf(skuColumn),barcode=t.headers.indexOf(gtinColumn);
+ if(sku<0||barcode<0||sku===barcode)fail('RELATION','Choose distinct SKU and GTIN columns');
+ const skus=new Map<string,Set<string>>(),gtins=new Map<string,Set<string>>(),invalid:number[]=[],missing:number[]=[];
+ t.rows.forEach((r,i)=>{const s=r[sku],g=r[barcode];if(!s.trim()||!g.trim()){missing.push(i+1);return}if(t.numeric?.[i]?.includes(sku)||t.numeric?.[i]?.includes(barcode)||!gtin(g)){invalid.push(i+1);return}const a=skus.get(s)??new Set<string>(),b=gtins.get(g)??new Set<string>();a.add(g);b.add(s);skus.set(s,a);gtins.set(g,b)});
+ const collisionRows:number[]=[];t.rows.forEach((r,i)=>{if((skus.get(r[sku])?.size??0)>1||(gtins.get(r[barcode])?.size??0)>1)collisionRows.push(i+1)});
+ return {coverage:'FULL' as const,invalid,missing,collisionRows,skuConflictGroups:[...skus.values()].filter(s=>s.size>1).length,gtinConflictGroups:[...gtins.values()].filter(s=>s.size>1).length};
 }

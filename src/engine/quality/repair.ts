@@ -1,21 +1,29 @@
+import {evaluatePolicies} from '../intelligence/policy';
 import {canonical,csv,digest,fail,type Table} from '../data';
-import {validateSchema,repairEligible,qualityChecks,type QualitySchema,type QualitySuite} from './schema';
+import {validateSchema,repairEligible,type QualitySchema,type QualitySuite} from './schema';
 import {assertQualityTable} from './profile';
 export type RepairRequest={fieldId:string;rows:number[];kind:'TRIM'|'COLLAPSE_ASCII_SPACES'|'REPLACE_EXACT_TEXT'|'SET_EXPLICIT_TEXT';value?:string;old?:string;reason:string};
 type Cell={row:number;column:number;before:string;after:string};
-type Delta={cells:Cell[]};
+type Delta={cells:Cell[];reason?:string};
 export type RepairPlan={sourceDigest:string;draftDigest:string;revision:number;schemaDigest:string;request:RepairRequest;cells:Cell[]};
 export type Draft={source:Table;current:Table;sourceDigest:string;draftDigest:string;schemaDigest:string;revision:number;undo:Delta[];redo:Delta[];redoDiscarded:boolean};
 const bytes=(x:unknown)=>new TextEncoder().encode(canonical(x)).byteLength;
 const err=(s:string):never=>fail('REPAIR',s);
-const tableDigest=(t:Table)=>digest({hash:t.hash,headers:t.headers,rows:t.rows,sheet:t.sheet??null,numeric:t.numeric??null});
-async function validateDraft(d:Draft,s:QualitySchema){
+const tableDigest=(t:Table)=>digest({hash:t.hash,headers:t.headers,rows:t.rows,sheet:t.sheet??null,numeric:t.numeric??null,...(t.sourceCoordinates?{sourceCoordinates:t.sourceCoordinates}:{})});
+export async function validateDraft(d:Draft,s:QualitySchema){
  assertQualityTable(d.source);assertQualityTable(d.current);
  if(d.sourceDigest!==await tableDigest(d.source)||d.draftDigest!==await tableDigest(d.current)||d.schemaDigest!==await digest(validateSchema(s)))err('Draft/source/schema revision mismatch');
- if(!Number.isSafeInteger(d.revision)||d.revision<1||d.source.hash!==d.current.hash||canonical(d.source.headers)!==canonical(d.current.headers)||d.source.rows.length!==d.current.rows.length||canonical(d.source.numeric)!==canonical(d.current.numeric))err('Structure or protected provenance changed');
+ if(!Number.isSafeInteger(d.revision)||d.revision<1||d.source.hash!==d.current.hash||canonical(d.source.headers)!==canonical(d.current.headers)||d.source.rows.length!==d.current.rows.length||canonical(d.source.numeric)!==canonical(d.current.numeric)||canonical(d.source.sourceCoordinates)!==canonical(d.current.sourceCoordinates))err('Structure or protected provenance changed');
  const allowed=new Set(s.fieldSpecs.filter(f=>repairEligible(f,s)).map(f=>d.source.headers.indexOf(f.sourceColumnRef)));
  for(let i=0;i<d.source.rows.length;i++)for(let c=0;c<d.source.headers.length;c++)if(!allowed.has(c)&&d.source.rows[i][c]!==d.current.rows[i][c])err('Protected field changed');
- if(d.undo.length+d.redo.length>20||bytes([d.undo,d.redo])>10*1024*1024)err('Undo budget reached');
+ if(!Array.isArray(d.undo)||!Array.isArray(d.redo)||d.undo.length+d.redo.length>20||bytes([d.undo,d.redo])>10*1024*1024)err('Undo budget reached');
+ // Replay the bounded approval history; altered metadata cannot bypass the plan/approval path.
+ const values=new Map<number,string>();
+ const replay=(delta:Delta)=>{if(!Array.isArray(delta.cells)||delta.cells.length>10000||!delta.cells.length)err('Invalid repair history');const seen=new Set<number>();for(const c of delta.cells){const i=c.row-1,key=i*d.source.headers.length+c.column;if(!Number.isSafeInteger(i)||i<0||i>=d.source.rows.length||!allowed.has(c.column)||seen.has(key)||typeof c.before!=='string'||typeof c.after!=='string'||c.before===c.after||(values.get(key)??d.source.rows[i][c.column])!==c.before)err('Invalid repair history');seen.add(key);values.set(key,c.after)}};
+ for(const delta of d.undo)replay(delta);
+ for(let i=0;i<d.source.rows.length;i++)for(const c of allowed)if((values.get(i*d.source.headers.length+c)??d.source.rows[i][c])!==d.current.rows[i][c])err('Unapproved metadata change');
+ for(const delta of [...d.redo].reverse())replay(delta);
+
 }
 export async function createDraft(source:Table,schema:QualitySchema):Promise<Draft>{
  assertQualityTable(source);const schemaDigest=await digest(validateSchema(schema)),sourceDigest=await tableDigest(source);
@@ -47,20 +55,32 @@ export async function applyRepair(d:Draft,s:QualitySchema,p:RepairPlan,approved:
  if(p.revision!==d.revision||p.draftDigest!==d.draftDigest)err('stale plan');
  const fresh=await planRepair(d,s,p.request);if(canonical(p)!==canonical(fresh))err('Plan no longer matches exact preview');
  if(d.undo.length>=20||bytes([...d.undo,{cells:fresh.cells}])>10*1024*1024)err('Undo budget reached; start another session');
- const delta={cells:fresh.cells};return change(d,s,delta,false,[...d.undo,delta],[],!!d.redo.length);
+ const delta={cells:fresh.cells,reason:fresh.request.reason};return change(d,s,delta,false,[...d.undo,delta],[],!!d.redo.length);
 }
 export async function moveRepair(d:Draft,s:QualitySchema,direction:'undo'|'redo'){
  await validateDraft(d,s);if(direction!=='undo'&&direction!=='redo')err('Unknown history operation');
  const source=direction==='undo'?d.undo:d.redo,delta=source.at(-1);if(!delta)err('No revision available');
  return direction==='undo'?change(d,s,delta!,true,d.undo.slice(0,-1),[...d.redo,delta!]):change(d,s,delta!,false,[...d.undo,delta!],d.redo.slice(0,-1));
 }
-export async function candidateExport(d:Draft,s:QualitySchema,suite:QualitySuite,explicit:boolean,warningsConfirmed:boolean){
+export async function candidateExport(d:Draft,s:QualitySchema,suite:QualitySuite,explicit:boolean,warningsConfirmed:boolean,references?:Record<string,{table:Table;columns:string[]}>){
  if(explicit!==true)err('Explicit candidate download required');await validateDraft(d,s);
  if(!d.current.rows.length)err('Empty source cannot become a candidate');
  if(!s.uniqueKeys.some(k=>k.every(id=>s.fieldSpecs.find(f=>f.id===id)?.role==='IDENTITY')))err('Explicit identity key required before candidate export');
  if(d.current.numeric?.some(r=>r.length))err('Numeric worksheet cells may lose formatting; convert them to text in source workbook first');
- const analysis=qualityChecks(d.current,s,suite);
+ const analysis=evaluatePolicies({kind:'DATASET',table:d.current,schema:s,suite,references});
  if(analysis.blocked||analysis.warnings&&warningsConfirmed!==true)err('Blocking or unacknowledged quality checks');
  const content=csv([d.current.headers,...d.current.rows]);
  return {filename:'CE_DERIVED_SUPPLIER_NOT_FOR_STORE_IMPORT.csv',content,manifest:{schemaVersion:1,status:'DRAFT_CANDIDATE_VALIDATED',sourceDigest:d.source.hash,draftDigest:d.draftDigest,schemaRevision:s.revision,suiteRevision:suite.revision,approvedPatchCount:d.undo.reduce((n,x)=>n+x.cells.length,0),coverage:{rows:d.current.rows.length,columns:d.current.headers.length},limitations:['Generic supplier candidate only; not a store import file','Fresh explicit input selection and independent reconciliation required']}};
+}
+
+/** Narrow normalized suggestions only; no automatic patch or identity grouping. */
+export function metadataGroups(t:Table,rawSchema:QualitySchema,fieldId:string){
+ assertQualityTable(t);const s=validateSchema(rawSchema),f=s.fieldSpecs.find(f=>f.id===fieldId);
+ if(!f||!repairEligible(f,s))return err('Choose an explicitly eligible metadata field');
+ const c=t.headers.indexOf(f.sourceColumnRef);if(c<0)return err('Unmapped field');
+ const groups=new Map<string,Map<string,number>>();let distinct=0;
+ for(const row of t.rows){const value=row[c],normalized=value.trim().replace(/(?<=\S) {2,}(?=\S)/g,' ');if(!normalized)continue;let group=groups.get(normalized);if(!group){group=new Map();groups.set(normalized,group)}if(!group.has(value)&&++distinct>50000)return {coverage:'UNAVAILABLE' as const,totalGroups:0,groups:[]};group.set(value,(group.get(value)??0)+1)}
+ const matches=[...groups].filter(([,v])=>v.size>1);let remaining=1024*1024;const preview: {normalized:string;variants:{value:string;count:number}[];totalVariants:number;totalRows:number}[]=[];
+ for(const [normalized,variants] of matches.slice(0,100)){const entry={normalized,variants:[...variants].slice(0,20).map(([value,count])=>({value,count})),totalVariants:variants.size,totalRows:[...variants.values()].reduce((a,b)=>a+b,0)};const size=bytes(entry);if(size>remaining)break;remaining-=size;preview.push(entry)}
+ return {coverage:'FULL' as const,totalGroups:matches.length,groups:preview,previewLimited:preview.length<matches.length||preview.some(g=>g.variants.length<g.totalVariants)};
 }
