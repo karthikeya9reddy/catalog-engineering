@@ -87,3 +87,14 @@ main#main-content .directory-layout-options button[aria-pressed=true]{border-col
  .tool-directory .directory-controls{gap:12px;padding:12px}
  .directory-result{gap:6px;padding-block:6px}
 }
+
+/* V1.4 preview-only workspace; existing shell and motion unchanged. */
+.dashboard-shell #readiness-studio{display:none}
+.dashboard-shell[data-active-workspace=readiness] #readiness-studio,.dashboard-shell:has(#readiness-studio:target) #readiness-studio{display:grid}
+.dashboard-shell[data-active-workspace=readiness] .catalog-update-workspace,.dashboard-shell:has(#readiness-studio:target) .catalog-update-workspace{display:none}
+.readiness-workspace{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.readiness-workspace fieldset,.readiness-workspace label,.readiness-workspace select,.readiness-workspace input{min-width:0;max-width:100%}
+.readiness-workspace .readiness-table{overflow:auto;max-width:100%;border:1px solid var(--line)}
+.readiness-workspace table{width:100%;border-collapse:collapse;min-width:460px}
+.readiness-workspace th,.readiness-workspace td{padding:10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.readiness-workspace :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
