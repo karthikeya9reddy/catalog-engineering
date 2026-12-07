@@ -1,0 +1,4 @@
+id,title,description,link,image_link,price,availability
+g1,Cup,Ceramic cup,https://example.invalid/cup,https://example.invalid/cup.jpg,15.00 USD,in_stock
+g2,,Ceramic bowl,javascript:alert(1),https://example.invalid/bowl.jpg,19.00 USD,in_stock
+g3,Plate,Ceramic plate,https://example.invalid/plate,,23.00 EUR,in_stock
