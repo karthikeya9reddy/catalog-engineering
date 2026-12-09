@@ -12,7 +12,9 @@ const securityHeaders = Object.freeze({
   "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'"
 });
 
-export async function onRequest({env, request}) {
+export async function onRequest({env, request, passThroughOnException}) {
+  // Analytics must never make an otherwise available static page unavailable.
+  passThroughOnException();
   const asset = await env.ASSETS.fetch(request);
   const headers = new Headers(asset.headers);
   for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value);

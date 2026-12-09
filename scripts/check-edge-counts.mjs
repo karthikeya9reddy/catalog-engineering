@@ -18,6 +18,7 @@ assert(expected['Content-Security-Policy'].includes("connect-src 'self';"));
 for (const [method, status, body] of [['GET', 200, '<html>synthetic fixture</html>'], ['HEAD', 200, null], ['GET', 304, null], ['GET', 404, 'not found'], ['GET', 308, null]]) {
   const request = new Request('https://example.test/tools/?synthetic=not-logged', {method});
   let calls = 0;
+  let fallbacks = 0;
   const headers = new Headers({'X-Robots-Tag':'noindex, nofollow','Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache','ETag':'"example"'});
   if (status === 308) headers.set('Location', '/tools/');
   const env = new Proxy({ASSETS:{fetch: async input => {
@@ -25,8 +26,9 @@ for (const [method, status, body] of [['GET', 200, '<html>synthetic fixture</htm
     calls++;
     return new Response(body, {status, headers});
   }}}, {get(target, name) { assert.equal(name, 'ASSETS'); return target[name]; }});
-  const result = await onRequest({env, request});
+  const result = await onRequest({env, request, passThroughOnException: () => { fallbacks++; }});
   assert.equal(calls, 1);
+  assert.equal(fallbacks, 1);
   assert.equal(result.status, status);
   assert.equal(await result.text(), body ?? '');
   for (const [key, value] of headers) assert.equal(result.headers.get(key), value);
