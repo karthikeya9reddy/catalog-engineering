@@ -10,6 +10,25 @@ import IntelligenceTool from '../../../components/intelligence/IntelligenceTool'
 import {intelligenceContent} from '../../../engine/intelligence/content';
 import type {IntelligenceId} from '../../../engine/intelligence/tools';
 import type {ToolId} from '../../../engine/operations';
+// Search-facing titles describe the actual free operation; visible tool names stay unchanged.
+const searchTitles:Record<PublicToolId,string>={
+ 'csv-inspector':'Free CSV File Inspector & Column Viewer',
+ 'shopify-csv-validator':'Free Shopify Product CSV Validator',
+ 'duplicate-sku-finder':'Free Duplicate SKU Finder for CSV & XLSX',
+ 'barcode-validator':'Free GTIN, UPC & EAN Barcode Validator',
+ 'csv-cleaner':'Free CSV Cleaner for Product Text',
+ 'xlsx-to-csv':'Free Excel XLSX to CSV Converter',
+ 'catalog-comparison':'Free Product Catalog Comparison Tool',
+ 'supplier-price-comparator':'Free Supplier Cost & Price Comparator',
+ 'missing-data-detector':'Free Missing Data & Blank Field Detector',
+ 'variant-checker':'Free Product Variant Checker',
+ 'schema-drift-comparator':'Free CSV Schema & Header Comparator',
+ 'product-identity-inspector':'Free Product SKU & GTIN Identity Inspector',
+ 'supplier-conflict-analyzer':'Free Supplier Offer Conflict Analyzer',
+ 'cost-change-risk-scanner':'Free Supplier Cost Increase Risk Scanner',
+ 'variant-relationship-inspector':'Free Shopify Variant Relationship Inspector',
+ 'catalog-quality-report':'Free Product Catalog Quality Report',
+};
 export function generateStaticParams(){return publicToolIds.map(id => ({ id }))}
-export async function generateMetadata({params}:{params:Promise<{id:string}>}){const {id}=await params;const v=publicToolContent[id as PublicToolId];if(!v || !publicToolIds.includes(id as PublicToolId))return {};return publicMetadata(`/tools/${id}/`, v.title, v.description)}
+export async function generateMetadata({params}:{params:Promise<{id:string}>}){const {id}=await params;const v=publicToolContent[id as PublicToolId];if(!v || !publicToolIds.includes(id as PublicToolId))return {};return publicMetadata(`/tools/${id}/`, searchTitles[id as PublicToolId], v.description+' Free, browser-local; no account required.')}
 export default async function Page({params}:{params:Promise<{id:string}>}){const {id}=await params;const intelligence=intelligenceContent[id as IntelligenceId];if(intelligence)return <><header className="page-head tool-head" data-tone={intelligence.tone}><nav className="tool-breadcrumb" aria-label="Tool navigation"><Link href="/tools/">← All free tools</Link><span aria-hidden="true">/</span><Link href={categoryToolLink(id as PublicToolId)}>{toolPresentation[id as PublicToolId].category} tools</Link></nav><h1>{intelligence.title}</h1><p className="lead">{intelligence.description}</p></header><IntelligenceTool id={id as IntelligenceId}/><section className="section"><h2>How to use</h2><p>{intelligence.example}</p><ol><li>Choose the supported input files (up to 10 MiB and 25,000 records each).</li><li>Confirm the relevant columns, declarations and settings.</li><li>Run analysis and download diagnostics. No merchant import file is created.</li></ol><Link className="button" href="/studio/">Continue in Engineering Studio →</Link></section></>;const v=content[id as ToolId];if(!v)notFound();return <><header className="page-head tool-head" data-tone={toolPresentation[id as ToolId].tone}><nav className="tool-breadcrumb" aria-label="Tool navigation"><Link href="/tools/">← All free tools</Link><span aria-hidden="true">/</span><Link href={categoryToolLink(id as PublicToolId)}>{toolPresentation[id as PublicToolId].category} tools</Link></nav><h1>{v.title}</h1><p className="lead">{v.description}</p></header><Tool id={id as ToolId}/><section className="section"><h2>How to use</h2><p>{v.example}</p><ol><li>Choose the CSV or XLSX file (up to 10 MiB and 25,000 records per file).</li><li>Select the relevant columns and file options. For XLSX, enter the exact visible worksheet name.</li><li>Run analysis, review the results and download a report if needed.</li></ol><p>Files are processed in the browser; source files are not modified. Output is generic and not a verified Shopify import.</p><Link className="button" href="/studio/">Continue in Engineering Studio →</Link></section></>}

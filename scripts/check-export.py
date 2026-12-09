@@ -41,7 +41,19 @@ assert 'noindex' in parse(root/'studio/index.html').robots
 assert not (root/'learn/index.html').exists()
 assert all('/learn/' not in url for url in urls)
 assert all('/studio/' not in url for url in urls)
-assert 'Sitemap: ' in (root/'robots.txt').read_text()
+origin=urlparse(urls[0]).scheme+'://'+urlparse(urls[0]).netloc
+assert all(urlparse(u).scheme=='https' and urlparse(u).netloc==urlparse(urls[0]).netloc for u in urls)
+assert 'Sitemap: '+origin+'/sitemap.xml' in (root/'robots.txt').read_text()
+assert 'Allow: /' in (root/'robots.txt').read_text()
+tool_urls=[u for u in urls if urlparse(u).path.startswith('/tools/') and urlparse(u).path!='/tools/']
+assert len(tool_urls)==16
+# The directory must give a crawler a plain HTML link to every tool.
+directory=parse(root/'tools/index.html')
+assert all(urlparse(u).path in directory.links for u in tool_urls)
+for u in tool_urls:
+    tool=parse(root/urlparse(u).path.strip('/')/'index.html')
+    assert tool.title.startswith('Free '), (u,tool.title)
+    assert 'no account required' in tool.description.lower(), (u,tool.description)
 assert 'frame-ancestors' in (root/'_headers').read_text()
 assert len(list((root/'tools').glob('*/index.html')))==16
 # Check every exported route and local asset, not only indexed pages.
