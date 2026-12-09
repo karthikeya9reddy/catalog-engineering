@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "include": [
+    "/",
+    "/tools/",
+    "/help/",
+    "/security/",
+    "/legal/",
+    "/tools/csv-inspector/",
+    "/tools/shopify-csv-validator/",
+    "/tools/duplicate-sku-finder/",
+    "/tools/barcode-validator/",
+    "/tools/csv-cleaner/",
+    "/tools/xlsx-to-csv/",
+    "/tools/catalog-comparison/",
+    "/tools/supplier-price-comparator/",
+    "/tools/missing-data-detector/",
+    "/tools/variant-checker/",
+    "/tools/schema-drift-comparator/",
+    "/tools/product-identity-inspector/",
+    "/tools/supplier-conflict-analyzer/",
+    "/tools/cost-change-risk-scanner/",
+    "/tools/variant-relationship-inspector/",
+    "/tools/catalog-quality-report/"
+  ],
+  "exclude": []
+}

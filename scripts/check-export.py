@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from html.parser import HTMLParser
 from xml.etree import ElementTree
@@ -22,6 +23,10 @@ def parse(p):
 sitemap=ElementTree.parse(root/'sitemap.xml')
 urls=[n.text for n in sitemap.findall('.//{*}loc')]
 assert len(urls)==21 and len(set(urls))==21
+# Public edge counts must match the sitemap exactly; no wildcard or Studio route.
+edge_routes=json.loads((root/'_routes.json').read_text())
+assert edge_routes['version']==1 and edge_routes['exclude']==[]
+assert len(edge_routes['include'])==len(urls) and set(edge_routes['include'])=={urlparse(u).path for u in urls}
 titles=set(); descriptions=set()
 for url in urls:
     path=urlparse(url).path.strip('/')
