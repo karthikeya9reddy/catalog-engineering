@@ -12,6 +12,7 @@ from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
 import json
 import os
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://catalog-engineering.pages.dev"
@@ -114,7 +115,8 @@ def main():
     if len(routes) == 25:
         _, directory = get("/tools/")
         _, studio = get("/studio/")
-        assert b"20 free tools." in directory and b"V1.5" in directory, "Full release directory/version missing"
+        directory = re.sub(rb"<!--.*?-->", b"", directory, flags=re.S)
+        assert re.search(rb"<h1[^>]*>20 free tools\.</h1>", directory) and b"Catalog Engineering \xc2\xb7 V1.5" in directory, "Full release directory/version missing"
         assert b'id="operations-review"' in studio, "Operations Review missing"
     _, robots_bytes = get("/robots.txt")
     robots = robots_bytes.decode("utf-8")

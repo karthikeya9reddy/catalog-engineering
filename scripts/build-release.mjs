@@ -17,9 +17,9 @@ if(productionPages(env)){
  const actual=JSON.parse(readFileSync('out/_routes.json','utf8'));
  if(required.length!==25||actual.include.length!==25||actual.exclude.length||required.some(route=>!actual.include.includes(route)||!existsSync('out'+route+'index.html')))throw Error('Full V1.5 routes missing: refusing production upload');
  const paths=readdirSync('out/tools',{withFileTypes:true}).filter(e=>e.isDirectory()&&existsSync('out/tools/'+e.name+'/index.html'));
- const directory=readFileSync('out/tools/index.html','utf8');
+ const directory=readFileSync('out/tools/index.html','utf8').replace(/<!--[^]*?-->/g,'');
  const studio=readFileSync('out/studio/index.html','utf8');
- if(paths.length!==20||!directory.includes('20 free tools.')||!studio.includes('id="operations-review"')||!studio.includes('noindex'))throw Error('Full V1.5 content missing: refusing production upload');
- if(!readFileSync('out/index.html','utf8').includes('Catalog Engineering · V1.5'))throw Error('Full release version label absent: refusing production upload');
+ if(paths.length!==20||!/<h1[^>]*>20 free tools\.<\/h1>/.test(directory)||!studio.includes('id="operations-review"')||!studio.includes('noindex'))throw Error('Full V1.5 content missing: refusing production upload');
+ if(!readFileSync('out/index.html','utf8').replace(/<!--[^]*?-->/g,'').includes('Catalog Engineering · V1.5'))throw Error('Full release version label absent: refusing production upload');
  console.log('Production build preflight: exact 20 tools, 25 public routes, Studio review, V1.5 label; commerce adapter OFF. Hosting upload not yet verified.');
 }
