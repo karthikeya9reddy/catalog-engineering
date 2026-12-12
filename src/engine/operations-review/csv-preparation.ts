@@ -27,7 +27,7 @@ function boundedTables(tables:readonly Table[]){
 }
 function sameHeaders(a:string[],b:string[]){
  const bIndex=new Map(b.map((h,i)=>[h,i]));
- if(a.length!==b.length||a.some(h=>!bIndex.has(h)))fail('HEADER_MISMATCH','Header sets differ; use CSV Column Mapper to explicitly align the schemas');
+ if(a.length!==b.length||a.some(h=>!bIndex.has(h)))fail('HEADER_MISMATCH','Header sets differ; missing from second: '+JSON.stringify(a.filter(h=>!bIndex.has(h)).slice(0,5).map(h=>h.slice(0,96)))+'; extra in second: '+JSON.stringify(b.filter(h=>!a.includes(h)).slice(0,5).map(h=>h.slice(0,96)))+' (up to five names each). Use CSV Column Mapper to explicitly align the schemas');
  return a.map(h=>bIndex.get(h)!);
 }
 /** Preflight exact serialized byte count before constructing potentially large strings. */

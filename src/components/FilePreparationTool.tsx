@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {LocalWorker} from './client';
+import Link from './DocumentLink';
 import {useClientReady} from './useClientReady';
 import {ToolFileInput,ToolInputPreview} from './ToolInputPreview';
 import {ToolJourneyNav,ToolJourneyPanel,useToolJourney} from './ToolJourney';
@@ -18,7 +19,7 @@ export default function FilePreparationTool({id}:{id:FileToolId}){
  const [preview,setPreview]=useState<Preview|null>(null),[prepared,setPrepared]=useState<Prepared|null>(null),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const merge=id==='csv-merger',split=id==='csv-splitter',map=id==='csv-column-mapper',filesReady=!!first&&(!merge||!!second);
  const journey=useToolJourney(filesReady,!!preview);
- useEffect(()=>()=>{revision.current++;worker.current?.cancel()},[]);
+ useEffect(()=>{const c=new BroadcastChannel('catalog-lifecycle');c.onmessage=e=>{if(e.data!=='clear')return;revision.current++;worker.current?.cancel();setFirst(null);setSecond(null);setMapping([]);setGroup('');setRows('1000');setDelimiter(',');setPreview(null);setPrepared(null);setConfirmed(false);setBusy(false);setError('Local files cleared.')};return()=>{c.close();revision.current++;worker.current?.cancel()}},[]);
  function invalidate(){revision.current++;worker.current?.cancel();setBusy(false);setPreview(null);setPrepared(null);setConfirmed(false);setError('')}
  async function load(file:File,index:0|1){
   invalidate();if(index===0){setFirst(null);setMapping([]);setGroup('')}else setSecond(null);
@@ -35,6 +36,15 @@ export default function FilePreparationTool({id}:{id:FileToolId}){
    const b=merge?await w.parse(new File(['Title,SKU\nSample bag,003\n'],'example-second.csv'),'',','):null;if(n!==revision.current)return;
    setFirst(a);setSecond(b);setMapping(a.headers.map((h,i)=>({name:h,source:i})));
   }catch(e){if(n===revision.current)setError(String(e))}finally{if(n===revision.current)setBusy(false)}
+ }
+ async function template(file:File){
+  invalidate();const n=revision.current;setBusy(true);
+  try{if(!first||!/\.csv$/i.test(file.name)||file.size>1024*1024)throw Error('Choose a CSV header-only template (up to 1 MiB)');
+   const t=await (worker.current??=new LocalWorker()).parse(file,'',delimiter);
+   if(n!==revision.current)return;
+   if(t.rows.length!==0||t.headers.length!==first.headers.length)throw Error('Template must contain exactly one header record and the same column count as the source');
+   setMapping(t.headers.map(name=>({name,source:-1})));
+  }catch(e){if(n===revision.current)setError(e instanceof Error?e.message:'Template rejected')}finally{if(n===revision.current)setBusy(false)}
  }
  function input():Input{
   if(!first)throw new Error('Choose a CSV file');
@@ -69,14 +79,14 @@ export default function FilePreparationTool({id}:{id:FileToolId}){
   </ToolJourneyPanel>
   <ToolJourneyPanel journey={journey} index={1}>
    {split&&<><label>Maximum records per part<input type="number" min="1" max="25000" value={rows} onChange={e=>{invalidate();setRows(e.target.value)}} disabled={busy}/></label><label>Keep contiguous groups together<select value={group} onChange={e=>{invalidate();setGroup(e.target.value)}} disabled={busy}><option value="">Ordinary row splitting</option>{first?.headers.map(h=><option key={h}>{h}</option>)}</select></label><p>Ordinary row splitting can separate related product, variant or image rows. Group mode blocks blank or noncontiguous groups.</p></>}
-   {map&&<><p>Supply every target header in order and explicitly choose one source column per target. No source columns may be dropped.</p>{mapping.map((v,i)=><div className="stack" key={i}><label>Target header {i+1}<input value={v.name} disabled={busy} onChange={e=>{invalidate();setMapping(a=>a.map((x,j)=>j===i?{...x,name:e.target.value}:x))}}/></label><label>Source column {i+1}<select value={v.source} disabled={busy} onChange={e=>{invalidate();setMapping(a=>a.map((x,j)=>j===i?{...x,source:Number(e.target.value)}:x))}}><option value="-1">Choose source column</option>{first?.headers.map((h,j)=><option key={j} value={j}>{h}</option>)}</select></label></div>)}</>}
+   {map&&<><label>Optional header-only target CSV<input type="file" accept=".csv" disabled={busy||!first} onChange={e=>{if(e.target.files?.[0])void template(e.target.files[0]);e.target.value=''}}/></label><p>Supply every target header in order and explicitly choose one source column per target. No source columns may be dropped.</p>{mapping.map((v,i)=><div className="stack" key={i}><label>Target header {i+1}<input value={v.name} disabled={busy} onChange={e=>{invalidate();setMapping(a=>a.map((x,j)=>j===i?{...x,name:e.target.value}:x))}}/></label><label>Source column {i+1}<select value={v.source} disabled={busy} onChange={e=>{invalidate();setMapping(a=>a.map((x,j)=>j===i?{...x,source:Number(e.target.value)}:x))}}><option value="-1">Choose source column</option>{first?.headers.map((h,j)=><option key={j} value={j}>{h}</option>)}</select></label></div>)}</>}
    {id==='csv-to-excel'&&<p>Single Catalog worksheet; every cell is stored as text. Independent re-read must match all records before download.</p>}
    <button type="button" disabled={!ready||busy||!filesReady} onClick={()=>void run(false)}>Preview output</button>
   </ToolJourneyPanel>
   {busy&&<div role="status">Processing locally… <button type="button" className="secondary" onClick={invalidate}>Cancel</button></div>}
-  {error&&<p role="alert">{error}</p>}
+  {error&&<div role="alert"><p>{error}</p>{merge&&error.includes('HEADER_MISMATCH')&&<Link href="/tools/csv-column-mapper/">Align headers using CSV Column Mapper →</Link>}</div>}<button type="button" className="secondary" onClick={()=>{invalidate();setFirst(null);setSecond(null);setMapping([]);setGroup('')}}>Clear files</button>
   <ToolJourneyPanel journey={journey} index={2}>
-   {preview&&<><h2>Review prepared output</h2><p>{preview.warning}</p><p>Source records: {preview.sourceRecords.join(' + ')}. {preview.parts.length} output file(s).</p><ul>{preview.parts.map(f=><li key={f.name}>{f.name} · {f.records} records · {f.bytes} bytes</li>)}</ul><div className="table-wrap" tabIndex={0} role="region" aria-label="Output sample"><table><thead><tr>{preview.headers.slice(0,5).map((h,i)=><th key={i}>{h}</th>)}</tr></thead><tbody>{preview.sample.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div><p className="muted">Up to five columns and three records shown.</p><label><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>{setConfirmed(e.target.checked);setPrepared(null)}}/> I reviewed the exact settings and preview. This is not store import approval.</label><button type="button" disabled={!confirmed||busy} onClick={()=>void run(true)}>Prepare download</button>{prepared&&<div role="status"><p>{prepared.files.length} verified file(s) ready.</p>{prepared.files.map(f=><button type="button" key={f.name} onClick={()=>downloadFile(f)}>Download {f.name}</button>)}</div>}</>}
+   {preview&&<><h2>Review prepared output</h2><p>{preview.warning}</p><p>Source records: {preview.sourceRecords.join(' + ')}. {preview.parts.length} output file(s).</p><ul>{preview.parts.map(f=><li key={f.name}>{f.name} · {f.records} records · {f.bytes} bytes</li>)}</ul><div className="table-wrap" tabIndex={0} role="region" aria-label="Output sample"><table><thead><tr>{preview.headers.slice(0,5).map((h,i)=><th key={i}>{h}</th>)}</tr></thead><tbody>{preview.sample.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div><p className="muted">Up to five columns and three records shown.</p>{map&&<details><summary>Review all column mappings</summary><ol>{mapping.map((v,i)=><li key={i}>{first?.headers[v.source]} → {v.name}</li>)}</ol></details>}<label><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>{setConfirmed(e.target.checked);setPrepared(null)}}/> I reviewed the exact settings and preview. This is not store import approval.</label><button type="button" disabled={!confirmed||busy} onClick={()=>void run(true)}>Prepare download</button>{prepared&&<div role="status"><p>{prepared.files.length} verified file(s) ready.</p>{prepared.files.map(f=><button type="button" key={f.name} onClick={()=>downloadFile(f)}>Download {f.name}</button>)}</div>}</>}
   </ToolJourneyPanel>
  </section>
 }

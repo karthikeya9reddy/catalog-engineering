@@ -25,7 +25,7 @@ export async function bindReview(input:ReviewInput,revision:number):Promise<Scop
   inputTable(candidate);
   if(!candidate.headers.includes(input.candidateIdentity)||!source.headers.includes(input.cost)||!candidate.headers.includes(input.candidateCost)||input.identity===input.cost||input.candidateIdentity===input.candidateCost)fail('COLUMN','Select distinct verified identity and cost columns');
   if((source.rows.length+1)*source.headers.length+(candidate.rows.length+1)*candidate.headers.length>limits.cells)fail('TABLE_LIMIT','Combined review cell limit exceeded');
-  if(!input.unit||!input.candidateUnit||input.unit.length>40||input.candidateUnit.length>40||!Number.isSafeInteger(input.thresholdBps)||input.thresholdBps<0||input.thresholdBps>100000)fail('REVIEW_SCOPE','Declare units and an exact policy threshold');
+  if(!input.unit||!input.candidateUnit||!input.unit.trim()||!input.candidateUnit.trim()||input.unit.length>40||input.candidateUnit.length>40||!Number.isSafeInteger(input.thresholdBps)||input.thresholdBps<0||input.thresholdBps>100000)fail('REVIEW_SCOPE','Declare units and an exact policy threshold');
   currency(input.currency);currency(input.candidateCurrency);
   artifacts.push({artifactId:'candidate',role:'CANDIDATE',artifactKind:candidate.sheet?'XLSX':'CSV',sourceFingerprint:candidate.hash,resultFingerprint:await digest(candidate)});
  }else if(input.purpose==='inspect'){

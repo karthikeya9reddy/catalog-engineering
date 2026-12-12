@@ -64,11 +64,11 @@ export function issueCounts(items:readonly Issue[]){
  const known=new Set(items.flatMap(i=>i.reference?[canonical(i.reference)]:[]));
  return {issues:items.length,uniqueKnownRecords:known.size,unknownReferenceIssues:items.filter(i=>!i.reference).length,limitedDetail:items.some(i=>i.detailLimited),blocking:items.filter(i=>i.severity==='BLOCK'||i.severity==='UNKNOWN'||i.outcome==='UNKNOWN').length};
 }
-export type QueueFilter={severity?:Severity;checkId?:string;query?:string;decision?:Decision['kind']|'UNREVIEWED'};
+export type QueueFilter={severity?:Severity;checkId?:string;query?:string;reference?:'KNOWN'|'UNKNOWN';decision?:Decision['kind']|'UNREVIEWED'};
 export function filterIssues(items:readonly Issue[],decisions:readonly Decision[],filter:QueueFilter={}){
  const byKey=new Map(decisions.map(d=>[d.issueKey,d]));
  const query=(filter.query??'').slice(0,160).trim().toLowerCase();
- return items.filter(i=>(!filter.severity||filter.severity===i.severity)&&(!filter.checkId||filter.checkId===i.checkId)&&(!filter.decision||filter.decision===(byKey.get(i.key)?.kind??'UNREVIEWED'))&&(!query||[i.checkId,i.message,i.reference?.record??''].join(' ').toLowerCase().includes(query)));
+ return items.filter(i=>(!filter.severity||filter.severity===i.severity)&&(!filter.checkId||filter.checkId===i.checkId)&&(!filter.reference||(filter.reference==='KNOWN')===!!i.reference)&&(!filter.decision||filter.decision===(byKey.get(i.key)?.kind??'UNREVIEWED'))&&(!query||[i.checkId,i.message,i.reference?.record??''].join(' ').toLowerCase().includes(query)));
 }
 export async function makeDecision(item:Issue,revision:number,kind:Decision['kind'],reason?:string):Promise<Decision>{
  if(item.revision!==revision||!['ACKNOWLEDGED','NEEDS_ACTION'].includes(kind)||reason!==undefined&&(typeof reason!=='string'||reason.length>400))fail('STALE','Decision must reference current evidence and a supported review action');

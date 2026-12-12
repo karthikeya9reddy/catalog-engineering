@@ -33,7 +33,7 @@ export function validateScope(s:Scope){
 /** Digest includes role and material config, not filename, UI sort/filter or random session ID. */
 export async function scopeFingerprint(s:Scope){
  validateScope(s);
- return digest({schemaVersion:SESSION_VERSION,purpose:s.purpose,namespace:s.namespace,mappingRevision:s.mappingRevision,policyRevision:s.policyRevision,profileRevision:s.profileRevision??null,engineVersion:s.engineVersion,configFingerprint:s.configFingerprint??null,artifacts:s.artifacts.map(a=>({role:a.role,kind:a.artifactKind,sourceFingerprint:a.sourceFingerprint,resultFingerprint:a.resultFingerprint??null}))});
+ return digest({schemaVersion:SESSION_VERSION,purpose:s.purpose,namespace:s.namespace,mappingRevision:s.mappingRevision,policyRevision:s.policyRevision,profileRevision:s.profileRevision??null,engineVersion:s.engineVersion,configFingerprint:s.configFingerprint??null,artifacts:s.artifacts.map(a=>({artifactId:a.artifactId,role:a.role,kind:a.artifactKind,sourceFingerprint:a.sourceFingerprint,resultFingerprint:a.resultFingerprint??null}))});
 }
 const copy=<T>(value:T):T=>structuredClone(value);
 function matches(a:Job|undefined,b:Job){return !!a&&a.token===b.token&&a.sessionId===b.sessionId&&a.revision===b.revision&&a.scopeKey===b.scopeKey&&a.engineVersion===b.engineVersion}
