@@ -2,8 +2,8 @@
 import {digest,fail} from '../data';
 import type {Snapshot,Decision} from './session';
 import {issueCounts,type Issue} from './evidence';
-export type ReviewPurpose='inspect'|'compare'|'quality'|'readiness'|'workflow';
-const required:Record<ReviewPurpose,readonly string[]>={inspect:['structure','identity','required'],compare:['structure','identity','comparability','reconciliation','coverage'],quality:['scope','engine-result','coverage'],readiness:['scope','engine-result','coverage'],workflow:['scope','engine-result','coverage']};
+export type ReviewPurpose='inspect'|'compare'|'quality'|'readiness'|'workflow'|'migration';
+const required:Record<ReviewPurpose,readonly string[]>={inspect:['structure','identity','required'],compare:['structure','identity','comparability','reconciliation','coverage'],quality:['scope','engine-result','coverage'],readiness:['scope','engine-result','coverage'],workflow:['scope','engine-result','coverage'],migration:['scope','engine-result','coverage']};
 export const requiredChecks=(purpose:ReviewPurpose)=>[...required[purpose]];
 export type ScopeReview={revision:number;scopeKey:string;evidenceDigest:string;confirmed:true};
 export async function evidenceBinding(s:Snapshot){return digest({revision:s.revision,scopeKey:s.scopeKey,evidence:s.evidence})}

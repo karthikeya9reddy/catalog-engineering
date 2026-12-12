@@ -4,7 +4,7 @@ import {digest,fail} from '../data';
 export const SESSION_VERSION=1;
 export type Role='SOURCE'|'BASELINE'|'CANDIDATE'|'SUPPLIER'|'DESTINATION'|'REFERENCE';
 export type ArtifactBinding={artifactId:string;role:Role;artifactKind:'CSV'|'XLSX'|'DERIVED';sourceFingerprint:string;resultFingerprint?:string};
-export type Scope={purpose:'inspect'|'quality'|'compare'|'readiness'|'workflow';namespace:string;mappingRevision:number;policyRevision:number;profileRevision?:number;engineVersion:string;configFingerprint?:string;artifacts:ArtifactBinding[]};
+export type Scope={purpose:'inspect'|'quality'|'compare'|'readiness'|'workflow'|'migration';namespace:string;mappingRevision:number;policyRevision:number;profileRevision?:number;engineVersion:string;configFingerprint?:string;artifacts:ArtifactBinding[]};
 export type BoundArtifact=ArtifactBinding&{scopeKey:string;sourceRevision:number;engineVersion:string;completeness:'BOUND'};
 export type Outcome='PASS_CHECKED'|'FAIL'|'UNKNOWN'|'NOT_APPLICABLE';
 export type Severity='BLOCK'|'WARN'|'INFO'|'UNKNOWN';
@@ -17,7 +17,7 @@ const hashPattern=/^[a-f0-9]{64}$/;
 const small=(x:unknown,max=128):x is string=>typeof x==='string'&&x.length>0&&x.length<=max;
 const rev=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
 const roles=new Set<Role>(['SOURCE','BASELINE','CANDIDATE','SUPPLIER','DESTINATION','REFERENCE']);
-const purposes=new Set<Scope['purpose']>(['inspect','quality','compare','readiness','workflow']);
+const purposes=new Set<Scope['purpose']>(['inspect','quality','compare','readiness','workflow','migration']);
 const kinds=new Set<ArtifactBinding['artifactKind']>(['CSV','XLSX','DERIVED']);
 export function validateScope(s:Scope){
  if(!s||!purposes.has(s.purpose)||!small(s.namespace)||!small(s.engineVersion)||(s.configFingerprint!==undefined&&!hashPattern.test(s.configFingerprint))||!rev(s.mappingRevision)||!rev(s.policyRevision)||s.profileRevision!==undefined&&!rev(s.profileRevision)||!Array.isArray(s.artifacts)||s.artifacts.length<1||s.artifacts.length>6)fail('REVIEW_SCOPE','Choose explicit purpose, namespace, revisions and input roles');
@@ -27,7 +27,7 @@ export function validateScope(s:Scope){
    fail('REVIEW_BINDING','Unknown or invalid artifact fingerprint; reselect and rerun');
   ids.add(a.artifactId);
  }
- if(s.purpose==='compare'&&(!s.artifacts.some(a=>a.role==='BASELINE'||a.role==='SOURCE')||!s.artifacts.some(a=>a.role==='CANDIDATE'||a.role==='DESTINATION')))fail('REVIEW_SCOPE','Select both comparison roles explicitly');
+ if((s.purpose==='compare'||s.purpose==='migration')&&(!s.artifacts.some(a=>a.role==='BASELINE'||a.role==='SOURCE')||!s.artifacts.some(a=>a.role==='CANDIDATE'||a.role==='DESTINATION')))fail('REVIEW_SCOPE','Select both comparison roles explicitly');
  return s;
 }
 /** Digest includes role and material config, not filename, UI sort/filter or random session ID. */

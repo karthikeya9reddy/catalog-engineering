@@ -1,5 +1,6 @@
 import {describe,it,expect} from 'vitest';
-import {readCSV} from '../src/engine/data';
+import {readCSV,digest} from '../src/engine/data';
+import {rehearse,type MigrationRequest} from '../src/engine/readiness/migration';
 import {qualityChecks,type QualitySchema,type QualitySuite} from '../src/engine/quality/schema';
 import {evaluateReadiness} from '../src/engine/readiness/evaluate';
 import {profile,type Selection} from '../src/engine/readiness/profiles';
@@ -40,4 +41,18 @@ describe('existing engine review handoffs',()=>{
   const p=await diagnosticPacket(s.current(),'workflow',r.issues,[]);expect(p.data).not.toContain(bindings[0].table.hash);expect(p.data).not.toMatch(/"approval"|"canExport"/);
   await expect(bindExistingReview({...h,expected:{...h.expected,state:'WAITING_MAPPING'}},1,available)).rejects.toThrow('HANDOFF');
  });
+});
+
+it('reproduces exact migration coverage, excludes unmatched and never infers store operations',async()=>{
+ const request:MigrationRequest={source:await parse('SKU,Title\n001,One\n002,Two\n003,Three\n004,Four\n004,Duplicate'),destination:await parse('SKU,Title\n001,One\n002,Changed\n005,Five\n004,Four'),sourceKey:0,destinationKey:0,confirmedSharedSku:true,fields:[{kind:'text',source:1,destination:1}]};
+ const actual=rehearse(request),expected={...actual,runDigest:await digest({schemaVersion:1,request})};
+ const h:ExistingReview={schemaVersion:1,kind:'migration',sourceRevision:7,completeness:'COMPLETE',request,expected};
+ const {r,s,job}=await run(h);
+ expect(r.migration?.counts).toEqual({SOURCE_ONLY:1,DESTINATION_ONLY:1,MATCHED_IDENTICAL:1,MATCHED_DIFFERENT:1,MATCHED_INCOMPLETE:0,AMBIGUOUS:1,INVALID:0});
+ expect(r.migration?.limitation).toContain('no creation, deletion or live-store claims');
+ expect(r.impact).toBeNull();expect(r.issues.some(i=>i.reference?.artifactId==='migration-destination')).toBe(true);
+ expect((await reviewChecklist(s.current(),'migration',await confirmScope(s.current(),true))).status).toBe('BLOCKED');
+ await expect(runExistingReview({...h,sourceRevision:8},job,true,available)).rejects.toThrow('STALE');
+ const forged:ExistingReview={...h,expected:{...expected,counts:{...expected.counts,SOURCE_ONLY:0}}};const bad=await start(forged);await expect(runExistingReview(forged,bad.job,true,available)).rejects.toThrow('STALE');
+ await expect(bindExistingReview(h,1,{...available,readiness:false})).rejects.toThrow('HANDOFF');
 });

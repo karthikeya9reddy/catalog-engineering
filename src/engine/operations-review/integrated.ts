@@ -5,6 +5,7 @@ import {validateTable} from '../readiness/evaluate';
 import {scopeFingerprint,type Scope,type Job,type Evidence,type Outcome} from './session';
 import {deduplicateIssues,type Issue} from './evidence';
 import {reconciliationImpact} from './impact';
+import type {MigrationResult} from '../readiness/migration';
 export const REVIEW_ENGINE_VERSION='operations-review-1';
 type Inspect={purpose:'inspect';source:Table;identity:string;required:string[];confirmed:boolean};
 type Compare={purpose:'compare';source:Table;candidate:Table;identity:string;candidateIdentity:string;cost:string;candidateCost:string;currency:string;candidateCurrency:string;unit:string;candidateUnit:string;thresholdBps:number;confirmed:boolean};
@@ -82,4 +83,4 @@ export async function runReview(input:ReviewInput,job:Job){
  }
  return {evidence,issues:deduplicateIssues(issues),impact,coverage:{inputRecords:tables.map(t=>t.rows.length),scope:'selected files only'},complete:true as const};
 }
-export type ReviewResult=Awaited<ReturnType<typeof runReview>>;
+export type ReviewResult=Awaited<ReturnType<typeof runReview>>&{migration?:Pick<MigrationResult,'counts'|'sourceRows'|'destinationRows'|'previewTruncated'|'limitation'>};
