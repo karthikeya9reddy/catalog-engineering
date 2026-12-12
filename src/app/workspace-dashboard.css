@@ -185,3 +185,8 @@ main#main-content .readiness-goals button[aria-pressed=true]{border-color:var(--
  .quality-step-map h3{font-size:11px}
  .quality-step-map :is(a,span){font-size:12px;padding-block:8px}
 }
+
+/* V1.5 reuses the existing single active workspace layout. */
+.dashboard-shell #operations-review{display:none}
+.dashboard-shell[data-active-workspace=operations] #operations-review{display:grid}
+.dashboard-shell[data-active-workspace=operations] .catalog-update-workspace{display:none}

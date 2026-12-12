@@ -4,7 +4,7 @@ import {digest,fail} from '../data';
 export const SESSION_VERSION=1;
 export type Role='SOURCE'|'BASELINE'|'CANDIDATE'|'SUPPLIER'|'DESTINATION';
 export type ArtifactBinding={artifactId:string;role:Role;artifactKind:'CSV'|'XLSX'|'DERIVED';sourceFingerprint:string;resultFingerprint?:string};
-export type Scope={purpose:'inspect'|'quality'|'compare'|'readiness'|'workflow';namespace:string;mappingRevision:number;policyRevision:number;profileRevision?:number;engineVersion:string;artifacts:ArtifactBinding[]};
+export type Scope={purpose:'inspect'|'quality'|'compare'|'readiness'|'workflow';namespace:string;mappingRevision:number;policyRevision:number;profileRevision?:number;engineVersion:string;configFingerprint?:string;artifacts:ArtifactBinding[]};
 export type BoundArtifact=ArtifactBinding&{scopeKey:string;sourceRevision:number;engineVersion:string;completeness:'BOUND'};
 export type Outcome='PASS_CHECKED'|'FAIL'|'UNKNOWN'|'NOT_APPLICABLE';
 export type Severity='BLOCK'|'WARN'|'INFO'|'UNKNOWN';
@@ -20,7 +20,7 @@ const roles=new Set<Role>(['SOURCE','BASELINE','CANDIDATE','SUPPLIER','DESTINATI
 const purposes=new Set<Scope['purpose']>(['inspect','quality','compare','readiness','workflow']);
 const kinds=new Set<ArtifactBinding['artifactKind']>(['CSV','XLSX','DERIVED']);
 export function validateScope(s:Scope){
- if(!s||!purposes.has(s.purpose)||!small(s.namespace)||!small(s.engineVersion)||!rev(s.mappingRevision)||!rev(s.policyRevision)||s.profileRevision!==undefined&&!rev(s.profileRevision)||!Array.isArray(s.artifacts)||s.artifacts.length<1||s.artifacts.length>6)fail('REVIEW_SCOPE','Choose explicit purpose, namespace, revisions and input roles');
+ if(!s||!purposes.has(s.purpose)||!small(s.namespace)||!small(s.engineVersion)||(s.configFingerprint!==undefined&&!hashPattern.test(s.configFingerprint))||!rev(s.mappingRevision)||!rev(s.policyRevision)||s.profileRevision!==undefined&&!rev(s.profileRevision)||!Array.isArray(s.artifacts)||s.artifacts.length<1||s.artifacts.length>6)fail('REVIEW_SCOPE','Choose explicit purpose, namespace, revisions and input roles');
  const ids=new Set<string>();
  for(const a of s.artifacts){
   if(!a||!small(a.artifactId)||ids.has(a.artifactId)||!roles.has(a.role)||!kinds.has(a.artifactKind)||!hashPattern.test(a.sourceFingerprint)||a.resultFingerprint!==undefined&&!hashPattern.test(a.resultFingerprint)||a.artifactKind==='DERIVED'&&!a.resultFingerprint)
@@ -33,7 +33,7 @@ export function validateScope(s:Scope){
 /** Digest includes role and material config, not filename, UI sort/filter or random session ID. */
 export async function scopeFingerprint(s:Scope){
  validateScope(s);
- return digest({schemaVersion:SESSION_VERSION,purpose:s.purpose,namespace:s.namespace,mappingRevision:s.mappingRevision,policyRevision:s.policyRevision,profileRevision:s.profileRevision??null,engineVersion:s.engineVersion,artifacts:s.artifacts.map(a=>({role:a.role,kind:a.artifactKind,sourceFingerprint:a.sourceFingerprint,resultFingerprint:a.resultFingerprint??null}))});
+ return digest({schemaVersion:SESSION_VERSION,purpose:s.purpose,namespace:s.namespace,mappingRevision:s.mappingRevision,policyRevision:s.policyRevision,profileRevision:s.profileRevision??null,engineVersion:s.engineVersion,configFingerprint:s.configFingerprint??null,artifacts:s.artifacts.map(a=>({role:a.role,kind:a.artifactKind,sourceFingerprint:a.sourceFingerprint,resultFingerprint:a.resultFingerprint??null}))});
 }
 const copy=<T>(value:T):T=>structuredClone(value);
 function matches(a:Job|undefined,b:Job){return !!a&&a.token===b.token&&a.sessionId===b.sessionId&&a.revision===b.revision&&a.scopeKey===b.scopeKey&&a.engineVersion===b.engineVersion}

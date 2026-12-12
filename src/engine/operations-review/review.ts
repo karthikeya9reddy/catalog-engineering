@@ -1,6 +1,6 @@
 /** O06 — derived local checklist and summary-only packet. No approval token. */
 import {digest,fail} from '../data';
-import type {Evidence,Snapshot,Decision} from './session';
+import type {Snapshot,Decision} from './session';
 import {issueCounts,type Issue} from './evidence';
 export type ReviewPurpose='inspect'|'compare';
 const required:Record<ReviewPurpose,readonly string[]>={inspect:['structure','identity','required'],compare:['structure','identity','comparability','reconciliation','coverage']};

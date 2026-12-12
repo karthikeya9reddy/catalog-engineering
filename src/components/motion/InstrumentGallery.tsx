@@ -92,7 +92,7 @@ export default function InstrumentGallery(){
  return <section className="distribution-chapter instrument-gallery" id="instruments" aria-labelledby="distribution-title">
 
   <div className="instrument-track" ref={stage}><div className="instrument-panel" ref={panel}>
-  <div className="chapter-heading"><h2 id="distribution-title">A tool for<br/><em>every checkpoint.</em></h2><p>16 free, local tools.</p></div>
+  <div className="chapter-heading"><h2 id="distribution-title">A tool for<br/><em>every checkpoint.</em></h2><p>{publicToolCount} free, local tools.</p></div>
   <span className="visually-hidden" id="instrument-instructions">Explore the gallery by scrolling, swiping or dragging. Use the arrow keys, Home or End to select a tool.</span>
   <div className="instrument-rail" ref={rail} tabIndex={0} role="region" aria-label="Horizontal tool gallery" aria-describedby="instrument-instructions"
    onPointerDown={e=>{suppressClick.current=false;if(e.pointerType!=='mouse'||e.button!==0||!e.isPrimary)return;drag.current={id:e.pointerId,x:e.clientX,left:e.currentTarget.scrollLeft,moved:false}}}
