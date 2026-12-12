@@ -58,7 +58,7 @@ test('OBP18/20 header mismatch recovery and explicit template mapping',async({pa
  await expect(page.getByRole('alert')).toContainText('HEADER_MISMATCH');
  await page.getByRole('link',{name:'Align headers using CSV Column Mapper'}).click();
  await page.getByLabel('Source CSV',{exact:true}).setInputFiles(fixture('SKU,Title\n001,Sample\n'));
- await page.getByLabel('Optional header-only target CSV').setInputFiles(fixture('Name,Code\n'));
+ await expect(page.getByLabel('Optional header-only target CSV')).toBeEnabled();await page.getByLabel('Optional header-only target CSV').setInputFiles(fixture('Name,Code\n'));
  await expect(page.getByLabel('Target header 1')).toHaveValue('Name');
  await page.getByLabel('Source column 1').selectOption('1');await page.getByLabel('Source column 2').selectOption('0');
  await page.getByRole('button',{name:'Preview output',exact:true}).click();
@@ -107,4 +107,35 @@ test('OBP15 measured local file workloads and cancellation',async({page,browserN
  }
  const report={browser:browserName,platform:process.platform,node:process.version,method:'Elapsed wall clock from picker to verified preview; heap snapshot where supported, not peak or worker memory; three repetitions per size; synthetic two-column records only',measurements};
  console.log('V15_WORKLOAD '+JSON.stringify(report));await info.attach('v15-workload',{body:JSON.stringify(report,null,2),contentType:'application/json'});
+});
+
+test('existing readiness handoff is explicit, reproduces selected rules and clears on departure',async({page})=>{
+ await page.goto('/studio/?controls=all#readiness-studio');const original=page.locator('#readiness-studio'),review=page.locator('#operations-review');
+ await original.getByRole('button',{name:'Try synthetic example'}).click();
+ await original.getByRole('checkbox',{name:'Google Merchant Center'}).check();await original.getByRole('button',{name:'Use unambiguous exact-header suggestions (review below)'}).click();
+ await original.getByRole('checkbox',{name:'I confirm the selected fields'}).check();await original.getByRole('button',{name:'Run local checks'}).click();
+ await original.getByRole('button',{name:'Review these results in Operations Review'}).click();await expect(review).toBeVisible();await expect(review.getByRole('heading',{name:'Current review'})).toHaveCount(0);
+ await review.getByLabel('I confirm the selected original workspace scope',{exact:false}).check();await review.getByRole('button',{name:'Run selected checks'}).click();await expect(review.getByRole('heading',{name:'Current review'})).toBeVisible();
+ await expect(review.getByText('Current selected local readiness results reproduced',{exact:false})).toBeVisible();
+ await page.getByRole('link',{name:/One-time catalog update/}).click();await page.getByRole('link',{name:/Review selected catalog changes/}).click();await expect(review.getByRole('heading',{name:'Current review'})).toHaveCount(0);
+});
+test('existing workflow handoff reruns selected workflow without copying approval',async({page})=>{
+ await page.goto('/studio/?controls=all#workflow-studio');const original=page.locator('#workflow-studio'),review=page.locator('#operations-review');
+ await original.getByRole('button',{name:'Load workflow example'}).click();
+ const confirmations=original.getByLabel('Confirm mapping, identity, currency and unit');
+ await confirmations.nth(0).check();await confirmations.nth(1).check();
+ await original.getByRole('button',{name:'Run workflow',exact:true}).click();
+ await original.getByRole('button',{name:'Review these results in Operations Review'}).click();
+ await review.getByLabel('I confirm the selected original workspace scope',{exact:false}).check();await review.getByRole('button',{name:'Run selected checks'}).click();await expect(review.getByRole('heading',{name:'Current review'})).toBeVisible();
+ await expect(review.getByText('Current inherited workflow result reproduced',{exact:false})).toBeVisible();
+ await expect(review.getByRole('button',{name:'Download generic staging CSV'})).toHaveCount(0);
+});
+test('existing quality handoff retains actual selected check outcomes',async({page})=>{
+ await page.goto('/studio/?controls=all#quality-studio');const original=page.locator('#quality-studio'),review=page.locator('#operations-review');
+ await original.getByLabel('Supplier CSV or XLSX').setInputFiles({name:'supplier.csv',mimeType:'text/csv',buffer:Buffer.from('sku,category,cost\n001,Home,20.00\n002,Other,23.00')});
+ await original.getByRole('combobox',{name:'Header record',exact:true}).selectOption('0');
+ await original.getByLabel(/Confirm selected header/).check();await original.getByRole('button',{name:'Import confirmed source'}).click();await expect(original.getByText('2 rows · 3 columns · immutable source')).toBeVisible();
+ await original.getByRole('combobox',{name:'Column',exact:true}).selectOption('f1');await original.getByLabel('Exact unique key').check();
+ await original.getByRole('button',{name:'Run quality checks'}).click();await original.getByRole('button',{name:'Review these results in Operations Review'}).click();
+ await review.getByLabel('I confirm the selected original workspace scope',{exact:false}).check();await review.getByRole('button',{name:'Run selected checks'}).click();await expect(review.getByRole('heading',{name:'Current review'})).toBeVisible();await expect(review.getByText('All selected engine checks',{exact:false})).toBeVisible();
 });

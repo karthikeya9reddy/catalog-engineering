@@ -8,7 +8,7 @@ import {evaluateReadiness,validateTable,type ReadinessRequest,type ReadinessResu
 import {READINESS_ENABLED,evidenceVersion} from '../readiness/profiles';
 import {runWorkflow,type WorkflowRequest,type WorkflowResult} from '../workflow/runner';
 import {WORKFLOW_ENGINE_VERSION} from '../workflow/adapter';
-import {scopeFingerprint,type Scope,type Job,type Evidence,type Role,type Outcome} from './session';
+import {scopeFingerprint,type Scope,type Job,type Evidence,type Role,type Outcome,type ArtifactBinding} from './session';
 import {adaptQualityChecks,adaptReadiness,deduplicateIssues,type Issue,type CheckSet} from './evidence';
 import {reconciliationImpact} from './impact';
 import type {ReviewResult} from './integrated';
@@ -43,7 +43,7 @@ function entries(h:ExistingReview,availability:Availability){
 function version(h:ExistingReview){return h.kind==='quality'?'quality-1.3':h.kind==='readiness'?'readiness-'+evidenceVersion:'workflow-'+String(WORKFLOW_ENGINE_VERSION)}
 export async function bindExistingReview(h:ExistingReview,revision:number,availability:Availability=enabled):Promise<Scope>{
  const tables=entries(h,availability);
- return {purpose:h.kind,namespace:'existing-explicit-workspace-scope',mappingRevision:revision,policyRevision:revision,engineVersion:version(h),configFingerprint:await digest(h),artifacts:await Promise.all(tables.map(async e=>({artifactId:e.id,role:e.role,artifactKind:e.derived?'DERIVED':e.table.sheet?'XLSX':'CSV',sourceFingerprint:e.table.hash,resultFingerprint:await digest(e.table)})))};
+ return {purpose:h.kind,namespace:'existing-explicit-workspace-scope',mappingRevision:revision,policyRevision:revision,engineVersion:version(h),configFingerprint:await digest(h),artifacts:await Promise.all(tables.map(async(e):Promise<ArtifactBinding>=>({artifactId:e.id,role:e.role,artifactKind:e.derived?'DERIVED':e.table.sheet?'XLSX':'CSV',sourceFingerprint:e.table.hash,resultFingerprint:await digest(e.table)})))};
 }
 export async function runExistingReview(h:ExistingReview,job:Job,confirmed:boolean,availability:Availability=enabled):Promise<ReviewResult>{
  if(confirmed!==true)fail('REVIEW_SCOPE','Explicitly confirm the existing workspace scope');

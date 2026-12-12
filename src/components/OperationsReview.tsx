@@ -53,7 +53,10 @@ export default function OperationsReview(){
    generation.current++;worker.current?.cancel();session.current?.close();session.current=null;
    offer.current=null;accepting.current=false;setHasOffer(false);setBusy(false);setExternal(h);setPurpose(h.kind);setSource(null);setCandidate(null);setIdentity('');setRequired([]);setConfirmed(false);setResult(null);setSnapshot(null);setChecklist(null);setConfirmation(undefined);setDecisions([]);setSelected(null);setSelection([]);setFilters({});setQuery('');setPage(0);setBulkConfirmed(false);setDetailConsent(false);setStale(false);setError('');setNotice('Existing workspace result selected. Confirm its scope and reproduce the exact checks; no completion or approval transferred.');
   };
-  window.addEventListener(existingReviewEvent,receive);return()=>window.removeEventListener(existingReviewEvent,receive);
+  const leave=()=>{if(location.hash.startsWith('#operations-review'))return;
+   generation.current++;worker.current?.cancel();session.current?.close();session.current=null;setExternal(null);setPurpose('inspect');setSource(null);setCandidate(null);setIdentity('');setOtherIdentity('');setRequired([]);setCost('');setOtherCost('');setResult(null);setSnapshot(null);setChecklist(null);setConfirmation(undefined);setDecisions([]);setSelected(null);setSelection([]);setFilters({});setPage(0);setDetailConsent(false);setConfirmed(false);setBusy(false);setStale(false);setError('');setHasOffer(false);offer.current=null;accepting.current=false;
+  };
+  window.addEventListener(existingReviewEvent,receive);window.addEventListener('hashchange',leave);return()=>{window.removeEventListener(existingReviewEvent,receive);window.removeEventListener('hashchange',leave)};
  },[]);
  async function load(f:File,second=false){
   invalidate();if(second){setCandidate(null);setOtherIdentity('');setOtherCost('')}else{setSource(null);setIdentity('');setCost('');setRequired([])}

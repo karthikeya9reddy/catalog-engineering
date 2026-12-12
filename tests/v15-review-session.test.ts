@@ -39,3 +39,9 @@ describe('O03 session, scope and currentness',()=>{
   const view=s.current();view.evidence.splice(0);view.artifacts.reverse();expect(s.current().revision).toBe(1);expect(s.current().evidence).toHaveLength(1);expect(s.current().artifacts[0].role).toBe('BASELINE');
  });
 });
+
+it('material invalidation preserves session identity and increments revision without prior evidence',async()=>{
+ const s=new ReviewSession();await s.select(scope);const j=s.start();expect(s.complete(j,[ev(j)],true)).toBe(true);
+ const before=s.current();s.invalidate();expect(s.current()).toMatchObject({sessionId:before.sessionId,revision:before.revision+1,state:'STALE',scope:null,evidence:[],decisions:[]});
+ expect(s.complete(j,[ev(j)],true)).toBe(false);await s.select(scope);expect(s.current().revision).toBe(before.revision+2);
+});
