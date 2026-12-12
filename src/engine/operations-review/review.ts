@@ -25,13 +25,18 @@ export async function reviewChecklist(s:Snapshot,purpose:ReviewPurpose,confirmat
  return {status,predicates,scopeReviewed,optionalUnknown:evidence.filter(e=>e.outcome==='UNKNOWN'&&!requiredChecks(purpose).includes(e.checkId)).length,limitation:'Local selected review only. No export authorization or platform compatibility guarantee.'} as const;
 }
 const MAX=1024*1024;
+/** The preview and the exported optional detail use exactly the same bounded allowlist. */
+export function packetDetails(issues:readonly Issue[]){return issues.slice(0,100).map(i=>({severity:i.severity,outcome:i.outcome,record:i.reference?.record??null}))}
 export async function diagnosticPacket(s:Snapshot,purpose:ReviewPurpose,issues:readonly Issue[],decisions:readonly Decision[],confirmation?:ScopeReview,detail?:{previewed:boolean;confirmed:boolean}){
  const result=await reviewChecklist(s,purpose,confirmation),current=s.state==='REVIEWABLE'&&s.scope?.purpose===purpose&&!!s.scopeKey;
  const own=current?issues.filter(i=>i.scopeKey===s.scopeKey&&i.revision===s.revision):[];
  const count=issueCounts(own),checks=current?s.evidence.filter(e=>e.scopeKey===s.scopeKey&&e.sessionRevision===s.revision).map(e=>({version:e.checkVersion,outcome:e.outcome,severity:e.severity})):[];
- const included=detail?.previewed===true&&detail.confirmed===true;
- if(detail&&!included)fail('REPORT','Explicit permitted-detail preview and confirmation required');
- const packet={schemaVersion:1,kind:'CE_OPERATIONS_DIAGNOSTIC_NOT_FOR_IMPORT',generatedAt:new Date().toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,appVersion:'1.5',engineVersion:current?s.scope?.engineVersion:null,purpose,status:result.status,limitations:[result.limitation,'Snapshot may be edited and is not authenticated. Stale/missing evidence never passes.'],checks,coverage:{evaluatedChecks:checks.filter(c=>c.outcome==='PASS_CHECKED'||c.outcome==='FAIL').length,unknownChecks:checks.filter(c=>c.outcome==='UNKNOWN').length,excludedRecords:'NOT_REPORTED',units:'checks and known record references; counts may overlap'},issueSummary:count,reviewActions:{acknowledged:own.filter(i=>decisions.some(d=>d.revision===s.revision&&d.issueKey===i.key&&d.kind==='ACKNOWLEDGED')).length,needsAction:own.filter(i=>decisions.some(d=>d.revision===s.revision&&d.issueKey===i.key&&d.kind==='NEEDS_ACTION')).length},dataInclusion:{rawRows:false,filenames:false,identifiers:false,digests:false,notes:false,monetaryTotals:false,recordReferences:included},...(included?{detail:own.slice(0,100).map(i=>({severity:i.severity,outcome:i.outcome,record:i.reference?.record??null}))}:{})};
+ const included=current&&detail?.previewed===true&&detail.confirmed===true;
+ if(detail&&!included)fail('REPORT','Explicit current permitted-detail preview and confirmation required');
+ const actions=new Map(decisions.filter(d=>d.revision===s.revision).map(d=>[d.issueKey,d]));
+ let acknowledged=0,needsAction=0;
+ for(const issue of own){const decision=actions.get(issue.key);if(!decision||decision.evidenceDigest!==await digest(issue))continue;if(decision.kind==='ACKNOWLEDGED')acknowledged++;else if(decision.kind==='NEEDS_ACTION')needsAction++}
+ const packet={schemaVersion:1,kind:'CE_OPERATIONS_DIAGNOSTIC_NOT_FOR_IMPORT',generatedAt:new Date().toISOString(),timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,appVersion:'1.5',engineVersion:current?s.scope?.engineVersion:null,purpose,status:result.status,limitations:[result.limitation,'Snapshot may be edited and is not authenticated. Stale/missing evidence never passes.'],checks,coverage:{evaluatedChecks:checks.filter(c=>c.outcome==='PASS_CHECKED'||c.outcome==='FAIL').length,unknownChecks:checks.filter(c=>c.outcome==='UNKNOWN').length,excludedRecords:'NOT_REPORTED',units:'checks and known record references; counts may overlap'},issueSummary:count,reviewActions:{acknowledged,needsAction},dataInclusion:{rawRows:false,filenames:false,identifiers:false,digests:false,notes:false,monetaryTotals:false,recordReferences:included},...(included?{detail:packetDetails(own)}:{})};
  const data=JSON.stringify(packet,null,2);if(new TextEncoder().encode(data).byteLength>MAX)fail('REPORT_LIMIT','Diagnostic packet exceeds bounded size; use summary');
  return {filename:'CE_OPERATIONS_DIAGNOSTIC_NOT_FOR_IMPORT.json',data};
 }
