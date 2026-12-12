@@ -12,3 +12,6 @@ Scope: BP19/BP24 operational maintenance, no feature additions or visual changes
 
 ## Change and gate
 Only CI configuration and this audit record are changed. No application or dependency-lock changes, no paid services, no new external permissions. Confirm exact candidate CI success before promotion; retain old main and deployment as rollback. Verify actual hosting deployment and public smoke if available. If validation or hosting verification is blocked, leave previous production intact and report limitation. Do not fabricate success.
+
+## Additional independent public HTTP audit
+Added `scripts/check-live.py` and a parallel read-only hosted CI job. It checks all 21 live canonical public routes and Studio, sitemap/robots consistency, all seven exact security headers, canonical/Open Graph metadata, title/description uniqueness, and crawl rules for Googlebot/Bingbot. External script markup is reported as a notice (not proof of execution). No credentials, merchant data or service changes. The check targets existing production, not the candidate preview; a result cannot establish new deployment success. No changes to application source or dependencies. Record actual outcome before declaring this check passed.
