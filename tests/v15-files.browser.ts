@@ -47,3 +47,64 @@ test('explicit inspector handoff uses only local new scope and no payload in URL
  expect(new URL(target.url()).hash).toBe('#operations-review');expect(new URL(target.url()).search).toBe('');
  await expect(target.getByRole('heading',{name:'Current review'})).toHaveCount(0);await target.close();
 });
+
+test('OBP18/20 header mismatch recovery and explicit template mapping',async({page})=>{
+ await page.goto('/tools/csv-merger/');
+ const fixture=(text:string)=>({name:'data.csv',mimeType:'text/csv',buffer:Buffer.from(text)});
+ await page.getByLabel('First CSV',{exact:true}).setInputFiles(fixture('SKU,Title\n001,Sample\n'));
+ await expect(page.getByLabel('Second CSV',{exact:true})).toBeEnabled();
+ await page.getByLabel('Second CSV',{exact:true}).setInputFiles(fixture('SKU,Name\n002,Hat\n'));
+ await page.getByRole('button',{name:'Preview output',exact:true}).click();
+ await expect(page.getByRole('alert')).toContainText('HEADER_MISMATCH');
+ await page.getByRole('link',{name:'Align headers using CSV Column Mapper'}).click();
+ await page.getByLabel('Source CSV',{exact:true}).setInputFiles(fixture('SKU,Title\n001,Sample\n'));
+ await page.getByLabel('Optional header-only target CSV').setInputFiles(fixture('Name,Code\n'));
+ await expect(page.getByLabel('Target header 1')).toHaveValue('Name');
+ await page.getByLabel('Source column 1').selectOption('1');await page.getByLabel('Source column 2').selectOption('0');
+ await page.getByRole('button',{name:'Preview output',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Review prepared output'})).toBeVisible();
+ await page.getByRole('button',{name:'Clear files',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Review prepared output'})).toHaveCount(0);
+});
+test('OBP08/10/11 issue filtering, real reference and acknowledgement cannot clear blocker',async({page})=>{
+ await page.goto('/studio/#operations-review');const review=page.locator('#operations-review');
+ await review.getByLabel('Source CSV',{exact:true}).setInputFiles({name:'hostile.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title\n001,\n002,<script>alert(1)</script>\n')});
+ await review.getByLabel('Source identity column').selectOption('SKU');
+ await review.getByRole('checkbox',{name:'Title',exact:true}).check();
+ await review.getByLabel('I confirm these roles',{exact:false}).check();
+ await review.getByRole('button',{name:'Run selected checks'}).click();
+ await expect(review.getByText('BLOCKED.',{exact:false})).toBeVisible();
+ await review.getByLabel('Record reference',{exact:true}).selectOption('KNOWN');
+ await review.getByRole('button',{name:/required · source record 2/}).click();
+ await expect(review.getByRole('region',{name:'Selected evidence'})).toBeFocused();
+ await review.getByRole('button',{name:'Acknowledge (does not clear blocker)'}).click();
+ await expect(review.getByText('BLOCKED.',{exact:false})).toBeVisible();
+ await review.getByRole('button',{name:'Needs action',exact:true}).click();
+ await expect(review.getByRole('link',{name:'the existing diagnostic or update workspace'})).toHaveAttribute('href','/tools/missing-data-detector/');
+ await review.getByRole('button',{name:'Back to issue list'}).click();
+ await expect(review.getByRole('button',{name:/required · source record 2/})).toBeFocused();
+ await review.getByRole('button',{name:'Clear review session'}).click();await expect(review.getByRole('heading',{name:'Current review'})).toHaveCount(0);
+});
+test('OBP15 measured local file workloads and cancellation',async({page,browserName},info)=>{
+ test.setTimeout(180000);
+ await page.goto('/tools/csv-to-excel/');
+ const measurements:{records:number;milliseconds:number;heapBytes:number|null}[]=[];
+ const file=(n:number)=>({name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title\n'+Array.from({length:n},(_,i)=>String(i).padStart(8,'0')+',Sample '+i).join('\n')+'\n')});
+ for(const n of [2,1000,25000]){
+  for(let repeat=0;repeat<3;repeat++){
+   const start=Date.now();await page.getByLabel('Source CSV',{exact:true}).setInputFiles(file(n));await page.getByRole('button',{name:'Preview output',exact:true}).click();
+   await expect(page.getByRole('heading',{name:'Review prepared output'})).toBeVisible({timeout:120000});
+   const heapBytes=await page.evaluate(()=>{const p=performance as Performance&{memory?:{usedJSHeapSize:number}};return p.memory?.usedJSHeapSize??null});
+   measurements.push({records:n,milliseconds:Date.now()-start,heapBytes});
+   await page.getByRole('button',{name:'Clear files',exact:true}).click();
+  }
+ }
+ await page.getByLabel('Source CSV',{exact:true}).setInputFiles(file(25001));await expect(page.getByRole('alert')).toContainText(/ROW_LIMIT|records/i);await expect(page.getByRole('heading',{name:'Review prepared output'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Clear files',exact:true}).click();
+ for(let i=0;i<10;i++){
+  await page.getByLabel('Source CSV',{exact:true}).setInputFiles(file(1000));
+  await page.getByRole('button',{name:'Clear files',exact:true}).click();await expect(page.getByRole('heading',{name:'Review prepared output'})).toHaveCount(0);
+ }
+ const report={browser:browserName,platform:process.platform,node:process.version,method:'Elapsed wall clock from picker to verified preview; heap snapshot where supported, not peak or worker memory; three repetitions per size; synthetic two-column records only',measurements};
+ console.log('V15_WORKLOAD '+JSON.stringify(report));await info.attach('v15-workload',{body:JSON.stringify(report,null,2),contentType:'application/json'});
+});
