@@ -29,6 +29,13 @@ export default function FilePreparationTool({id}:{id:FileToolId}){
    if(index===0){setFirst(t);setMapping(t.headers.map(()=>({name:'',source:-1})))}else setSecond(t);
   }catch(e){if(r===revision.current)setError(e instanceof Error?e.message:'Cannot read file')}finally{if(r===revision.current)setBusy(false)}
  }
+ async function example(){
+  invalidate();setFirst(null);setSecond(null);setDelimiter(',');setGroup('');setRows('1');setMapping([]);const n=revision.current;setBusy(true);
+  try{const w=worker.current??=new LocalWorker(),a=await w.parse(new File(['SKU,Title\n001,Sample tee\n002,Sample hat\n'],'example.csv'),'',',');if(n!==revision.current)return;
+   const b=merge?await w.parse(new File(['Title,SKU\nSample bag,003\n'],'example-second.csv'),'',','):null;if(n!==revision.current)return;
+   setFirst(a);setSecond(b);setMapping(a.headers.map((h,i)=>({name:h,source:i})));
+  }catch(e){if(n===revision.current)setError(String(e))}finally{if(n===revision.current)setBusy(false)}
+ }
  function input():Input{
   if(!first)throw new Error('Choose a CSV file');
   if(merge){if(!second)throw new Error('Choose the second CSV file');return {kind:'merge',tables:[first,second]}}
@@ -54,7 +61,7 @@ export default function FilePreparationTool({id}:{id:FileToolId}){
  return <section className="panel stack" aria-label="Prepare a catalog file">
   <ToolJourneyNav journey={journey}/>
   <p className="muted">{limit}. Files stay in your browser. Maximum 10 MiB and 25,000 records per input; output at most 10 MiB in total.</p>
-  <ToolJourneyPanel journey={journey} index={0}>
+  <ToolJourneyPanel journey={journey} index={0}><button type="button" className="secondary" disabled={!ready||busy} onClick={()=>void example()}>Load synthetic example</button>
    <label>CSV delimiter<select value={delimiter} disabled={busy} onChange={e=>{invalidate();setDelimiter(e.target.value);setFirst(null);setSecond(null);setMapping([]);setGroup('')}}><option value=",">Comma</option><option value=";">Semicolon</option><option value={'\t'}>Tab</option></select></label>
    <ToolFileInput label={merge?'First CSV':'Source CSV'} accept=".csv" busy={!ready||busy} onFile={f=>void load(f,0)} table={first}/>
    {first&&<ToolInputPreview table={first} label="First file"/>}

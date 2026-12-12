@@ -121,13 +121,13 @@ const allTasks:Record<PublicToolId,string>={
 
 export const toolTasks=Object.fromEntries(publicToolIds.map(id=>[id,allTasks[id]])) as Record<PublicToolId,string>;
 
-export type ToolDescriptor={toolId:PublicToolId;route:string;title:string;primaryCategory:ToolCategory;aliases:string[];summary:string;formats:readonly ('CSV'|'XLSX')[];handoffCapability:'none'};
+export type ToolDescriptor={toolId:PublicToolId;route:string;title:string;primaryCategory:ToolCategory;aliases:string[];summary:string;formats:readonly ('CSV'|'XLSX')[];handoffCapability:'none'|'inspector-review'};
 export const publicToolRegistry:readonly ToolDescriptor[]=publicToolIds.map(id=>({
  toolId:id,route:'/tools/'+id+'/',title:publicToolContent[id].title,primaryCategory:toolPresentation[id].category,
  aliases:toolPresentation[id].keywords.split(' '),summary:toolTasks[id],
  formats:fileToolIds.includes(id as FileToolId)?['CSV']:id==='xlsx-to-csv'?['XLSX']:id==='variant-relationship-inspector'?['CSV']:['CSV','XLSX'],
  // A review handoff is only advertised after an eligible, revision-bound result exists.
- handoffCapability:'none'
+ handoffCapability:OPERATIONS_ENABLED&&id==='csv-inspector'?'inspector-review':'none'
 }));
 export function validateToolRegistry(entries:readonly ToolDescriptor[],expectedIds:readonly PublicToolId[]){
  const ids=new Set(entries.map(t=>t.toolId)),routes=new Set(entries.map(t=>t.route));
