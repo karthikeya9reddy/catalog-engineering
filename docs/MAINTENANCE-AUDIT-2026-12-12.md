@@ -1,0 +1,14 @@
+# V1.4 maintenance audit — 2026-12-12
+
+Scope: BP19/BP24 operational maintenance, no feature additions or visual changes. Production checkpoint 7eafb2a98767df9a6c8fa8f580426398c4b17a7f; Cloudflare last verified deployment 05022dd9-f4c3-4775-81e4-0742043ca26c (Dec 9). Both branches matched this checkpoint before maintenance.
+
+## Observed evidence
+- Production CI run 48304191484 (Dec 9) completed successfully; reviewed job 148304134170 logs. 36 unit-test files / 290 passing tests, npm audit reported zero vulnerabilities at that time, edge header/pass-through regression passed, static export checked 25 HTML files and 21 sitemap URLs, and browser/visual/merchant workflow steps passed. Some feature-gated tests were skipped by configuration; this is not a new Dec 12 execution or a comprehensive independent audit.
+- CI emitted a Node 20 deprecation warning for checkout, setup-node and upload-artifact. Their official Node 24-compatible releases are pinned by immutable commit SHA in the maintenance candidate. Keep existing workflow permissions, baseline fetches, tests and artifact settings. Extend npm audit to development dependencies as well; do not run automatic force-fixes.
+- Reviewed source for canonical URLs, sitemap, robots, exact edge routes, static headers, worker lifecycle, delayed-hydration regression, privacy/terms and open issues. No confirmed runtime defect requiring a product-code change was established in this limited inspection. Do not change CSP, feature flags, processing engines, visuals or user controls to address unproven issues.
+- Issue #2: delayed hydration regression shipped; original offscreen automated click observation has an unconfirmed cause and still needs genuine human evidence. Issue #1: actual merchant pilot results outstanding. Issue #3: Search Console processing/distribution outstanding. Issue #4: last verified production aggregate analytics release completed.
+- Public web fetches of homepage, tools, security, sitemap and robots failed from the audit environment; direct HTTP DNS lookup failed. These do not establish a website outage. No authenticated Cloudflare, Search Console or Bing dashboard data was retrieved today. Cannot certify current hosting metrics, index status, account security or actual live response headers. Earlier verification is historical.
+- Documentation/legal review and human security certification must not be inferred from prior code review; existing preview disclosures remain unchanged.
+
+## Change and gate
+Only CI configuration and this audit record are changed. No application or dependency-lock changes, no paid services, no new external permissions. Confirm exact candidate CI success before promotion; retain old main and deployment as rollback. Verify actual hosting deployment and public smoke if available. If validation or hosting verification is blocked, leave previous production intact and report limitation. Do not fabricate success.
