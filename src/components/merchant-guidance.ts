@@ -2,6 +2,10 @@ import type {PublicToolId} from './tool-presentation';
 
 type Guide={goal:string;inputs:string;next:string};
 export const merchantGuidance:Record<PublicToolId,Guide>={
+ "csv-merger":{"goal":"Merge two CSV files","inputs":"Two CSV files, same exact unique header set.","next":"Review the source counts and combined result."},
+ "csv-splitter":{"goal":"Split a CSV into smaller parts","inputs":"One CSV and a maximum number of rows per part.","next":"Review each part count and group warning."},
+ "csv-column-mapper":{"goal":"Map and rename CSV columns","inputs":"One CSV and a complete one-to-one target mapping.","next":"Review the exact target order and values."},
+ "csv-to-excel":{"goal":"Convert a CSV into Excel","inputs":"One CSV within local file limits.","next":"Review the verified text-only workbook preview."},
  'csv-inspector':{goal:'See the rows and columns in my file',inputs:'One CSV or supported XLSX sheet; know the worksheet name if using Excel.',next:'Check the column names, row count and preview. If headers look wrong, check the delimiter or export settings and reopen the file.'},
  'csv-cleaner':{goal:'Remove extra spaces from product descriptions or other text',inputs:'One file and the non-identity text columns you intend to clean.',next:'Review the changed values before downloading a separate CSV. Keep the original; do not use this output as a store import.'},
  'xlsx-to-csv':{goal:'Convert an Excel sheet to CSV',inputs:'One supported XLSX file and its exact worksheet name.',next:'Download the separate CSV and inspect it before using another tool. Conversion is not platform import approval.'},

@@ -6,6 +6,10 @@ import {publicToolContent as content,toolPresentation,type PublicToolId} from '.
 type Preview={headers:string[];rows:string[][];marked:number;caption:string;kind:string};
 /** Original, synthetic instructional specimens; never reads a user's files. */
 const previews:Record<PublicToolId,Preview>={
+ "csv-merger":{"headers":["SKU","Title"],"rows":[["001","Sample tee"],["002","Sample hat"]],"marked":0,"caption":"Append two CSV files with exactly matching header sets. Preserve original row order and repeated identifiers.","kind":"convert"},
+ "csv-splitter":{"headers":["SKU","Title"],"rows":[["001","Sample tee"],["002","Sample hat"]],"marked":0,"caption":"Split a CSV into bounded parts, optionally preserving contiguous groups.","kind":"convert"},
+ "csv-column-mapper":{"headers":["SKU","Title"],"rows":[["001","Sample tee"],["002","Sample hat"]],"marked":0,"caption":"Explicitly rename and reorder columns without dropping data.","kind":"convert"},
+ "csv-to-excel":{"headers":["SKU","Title"],"rows":[["001","Sample tee"],["002","Sample hat"]],"marked":0,"caption":"Convert one CSV to a text-only XLSX workbook with independent round-trip verification.","kind":"convert"},
  'csv-inspector':{headers:['SKU','Name','Cost'],rows:[['001','Sample tee','20.00'],['002','Sample hat','15.00']],marked:0,caption:'See the shape of a catalog before changing it.',kind:'grid'},
  'shopify-csv-validator':{headers:['Handle','Option','Cost'],rows:[['shirt','M','20.00'],['shirt','L','15.00']],marked:1,caption:SHOPIFY_ADAPTER_ENABLED?'Validation only. Use Studio for limited cost-only CSV export.':'Validation only. Shopify import output is disabled.',kind:'schema'},
  'duplicate-sku-finder':{headers:['Row','SKU','Name'],rows:[['01','001','One'],['02','001','Two'],['03','002','Three']],marked:1,caption:'Leading zeroes remain part of the identifier.',kind:'duplicate'},

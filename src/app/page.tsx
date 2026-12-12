@@ -6,7 +6,7 @@ import SchemaComparison from '../components/motion/SchemaComparison';
 import SpecimenFlip from '../components/motion/SpecimenFlip';
 import EditorialMotion from '../components/motion/EditorialMotion';
 import InstrumentGallery from '../components/motion/InstrumentGallery';
-import {toolPresentation,type PublicToolId} from '../components/tool-presentation';
+import {toolPresentation,publicToolCount,type PublicToolId} from '../components/tool-presentation';
 import {ToolGlyph} from '../components/ToolCover';
 import StoryMotion from '../components/motion/StoryMotion';
 import WorkflowStories from '../components/WorkflowStories';
@@ -19,7 +19,7 @@ const shortcuts:[PublicToolId,string,string][]=[
  ['supplier-price-comparator','Compare supplier prices','compare']
 ];
 const pillars=[
- ['Tools Hub','A better view of every file.','Inspect, validate, clean and compare CSV and XLSX files with sixteen focused instruments.','/tools/','16'],
+ ['Tools Hub','A better view of every file.','Inspect, validate, clean and compare CSV and XLSX files with '+(publicToolCount===16?'sixteen':'twenty')+' focused instruments.','/tools/',String(publicToolCount)],
  ['Engineering Studio','Make sense of supplier offers.','Reconcile offers against your baseline, understand changes and compare proposed costs without losing the original data.','/studio/','±'],
  ['Catalog Guard','Keep the final decision yours.','Review identity, policy and export blockers before approving the exact run for generic staging.','/studio/','✓']
 ];
@@ -50,5 +50,5 @@ export default function Home(){return <div className="home-page">
  <section className="story-chapter story-method" aria-labelledby="method-heading"><StoryHeading number="04" title="How it works" note="From source to reviewed staging" heading={<>A workflow built<br/><em>around evidence.</em></>} id="method-heading"><p>Five clear stages take source files from initial import to reviewed proposed changes, with evidence at every step.</p></StoryHeading><WorkflowScene/><StoryProcess/></section>
  <section className="story-chapter story-demonstrations" aria-labelledby="examples-heading"><StoryHeading number="05" title="See the difference" note="Interactive synthetic examples" heading={<>Small changes.<br/><em>Big consequences.</em></>} id="examples-heading"><p>A changed supplier cost or missing identifier can affect a whole catalog. These two interactive specimens show why comparison and structure checks matter. They use synthetic data, not your files.</p></StoryHeading><SpecimenFlip/><SchemaComparison/></section>
  <WorkflowStories workflow={process.env.NEXT_PUBLIC_CE_WORKFLOW==='true'}/>
- <div className="story-gallery-label"><ChapterMarker number="08" title="The instrument library" note="Explore all sixteen"/></div><InstrumentGallery/>
+ <div className="story-gallery-label"><ChapterMarker number="08" title="The instrument library" note={publicToolCount===16?"Explore all sixteen":"Explore all twenty"}/></div><InstrumentGallery/>
  </div></div>}

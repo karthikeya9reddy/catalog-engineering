@@ -9,6 +9,11 @@ describe('O02 canonical registry',()=>{
   expect(m.publicToolRegistry.every(t=>t.route==='/tools/'+t.toolId+'/')).toBe(true);
   expect(m.publicToolRegistry.some(t=>t.toolId==='csv-inspector')).toBe(true);
  });
+ it('registers exactly 20 tools when the file utility development flag is enabled',async()=>{
+  vi.stubEnv('NEXT_PUBLIC_CE_FILE_UTILITIES','true');const m=await registry();
+  expect(m.publicToolRegistry).toHaveLength(20);
+  expect(m.toolCategories.slice(1).map(c=>m.publicToolRegistry.filter(t=>t.primaryCategory===c).length)).toEqual([4,4,3,5,3,1]);
+ });
  it('OBP03-AC02 rejects duplicate primary records and duplicate routes',async()=>{
   const m=await registry();const a=[...m.publicToolRegistry];
   expect(()=>m.validateToolRegistry([...a.slice(1),a[1]],m.publicToolIds)).toThrow('Duplicate or missing');

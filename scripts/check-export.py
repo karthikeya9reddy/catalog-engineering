@@ -1,4 +1,6 @@
 import json
+import os
+expected_tools=20 if os.environ.get('NEXT_PUBLIC_CE_OPERATIONS')=='true' and os.environ.get('NEXT_PUBLIC_CE_FILE_UTILITIES')=='true' else 16
 from pathlib import Path
 from html.parser import HTMLParser
 from xml.etree import ElementTree
@@ -22,7 +24,7 @@ def parse(p):
     parser=Parser(); parser.feed(p.read_text()); return parser
 sitemap=ElementTree.parse(root/'sitemap.xml')
 urls=[n.text for n in sitemap.findall('.//{*}loc')]
-assert len(urls)==21 and len(set(urls))==21
+assert len(urls)==expected_tools+5 and len(set(urls))==expected_tools+5
 # Public edge counts must match the sitemap exactly; no wildcard or Studio route.
 edge_routes=json.loads((root/'_routes.json').read_text())
 assert edge_routes['version']==1 and edge_routes['exclude']==[]
@@ -51,7 +53,7 @@ assert all(urlparse(u).scheme=='https' and urlparse(u).netloc==urlparse(urls[0])
 assert 'Sitemap: '+origin+'/sitemap.xml' in (root/'robots.txt').read_text()
 assert 'Allow: /' in (root/'robots.txt').read_text()
 tool_urls=[u for u in urls if urlparse(u).path.startswith('/tools/') and urlparse(u).path!='/tools/']
-assert len(tool_urls)==16
+assert len(tool_urls)==expected_tools
 # The directory must give a crawler a plain HTML link to every tool.
 directory=parse(root/'tools/index.html')
 assert all(urlparse(u).path in directory.links for u in tool_urls)
@@ -60,7 +62,7 @@ for u in tool_urls:
     assert tool.title.startswith('Free '), (u,tool.title)
     assert 'no account required' in tool.description.lower(), (u,tool.description)
 assert 'frame-ancestors' in (root/'_headers').read_text()
-assert len(list((root/'tools').glob('*/index.html')))==16
+assert len(list((root/'tools').glob('*/index.html')))==expected_tools
 # Check every exported route and local asset, not only indexed pages.
 from urllib.parse import unquote
 from collections import Counter
@@ -94,4 +96,4 @@ assert not (root/'api').exists() and not (root/'functions').exists()
 static_files=list((root/'_next/static').rglob('*'))
 assert any(p.is_file() and p.suffix=='.js' for p in static_files)
 assert not any(p.is_file() and p.stat().st_size>25*1024*1024 for p in root.rglob('*')), 'Static asset exceeds Pages single-file limit'
-print(f'Static output checked: {len(pages)} HTML files, canonical URLs, 16 tools, all local asset/link references, unique IDs, no intro markup, Studio noindex, security headers.')
+print(f'Static output checked: {len(pages)} HTML files, canonical URLs, {expected_tools} tools, all local asset/link references, unique IDs, no intro markup, Studio noindex, security headers.')

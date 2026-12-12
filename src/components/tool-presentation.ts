@@ -1,3 +1,4 @@
+import {fileContent,fileToolIds,type FileToolId} from '../engine/operations-review/file-content';
 import type {ToolId} from '../engine/operations';
 import type {IntelligenceId} from '../engine/intelligence/tools';
 import {content} from '../engine/tool-content';
@@ -7,9 +8,10 @@ import {merchantGuidance} from './merchant-guidance';
 /** Opt-in development build until O01–O08 and release gates are complete. */
 export const OPERATIONS_ENABLED=process.env.NEXT_PUBLIC_CE_OPERATIONS==='true';
 
-export type PublicToolId = ToolId | IntelligenceId;
-export const publicToolContent = {...content,...intelligenceContent};
-export const publicToolIds = Object.keys(publicToolContent) as PublicToolId[];
+export type PublicToolId = ToolId | IntelligenceId | FileToolId;
+export const FILE_UTILITIES_ENABLED=OPERATIONS_ENABLED&&process.env.NEXT_PUBLIC_CE_FILE_UTILITIES==='true';
+export const publicToolContent = {...content,...intelligenceContent,...fileContent};
+export const publicToolIds = [...Object.keys(content),...Object.keys(intelligenceContent),...(FILE_UTILITIES_ENABLED?fileToolIds:[])] as PublicToolId[];
 export const publicToolCount = publicToolIds.length;
 const legacyCategories=['All tools','File preparation','Identity & variants','Data quality','Catalog comparison','Supplier costs & risk'] as const;
 export const operationsCategories=['All tools','Inspect & validate','File operations','Clean & prepare','Compare & investigate','Identity & relationships','Quality & reporting'] as const;
@@ -32,6 +34,10 @@ export const categoryDescriptions:Record<ToolCategory,string>={
 };
 type Presentation={category:ToolCategory;tone:'violet'|'mint'|'coral'|'blue'|'amber';symbol:string;keywords:string};
 const legacyPresentation:Record<PublicToolId,Presentation>={
+ "csv-merger":{"category":"File operations","tone":"mint","symbol":"▤","keywords":"merge append combine join files"},
+ "csv-splitter":{"category":"File operations","tone":"blue","symbol":"▤","keywords":"split partition chunks group rows"},
+ "csv-column-mapper":{"category":"Clean & prepare","tone":"amber","symbol":"▤","keywords":"map rename reorder columns header template"},
+ "csv-to-excel":{"category":"File operations","tone":"violet","symbol":"▤","keywords":"excel xlsx spreadsheet convert workbook"},
  'csv-inspector':{category:'File preparation',tone:'violet',symbol:'≡',keywords:'spreadsheet structure columns rows count upload'},
  'shopify-csv-validator':{category:'Data quality',tone:'mint',symbol:'✓',keywords:'shopify ecommerce product import cost'},
  'duplicate-sku-finder':{category:'Identity & variants',tone:'coral',symbol:'≠',keywords:'duplicate product identity repeated SKU'},
@@ -53,6 +59,10 @@ const legacyPresentation:Record<PublicToolId,Presentation>={
 // One primary category per tool in the active registry. Existing V1.4 display and
 // hash fragments remain available in the flag-off rollback build.
 const operationsCategory:Record<PublicToolId,OperationsCategory>={
+ "csv-merger":"File operations",
+ "csv-splitter":"File operations",
+ "csv-column-mapper":"Clean & prepare",
+ "csv-to-excel":"File operations",
  'csv-inspector':'Inspect & validate','shopify-csv-validator':'Inspect & validate',
  'barcode-validator':'Inspect & validate','missing-data-detector':'Inspect & validate',
  'xlsx-to-csv':'File operations',
@@ -87,6 +97,10 @@ export function categoryToolLink(id:PublicToolId){return '/tools/'+directoryFrag
 
 // Plain-language distinctions for the fast list; detailed gallery copy is unchanged.
 export const toolTasks:Record<PublicToolId,string>={
+ "csv-merger":"Append two CSV files with exactly matching header sets. Preserve original row order and repeated identifiers.",
+ "csv-splitter":"Split a CSV into bounded parts, optionally preserving contiguous groups.",
+ "csv-column-mapper":"Explicitly rename and reorder columns without dropping data.",
+ "csv-to-excel":"Convert one CSV to a text-only XLSX workbook with independent round-trip verification.",
  'csv-inspector':'See what is inside a CSV before choosing columns.',
  'shopify-csv-validator':'Check Shopify product CSV structure; not import approval.',
  'duplicate-sku-finder':'Find repeated or blank product codes in one file.',
@@ -109,7 +123,7 @@ export type ToolDescriptor={toolId:PublicToolId;route:string;title:string;primar
 export const publicToolRegistry:readonly ToolDescriptor[]=publicToolIds.map(id=>({
  toolId:id,route:'/tools/'+id+'/',title:publicToolContent[id].title,primaryCategory:toolPresentation[id].category,
  aliases:toolPresentation[id].keywords.split(' '),summary:toolTasks[id],
- formats:id==='xlsx-to-csv'?['XLSX']:id==='variant-relationship-inspector'?['CSV']:['CSV','XLSX'],
+ formats:fileToolIds.includes(id as FileToolId)?['CSV']:id==='xlsx-to-csv'?['XLSX']:id==='variant-relationship-inspector'?['CSV']:['CSV','XLSX'],
  // A review handoff is only advertised after an eligible, revision-bound result exists.
  handoffCapability:'none'
 }));

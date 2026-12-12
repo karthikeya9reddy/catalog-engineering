@@ -1,0 +1,75 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import {LocalWorker} from './client';
+import {useClientReady} from './useClientReady';
+import {ToolFileInput,ToolInputPreview} from './ToolInputPreview';
+import {ToolJourneyNav,ToolJourneyPanel,useToolJourney} from './ToolJourney';
+import type {Table} from '../engine/data';
+import type {FileToolId} from '../engine/operations-review/file-content';
+import type {CsvPreparation,FilePreview} from '../engine/operations-review/csv-preparation';
+import type {previewExcel} from '../engine/operations-review/excel-preparation';
+type Input=CsvPreparation|{kind:'excel';table:Table};
+type Preview=FilePreview|Awaited<ReturnType<typeof previewExcel>>;
+type Prepared={files:{name:string;records:number;bytes:number;content:string|ArrayBuffer}[]};
+const limit='For preparation/review — not verified for store import';
+export default function FilePreparationTool({id}:{id:FileToolId}){
+ const ready=useClientReady(),worker=useRef<LocalWorker|null>(null),revision=useRef(0);
+ const [first,setFirst]=useState<Table|null>(null),[second,setSecond]=useState<Table|null>(null),[delimiter,setDelimiter]=useState(','),[rows,setRows]=useState('1000'),[group,setGroup]=useState(''),[mapping,setMapping]=useState<{name:string;source:number}[]>([]);
+ const [preview,setPreview]=useState<Preview|null>(null),[prepared,setPrepared]=useState<Prepared|null>(null),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const merge=id==='csv-merger',split=id==='csv-splitter',map=id==='csv-column-mapper',filesReady=!!first&&(!merge||!!second);
+ const journey=useToolJourney(filesReady,!!preview);
+ useEffect(()=>()=>{revision.current++;worker.current?.cancel()},[]);
+ function invalidate(){revision.current++;worker.current?.cancel();setBusy(false);setPreview(null);setPrepared(null);setConfirmed(false);setError('')}
+ async function load(file:File,index:0|1){
+  invalidate();if(index===0){setFirst(null);setMapping([]);setGroup('')}else setSecond(null);
+  if(!/\.csv$/i.test(file.name)){setError('Choose a CSV file.');return}
+  const r=revision.current;setBusy(true);
+  try{const t=await (worker.current??=new LocalWorker()).parse(file,'',delimiter);
+   if(r!==revision.current)return;
+   if(index===0){setFirst(t);setMapping(t.headers.map(()=>({name:'',source:-1})))}else setSecond(t);
+  }catch(e){if(r===revision.current)setError(e instanceof Error?e.message:'Cannot read file')}finally{if(r===revision.current)setBusy(false)}
+ }
+ function input():Input{
+  if(!first)throw new Error('Choose a CSV file');
+  if(merge){if(!second)throw new Error('Choose the second CSV file');return {kind:'merge',tables:[first,second]}}
+  if(split)return {kind:'split',table:first,maxRows:Number(rows),groupColumn:group||null};
+  if(map)return {kind:'map',table:first,targetHeaders:mapping.map(v=>v.name),sourceByTarget:mapping.map(v=>v.source)};
+  return {kind:'excel',table:first};
+ }
+ async function run(final:boolean){
+  if(final&&(!preview||!confirmed))return;
+  const digest=preview?.digest;
+  if(!final)invalidate();else{setPrepared(null);setError('')}
+  const r=++revision.current;setBusy(true);
+  try{const local=(worker.current??=new LocalWorker()),q=input();
+   if(final){const value=await local.run<Prepared>('file-confirm',{input:q,digest,confirmed:true});if(r===revision.current)setPrepared(value)}
+   else{const value=await local.run<Preview>('file-preview',q);if(r===revision.current)setPreview(value)}
+  }catch(e){if(r===revision.current){setError(e instanceof Error?e.message:'Preparation failed');setPrepared(null)}}finally{if(r===revision.current)setBusy(false)}
+ }
+ function downloadFile(file:Prepared['files'][number]){
+  if(!prepared||!preview||!confirmed)return;
+  const url=URL.createObjectURL(new Blob([file.content],{type:typeof file.content==='string'?'text/csv;charset=utf-8':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a=document.createElement('a');a.href=url;a.download=file.name;try{a.click()}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ }
+ return <section className="panel stack" aria-label="Prepare a catalog file">
+  <ToolJourneyNav journey={journey}/>
+  <p className="muted">{limit}. Files stay in your browser. Maximum 10 MiB and 25,000 records per input; output at most 10 MiB in total.</p>
+  <ToolJourneyPanel journey={journey} index={0}>
+   <label>CSV delimiter<select value={delimiter} disabled={busy} onChange={e=>{invalidate();setDelimiter(e.target.value);setFirst(null);setSecond(null);setMapping([]);setGroup('')}}><option value=",">Comma</option><option value=";">Semicolon</option><option value={'\t'}>Tab</option></select></label>
+   <ToolFileInput label={merge?'First CSV':'Source CSV'} accept=".csv" busy={!ready||busy} onFile={f=>void load(f,0)} table={first}/>
+   {first&&<ToolInputPreview table={first} label="First file"/>}
+   {merge&&<><ToolFileInput label="Second CSV" accept=".csv" busy={!ready||busy} onFile={f=>void load(f,1)} table={second}/>{second&&<ToolInputPreview table={second} label="Second file"/>}<p>First file followed by second; matching exact header names align reordered columns. No deduplication.</p></>}
+  </ToolJourneyPanel>
+  <ToolJourneyPanel journey={journey} index={1}>
+   {split&&<><label>Maximum records per part<input type="number" min="1" max="25000" value={rows} onChange={e=>{invalidate();setRows(e.target.value)}} disabled={busy}/></label><label>Keep contiguous groups together<select value={group} onChange={e=>{invalidate();setGroup(e.target.value)}} disabled={busy}><option value="">Ordinary row splitting</option>{first?.headers.map(h=><option key={h}>{h}</option>)}</select></label><p>Ordinary row splitting can separate related product, variant or image rows. Group mode blocks blank or noncontiguous groups.</p></>}
+   {map&&<><p>Supply every target header in order and explicitly choose one source column per target. No source columns may be dropped.</p>{mapping.map((v,i)=><div className="stack" key={i}><label>Target header {i+1}<input value={v.name} disabled={busy} onChange={e=>{invalidate();setMapping(a=>a.map((x,j)=>j===i?{...x,name:e.target.value}:x))}}/></label><label>Source column {i+1}<select value={v.source} disabled={busy} onChange={e=>{invalidate();setMapping(a=>a.map((x,j)=>j===i?{...x,source:Number(e.target.value)}:x))}}><option value="-1">Choose source column</option>{first?.headers.map((h,j)=><option key={j} value={j}>{h}</option>)}</select></label></div>)}</>}
+   {id==='csv-to-excel'&&<p>Single Catalog worksheet; every cell is stored as text. Independent re-read must match all records before download.</p>}
+   <button type="button" disabled={!ready||busy||!filesReady} onClick={()=>void run(false)}>Preview output</button>
+  </ToolJourneyPanel>
+  {busy&&<div role="status">Processing locally… <button type="button" className="secondary" onClick={invalidate}>Cancel</button></div>}
+  {error&&<p role="alert">{error}</p>}
+  <ToolJourneyPanel journey={journey} index={2}>
+   {preview&&<><h2>Review prepared output</h2><p>{preview.warning}</p><p>Source records: {preview.sourceRecords.join(' + ')}. {preview.parts.length} output file(s).</p><ul>{preview.parts.map(f=><li key={f.name}>{f.name} · {f.records} records · {f.bytes} bytes</li>)}</ul><div className="table-wrap" tabIndex={0} role="region" aria-label="Output sample"><table><thead><tr>{preview.headers.slice(0,5).map((h,i)=><th key={i}>{h}</th>)}</tr></thead><tbody>{preview.sample.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div><p className="muted">Up to five columns and three records shown.</p><label><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>{setConfirmed(e.target.checked);setPrepared(null)}}/> I reviewed the exact settings and preview. This is not store import approval.</label><button type="button" disabled={!confirmed||busy} onClick={()=>void run(true)}>Prepare download</button>{prepared&&<div role="status"><p>{prepared.files.length} verified file(s) ready.</p>{prepared.files.map(f=><button type="button" key={f.name} onClick={()=>downloadFile(f)}>Download {f.name}</button>)}</div>}</>}
+  </ToolJourneyPanel>
+ </section>
+}

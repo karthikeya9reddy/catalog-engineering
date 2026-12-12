@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/prepare-export-routes.mjs",
     "lint": "eslint src tests",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --exclude tests/e2e.spec.ts --exclude tests/compat.spec.ts && node scripts/check-edge-counts.mjs",
