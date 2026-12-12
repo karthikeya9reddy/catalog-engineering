@@ -5,7 +5,7 @@ import ToolPreview from './ToolPreview';
 import ToolCover from './ToolCover';
 import Link from './DocumentLink';
 import {merchantGuidance} from './merchant-guidance';
-import {publicToolContent as content,publicToolIds as allIds,publicToolCount,toolCategories,categoryDescriptions,toolPresentation,toolTasks,readDirectoryFragment,directoryFragment,type DirectoryView,type PublicToolId} from './tool-presentation';
+import {publicToolContent as content,publicToolIds as allIds,publicToolCount,toolCategories,categoryDescriptions,toolPresentation,toolTasks,readDirectoryFragment,directoryFragment,OPERATIONS_ENABLED,searchPublicTools,type DirectoryView,type PublicToolId} from './tool-presentation';
 
 const directoryEvent='ce-directory-navigation';
 const subscribe=(listener:()=>void)=>{window.addEventListener('hashchange',listener);window.addEventListener(directoryEvent,listener);return()=>{window.removeEventListener('hashchange',listener);window.removeEventListener(directoryEvent,listener)}};
@@ -21,7 +21,7 @@ export default function ToolDirectory(){
  const terms=normalized.split(' ').filter(Boolean);
  // An exact tool name is a direct lookup, not a broad description search.
  const exact=allIds.filter(id=>content[id].title.toLowerCase()===normalized);
- const searched=exact.length?exact:allIds.filter(id=>{const meta=toolPresentation[id],item=content[id];return terms.every(q=>(item.title+' '+item.description+' '+meta.category+' '+meta.keywords+' '+toolTasks[id]+' '+merchantGuidance[id].goal).toLowerCase().includes(q))});
+ const searched=OPERATIONS_ENABLED?searchPublicTools(query):exact.length?exact:allIds.filter(id=>{const meta=toolPresentation[id],item=content[id];return terms.every(q=>(item.title+' '+item.description+' '+meta.category+' '+meta.keywords+' '+toolTasks[id]+' '+merchantGuidance[id].goal).toLowerCase().includes(q))});
  const matches=searched.filter(id=>category==='All tools'||toolPresentation[id].category===category);
  const groups=toolCategories.filter(c=>c!=='All tools').map(c=>({category:c,ids:matches.filter(id=>toolPresentation[id].category===c)})).filter(g=>g.ids.length);
  const clear=()=>{setQuery('');setCategory('All tools');setExpanded(null)};
