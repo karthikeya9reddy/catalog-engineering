@@ -11,6 +11,7 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
 import json
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://catalog-engineering.pages.dev"
@@ -104,7 +105,17 @@ def main():
     assert len(routes) == len(set(routes)) == 21
     _, sitemap = get("/sitemap.xml")
     urls = [n.text for n in ElementTree.fromstring(sitemap).findall(".//{*}loc")]
-    assert len(urls) == len(set(urls)) == len(routes) and set(urls) == {ORIGIN + path for path in routes}, "Live sitemap differs from public route allowlist"
+    newer = routes + ["/tools/" + name + "/" for name in ("csv-merger", "csv-splitter", "csv-column-mapper", "csv-to-excel")]
+    expected = os.environ.get("CE_LIVE_EXPECTED_TOOLS", "auto")
+    assert expected in ("16", "20", "auto"), "Explicit live target must be 16 or 20 tools"
+    if expected == "20" or expected == "auto" and len(urls) == 25:
+        routes = newer
+    assert len(urls) == len(set(urls)) == len(routes) and set(urls) == {ORIGIN + path for path in routes}, "Live sitemap differs from exact selected release route allowlist"
+    if len(routes) == 25:
+        _, directory = get("/tools/")
+        _, studio = get("/studio/")
+        assert b"20 free tools." in directory and b"V1.5" in directory, "Full release directory/version missing"
+        assert b'id="operations-review"' in studio, "Operations Review missing"
     _, robots_bytes = get("/robots.txt")
     robots = robots_bytes.decode("utf-8")
     assert "Sitemap: " + ORIGIN + "/sitemap.xml" in robots, "Live robots sitemap declaration missing"
@@ -125,7 +136,7 @@ def main():
         print("PASS", path, "HTTP 200; security policy and metadata checked")
         if external:
             print("NOTICE", path, "external script markup present:", ", ".join(external), "(execution not tested; CSP remains enforced)")
-    print("PASS: 21 public routes, Studio, sitemap, robots, seven security headers, canonical and unique metadata. This is a live HTTP audit, not browser execution or authenticated dashboard verification.")
+    print(f"PASS: {len(routes)} public routes ({len(routes)-5} tools), Studio, sitemap, robots, seven security headers, canonical and unique metadata. This is a live HTTP audit, not browser execution or authenticated dashboard verification.")
 
 if __name__ == "__main__":
     main()

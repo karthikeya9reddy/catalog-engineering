@@ -58,7 +58,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <NavigationDock />
         <main id="main-content">{children}</main>
         <footer>
-          <span>Catalog Engineering · {process.env.NEXT_PUBLIC_CE_READINESS==='true'?'V1.4':process.env.NEXT_PUBLIC_CE_QUALITY==='true'?'V1.3':process.env.NEXT_PUBLIC_CE_WORKFLOW==='true'?'V1.2':'V1.1'}</span>
+          <span>Catalog Engineering · {process.env.NEXT_PUBLIC_CE_OPERATIONS==='true'&&process.env.NEXT_PUBLIC_CE_FILE_UTILITIES==='true'?'V1.5':process.env.NEXT_PUBLIC_CE_READINESS==='true'?'V1.4':process.env.NEXT_PUBLIC_CE_QUALITY==='true'?'V1.3':process.env.NEXT_PUBLIC_CE_WORKFLOW==='true'?'V1.2':'V1.1'}</span>
           <div>
             <Link href="/security/">Privacy &amp; security</Link> · <Link href="/legal/">Legal</Link> · <Link href="/help/">Help</Link>
           </div>

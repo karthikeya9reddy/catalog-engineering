@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {productionPages,releaseEnvironment,requiredFlags} from './release-env.mjs';
+assert.equal(productionPages({CF_PAGES_BRANCH:'main'}),false);
+for(const env of [{},{CF_PAGES:'1',CF_PAGES_BRANCH:'experiment'},{NEXT_PUBLIC_CE_WORKFLOW:'true'},{CF_PAGES:'0',CF_PAGES_BRANCH:'main',NEXT_PUBLIC_CE_FILE_UTILITIES:'false'}])assert.deepEqual(releaseEnvironment(env),env);
+const input={CF_PAGES:'1',CF_PAGES_BRANCH:'main',NEXT_PUBLIC_CE_SHOPIFY_ADAPTER:'true',NEXT_PUBLIC_SITE_URL:'https://catalog-engineering.pages.dev'};
+const env=releaseEnvironment(input);
+for(const flag of requiredFlags)assert.equal(env[flag],'true');
+assert.equal(env.NEXT_PUBLIC_CE_SHOPIFY_ADAPTER,'false');
+assert.equal(input.NEXT_PUBLIC_CE_SHOPIFY_ADAPTER,'true');
+assert.equal(env.NEXT_PUBLIC_SITE_URL,input.NEXT_PUBLIC_SITE_URL);
+for(const flag of requiredFlags)assert.throws(()=>releaseEnvironment({...input,[flag]:'false'}),/Refusing partial release/);
+console.log('Release build environment: all checks passed, no partial production build and no commerce adapter enablement.');

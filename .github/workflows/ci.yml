@@ -20,6 +20,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm audit --omit=dev --audit-level=high
       - run: npm audit --audit-level=high
+      - run: node scripts/check-release-env.mjs
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -117,9 +118,9 @@ jobs:
           CE_READINESS_BASELINE_EXPORT="$RUNNER_TEMP/ce-v14-baseline/out" npx playwright test --config playwright.readiness.config.ts
       - name: Mandatory merchant usability browser journeys
         run: npx playwright test --config playwright.usability.config.ts
-      - name: V1.5 file utility isolated build (not deployed)
+      - name: V1.5 Cloudflare main build simulation (not deployed)
         run: |
-          NEXT_PUBLIC_CE_WORKFLOW=true NEXT_PUBLIC_CE_QUALITY=true NEXT_PUBLIC_CE_READINESS=true NEXT_PUBLIC_CE_OPERATIONS=true NEXT_PUBLIC_CE_FILE_UTILITIES=true npm run build
+          CF_PAGES=1 CF_PAGES_BRANCH=main npm run build
           NEXT_PUBLIC_CE_OPERATIONS=true NEXT_PUBLIC_CE_FILE_UTILITIES=true python3 scripts/check-export.py
           npx playwright test --config playwright.v15.config.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
