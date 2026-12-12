@@ -55,7 +55,7 @@ test('OBP18/20 header mismatch recovery and explicit template mapping',async({pa
  await expect(page.getByLabel('Second CSV',{exact:true})).toBeEnabled();
  await page.getByLabel('Second CSV',{exact:true}).setInputFiles(fixture('SKU,Name\n002,Hat\n'));
  await page.getByRole('button',{name:'Preview output',exact:true}).click();
- await expect(page.getByRole('alert')).toContainText('HEADER_MISMATCH');
+ await expect(page.getByRole('region',{name:'Prepare a catalog file'}).getByRole('alert')).toContainText('HEADER_MISMATCH');
  await page.getByRole('link',{name:'Align headers using CSV Column Mapper'}).click();
  await page.getByLabel('Source CSV',{exact:true}).setInputFiles(fixture('SKU,Title\n001,Sample\n'));
  await expect(page.getByLabel('Optional header-only target CSV')).toBeEnabled();await page.getByLabel('Optional header-only target CSV').setInputFiles(fixture('Name,Code\n'));
@@ -74,7 +74,7 @@ test('OBP08/10/11 issue filtering, real reference and acknowledgement cannot cle
  await review.getByLabel('I confirm these roles',{exact:false}).check();
  await review.getByRole('button',{name:'Run selected checks'}).click();
  await expect(review.getByText('BLOCKED.',{exact:false})).toBeVisible();
- await review.getByLabel('Record reference',{exact:true}).selectOption('KNOWN');
+ await review.getByRole('combobox',{name:'Record reference',exact:true}).selectOption('KNOWN');
  await review.getByRole('button',{name:/required · source record 2/}).click();
  await expect(review.getByRole('region',{name:'Selected evidence'})).toBeFocused();
  await review.getByRole('button',{name:'Acknowledge (does not clear blocker)'}).click();
@@ -99,7 +99,7 @@ test('OBP15 measured local file workloads and cancellation',async({page,browserN
    await page.getByRole('button',{name:'Clear files',exact:true}).click();
   }
  }
- await page.getByLabel('Source CSV',{exact:true}).setInputFiles(file(25001));await expect(page.getByRole('alert')).toContainText(/ROW_LIMIT|records/i);await expect(page.getByRole('heading',{name:'Review prepared output'})).toHaveCount(0);
+ await page.getByLabel('Source CSV',{exact:true}).setInputFiles(file(25001));await expect(page.getByRole('region',{name:'Prepare a catalog file'}).getByRole('alert')).toContainText(/ROW_LIMIT|records/i);await expect(page.getByRole('heading',{name:'Review prepared output'})).toHaveCount(0);
  await page.getByRole('button',{name:'Clear files',exact:true}).click();
  for(let i=0;i<10;i++){
   await page.getByLabel('Source CSV',{exact:true}).setInputFiles(file(1000));
@@ -138,4 +138,25 @@ test('existing quality handoff retains actual selected check outcomes',async({pa
  await original.getByRole('combobox',{name:'Column',exact:true}).selectOption('f1');await original.getByLabel('Exact unique key').check();
  await original.getByRole('button',{name:'Run quality checks'}).click();await original.getByRole('button',{name:'Review these results in Operations Review'}).click();
  await review.getByLabel('I confirm the selected original workspace scope',{exact:false}).check();await review.getByRole('button',{name:'Run selected checks'}).click();await expect(review.getByRole('heading',{name:'Current review'})).toBeVisible();await expect(review.getByText('All selected engine checks',{exact:false})).toBeVisible();
+});
+
+test('desktop momentum follows actual document scroll and settles, keyboard and reduced motion stay native',async({page})=>{
+ await page.setViewportSize({width:1280,height:800});
+ await page.goto('/');
+ await expect(page.locator('html')).toHaveAttribute('data-momentum-scroll','true');
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ await page.mouse.move(1100,400);
+ await page.mouse.wheel(0,400);
+ await expect(page.locator('html')).toHaveAttribute('data-wheel-gliding','true');
+ await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(0);
+ await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(350);
+ await expect(page.locator('html')).not.toHaveAttribute('data-wheel-gliding','true',{timeout:3000});
+ expect(await page.evaluate(()=>scrollY)).toBeGreaterThan(390);
+ await page.mouse.wheel(0,400);await page.keyboard.press('Home');await expect(page.locator('html')).not.toHaveAttribute('data-wheel-gliding','true');
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(page.locator('html')).not.toHaveAttribute('data-momentum-scroll','true');
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.mouse.wheel(0,400);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(0);
+ await expect(page.locator('html')).not.toHaveAttribute('data-wheel-gliding','true');
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/tools/csv-merger/');
+ await expect(page.locator('html')).not.toHaveAttribute('data-momentum-scroll','true');
+ await page.goto('/studio/#operations-review');await expect(page.locator('html')).not.toHaveAttribute('data-momentum-scroll','true');
 });

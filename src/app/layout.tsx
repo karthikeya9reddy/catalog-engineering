@@ -6,6 +6,7 @@ import EngineeredControls from '../components/motion/EngineeredControls';
 import EditorialField from '../components/motion/EditorialField';
 import MotionDirector from '../components/motion/MotionDirector';
 import PageScrollbar from '../components/PageScrollbar';
+import MomentumScroll from '../components/motion/MomentumScroll';
 import { siteDescription, siteUrl, verification } from './seo';
 import './style.css';
 import './premium.css';
@@ -50,6 +51,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <noscript><style>{'html[data-page-scrollbar]{scrollbar-width:auto!important}html[data-page-scrollbar]::-webkit-scrollbar{display:initial!important}.page-scrollbar{display:none!important}'}</style></noscript>
         <EditorialField />
         <PageScrollbar />
+        <MomentumScroll />
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <MotionDirector />
         <EngineeredControls />
