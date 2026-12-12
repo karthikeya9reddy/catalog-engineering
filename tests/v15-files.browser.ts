@@ -3,7 +3,7 @@ test('twenty local tool routes and actual file preparation journeys',async({page
  await page.goto('/tools/');await expect(page.getByRole('heading',{name:'20 free tools.'})).toBeVisible();
  for(const id of ['csv-merger','csv-splitter','csv-column-mapper','csv-to-excel']){
   await page.goto('/tools/'+id+'/');const file={name:'source.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title\n001,Sample\n002,Hat\n')};
-  await page.locator('input[type=file]').first().setInputFiles(file);
+  await expect(page.locator('input[type=file]').first()).toBeEnabled();await page.locator('input[type=file]').first().setInputFiles(file);
   if(id==='csv-merger'){await expect(page.locator('input[type=file]').nth(1)).toBeEnabled();await page.locator('input[type=file]').nth(1).setInputFiles(file);}
   if(id==='csv-column-mapper'){
    await page.getByLabel('Target header 1').fill('Name');await page.getByLabel('Source column 1').selectOption('1');await page.getByLabel('Target header 2').fill('Code');await page.getByLabel('Source column 2').selectOption('0');
@@ -51,13 +51,14 @@ test('explicit inspector handoff uses only local new scope and no payload in URL
 test('OBP18/20 header mismatch recovery and explicit template mapping',async({page})=>{
  await page.goto('/tools/csv-merger/');
  const fixture=(text:string)=>({name:'data.csv',mimeType:'text/csv',buffer:Buffer.from(text)});
- await page.getByLabel('First CSV',{exact:true}).setInputFiles(fixture('SKU,Title\n001,Sample\n'));
+ await expect(page.getByLabel('First CSV',{exact:true})).toBeEnabled();await page.getByLabel('First CSV',{exact:true}).setInputFiles(fixture('SKU,Title\n001,Sample\n'));
  await expect(page.getByLabel('Second CSV',{exact:true})).toBeEnabled();
  await page.getByLabel('Second CSV',{exact:true}).setInputFiles(fixture('SKU,Name\n002,Hat\n'));
  await page.getByRole('button',{name:'Preview output',exact:true}).click();
  await expect(page.getByRole('region',{name:'Prepare a catalog file'}).getByRole('alert')).toContainText('HEADER_MISMATCH');
  await page.getByRole('link',{name:'Align headers using CSV Column Mapper'}).click();
- await page.getByLabel('Source CSV',{exact:true}).setInputFiles(fixture('SKU,Title\n001,Sample\n'));
+ await expect(page).toHaveURL(/\/tools\/csv-column-mapper\/$/);const sourcePicker=page.getByLabel('Source CSV',{exact:true});await expect(sourcePicker).toBeEnabled();await sourcePicker.setInputFiles(fixture('SKU,Title\n001,Sample\n'));
+ await expect(page.getByText('First file · preview first 1 of 1 records',{exact:true})).toBeVisible();
  await expect(page.getByLabel('Optional header-only target CSV')).toBeEnabled();await page.getByLabel('Optional header-only target CSV').setInputFiles(fixture('Name,Code\n'));
  await expect(page.getByLabel('Target header 1')).toHaveValue('Name');
  await page.getByLabel('Source column 1').selectOption('1');await page.getByLabel('Source column 2').selectOption('0');

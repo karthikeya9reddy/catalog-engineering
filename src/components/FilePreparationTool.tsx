@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {LocalWorker} from './client';
 import Link from './DocumentLink';
-import {useClientReady} from './useClientReady';
+import {useToolClientReady} from './useClientReady';
 import {ToolFileInput,ToolInputPreview} from './ToolInputPreview';
 import {ToolJourneyNav,ToolJourneyPanel,useToolJourney} from './ToolJourney';
 import type {Table} from '../engine/data';
@@ -14,7 +14,7 @@ type Preview=FilePreview|Awaited<ReturnType<typeof previewExcel>>;
 type Prepared={files:{name:string;records:number;bytes:number;content:string|ArrayBuffer}[]};
 const limit='For preparation/review — not verified for store import';
 export default function FilePreparationTool({id}:{id:FileToolId}){
- const ready=useClientReady(),worker=useRef<LocalWorker|null>(null),revision=useRef(0);
+ const ready=useToolClientReady(),worker=useRef<LocalWorker|null>(null),revision=useRef(0);
  const [first,setFirst]=useState<Table|null>(null),[second,setSecond]=useState<Table|null>(null),[delimiter,setDelimiter]=useState(','),[rows,setRows]=useState('1000'),[group,setGroup]=useState(''),[mapping,setMapping]=useState<{name:string;source:number}[]>([]);
  const [preview,setPreview]=useState<Preview|null>(null),[prepared,setPrepared]=useState<Prepared|null>(null),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const merge=id==='csv-merger',split=id==='csv-splitter',map=id==='csv-column-mapper',filesReady=!!first&&(!merge||!!second);
