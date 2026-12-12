@@ -153,8 +153,13 @@ test('desktop momentum follows actual document scroll and settles, keyboard and 
  await expect(page.locator('html')).not.toHaveAttribute('data-wheel-gliding','true',{timeout:3000});
  expect(await page.evaluate(()=>scrollY)).toBeGreaterThan(390);
  await page.mouse.wheel(0,400);await page.keyboard.press('Home');await expect(page.locator('html')).not.toHaveAttribute('data-wheel-gliding','true');
+ await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThanOrEqual(1);
+ // Load a fresh reduced-motion page after testing keyboard cancellation.
+ // This avoids racing the browser's prior native Home scroll animation against the next wheel.
  await page.emulateMedia({reducedMotion:'reduce'});await expect(page.locator('html')).not.toHaveAttribute('data-momentum-scroll','true');
- await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await page.mouse.wheel(0,400);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(0);
+ await page.reload();await expect(page.locator('html')).not.toHaveAttribute('data-momentum-scroll','true');
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0);
+ await page.mouse.move(1100,400);await page.mouse.wheel(0,400);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(0);
  await expect(page.locator('html')).not.toHaveAttribute('data-wheel-gliding','true');
  await page.emulateMedia({reducedMotion:'no-preference'});await page.goto('/tools/csv-merger/');
  await expect(page.locator('html')).not.toHaveAttribute('data-momentum-scroll','true');
@@ -196,7 +201,7 @@ test('diagnostic optional record detail requires preview, matches actual downloa
  const include=review.getByRole('checkbox',{name:'Include the described bounded record references'});
  await expect(include).toBeHidden();
  await review.getByText('Preview exact optional record detail',{exact:true}).click();await expect(include).toBeEnabled();
- const expected=JSON.parse(await review.locator('details').filter({has:review.getByText('Preview exact optional record detail',{exact:true})}).last().locator('pre').innerText());
+ const expected=JSON.parse(await review.getByLabel('Exact optional record detail',{exact:true}).innerText());
  await include.check();
  const download=page.waitForEvent('download');await review.getByRole('button',{name:'Download diagnostic JSON (not for import)'}).click();
  const file=await download,stream=await file.createReadStream();const parts:Buffer[]=[];
