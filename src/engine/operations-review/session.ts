@@ -2,7 +2,7 @@
  * No storage, network, global handles or commerce approval authority. */
 import {digest,fail} from '../data';
 export const SESSION_VERSION=1;
-export type Role='SOURCE'|'BASELINE'|'CANDIDATE'|'SUPPLIER'|'DESTINATION';
+export type Role='SOURCE'|'BASELINE'|'CANDIDATE'|'SUPPLIER'|'DESTINATION'|'REFERENCE';
 export type ArtifactBinding={artifactId:string;role:Role;artifactKind:'CSV'|'XLSX'|'DERIVED';sourceFingerprint:string;resultFingerprint?:string};
 export type Scope={purpose:'inspect'|'quality'|'compare'|'readiness'|'workflow';namespace:string;mappingRevision:number;policyRevision:number;profileRevision?:number;engineVersion:string;configFingerprint?:string;artifacts:ArtifactBinding[]};
 export type BoundArtifact=ArtifactBinding&{scopeKey:string;sourceRevision:number;engineVersion:string;completeness:'BOUND'};
@@ -16,7 +16,7 @@ export type Snapshot={sessionId:string;revision:number;state:SessionState;scopeK
 const hashPattern=/^[a-f0-9]{64}$/;
 const small=(x:unknown,max=128):x is string=>typeof x==='string'&&x.length>0&&x.length<=max;
 const rev=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
-const roles=new Set<Role>(['SOURCE','BASELINE','CANDIDATE','SUPPLIER','DESTINATION']);
+const roles=new Set<Role>(['SOURCE','BASELINE','CANDIDATE','SUPPLIER','DESTINATION','REFERENCE']);
 const purposes=new Set<Scope['purpose']>(['inspect','quality','compare','readiness','workflow']);
 const kinds=new Set<ArtifactBinding['artifactKind']>(['CSV','XLSX','DERIVED']);
 export function validateScope(s:Scope){
@@ -93,6 +93,11 @@ export class ReviewSession{
   if(this.value.state==='CLOSED')return;
   this.epoch++;this.cancelOwned();
   this.value={...this.value,state:this.value.scope?'INPUTS_SELECTED':'EMPTY',job:undefined,evidence:[],decisions:[],message:'Canceled; run checks again'};
+ }
+ invalidate(){
+  this.active();this.epoch++;this.cancelOwned();
+  const stale=this.value.state==='REVIEWABLE'||this.value.state==='STALE';
+  this.value={sessionId:this.value.sessionId,revision:this.value.revision+1,state:stale?'STALE':'EMPTY',scope:null,scopeKey:null,artifacts:[],evidence:[],decisions:[],message:stale?'Scope changed; rerun all selected checks':undefined};
  }
  close(){this.epoch++;this.cancelOwned();this.value={sessionId:this.value.sessionId,revision:this.value.revision+1,state:'CLOSED',scope:null,scopeKey:null,artifacts:[],evidence:[],decisions:[]}}
 }
