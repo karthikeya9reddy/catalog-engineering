@@ -4,7 +4,7 @@ test('twenty local tool routes and actual file preparation journeys',async({page
  for(const id of ['csv-merger','csv-splitter','csv-column-mapper','csv-to-excel']){
   await page.goto('/tools/'+id+'/');const file={name:'source.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title\n001,Sample\n002,Hat\n')};
   await page.locator('input[type=file]').first().setInputFiles(file);
-  if(id==='csv-merger')await page.locator('input[type=file]').nth(1).setInputFiles(file);
+  if(id==='csv-merger'){await expect(page.locator('input[type=file]').nth(1)).toBeEnabled();await page.locator('input[type=file]').nth(1).setInputFiles(file);}
   if(id==='csv-column-mapper'){
    await page.getByLabel('Target header 1').fill('Name');await page.getByLabel('Source column 1').selectOption('1');await page.getByLabel('Target header 2').fill('Code');await page.getByLabel('Source column 2').selectOption('0');
   }

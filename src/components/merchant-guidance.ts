@@ -1,7 +1,8 @@
+import {FILE_UTILITIES_ENABLED,fileToolIds,type FileToolId} from '../engine/operations-review/file-content';
 import type {PublicToolId} from './tool-presentation';
 
 type Guide={goal:string;inputs:string;next:string};
-export const merchantGuidance:Record<PublicToolId,Guide>={
+const allGuidance:Record<PublicToolId,Guide>={
  "csv-merger":{"goal":"Merge two CSV files","inputs":"Two CSV files, same exact unique header set.","next":"Review the source counts and combined result."},
  "csv-splitter":{"goal":"Split a CSV into smaller parts","inputs":"One CSV and a maximum number of rows per part.","next":"Review each part count and group warning."},
  "csv-column-mapper":{"goal":"Map and rename CSV columns","inputs":"One CSV and a complete one-to-one target mapping.","next":"Review the exact target order and values."},
@@ -39,3 +40,5 @@ export function merchantRecovery(error:string):string{
   default:return 'Review the reported reason and the file or settings. If unsure, try the practice example or consult the workflow guide before retrying.';
  }
 }
+
+export const merchantGuidance=Object.fromEntries(Object.entries(allGuidance).filter(([id])=>FILE_UTILITIES_ENABLED||!fileToolIds.includes(id as FileToolId))) as Record<PublicToolId,Guide>;

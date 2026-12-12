@@ -11,7 +11,7 @@ describe('O02 canonical registry',()=>{
  });
  it('registers exactly 20 tools when the file utility development flag is enabled',async()=>{
   vi.stubEnv('NEXT_PUBLIC_CE_FILE_UTILITIES','true');const m=await registry();
-  expect(m.publicToolRegistry).toHaveLength(20);
+  expect(m.publicToolRegistry).toHaveLength(20);expect(Object.keys(m.toolTasks).sort()).toEqual([...m.publicToolIds].sort());expect(Object.keys(m.publicToolContent).sort()).toEqual([...m.publicToolIds].sort());
   expect(m.toolCategories.slice(1).map(c=>m.publicToolRegistry.filter(t=>t.primaryCategory===c).length)).toEqual([4,4,3,5,3,1]);
  });
  it('OBP03-AC02 rejects duplicate primary records and duplicate routes',async()=>{

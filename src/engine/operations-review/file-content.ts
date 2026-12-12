@@ -22,3 +22,6 @@ export const fileContent={
 } as const;
 export type FileToolId=keyof typeof fileContent;
 export const fileToolIds=Object.keys(fileContent) as FileToolId[];
+
+export const OPERATIONS_ENABLED=process.env.NEXT_PUBLIC_CE_OPERATIONS==='true';
+export const FILE_UTILITIES_ENABLED=OPERATIONS_ENABLED&&process.env.NEXT_PUBLIC_CE_FILE_UTILITIES==='true';

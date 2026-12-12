@@ -1,4 +1,4 @@
-import {fileContent,fileToolIds,type FileToolId} from '../engine/operations-review/file-content';
+import {fileContent,fileToolIds,OPERATIONS_ENABLED,FILE_UTILITIES_ENABLED,type FileToolId} from '../engine/operations-review/file-content';
 import type {ToolId} from '../engine/operations';
 import type {IntelligenceId} from '../engine/intelligence/tools';
 import {content} from '../engine/tool-content';
@@ -6,13 +6,13 @@ import {intelligenceContent} from '../engine/intelligence/content';
 import {merchantGuidance} from './merchant-guidance';
 
 /** Opt-in development build until O01–O08 and release gates are complete. */
-export const OPERATIONS_ENABLED=process.env.NEXT_PUBLIC_CE_OPERATIONS==='true';
+export {OPERATIONS_ENABLED,FILE_UTILITIES_ENABLED};
 
 export type PublicToolId = ToolId | IntelligenceId | FileToolId;
-export const FILE_UTILITIES_ENABLED=OPERATIONS_ENABLED&&process.env.NEXT_PUBLIC_CE_FILE_UTILITIES==='true';
-export const publicToolContent = {...content,...intelligenceContent,...fileContent};
+const allToolContent={...content,...intelligenceContent,...fileContent};
 export const publicToolIds = [...Object.keys(content),...Object.keys(intelligenceContent),...(FILE_UTILITIES_ENABLED?fileToolIds:[])] as PublicToolId[];
 export const publicToolCount = publicToolIds.length;
+export const publicToolContent=Object.fromEntries(publicToolIds.map(id=>[id,allToolContent[id]])) as typeof allToolContent;
 const legacyCategories=['All tools','File preparation','Identity & variants','Data quality','Catalog comparison','Supplier costs & risk'] as const;
 export const operationsCategories=['All tools','Inspect & validate','File operations','Clean & prepare','Compare & investigate','Identity & relationships','Quality & reporting'] as const;
 export const toolCategories=OPERATIONS_ENABLED?operationsCategories:legacyCategories;
@@ -96,7 +96,7 @@ export function readDirectoryFragment(hash:string){
 export function categoryToolLink(id:PublicToolId){return '/tools/'+directoryFragment(toolPresentation[id].category,'compact')}
 
 // Plain-language distinctions for the fast list; detailed gallery copy is unchanged.
-export const toolTasks:Record<PublicToolId,string>={
+const allTasks:Record<PublicToolId,string>={
  "csv-merger":"Append two CSV files with exactly matching header sets. Preserve original row order and repeated identifiers.",
  "csv-splitter":"Split a CSV into bounded parts, optionally preserving contiguous groups.",
  "csv-column-mapper":"Explicitly rename and reorder columns without dropping data.",
@@ -118,6 +118,8 @@ export const toolTasks:Record<PublicToolId,string>={
  'variant-relationship-inspector':'Diagnose variant relationships and conflicting Shopify-style option schemas.',
  'catalog-quality-report':'Run several quality checks together on one catalog.'
 };
+
+export const toolTasks=Object.fromEntries(publicToolIds.map(id=>[id,allTasks[id]])) as Record<PublicToolId,string>;
 
 export type ToolDescriptor={toolId:PublicToolId;route:string;title:string;primaryCategory:ToolCategory;aliases:string[];summary:string;formats:readonly ('CSV'|'XLSX')[];handoffCapability:'none'};
 export const publicToolRegistry:readonly ToolDescriptor[]=publicToolIds.map(id=>({
