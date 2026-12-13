@@ -194,3 +194,9 @@ body *::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
 
 /* The native field track uses this value only as local progress metadata. */
 @property --field-progress{syntax:"<number>";inherits:false;initial-value:0}
+
+/* Only the small moving scrollbar thumb receives an additional compositor hint.
+   Keep the full document in native scroll flow; fixed/sticky controls retain geometry. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+ html[data-wheel-gliding=true] .page-scrollbar-thumb{will-change:transform}
+}

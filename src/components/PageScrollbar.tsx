@@ -16,7 +16,7 @@ export default function PageScrollbar(){
   const reflect=()=>{
    frame=0;if(!desktop.matches)return;
    const top=range?Math.min(travel,Math.max(0,window.scrollY/range*travel)):0;
-   if(top!==lastTop){thumb.style.transform='translateY('+top+'px)';lastTop=top}
+   if(top!==lastTop){thumb.style.transform='translate3d(0,'+top+'px,0)';lastTop=top}
   };
   const queue=()=>{if(!native&&!frame&&desktop.matches)frame=requestMotionFrame(reflect)};
   const measure=()=>{
@@ -31,7 +31,7 @@ export default function PageScrollbar(){
    if(typeof ScrollTimeline==='function'&&range&&travel&&nativeTravel!==travel){
     stopNative();
     try{
-     native=thumb.animate([{transform:'translateY(0px)'},{transform:'translateY('+travel+'px)'}],{timeline:new ScrollTimeline({source:document.scrollingElement??root,axis:'block'}),duration:'auto',fill:'both',easing:'linear'});
+     native=thumb.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(0,'+travel+'px,0)'}],{timeline:new ScrollTimeline({source:document.scrollingElement??root,axis:'block'}),duration:'auto',fill:'both',easing:'linear'});
      nativeTravel=travel;cancelMotionFrame(frame);frame=0;thumb.style.removeProperty('transform');lastTop=NaN;
     }catch{stopNative()}
    }else if(!range||!travel)stopNative();

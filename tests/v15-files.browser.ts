@@ -153,7 +153,9 @@ test('desktop momentum follows actual document scroll and settles, keyboard and 
  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(350);
  await expect(page.locator('html')).not.toHaveAttribute('data-wheel-gliding','true',{timeout:3000});
  expect(await page.evaluate(()=>scrollY)).toBeGreaterThan(390);
- await page.mouse.wheel(0,400);await page.keyboard.press('Home');await expect(page.locator('html')).not.toHaveAttribute('data-wheel-gliding','true');
+ await page.mouse.wheel(0,400);await expect(page.locator('html')).toHaveAttribute('data-wheel-gliding','true');
+ // Confirm the wheel was actually handled before sending the native keyboard event.
+ await page.keyboard.press('Home');await expect(page.locator('html')).not.toHaveAttribute('data-wheel-gliding','true');
  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThanOrEqual(1);
  // Load a fresh reduced-motion page after testing keyboard cancellation.
  // This avoids racing the browser's prior native Home scroll animation against the next wheel.

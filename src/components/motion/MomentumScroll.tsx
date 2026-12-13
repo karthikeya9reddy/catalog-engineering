@@ -2,7 +2,7 @@
 import {useEffect} from 'react';
 import {usePathname} from 'next/navigation';
 import {requestMotionFrame,cancelMotionFrame} from './frame-clock';
-import {glidePosition,wheelPixels,boundedTarget} from './momentum';
+import {glidePosition,wheelPixels,nextWheelTarget} from './momentum';
 
 /** Presentation-only desktop wheel momentum on browsing routes.
  * Real document scroll, no transform wrapper, no extra ticker, no telemetry.
@@ -15,17 +15,21 @@ export default function MomentumScroll(){
   if(!['/','/tools','/security','/legal','/help'].includes(path.replace(/\/$/,'')||'/'))return;
   const root=document.documentElement;
   const media=matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
-  let frame=0,last=0,target=scrollY,position=scrollY,written=scrollY;
+  let frame=0,last=0,target=scrollY,position=scrollY,written=scrollY,max=0;
+  const documentRange=()=>Math.max(0,(document.scrollingElement??root).scrollHeight-innerHeight);
+  const measure=()=>{max=documentRange()};
   const permitted=()=>media.matches&&!document.hidden;
   const stop=()=>{cancelMotionFrame(frame);frame=0;last=0;target=position=written=scrollY;delete root.dataset.wheelGliding};
-  const range=()=>Math.max(0,(document.scrollingElement??root).scrollHeight-innerHeight);
   const queue=()=>{if(!frame)frame=requestMotionFrame(tick)};
   function tick(now:number){
    frame=0;
    if(!permitted()||Math.abs(scrollY-written)>1){stop();return}
-   target=Math.max(0,Math.min(range(),target));
-   position=glidePosition(position,target,last?now-last:16.667);last=now;
-   window.scrollTo({top:position,behavior:'instant'});written=scrollY;
+   target=Math.max(0,Math.min(max,target));
+   position=glidePosition(position,target,now-last);last=now;
+   // Avoid redundant native writes at the subpixel tail; finish at the exact target.
+   if(Math.abs(position-written)>=0.5||position===target&&Math.abs(position-written)>0.01){
+    window.scrollTo({top:position,behavior:'instant'});written=scrollY;
+   }
    if(position!==target)queue();else stop();
   }
   function excluded(e:WheelEvent){
@@ -42,17 +46,18 @@ export default function MomentumScroll(){
   const wheel=(e:WheelEvent)=>{
    if(!permitted()||!e.cancelable||e.defaultPrevented||excluded(e)){stop();return}
    if(frame&&Math.abs(scrollY-written)>1)stop();
-   const current=scrollY,max=range();
+   const current=scrollY;
+   if(!frame)measure();
    const delta=wheelPixels(e.deltaY,e.deltaMode,innerHeight);
    if(!max||delta<0&&current<=0||delta>0&&current>=max){stop();return}
    e.preventDefault();
-   if(!frame){position=written=current;target=current;last=0}
-   if(Math.sign(delta)!==Math.sign(target-position)&&target!==position)target=position;
-   target=boundedTarget(target,delta,max,innerHeight);
+   if(!frame){position=written=current;target=current;last=performance.now()}
+   target=nextWheelTarget(position,target,delta,max,innerHeight);
    root.dataset.wheelGliding='true';queue();
   };
   const changed=()=>{stop();if(permitted())root.dataset.momentumScroll='true';else delete root.dataset.momentumScroll};
   const external=()=>{if(frame&&Math.abs(scrollY-written)>1)stop()};
+  const resize=new ResizeObserver(measure);resize.observe(root);resize.observe(document.body);measure();
   changed();
   window.addEventListener('wheel',wheel,{passive:false});
   window.addEventListener('scroll',external,{passive:true});
@@ -67,7 +72,7 @@ export default function MomentumScroll(){
   document.addEventListener('visibilitychange',changed);
   media.addEventListener('change',changed);
   return()=>{
-   stop();delete root.dataset.momentumScroll;
+   stop();resize.disconnect();delete root.dataset.momentumScroll;
    window.removeEventListener('wheel',wheel);window.removeEventListener('scroll',external);
    window.removeEventListener('resize',stop);window.removeEventListener('hashchange',stop);
    window.removeEventListener('popstate',stop);window.removeEventListener('pagehide',stop);
