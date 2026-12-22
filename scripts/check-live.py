@@ -56,6 +56,9 @@ class Metadata(HTMLParser):
         super().__init__()
         self.canonical = []
         self.og_url = []
+        self.og_image = []
+        self.twitter_image = []
+        self.icons = []
         self.descriptions = []
         self.robots = []
         self.external_scripts = set()
@@ -65,6 +68,8 @@ class Metadata(HTMLParser):
         a = dict(attrs)
         if tag == "link" and a.get("rel") == "canonical":
             self.canonical.append(a.get("href"))
+        if tag == "link" and "icon" in a.get("rel", "").split():
+            self.icons.append((a.get("type"), urlsplit(a.get("href", "")).path))
         if tag == "meta":
             if a.get("name", "").lower() in ("robots", "googlebot", "bingbot"):
                 self.robots.append(a.get("content", ""))
@@ -72,6 +77,10 @@ class Metadata(HTMLParser):
                 self.descriptions.append(a.get("content", ""))
             if a.get("property") == "og:url":
                 self.og_url.append(a.get("content"))
+            if a.get("property") == "og:image":
+                self.og_image.append(a.get("content"))
+            if a.get("name") == "twitter:image":
+                self.twitter_image.append(a.get("content"))
         if tag == "title":
             self.in_title = True
         if tag == "script" and a.get("src"):
@@ -99,6 +108,11 @@ def page(path):
         assert meta.og_url == [ORIGIN + path], (path, "Open Graph URL mismatch")
         assert meta.title.strip() and len(meta.descriptions) == 1 and meta.descriptions[0].strip(), (path, "title or description missing")
         assert "noindex" not in robots and "none" not in robots.split(","), (path, "unexpected noindex")
+        if os.environ.get("CE_LIVE_DISCOVERY_EXPECTED") == "1":
+            image = ORIGIN + "/social/catalog-preview.jpg"
+            assert meta.og_image == [image] and meta.twitter_image == [image], (path, "social preview metadata missing")
+            assert ("image/svg+xml", "/icon.svg") in meta.icons, (path, "original SVG icon link missing")
+            assert ("image/x-icon", "/favicon.ico") in meta.icons, (path, "ICO favicon link missing")
     return path, meta.title, meta.descriptions, sorted(meta.external_scripts)
 
 def main():

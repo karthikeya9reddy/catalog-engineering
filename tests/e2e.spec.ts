@@ -933,7 +933,9 @@ test('engineered controls share directional fronts, semantic colors, accessible 
  const logo=page.locator('.top .logo img');
  await expect(logo).toBeVisible();await expect(logo).toHaveAttribute('src','/favicon.svg');
  expect((await request.get('/favicon.svg')).ok()).toBe(true);
- expect(await page.locator('link[rel="icon"]').getAttribute('href')).toContain('icon.svg');
+ // Both formats are required: retain the vector brand icon and the crawler-compatible ICO.
+ await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href',/^\/icon\.svg(?:\?.*)?$/);
+ await expect(page.locator('link[rel="icon"][type="image/x-icon"]')).toHaveAttribute('href',/^\/favicon\.ico(?:\?.*)?$/);
  const run=page.getByRole('button',{name:'Run analysis'}),sample=page.getByRole('button',{name:'Load example'});
  await expect(run).toBeDisabled();
  const fronts=()=>sample.evaluate(e=>['::before','::after'].map(p=>getComputedStyle(e,p).clipPath));

@@ -44,6 +44,7 @@ sizes={(ico[6+i*16] or 256,ico[7+i*16] or 256) for i in range(count)}
 assert any(w==h and w>=48 for w,h in sizes), 'Favicon requires a square image at least 48px'
 home=parse(root/'index.html')
 assert any(urlparse(href).path=='/favicon.ico' for href in home.icons), 'Missing favicon link'
+assert any(urlparse(href).path=='/icon.svg' for href in home.icons), 'Missing original SVG icon link'
 assert {'@context':'https://schema.org','@type':'WebSite','name':'Catalog Engineering','url':origin+'/'} in [json.loads(x) for x in home.json_ld]
 for file, phrase in [(root/'index.html',f'{expected_tools} focused tools'),(root/'help/index.html',f'{expected_tools} free tools')]:
     assert phrase in re.sub(r'<!--.*?-->', '', file.read_text(), flags=re.S), (file,'incorrect displayed tool count')

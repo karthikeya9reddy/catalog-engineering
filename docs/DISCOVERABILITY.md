@@ -25,3 +25,7 @@
 - Initial measurement: weekly indexed count out of 25, sitemap success/URL count, organic impressions/clicks, actual query data, and voluntary merchant feedback. Cloudflare built-in edge invocation totals are requests (bots/reloads included), not unique visitors. Do not infer unique visitors or conversion rates without a separately approved privacy-preserving design. Never claim guaranteed ranking or visitors; Google controls indexing and serving.
 
 Useful official references: https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap and https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl
+
+
+## Follow-up validation — 2026-12-23
+GitHub Actions run 51151134332 completed unsuccessfully: the original engineered-controls test selected a single `link[rel="icon"]` although the intended release includes both the existing SVG and the new ICO. Chromium reported 95 passed, 1 failed, and 32 conditional skips. The follow-up requires both distinct formats and hrefs, retains all existing control assertions, and additionally verifies SVG retention at export and both icons/social metadata on live public pages. No production behavior or test gates are removed. The follow-up must pass the entire validation workflow before production promotion; independent usability/security review remains separate.
