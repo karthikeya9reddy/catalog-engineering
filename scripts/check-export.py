@@ -1,5 +1,7 @@
 import json
 import os
+import re
+import struct
 expected_tools=20 if os.environ.get('NEXT_PUBLIC_CE_OPERATIONS')=='true' and os.environ.get('NEXT_PUBLIC_CE_FILE_UTILITIES')=='true' else 16
 from pathlib import Path
 from html.parser import HTMLParser
@@ -7,24 +9,45 @@ from xml.etree import ElementTree
 from urllib.parse import urlparse
 root=Path('out')
 class Parser(HTMLParser):
-    def __init__(self): super().__init__(); self.links=[]; self.canon=None; self.robots=None; self.title=""; self.description=None; self.og_url=None; self.in_title=False
+    def __init__(self): super().__init__(); self.links=[]; self.canon=None; self.robots=None; self.title=""; self.description=None; self.og_url=None; self.og_image=None; self.twitter_image=None; self.icons=[]; self.json_ld=[]; self.in_json_ld=False; self.in_title=False
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
         if tag=='a' and a.get('href','').startswith('/') and not a['href'].startswith('//'): self.links.append(a['href'])
         if tag=='link' and a.get('rel')=='canonical': self.canon=a.get('href')
+        if tag=='link' and 'icon' in a.get('rel','').split(): self.icons.append(a.get('href',''))
         if tag=='meta' and a.get('name')=='robots': self.robots=a.get('content')
         if tag=='meta' and a.get('name')=='description': self.description=a.get('content')
         if tag=='meta' and a.get('property')=='og:url': self.og_url=a.get('content')
+        if tag=='meta' and a.get('property')=='og:image': self.og_image=a.get('content')
+        if tag=='meta' and a.get('name')=='twitter:image': self.twitter_image=a.get('content')
+        if tag=='script' and a.get('type')=='application/ld+json': self.in_json_ld=True; self.json_ld.append('')
         if tag=='title': self.in_title=True
     def handle_endtag(self, tag):
         if tag=='title': self.in_title=False
+        if tag=='script': self.in_json_ld=False
     def handle_data(self, data):
         if self.in_title: self.title+=data
+        if self.in_json_ld: self.json_ld[-1]+=data
 def parse(p):
     parser=Parser(); parser.feed(p.read_text()); return parser
 sitemap=ElementTree.parse(root/'sitemap.xml')
 urls=[n.text for n in sitemap.findall('.//{*}loc')]
 assert len(urls)==expected_tools+5 and len(set(urls))==expected_tools+5
+assert (root/'sitemap.txt').read_text().splitlines()==urls, 'Text fallback must match XML exactly'
+origin=urlparse(urls[0]).scheme+'://'+urlparse(urls[0]).netloc
+image_url=origin+'/social/catalog-preview.jpg'
+assert (root/'social/catalog-preview.jpg').read_bytes()[:3]==b'\xff\xd8\xff', 'Missing JPEG social image'
+ico=(root/'favicon.ico').read_bytes()
+reserved, icon_type, count=struct.unpack_from('<HHH', ico)
+assert reserved==0 and icon_type==1 and count>=1
+sizes={(ico[6+i*16] or 256,ico[7+i*16] or 256) for i in range(count)}
+assert any(w==h and w>=48 for w,h in sizes), 'Favicon requires a square image at least 48px'
+home=parse(root/'index.html')
+assert any(urlparse(href).path=='/favicon.ico' for href in home.icons), 'Missing favicon link'
+assert {'@context':'https://schema.org','@type':'WebSite','name':'Catalog Engineering','url':origin+'/'} in [json.loads(x) for x in home.json_ld]
+for file, phrase in [(root/'index.html',f'{expected_tools} focused tools'),(root/'help/index.html',f'{expected_tools} free tools')]:
+    assert phrase in re.sub(r'<!--.*?-->', '', file.read_text(), flags=re.S), (file,'incorrect displayed tool count')
+
 # Public edge counts must match the sitemap exactly; no wildcard or Studio route.
 edge_routes=json.loads((root/'_routes.json').read_text())
 assert edge_routes['version']==1 and edge_routes['exclude']==[]
@@ -38,6 +61,7 @@ for url in urls:
     assert page.canon==url,(file,page.canon,url)
     assert 'noindex' not in (page.robots or '')
     assert page.og_url==url, (file,page.og_url,url)
+    assert page.og_image==image_url and page.twitter_image==image_url, (file,"missing social preview")
     assert page.title and page.title not in titles, (file,page.title)
     assert page.description and page.description not in descriptions, (file,page.description)
     titles.add(page.title); descriptions.add(page.description)
@@ -51,6 +75,7 @@ assert all('/studio/' not in url for url in urls)
 origin=urlparse(urls[0]).scheme+'://'+urlparse(urls[0]).netloc
 assert all(urlparse(u).scheme=='https' and urlparse(u).netloc==urlparse(urls[0]).netloc for u in urls)
 assert 'Sitemap: '+origin+'/sitemap.xml' in (root/'robots.txt').read_text()
+assert 'Sitemap: '+origin+'/sitemap.txt' in (root/'robots.txt').read_text()
 assert 'Allow: /' in (root/'robots.txt').read_text()
 tool_urls=[u for u in urls if urlparse(u).path.startswith('/tools/') and urlparse(u).path!='/tools/']
 assert len(tool_urls)==expected_tools
@@ -96,4 +121,4 @@ assert not (root/'api').exists() and not (root/'functions').exists()
 static_files=list((root/'_next/static').rglob('*'))
 assert any(p.is_file() and p.suffix=='.js' for p in static_files)
 assert not any(p.is_file() and p.stat().st_size>25*1024*1024 for p in root.rglob('*')), 'Static asset exceeds Pages single-file limit'
-print(f'Static output checked: {len(pages)} HTML files, canonical URLs, {expected_tools} tools, all local asset/link references, unique IDs, no intro markup, Studio noindex, security headers.')
+print(f'Static output checked: {len(pages)} HTML files, canonical URLs, {expected_tools} tools, all local asset/link references, unique IDs, no intro markup, Studio noindex, security headers, sitemap parity, favicon, social preview and site identity.')

@@ -2686,3 +2686,32 @@ test('mess-free tools: compact index, exact categories, scoped return and privat
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  await page.goto('/tools/#tools=unknown&view=invalid');await expect(page.getByRole('status')).toHaveText('16 of 16 tools');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','compact');
 });
+
+test('discovery maintenance: static sitemap fallback, brand icon, social metadata and current tool count', async ({page,request})=>{
+ const xml=await request.get('/sitemap.xml'),txt=await request.get('/sitemap.txt');
+ expect(xml.ok()&&txt.ok()).toBe(true);
+ const urls=[...(await xml.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+ expect((await txt.text()).trim().split('\n')).toEqual(urls);
+ expect(urls.some(url=>url.includes('/studio/'))).toBe(false);
+ const count=urls.filter(url=>/\/tools\/[^/]+\/$/.test(url)).length;
+ expect([16,20]).toContain(count);
+ const favicon=await request.get('/favicon.ico');
+ expect(favicon.ok()).toBe(true);
+ expect((await favicon.body()).subarray(0,4)).toEqual(Buffer.from([0,0,1,0]));
+ expect((await request.get('/social/catalog-preview.jpg')).ok()).toBe(true);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:'Catalog Engineering',level:1,exact:true})).toBeVisible();
+ await expect(page.locator('.story-purpose-foot')).toContainText(count+' focused tools');
+ expect(await page.locator('script[type="application/ld+json"]').count()).toBe(1);
+ const identity=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent()||'{}');
+ expect(identity).toMatchObject({'@type':'WebSite',name:'Catalog Engineering',url:urls[0]});
+ await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content',/\/social\/catalog-preview\.jpg$/);
+ await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content',/\/social\/catalog-preview\.jpg$/);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ await page.goto('/help/');
+ await expect(page.locator('main').getByRole('link',{name:count+' free tools'})).toHaveAttribute('href','/tools/');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ expect((await request.get('/studio/')).headers()['x-robots-tag']).toContain('noindex');
+});

@@ -1,17 +1,8 @@
 import type { MetadataRoute } from 'next';
-import { publicToolIds } from '../components/tool-presentation';
-import { siteUrl } from './seo';
+import { publicUrls } from './public-urls';
 
 export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const publicPaths = [
-    '/',
-    '/tools/',
-    '/help/',
-    '/security/',
-    '/legal/',
-    ...publicToolIds.map(id => `/tools/${id}/`),
-  ];
-  return publicPaths.map(path => ({ url: siteUrl + path }));
+  return publicUrls().map(url => ({ url }));
 }

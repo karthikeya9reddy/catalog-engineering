@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 import Link from './DocumentLink';
 import {ToolGlyph} from './ToolCover';
-import type {PublicToolId} from './tool-presentation';
+import {publicToolCount,type PublicToolId} from './tool-presentation';
 
 export function ChapterMarker({number,title,note}:{number:string;title:string;note:string}){
  return <div className="story-marker"><span><i aria-hidden="true"/><b>{number}</b> {title}</span><span>{note}</span></div>
@@ -17,7 +17,7 @@ export function StoryIntro(){
    <p>Free, browser-based tools for product catalogs and supplier files. No account, no catalog upload endpoint.</p>
   </div>
   <div className="story-timeline" aria-hidden="true"><div className="story-timeline-toolbar"><span>▶ &nbsp; CATALOG / WORKFLOW</span><span>00:05 &nbsp; / &nbsp; 00:05</span></div><div className="story-timeline-ruler">{['00','01','02','03','04','05'].map(t=><span key={t}>{t}</span>)}</div><div className="story-timeline-slots"><span className="story-timeline-slot"><Stamp ids={['csv-inspector','missing-data-detector','csv-cleaner']} tone="violet"/></span><span className="story-timeline-slot"><Stamp ids={['schema-drift-comparator','xlsx-to-csv','variant-checker']} tone="blue"/></span><span className="story-timeline-slot"><Stamp ids={['duplicate-sku-finder','product-identity-inspector','barcode-validator']} tone="lemon"/></span><span className="story-timeline-slot"><Stamp ids={['supplier-price-comparator','catalog-comparison','cost-change-risk-scanner']} tone="coral"/></span><span className="story-timeline-slot"><Stamp ids={['shopify-csv-validator','catalog-quality-report','variant-relationship-inspector']} tone="mint"/></span></div></div></div>
-  <div className="story-purpose-foot"><span>16 focused tools · One Engineering Studio</span><Link className="button story-light-action" href="/help/">Learn how it works <span aria-hidden="true">↗</span></Link></div>
+  <div className="story-purpose-foot"><span>{publicToolCount} focused tools · One Engineering Studio</span><Link className="button story-light-action" href="/help/">Learn how it works <span aria-hidden="true">↗</span></Link></div>
  </section>
 }
 export function StoryHeading({number,title,note,heading,children,id}:{number:string;title:string;note:string;heading:ReactNode;children:ReactNode;id?:string}){

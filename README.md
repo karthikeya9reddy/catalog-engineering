@@ -1,6 +1,20 @@
 # Catalog Engineering Platform — V1.0 Master Framework
 Specification release 1.0-rc.2-free | 2026-11-27 | Status: revised free-first baseline, autonomous S01–S08 authorized for reversible local implementation. Replaces all previous V1 framework packages and prompts.
 
+## Try the hosted free preview
+
+[Catalog Engineering](https://catalog-engineering.pages.dev/) is a free, accountless, browser-local workspace for preparing and reviewing e-commerce product catalogs. Start with [all public tools](https://catalog-engineering.pages.dev/tools/) or a specific task:
+
+- [Shopify product CSV validator](https://catalog-engineering.pages.dev/tools/shopify-csv-validator/) — check supported columns and structure, not import acceptance.
+- [Duplicate SKU finder](https://catalog-engineering.pages.dev/tools/duplicate-sku-finder/) — identify repeats and blanks, preserving exact identifier text.
+- [CSV inspector](https://catalog-engineering.pages.dev/tools/csv-inspector/) — inspect columns, records and blanks.
+- [GTIN, UPC and EAN barcode validator](https://catalog-engineering.pages.dev/tools/barcode-validator/) — check supported check digits.
+- [Supplier price comparator](https://catalog-engineering.pages.dev/tools/supplier-price-comparator/) — compare exact costs in an explicitly declared currency.
+- [Excel XLSX to CSV converter](https://catalog-engineering.pages.dev/tools/xlsx-to-csv/) — convert a supported visible worksheet locally.
+- [CSV merger](https://catalog-engineering.pages.dev/tools/csv-merger/) and [CSV splitter](https://catalog-engineering.pages.dev/tools/csv-splitter/) — prepare files with explicit structural constraints.
+
+Use synthetic or non-sensitive files until independent privacy/security review is complete. Reports and generic staging files are not verified Shopify imports. See [privacy and security](https://catalog-engineering.pages.dev/security/) and the [workflow guide](https://catalog-engineering.pages.dev/help/).
+
 ## Start here
 1. Read AGENTS.md and frameworks/F00-CONSTITUTION.md.
 2. Read frameworks/F02-PRODUCT.md and contracts/ENTITLEMENTS.md; these define scope.

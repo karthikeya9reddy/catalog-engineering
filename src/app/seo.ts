@@ -8,6 +8,13 @@ export const siteName = 'Catalog Engineering';
 export const siteDescription =
   'Free browser-based tools for CSV and XLSX catalogs: validate Shopify CSV structure, find duplicate SKUs, check barcodes, compare supplier costs and prepare reviewed catalog updates.';
 
+const socialImage = {
+  url: '/social/catalog-preview.jpg',
+  width: 1200,
+  height: 675,
+  alt: 'Illustrated product catalog with SKU, descriptions, inventory, costs and barcodes',
+};
+
 type PublicPath = '/' | `/${string}/`;
 
 export function publicMetadata(
@@ -26,9 +33,11 @@ export function publicMetadata(
       title: fullTitle,
       description,
       url: path,
+      images: [socialImage],
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
+      images: [socialImage.url],
       title: fullTitle,
       description,
     },

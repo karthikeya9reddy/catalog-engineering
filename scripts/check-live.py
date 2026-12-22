@@ -104,7 +104,8 @@ def page(path):
 def main():
     routes = json.loads((ROOT / "public/_routes.json").read_text())["include"]
     assert len(routes) == len(set(routes)) == 21
-    _, sitemap = get("/sitemap.xml")
+    sitemap_headers, sitemap = get("/sitemap.xml")
+    assert sitemap_headers.get_content_type() in ("application/xml", "text/xml"), "Sitemap MIME"
     urls = [n.text for n in ElementTree.fromstring(sitemap).findall(".//{*}loc")]
     newer = routes + ["/tools/" + name + "/" for name in ("csv-merger", "csv-splitter", "csv-column-mapper", "csv-to-excel")]
     expected = os.environ.get("CE_LIVE_EXPECTED_TOOLS", "auto")
@@ -121,6 +122,17 @@ def main():
     _, robots_bytes = get("/robots.txt")
     robots = robots_bytes.decode("utf-8")
     assert "Sitemap: " + ORIGIN + "/sitemap.xml" in robots, "Live robots sitemap declaration missing"
+    if os.environ.get("CE_LIVE_DISCOVERY_EXPECTED") == "1":
+        txt_headers, txt = get("/sitemap.txt")
+        assert txt_headers.get_content_type() == "text/plain"
+        assert txt.decode("utf-8").splitlines() == urls
+        assert "Sitemap: " + ORIGIN + "/sitemap.txt" in robots
+        favicon_headers, favicon = get("/favicon.ico")
+        assert favicon_headers.get_content_type() in ("image/x-icon", "image/vnd.microsoft.icon")
+        assert favicon.startswith(b"\x00\x00\x01\x00")
+        share_headers, share = get("/social/catalog-preview.jpg")
+        assert share_headers.get_content_type() == "image/jpeg" and share.startswith(b"\xff\xd8\xff")
+        print("PASS: Live text/XML sitemap parity, favicon, share image and both robots declarations.")
     parser = RobotFileParser()
     parser.parse(robots.splitlines())
     for path in routes:

@@ -1,4 +1,4 @@
-import { publicMetadata } from './seo';
+import { publicMetadata, siteName, siteUrl } from './seo';
 import Link from '../components/DocumentLink';
 import SignatureHero from '../components/motion/SignatureHero';
 import WorkflowScene from '../components/motion/WorkflowScene';
@@ -11,7 +11,7 @@ import {ToolGlyph} from '../components/ToolCover';
 import StoryMotion from '../components/motion/StoryMotion';
 import WorkflowStories from '../components/WorkflowStories';
 import {ChapterMarker,StoryHeading,StoryIntro,StoryProcess} from '../components/HomeStory';
-export const metadata = publicMetadata('/', 'Catalog Engineering | Free catalog and CSV tools', 'Inspect CSV and XLSX product catalogs, validate Shopify CSV structure, find duplicate SKUs, compare supplier costs and prepare guarded updates locally.');
+export const metadata = publicMetadata('/', 'Catalog Engineering | Free CSV, Excel & Shopify catalog tools', 'Inspect CSV and Excel product catalogs, validate Shopify CSV structure, find duplicate SKUs and compare supplier costs. Free, browser-local tools; no account.');
 const shortcuts:[PublicToolId,string,string][]=[
  ['csv-inspector','Inspect a CSV','inspect'],
  ['shopify-csv-validator','Validate Shopify CSV','validate'],
@@ -33,7 +33,9 @@ function CapabilityArtwork({kind}:{kind:number}){
   <div className="capability-result"><span>{['File checks','Cost change','Policy review'][kind]}</span><strong>{['CSV / XLSX','+ $3.00','2 / 3'][kind]}</strong><div className="capability-bars">{kind===0?<><span>CSV</span><span>XLSX</span><span>✓</span></>:kind===1?<><span>20.00</span><span aria-hidden>→</span><span>23.00</span></>:<><span>✓</span><span>!</span><span>✓</span></>}</div></div>
  </div>;
 }
+const websiteIdentity = { '@context': 'https://schema.org', '@type': 'WebSite', name: siteName, url: siteUrl + '/' };
 export default function Home(){return <div className="home-page">
+ <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(websiteIdentity).replace(/</g,'\\u003c')}}/>
  <SignatureHero/>
  <EditorialMotion/>
  <StoryMotion/>
