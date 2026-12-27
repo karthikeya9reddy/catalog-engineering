@@ -118,10 +118,12 @@ jobs:
           CE_READINESS_BASELINE_EXPORT="$RUNNER_TEMP/ce-v14-baseline/out" npx playwright test --config playwright.readiness.config.ts
       - name: Mandatory merchant usability browser journeys
         run: npx playwright test --config playwright.usability.config.ts
-      - name: V1.5 Cloudflare main build simulation (not deployed)
+      - name: V1.6 Cloudflare main build simulation (not deployed)
         run: |
           CF_PAGES=1 CF_PAGES_BRANCH=main npm run build
           NEXT_PUBLIC_CE_OPERATIONS=true NEXT_PUBLIC_CE_FILE_UTILITIES=true python3 scripts/check-export.py
+          CF_PAGES=1 CF_PAGES_BRANCH=main node scripts/check-discovery.mjs
+          node scripts/verify-adoption.mjs
           npx playwright test --config playwright.v15.config.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()

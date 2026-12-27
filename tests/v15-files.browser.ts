@@ -41,7 +41,14 @@ test('integrated review, explicit scope, diagnostic export and opt-in configurat
 });
 test('explicit inspector handoff uses only local new scope and no payload in URL',async({page})=>{
  await page.goto('/tools/csv-inspector/');await page.getByRole('button',{name:'Try example & see results'}).click();
- const popup=page.waitForEvent('popup');await page.getByRole('button',{name:'Review these results in Engineering Studio'}).click();const target=await popup;
+ const review=page.getByRole('button',{name:'Review these results in Engineering Studio'});
+ await expect(page.locator('#tool-result')).toBeVisible();
+ await expect(review).toHaveCount(0);
+ await page.goto('/tools/csv-inspector/?controls=all');
+ await page.locator('input[type=file]').first().setInputFiles({name:'review.csv',mimeType:'text/csv',buffer:Buffer.from('SKU,Title\n001,Sample\n002,Hat\n')});
+ await page.getByRole('button',{name:'Run analysis'}).click();
+ await expect(page.locator('#tool-result')).toHaveText('2 records · 2 columns');
+ const popup=page.waitForEvent('popup');await review.click();const target=await popup;
  await target.getByRole('button',{name:'Use current inspector source'}).click();
  await expect(target.getByText('Current inspector result verified locally:',{exact:false})).toBeVisible();
  expect(new URL(target.url()).hash).toBe('#operations-review');expect(new URL(target.url()).search).toBe('');

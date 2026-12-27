@@ -1,4 +1,4 @@
-import { publicToolIds } from '../components/tool-presentation';
+import { publicToolRegistry } from '../components/tool-presentation';
 import { siteUrl } from './seo';
 
 /** Public discovery only. Studio and local projects are never sitemap entries. */
@@ -9,6 +9,6 @@ export function publicUrls(): string[] {
     '/help/',
     '/security/',
     '/legal/',
-    ...publicToolIds.map(id => `/tools/${id}/`),
+    ...publicToolRegistry.map(tool => tool.route),
   ].map(path => siteUrl + path);
 }
