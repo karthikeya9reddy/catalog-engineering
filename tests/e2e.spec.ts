@@ -144,7 +144,13 @@ test('recording-derived interactions: stable preview, chapter index, control sta
  await page.goto('/');await expect(page.getByRole('navigation',{name:'Homepage sections'})).toHaveCount(0);
  await page.locator('.workflow-chapter').scrollIntoViewIfNeeded();
  await page.locator('.workflow-stage').focus();await page.locator('.workflow-stage').press('Home');await page.locator('.workflow-stage').press('ArrowRight');await page.locator('.workflow-stage').press('ArrowRight');await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Compare');await expect(page.locator('.workflow-progress')).toHaveCount(0);await expect(page.locator('.workflow-row .workflow-label')).toHaveCount(5);await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveText('Compare');await expect(page.locator('.workflow-row[data-current=true] .workflow-label')).toHaveCSS('visibility','visible');await expect.poll(()=>page.locator('.workflow-row:not([data-current=true]) .workflow-band').evaluateAll(nodes=>nodes.every(n=>Number(getComputedStyle(n).opacity)<.03))).toBe(true);
- await page.locator('.specimen-sequence').evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));await expect(page.getByRole('button',{name:'Show proposed cost'})).toBeVisible();await page.getByRole('button',{name:'Show proposed cost'}).click();await expect(page.locator('.specimen')).toHaveAttribute('data-flipped','true');await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await expect(page.locator('.specimen-registration')).toHaveCount(0);
+ const scene=page.locator('.specimen-sequence');
+ await expect.poll(()=>scene.evaluate(e=>Number.isFinite(parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))))).toBe(true);
+ await scene.evaluate(e=>scrollTo({top:scrollY+e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2,behavior:'instant'}));
+ const proposed=page.getByRole('button',{name:'Show proposed cost'});
+ await expect(proposed).toBeInViewport();
+ await expect.poll(()=>scene.evaluate(e=>Math.abs(e.getBoundingClientRect().top-parseFloat((e as HTMLElement).style.getPropertyValue('--scene-top'))+2))).toBeLessThan(1);
+ await proposed.click();await expect(page.locator('.specimen')).toHaveAttribute('data-flipped','true');await expect(page.locator('.specimen-status')).toHaveText('Proposed: 23.00 USD');await expect(page.locator('.specimen-registration')).toHaveCount(0);
  await page.goto('/help/');const info=page.getByRole('navigation',{name:'On this page'});await info.getByRole('link').first().click();await expect(page.locator('.info-section:target')).toBeVisible();
  await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});await page.setViewportSize({width:360,height:800});await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
  await expect(page.locator('.index-preview,.view-switch')).toHaveCount(0);await page.getByRole('button',{name:'Preview CSV Inspector'}).click();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
@@ -821,7 +827,7 @@ test('the rebuilt tool train enters from opposite edges and sweeps diagonally ac
    const m=(el:Element)=>new DOMMatrixReadOnly(getComputedStyle(el).transform);
    return {scroll:scrollY,stageTop:s.getBoundingClientRect().top,head:box(title),rail:box(rail),titleX:m(title).m41,gridX:m(rail).m41,tail:box(tail),cards:[...rail.querySelectorAll('.quick-flight')].map(el=>({...box(el),y:m(el).m42,angle:Math.atan2(m(el).b,m(el).a)*180/Math.PI}))};
   });
-  const at=async(f:number)=>{await page.evaluate(y=>scrollTo(0,y),bounds.start+(bounds.end-bounds.start)*f);await page.waitForTimeout(115);return snapshot()};
+  const at=async(f:number)=>{await page.evaluate(y=>scrollTo(0,y),Math.round(bounds.start+(bounds.end-bounds.start)*f));await page.waitForTimeout(115);return snapshot()};
   const initial=await at(-.1);
   expect(initial.head.right).toBeLessThanOrEqual(1);expect(initial.cards[0].left).toBeGreaterThanOrEqual(width-1);
   const before=await at(-.08);expect(before.gridX).toBeCloseTo(initial.gridX,0);expect(before.titleX).toBeCloseTo(initial.titleX,0);
@@ -854,7 +860,7 @@ test('the rebuilt tool train enters from opposite edges and sweeps diagonally ac
    expect(hit).toBe(true);
   }
   const a=await at(.35),next=page.locator('.pillar-chapter'),nextTop=(await next.boundingBox())!.y;
-  await page.mouse.move(width*.55,height*.65);await page.mouse.wheel(0,170);
+  await page.bringToFront();await page.mouse.move(width*.55,height*.65);await page.mouse.wheel(0,170);
   // Read geometry only once the native wheel animation has reached its endpoint.
   await expect.poll(()=>page.evaluate(()=>scrollY)).toBeCloseTo(a.scroll+170,0);
   await expect.poll(async()=> (await snapshot()).gridX).toBeLessThan(a.gridX-100);
@@ -863,6 +869,7 @@ test('the rebuilt tool train enters from opposite edges and sweeps diagonally ac
   expect(Math.abs((await next.boundingBox())!.y-nextTop+170)).toBeLessThan(3);
   expect(b.rail.top).toBeLessThan(a.rail.top-50);
   expect(b.titleX).toBeGreaterThan(a.titleX+30);
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(a.scroll+170);
   await page.mouse.wheel(0,-170);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeCloseTo(a.scroll,0);
   await expect.poll(async()=> (await snapshot()).gridX).toBeCloseTo(a.gridX,0);
   const same=await snapshot();await page.waitForTimeout(240);expect((await snapshot()).gridX).toBe(same.gridX);
@@ -1327,7 +1334,7 @@ test('maintenance release preserves existing static production screenshots', asy
 
 test.describe('classic scrollbar without a gutter',()=>{
  test('neutral thumb overlays actual page pixels and native scrolling remains responsive',async({baseURL})=>{
-  const browser=await chromium.launch({ignoreDefaultArgs:['--hide-scrollbars'],...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:['--no-sandbox','--disable-dev-shm-usage','--single-process','--no-zygote']}:{})});
+  const browser=await chromium.launch({ignoreDefaultArgs:['--hide-scrollbars'],...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,args:process.platform==='win32'?[]:['--no-sandbox','--disable-dev-shm-usage','--single-process','--no-zygote']}:{})});
   const page=await browser.newPage({baseURL});
   try{
   await page.setViewportSize({width:1280,height:800});
@@ -1368,7 +1375,12 @@ test.describe('classic scrollbar without a gutter',()=>{
   // Drag the visible thumb; the page itself continues to scroll natively.
   await page.mouse.move(1277,12);await page.mouse.down();await page.mouse.move(1277,170,{steps:8});await page.mouse.up();
   await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(500);
-  await page.mouse.move(500,300);await page.keyboard.press('Home');
+  await page.bringToFront();await page.mouse.move(500,300);
+  // Send Home to the document, not the captured scrollbar or an offscreen link.
+  await page.locator('body').focus();
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(500);
+  await page.keyboard.press('Home');
+  await expect.poll(()=>page.evaluate(()=>document.hasFocus())).toBe(true);
   await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0);
   await expect.poll(()=>thumb.evaluate(el=>el.getBoundingClientRect().top)).toBe(0);
   await page.mouse.wheel(0,600);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(400);
