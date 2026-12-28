@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 
-export const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
-  'https://catalog-engineering.pages.dev';
+export const siteUrl = 'https://catalog-engineering.pages.dev';
+export const previewBuild = process.env.NEXT_PUBLIC_CE_PREVIEW === 'true';
+const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '');
+if (configured !== undefined && configured !== siteUrl) {
+  throw new Error('Use the approved Catalog Engineering origin for discovery.');
+}
 
 export const siteName = 'Catalog Engineering';
 export const siteDescription =

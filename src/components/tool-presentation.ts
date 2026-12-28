@@ -141,9 +141,11 @@ const stable=(a:string,b:string)=>a<b?-1:a>b?1:0;
 export function searchPublicTools(query:string):PublicToolId[]{
  const normalized=normalize(query),terms=normalized.split(' ').filter(Boolean);
  if(!terms.length)return [...publicToolIds];
+ const exact=publicToolRegistry.find(tool=>normalize(tool.title)===normalized);
+ if(exact)return [exact.toolId];
  const matches=publicToolRegistry.flatMap(t=>{
   const title=normalize(t.title),purpose=normalize([t.title,t.summary,t.primaryCategory,t.aliases.join(' '),t.formats.join(' '),merchantGuidance[t.toolId].goal,publicToolContent[t.toolId].description].join(' '));
-  const rank=title===normalized?0:terms.every(q=>title.includes(q))?1:terms.every(q=>purpose.includes(q))?2:3;
+  const rank=terms.every(q=>title.includes(q))?1:terms.every(q=>purpose.includes(q))?2:3;
   return rank===3?[]:[{t,rank}];
  });
  return matches.sort((a,b)=>a.rank-b.rank||stable(a.t.primaryCategory,b.t.primaryCategory)||stable(a.t.title,b.t.title)).map(m=>m.t.toolId);

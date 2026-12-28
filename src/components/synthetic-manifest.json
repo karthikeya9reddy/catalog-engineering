@@ -1,0 +1,481 @@
+{
+  "csv-inspector": {
+    "fixtureId": "synthetic-csv-inspector",
+    "toolId": "csv-inspector",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/csv-inspector/first",
+        "sha256": "7738079e013484dfaee4758c671622e22a8e0e597508b0053577c0724e51ff65"
+      }
+    ],
+    "explicitConfig": {
+      "worksheet": "",
+      "currency": "USD"
+    },
+    "expectedAssertions": [
+      "2 records · 4 columns"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "shopify-csv-validator": {
+    "fixtureId": "synthetic-shopify-csv-validator",
+    "toolId": "shopify-csv-validator",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/shopify-csv-validator/first",
+        "sha256": "ec7be44d97a2bc9842ea909fe99f7238058240e59d60acd5032161c592c6bfdf"
+      }
+    ],
+    "explicitConfig": {
+      "worksheet": "",
+      "currency": "USD"
+    },
+    "expectedAssertions": [
+      "2 records · 0 diagnostic issues; NOT import-ready"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "duplicate-sku-finder": {
+    "fixtureId": "synthetic-duplicate-sku-finder",
+    "toolId": "duplicate-sku-finder",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/duplicate-sku-finder/first",
+        "sha256": "815c7c00f7145a78cf166ad95b9daff9393b8ece7d21f6f566e216c0b79d803a"
+      }
+    ],
+    "explicitConfig": {
+      "key": "SKU",
+      "worksheet": "",
+      "currency": "USD"
+    },
+    "expectedAssertions": [
+      "1 duplicate or blank groups"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "barcode-validator": {
+    "fixtureId": "synthetic-barcode-validator",
+    "toolId": "barcode-validator",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/barcode-validator/first",
+        "sha256": "0f6edd1fd243042d0895a7914c1f54993cd1c64183ec09a985343efabe7eabe4"
+      }
+    ],
+    "explicitConfig": {
+      "key": "Barcode",
+      "worksheet": "",
+      "currency": "USD"
+    },
+    "expectedAssertions": [
+      "1 invalid or blank GTINs"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "csv-cleaner": {
+    "fixtureId": "synthetic-csv-cleaner",
+    "toolId": "csv-cleaner",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/csv-cleaner/first",
+        "sha256": "620bf6b10a160058ea5fe2d112d9c4b97644cbdede315606bf8321f44d18275c"
+      }
+    ],
+    "explicitConfig": {
+      "columns": [
+        "Description"
+      ],
+      "worksheet": "",
+      "currency": "USD"
+    },
+    "expectedAssertions": [
+      "2 changed cells"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "xlsx-to-csv": {
+    "fixtureId": "synthetic-xlsx-to-csv",
+    "toolId": "xlsx-to-csv",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/xlsx-to-csv/first",
+        "sha256": "867069d31e9bf302824e37a974d8751ca9c07a9daec05b5a7fd0a06270be7b81"
+      }
+    ],
+    "explicitConfig": {
+      "worksheet": "Sheet1",
+      "currency": "USD"
+    },
+    "expectedAssertions": [
+      "1 text records converted"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "catalog-comparison": {
+    "fixtureId": "synthetic-catalog-comparison",
+    "toolId": "catalog-comparison",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/catalog-comparison/first",
+        "sha256": "0c079a4e15751bc3a5106eb81e272d5a12fe3824f049e412d65f796b3e5c213e"
+      },
+      {
+        "role": "second",
+        "assetPath": "embedded/catalog-comparison/second",
+        "sha256": "86ad04194c51930bb93939c4a87ff5f9ff73034338af8850773760ebce93464e"
+      }
+    ],
+    "explicitConfig": {
+      "key": "SKU",
+      "otherKey": "SKU",
+      "columns": [
+        "Description"
+      ],
+      "worksheet": "",
+      "currency": "USD"
+    },
+    "expectedAssertions": [
+      "3 differences"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "supplier-price-comparator": {
+    "fixtureId": "synthetic-supplier-price-comparator",
+    "toolId": "supplier-price-comparator",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/supplier-price-comparator/first",
+        "sha256": "749111908d17fdd3b93e90a017da7d884cc085ff465dabbad19542196c21eb20"
+      },
+      {
+        "role": "second",
+        "assetPath": "embedded/supplier-price-comparator/second",
+        "sha256": "b428912b36464ad79700a9c4eeffd70b9cf3b421ef239efc34e002c2f9819266"
+      }
+    ],
+    "explicitConfig": {
+      "key": "SKU",
+      "otherKey": "SKU",
+      "price": "Cost",
+      "otherPrice": "Cost",
+      "worksheet": "",
+      "currency": "USD"
+    },
+    "expectedAssertions": [
+      "2 common items compared"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "missing-data-detector": {
+    "fixtureId": "synthetic-missing-data-detector",
+    "toolId": "missing-data-detector",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/missing-data-detector/first",
+        "sha256": "17adbb8d1eb1d28de4743f883b753b8bbef88c5cbd6ca2f03bc612c8ee59ae70"
+      }
+    ],
+    "explicitConfig": {
+      "columns": [
+        "Description"
+      ],
+      "worksheet": "",
+      "currency": "USD"
+    },
+    "expectedAssertions": [
+      "1 missing or blank cells"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "variant-checker": {
+    "fixtureId": "synthetic-variant-checker",
+    "toolId": "variant-checker",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/variant-checker/first",
+        "sha256": "ec7be44d97a2bc9842ea909fe99f7238058240e59d60acd5032161c592c6bfdf"
+      }
+    ],
+    "explicitConfig": {
+      "worksheet": "",
+      "currency": "USD"
+    },
+    "expectedAssertions": [
+      "2 distinct variant tuples"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "schema-drift-comparator": {
+    "fixtureId": "synthetic-schema-drift-comparator",
+    "toolId": "schema-drift-comparator",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/schema-drift-comparator/first",
+        "sha256": "15d223e0d720f3682845596ea0e3380492af43bfb10df3379a546fc953f58c4e"
+      },
+      {
+        "role": "second",
+        "assetPath": "embedded/schema-drift-comparator/second",
+        "sha256": "eb10d03ac64b8d6af496df4774c5b5e1b0efcc7ad899b3a6efd3fa712fd97f09"
+      }
+    ],
+    "explicitConfig": {
+      "key": "SKU",
+      "currency": "USD",
+      "unit": "each",
+      "thresholdBps": 1500,
+      "required": []
+    },
+    "expectedAssertions": [
+      "3 schema diagnostics"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "product-identity-inspector": {
+    "fixtureId": "synthetic-product-identity-inspector",
+    "toolId": "product-identity-inspector",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/product-identity-inspector/first",
+        "sha256": "15d223e0d720f3682845596ea0e3380492af43bfb10df3379a546fc953f58c4e"
+      },
+      {
+        "role": "second",
+        "assetPath": "embedded/product-identity-inspector/second",
+        "sha256": "eede3bd799023e8b7ee349ee3f2ff3d6faa6a23444cdead96a35eec15c65530f"
+      }
+    ],
+    "explicitConfig": {
+      "key": "SKU",
+      "currency": "USD",
+      "unit": "each",
+      "thresholdBps": 1500,
+      "required": []
+    },
+    "expectedAssertions": [
+      "2 supplier records"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "supplier-conflict-analyzer": {
+    "fixtureId": "synthetic-supplier-conflict-analyzer",
+    "toolId": "supplier-conflict-analyzer",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/supplier-conflict-analyzer/first",
+        "sha256": "15d223e0d720f3682845596ea0e3380492af43bfb10df3379a546fc953f58c4e"
+      },
+      {
+        "role": "second",
+        "assetPath": "embedded/supplier-conflict-analyzer/second",
+        "sha256": "eede3bd799023e8b7ee349ee3f2ff3d6faa6a23444cdead96a35eec15c65530f"
+      }
+    ],
+    "explicitConfig": {
+      "key": "SKU",
+      "currency": "USD",
+      "unit": "each",
+      "thresholdBps": 1500,
+      "required": []
+    },
+    "expectedAssertions": [
+      "3 distinct keys"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "cost-change-risk-scanner": {
+    "fixtureId": "synthetic-cost-change-risk-scanner",
+    "toolId": "cost-change-risk-scanner",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/cost-change-risk-scanner/first",
+        "sha256": "15d223e0d720f3682845596ea0e3380492af43bfb10df3379a546fc953f58c4e"
+      },
+      {
+        "role": "second",
+        "assetPath": "embedded/cost-change-risk-scanner/second",
+        "sha256": "eede3bd799023e8b7ee349ee3f2ff3d6faa6a23444cdead96a35eec15c65530f"
+      }
+    ],
+    "explicitConfig": {
+      "key": "SKU",
+      "currency": "USD",
+      "unit": "each",
+      "thresholdBps": 1500,
+      "required": []
+    },
+    "expectedAssertions": [
+      "3 distinct keys"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "variant-relationship-inspector": {
+    "fixtureId": "synthetic-variant-relationship-inspector",
+    "toolId": "variant-relationship-inspector",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/variant-relationship-inspector/first",
+        "sha256": "f76ce4fee0957676ccfaa4d6ffa18eabe1f8c0862839eb30d24b263b1da93b91"
+      }
+    ],
+    "explicitConfig": {
+      "key": "SKU",
+      "currency": "USD",
+      "unit": "each",
+      "thresholdBps": 1500,
+      "required": []
+    },
+    "expectedAssertions": [
+      "3 variant records · 1 diagnostics"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "catalog-quality-report": {
+    "fixtureId": "synthetic-catalog-quality-report",
+    "toolId": "catalog-quality-report",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/catalog-quality-report/first",
+        "sha256": "15d223e0d720f3682845596ea0e3380492af43bfb10df3379a546fc953f58c4e"
+      }
+    ],
+    "explicitConfig": {
+      "key": "SKU",
+      "currency": "USD",
+      "unit": "each",
+      "thresholdBps": 1500,
+      "required": [
+        "Description"
+      ]
+    },
+    "expectedAssertions": [
+      "2 catalog records"
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "csv-merger": {
+    "fixtureId": "synthetic-csv-merger",
+    "toolId": "csv-merger",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/csv-merger/first",
+        "sha256": "9dd89ba1df47b26634784814612be37c069cc47aa0e2673f1d435a007cca12c4"
+      },
+      {
+        "role": "second",
+        "assetPath": "embedded/csv-merger/second",
+        "sha256": "d6c9ec449ffbb9945ee2267055fc7b5677cb183be774c6af04941f03c8f343c7"
+      }
+    ],
+    "explicitConfig": {
+      "delimiter": ",",
+      "maxRows": null,
+      "mapping": []
+    },
+    "expectedAssertions": [
+      "Source records: 2 + 1. 1 output file(s)."
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "csv-splitter": {
+    "fixtureId": "synthetic-csv-splitter",
+    "toolId": "csv-splitter",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/csv-splitter/first",
+        "sha256": "9dd89ba1df47b26634784814612be37c069cc47aa0e2673f1d435a007cca12c4"
+      }
+    ],
+    "explicitConfig": {
+      "delimiter": ",",
+      "maxRows": 1,
+      "mapping": []
+    },
+    "expectedAssertions": [
+      "Source records: 2. 2 output file(s)."
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "csv-column-mapper": {
+    "fixtureId": "synthetic-csv-column-mapper",
+    "toolId": "csv-column-mapper",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/csv-column-mapper/first",
+        "sha256": "9dd89ba1df47b26634784814612be37c069cc47aa0e2673f1d435a007cca12c4"
+      }
+    ],
+    "explicitConfig": {
+      "delimiter": ",",
+      "maxRows": null,
+      "mapping": [
+        "SKU",
+        "Title"
+      ]
+    },
+    "expectedAssertions": [
+      "Source records: 2. 1 output file(s)."
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  },
+  "csv-to-excel": {
+    "fixtureId": "synthetic-csv-to-excel",
+    "toolId": "csv-to-excel",
+    "fixtureVersion": 1,
+    "inputs": [
+      {
+        "role": "first",
+        "assetPath": "embedded/csv-to-excel/first",
+        "sha256": "9dd89ba1df47b26634784814612be37c069cc47aa0e2673f1d435a007cca12c4"
+      }
+    ],
+    "explicitConfig": {
+      "delimiter": ",",
+      "maxRows": null,
+      "mapping": []
+    },
+    "expectedAssertions": [
+      "Source records: 2. 1 output file(s)."
+    ],
+    "limitations": "Synthetic local checks only. No store approval."
+  }
+}

@@ -23,10 +23,10 @@ test('normal navigation, real CSV processing and no third-party requests in each
  await expect(page.getByRole('status').filter({hasText:'2 records · 2 columns'})).toBeVisible({timeout:15000});
  expect(errors).toEqual([]);expect(offOrigin).toEqual([]);
 });
-test('mobile reduced motion, sixteen tools and keyboard navigation',async({page})=>{
+test('mobile reduced motion, all enabled tools and keyboard navigation',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:360,height:780});
  await page.goto('/tools/#tools=all&view=gallery');await expect(page.locator('.tool-directory')).toHaveAttribute('data-view','gallery');
- await expect(page.locator('.tool-card')).toHaveCount(16);
+ await expect(page.locator('.tool-card')).toHaveCount(process.env.CE_FILE_UTILITIES_EXPECTED==='true'?20:16);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
  await expect(page.locator('.page-entrance')).toHaveCount(0);
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Security',exact:true}).focus();

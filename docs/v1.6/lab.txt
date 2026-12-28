@@ -1,0 +1,29 @@
+https://catalog-engineering.pages.dev/tools/csv-inspector/ 2 records · 4 columns DCL 302 ms journey 1277 ms
+https://catalog-engineering.pages.dev/tools/shopify-csv-validator/ Legacy headings · 2 records · 0 diagnostic issues; NOT import-ready DCL 252 ms journey 1059 ms
+https://catalog-engineering.pages.dev/tools/duplicate-sku-finder/ 1 duplicate or blank groups DCL 239 ms journey 1016 ms
+https://catalog-engineering.pages.dev/tools/barcode-validator/ 1 invalid or blank GTINs; check digit is not authenticity DCL 230 ms journey 982 ms
+https://catalog-engineering.pages.dev/tools/csv-cleaner/ 2 changed cells; no rows removed DCL 60 ms journey 1020 ms
+https://catalog-engineering.pages.dev/tools/xlsx-to-csv/ 1 text records converted DCL 256 ms journey 1020 ms
+https://catalog-engineering.pages.dev/tools/catalog-comparison/ 3 differences; missing is not a deletion instruction DCL 55 ms journey 978 ms
+https://catalog-engineering.pages.dev/tools/supplier-price-comparator/ 2 common items compared; no conversion DCL 227 ms journey 957 ms
+https://catalog-engineering.pages.dev/tools/missing-data-detector/ 1 missing or blank cells DCL 57 ms journey 999 ms
+https://catalog-engineering.pages.dev/tools/variant-checker/ 2 distinct variant tuples DCL 62 ms journey 1026 ms
+https://catalog-engineering.pages.dev/tools/schema-drift-comparator/ 3 schema diagnostics · review advisory differences DCL 65 ms journey 1103 ms
+https://catalog-engineering.pages.dev/tools/product-identity-inspector/ 2 supplier records; advisory only, no match applied DCL 256 ms journey 1562 ms
+https://catalog-engineering.pages.dev/tools/supplier-conflict-analyzer/ 3 distinct keys · separate supplier offers DCL 224 ms journey 1570 ms
+https://catalog-engineering.pages.dev/tools/cost-change-risk-scanner/ 3 distinct keys · risk diagnostics, not financial advice DCL 254 ms journey 1527 ms
+https://catalog-engineering.pages.dev/tools/variant-relationship-inspector/ 3 variant records · 1 diagnostics DCL 238 ms journey 1021 ms
+https://catalog-engineering.pages.dev/tools/catalog-quality-report/ 2 catalog records · independent checks, overlapping issue counts DCL 62 ms journey 1029 ms
+https://catalog-engineering.pages.dev/tools/csv-merger/ Source records: 2 + 1. 1 output file(s). DCL 203 ms journey 1454 ms
+https://catalog-engineering.pages.dev/tools/csv-splitter/ Source records: 2. 2 output file(s). DCL 64 ms journey 989 ms
+https://catalog-engineering.pages.dev/tools/csv-column-mapper/ Source records: 2. 1 output file(s). DCL 66 ms journey 1042 ms
+https://catalog-engineering.pages.dev/tools/csv-to-excel/ Source records: 2. 1 output file(s). DCL 230 ms journey 1154 ms
+PASS malformed storage, canonical fallback, private CSV canary, declined sample replacement, local missing path
+LAB cold touch CPU4x {"lcp":1488,"cls":0,"width":390} 1394 ms activation
+LAB cold touch CPU4x {"lcp":776,"cls":0,"width":390} 1053 ms activation
+LAB cold touch CPU4x {"lcp":1544,"cls":0,"width":390} 1123 ms activation
+LAB cold touch CPU4x {"lcp":1708,"cls":0,"width":390} 943 ms activation
+LAB desktop primer {"lcp":324,"cls":0,"width":1440} 364 ms activation
+LAB warm desktop {"lcp":348,"cls":0,"width":1440} 394 ms activation
+LAB warm desktop {"lcp":400,"cls":0,"width":1440} 388 ms activation
+LAB warm desktop {"lcp":432,"cls":0,"width":1440} 394 ms activation

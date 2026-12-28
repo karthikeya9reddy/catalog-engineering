@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import {productionPages,releaseEnvironment,requiredFlags} from './release-env.mjs';
 assert.equal(productionPages({CF_PAGES_BRANCH:'main'}),false);
-for(const env of [{},{CF_PAGES:'1',CF_PAGES_BRANCH:'experiment'},{NEXT_PUBLIC_CE_WORKFLOW:'true'},{CF_PAGES:'0',CF_PAGES_BRANCH:'main',NEXT_PUBLIC_CE_FILE_UTILITIES:'false'}])assert.deepEqual(releaseEnvironment(env),env);
+for(const env of [{},{CF_PAGES:'1',CF_PAGES_BRANCH:'experiment'},{NEXT_PUBLIC_CE_WORKFLOW:'true'},{CF_PAGES:'0',CF_PAGES_BRANCH:'main',NEXT_PUBLIC_CE_FILE_UTILITIES:'false'}])assert.deepEqual(releaseEnvironment(env),{...env,NEXT_PUBLIC_CE_PREVIEW:env.CF_PAGES==='1'?'true':'false'});
 const input={CF_PAGES:'1',CF_PAGES_BRANCH:'main',NEXT_PUBLIC_CE_SHOPIFY_ADAPTER:'true',NEXT_PUBLIC_SITE_URL:'https://catalog-engineering.pages.dev'};
 const env=releaseEnvironment(input);
+assert.throws(()=>releaseEnvironment({...input,NEXT_PUBLIC_SITE_URL:''}),/approved discovery/);
+assert.throws(()=>releaseEnvironment({...input,NEXT_PUBLIC_SITE_URL:'https://preview.invalid'}),/approved discovery/);
 for(const flag of requiredFlags)assert.equal(env[flag],'true');
 assert.equal(env.NEXT_PUBLIC_CE_SHOPIFY_ADAPTER,'false');
 assert.equal(input.NEXT_PUBLIC_CE_SHOPIFY_ADAPTER,'true');
