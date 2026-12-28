@@ -25,8 +25,9 @@ async function demo(showResult=false){
  try{const first=await w().parse(await verifiedExample(id,sampleFile(id),'first',()=>n===seq.current),worksheet,',');if(n!==seq.current)return;
  const second=two?await w().parse(await verifiedExample(id,sampleFile(id,true),'second',()=>n===seq.current),'',','):null;if(n!==seq.current)return;
  let computed:ToolResult|null=null;if(showResult){const r=await w().run<ToolResult>('tool',{id,table:first,other:second,key:example.key??'',otherKey:example.otherKey??'',price:example.price??'',otherPrice:example.otherPrice??'',currency:'USD',columns:example.columns??[]});if(n!==seq.current)return;computed=r}
- invalidate();setSheet(worksheet);setOtherSheet('');setDelimiter(',');setCurrency('USD');setA(first);setB(second);setKey(example.key??'');setOtherKey(example.otherKey??'');setPrice(example.price??'');setOtherPrice(example.otherPrice??'');setColumns(example.columns??[]);setSample(true);
- setResult(computed);}catch(e){if(n===seq.current)setError(String(e))}finally{if(n===seq.current)setBusy(false)}
+ invalidate();setSheet(worksheet);setOtherSheet('');setDelimiter(',');setCurrency('USD');setA(first);setB(second);setKey(example.key??'');setOtherKey(example.otherKey??'');setPrice(example.price??'');setOtherPrice(example.otherPrice??'');setColumns(example.columns??[]);setSample(true);setResult(computed);
+ // Replacement can keep the same phase while the user has revisited file selection.
+ journey.go(computed?2:1);}catch(e){if(n===seq.current)setError(String(e))}finally{if(n===seq.current)setBusy(false)}
 }
 async function run(){invalidate();const n=seq.current;setBusy(true);try{const r=await w().run<ToolResult>('tool',{id,table:a,other:b,key,otherKey,price,otherPrice,currency,columns});if(n===seq.current)setResult(r)}catch(e){if(n===seq.current)setError(String(e))}finally{if(n===seq.current)setBusy(false)}}
 const select=(label:string,value:string,set:(v:string)=>void,t:Table|null)=><label>{label}<select value={value} onChange={e=>{invalidate();set(e.target.value)}}><option value="">Select column</option>{t?.headers.map(h=><option key={h}>{h}</option>)}</select></label>;
