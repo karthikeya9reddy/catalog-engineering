@@ -4,9 +4,21 @@
 
 ## Blockers
 
-The 128-case Chromium run on the full configuration had 88 passes, 27 failures and 13 skips. See browser.txt. Some tests explicitly require a 16-tool layout, disabled modules or a sample transfer that V1.6 isolates. Motion timing and other failures still require investigation. An isolated hero pass at 66.6 ms p95 followed failures at 83.3 ms against an 80 ms limit. Cross-engine verification remains incomplete. Firefox failed to launch locally. Independent safety review, genuine human task studies and full inherited signoff are outstanding. Keep the commerce adapter disabled. Roll back by reverting the V1.6 candidate on experiment to its parent after checking for newer work.
+The release candidate has a passing run for each of the original 27 failed checks. The two serial Chromium runs differed. The headless shell passed 26/27 and failed pointer pacing at 116.6 ms. Full Chrome for Testing passed 25/27, including pointer pacing at 17.1 ms p95 against the unchanged 80 ms ceiling. Its wheel restoration differed by one pixel and the classic scroll thumb failed to return to the top. Both scrolling checks passed in the headless shell. A separate headless scrollbar retry passed. These results cannot be combined into a single clean run. No cinematic timing or performance threshold was relaxed.
+
+The original broad run was 88 passed, 27 failed and 13 skipped. A separate exploratory 16-tool build from the Windows harness stopped at case 56 with 25 failures. Flag-specific rollback fixtures, outstanding browser discrepancies, independent security review, real-user task studies and inherited verification remain open. Keep the native adapter disabled. Independent store proof is required before activation. Do not deploy with open mandatory gates.
 
 ## Local evidence
+
+The candidate source is GitHub commit c532a93. Production simulation used an isolated 20-tool static export. The later Windows-only Playwright launcher change keeps normal multi-process behavior for explicitly selected Chromium executables. The headless shell remains available. The original homepage, cursor physics, animation durations and release thresholds are preserved.
+
+- **Regression reconciliation** — [27 original cases](regression-27.csv) and [rerun evidence](reruns.txt). The browser logs list the exact spec and candidate line for reproduction. The two runs used one worker, all file utilities, workflow and quality enabled. The release configuration must set CE_FILE_UTILITIES_EXPECTED=true. The original aggregate run in browser.txt is a baseline.
+- **Compatibility** — Three Chromium compatibility cases and twelve Chromium file and review cases passed. After confirming that the Windows sandbox restricted Firefox startup, rerunning with native browser processes gave six compatibility and 24 file and review passes across Firefox and WebKit. The previous failed launch is an environment issue.
+- **Discovery** — Additional pre-hydration DOM checks with scripting off and a native disclosure click matched hydrated pages for all 20 titles, descriptions, headings and canonical addresses. All had a public directory link and an explanation of the local processing requirement. See scripts/check-discovery.mjs for the export scan.
+- **Candidate performance** — The Chromium app build has no homepage layout changes. In the gallery all four file tools previously reused the spreadsheet scene. They now have distinct visuals and reuse the same reduced-motion policies. The bookmark index and worker actions continue to operate without a login.
+- **Reproduction** — Use the locked dependency tree, run node scripts/check-release-env.mjs, then node scripts/build-release.mjs with CF_PAGES=1 and CF_PAGES_BRANCH=main. Use node scripts/check-discovery.mjs with the same environment, then node scripts/verify-adoption.mjs. Run Playwright with one worker and CE_WORKFLOW_EXPECTED, CE_QUALITY_EXPECTED and CE_FILE_UTILITIES_EXPECTED set to true. Use the rerun_line values as tests/e2e.spec.ts line filters. On Windows select the full Chromium executable via PLAYWRIGHT_CHROMIUM_EXECUTABLE. The independent file tests use playwright.v15.config.ts and compatibility uses playwright.compat.config.ts.
+
+
 
 - GIT. Preserved clean experiment b8ad3cb, production main unchanged. Candidate c59283e. No third-party runtime dependencies added.
 - TOOLS. Run node scripts/verify-adoption.mjs after the full build. See lab.txt for local Chromium results and expected summaries. Each of 20 pages was loaded directly, activated via Enter, checked for output, off-origin traffic and canonical tags, then bookmarked and removed.
@@ -23,4 +35,6 @@ The 128-case Chromium run on the full configuration had 88 passes, 27 failures a
 
 ## Coverage
 
-coverage.csv indexes all seven supplied matrices by version and ID. The original matrices retain the framework author's initial status. NOT_RUN means the exact obligation has no full signed-off execution in this review. The 354 automated tests and browser cases cannot be counted as inherited requirement passes without scenario-level verification. No previous release pass was carried forward automatically.
+[Coverage](coverage.csv) contains exactly 761 unique IDs: 664 inherited and 97 current. The inherited review compares the 664 IDs against the previous framework audit and the current test titles. It distinguishes 154 cases named explicitly in passing test assertions, four repository checks, 505 unverified cases and one blocked assessment. [Individual inherited evidence](inherited-review.csv) preserves expected outcomes, older mappings, current direct assertions and outstanding evidence. A suite pass alone cannot establish every clause of an inherited requirement.
+
+For V1.6 there are 40 passes, 52 unverified requirements and five blockers. Historical fixture matrices retain their original initial status. Independent reviews need actual dated reviewer evidence. Owner deployment authorization is already recorded. The local rollback target for this update is the remote parent adfbab0. Revert the candidate changes on experiment if necessary. No production metadata or hosting was changed.
